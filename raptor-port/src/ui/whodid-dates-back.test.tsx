@@ -149,3 +149,18 @@ it('"till 17 Jul" made "till 16 Jul" by a posting, its line elsewhere: whoever s
   on(15, 9, 0); await post(17); await night(); await again()
   expect(review(THU)).toEqual([expect.stringContaining('Hunter15/7 09:00')]); expect(review(FRI)).toEqual([expect.stringContaining('Hunter15/7 09:00')])
 })
+/* THE OPUS'S, of the same read */
+it('cut by hand to the day before a posting that comes later: the posting moved nothing of it', async () => {
+  await go(7); on(15, 9, 5); await span(WED, THU); await go(FRI)
+  signOut(); as('saber', 10); await post(17); await night(); await again()
+  expect(PEOPLE[PID.ranger].deleted).toBe(true); expect(said(WED)[0]).toContain('Hunter15/7 09:05')
+})
+it.each([['one posted out', false], ['both, on two days', true]])('a shared meeting, %s: each part names who set its posting', async (_, two) => {
+  for (const n of [WED, THU, FRI]) await unpub(n)
+  await save({}, 'Review', [PID.ranger, 'rocky']); for (const n of [WED, THU, FRI]) await pub(n)
+  as('hunter', 9); on(15, 9, 0); await post(16)
+  if (two) { signOut(); as('saber', 10); expect(postOut('rocky', '2026-07-17', 'delete')).toBe(true); await K.settle() }
+  await night(); if (two) await again()
+  expect(said(WED).filter(x => /his own now/.test(x))).toEqual([expect.stringContaining('Hunter15/7 09:00')])
+  for (const d of [WED, THU, FRI]) expect(said(d).join(' ')).not.toContain('earlier')
+})

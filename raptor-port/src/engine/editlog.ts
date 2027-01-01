@@ -695,7 +695,8 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, war?: string,
   const keep = () => {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
-    const did = row.rv || u !== UNIT ? null : HOOKS.elogDid(row.pid ?? null)
+    /* (a line let into a squadron its giver holds no rights in, of what is their own alone (D4512), may hold only what elogMayFile was asked of: it goes without) */
+    const did = row.rv || u !== UNIT || !HOOKS.elogUnitOk(u) ? null : HOOKS.elogDid(row.pid ?? null)
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}), ...(did && { did }) } as ELogRow
     /* THE STAMP, from the line itself — the one place it is written, so no writer can forget it (D4204). `was`: what an
        Undo's line takes back, where that wrote no line to read it from (LineAt) — read here, never saved */
