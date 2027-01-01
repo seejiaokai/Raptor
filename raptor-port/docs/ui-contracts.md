@@ -2135,6 +2135,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   `e2e/inputs-shared-delete.spec.ts`, 568 by 320 and by 240. It is made for a
   room of 126 or more (118 with a desktop's buttons): shorter than any phone on its side, the names go first. Held by
   `e2e/inputs-leavewar-question-cards.spec.ts` and `ui/qcard-one-style.test.tsx`. A window that fills the screen, such as the OIL question, keeps its own look.
+- **A question that keeps the keys stays the newest** (1 Jan 27, this job's walk; `sheetfocus.ts front`, `escToTop`; `ui/askcard-off-press-moves.test.tsx`). What is drawn in the page's own flow (`inPlace`: an open row, "Add a person") never takes the Escape before a
+  question in sight that says `holds: 'each'`, though it joined the list later: it joins again when the window is made narrow and wide. What is carried in the hand still goes first. And a window brought forward never goes in front of such a question
+  standing over it: the question, with the window it hangs in, comes forward after it. A second finger's press is the page's while one rests on the question (D3288), so it reaches the window behind.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
   too), come to show something else (another date, another input, another new input), or asked for again while it was up, last: a door to an
   input's window is `winorder.ts showInputWin` (the bell's line about an input and "Edit input" under its papers too), a Leave War window

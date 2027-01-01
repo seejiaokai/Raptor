@@ -271,4 +271,20 @@ side. 5. Its row in `docs/walk-ledger.md` after it.
 end). 25, 57, 62: G8. 33: the question's words read, in the order. 35, 45, 52: STAYS. 49: F3. 56: G1. 60: G7. 63: F1, F8 (one Undo for one Save). 21, 47: his iPhone, named to him. What cannot apply is as listed there.
 **Guide:** none: nothing people set out to do was added.
 
+### The walk: what it found (1 Jan 27, Claude's cloud, two fresh Opus 5.6, thinking high, side by side, on 407861be12)
+Walker f, 07:10 to 08:00 UTC, 10 of 10, 554 pictures, the count matching; walker g, 07:10 to 08:26, 10 of 10, 522, the count matching. **About 610 places or presses beside the question, by mouse or one finger: none did anything.** f did not sign off, for find 1. The host opened the pictures
+of the finds.
+
+| Find | Whose | What | New or live too | What became of it |
+|---|---|---|---|---|
+| 1 | f, 11 tries of 11 | Saber (142's master admin), a computer: Ranger's (142's member's) row or "Add a person" open, the question up, the window made narrow and wide again: Escape answers nothing, both answers do | live too, by reading, not pressed there | mended: `ui/sheetfocus.ts front`: what is drawn in the page's own flow never takes the Escape before a question in sight that keeps the keys |
+| 2 | g, 7 of 7, and the Required panel once | a phone, one finger resting on the question, a second on the window behind it (the Leave War's picked days, the Required number's panel): that window comes in front of the question | new: in the live app a tap closes the question | mended with find 3 |
+| 3 | g, 7 of 7 | the same with the Calendar over "Every Monday": it hides both, and no tap gets out, only a reload, his words lost | new | mended: `escToTop`, the one road that brings a window forward: never in front of a question standing over it that keeps the keys |
+| 4 | g | the note "Use this section order as the default for every day?" lies over both answers about 7 seconds, then goes by itself; nothing lost | live too | filed, [FIRST-ADMIN-WALK-LEADS] (47) |
+
+**Called finds and are none:** f's second, a row hidden by a search coming back with the keys in its first box: filed already at (47). g's, a saved change to a Tracker event's details is no step of Undo: as ruled, event details stay outside Undo but for the event list's (D349, D4824).
+
+**The mends, each seen failing first, on GitHub:** find 1, run 53110780926, exactly its two new tests red; after it 53110843380 and 53110843435, 39 files green. Finds 2 and 3, run 53113298041, exactly their two new tests red; after it 53113374820, 53113375010 and 53113374890, 44 files green. Their browser tests (the window
+narrow and wide over "Add a person" and over the Calendar's holiday form; two fingers over the Calendar on a phone) first run in the full check. Both rules hold for every question card that keeps the keys, not for this one alone.
+
 ## Not checked
