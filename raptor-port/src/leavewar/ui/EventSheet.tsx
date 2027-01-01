@@ -189,16 +189,17 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   /* …and by the keys the press leaves them on nothing, its button gone: they go to the button that leads back. Asked as the view turns, of the last press
      wherever it was: "‹" by the mouse and its question answered by Enter is the keys' */
   const byKeys = useRef(false)
-  const turn = (to: 'event' | 'types') => { byKeys.current = !pressNow(); setView(to) }
+  const turn = (to: 'event' | 'types') => { byKeys.current = !pressNow(); setRefused(r => ({ ...r, types: '' })); setView(to) }
   useLayoutEffect(() => {
     if (!byKeys.current) return
     byKeys.current = false
     document.querySelector<HTMLElement>(`[data-testid="${view === 'types' ? 'types-back' : 'event-edit-types'}"]`)?.focus({ preventScroll: true })
   }, [view])
-  /* WHY SOMETHING WAS NOT SAVED, and the view that said it: a refusal of "Edit presets" is about a preset, never said above the event's Save */
-  const [refused, setRefused] = useState<{ why: string; view: 'event' | 'types' }>({ why: '', view })
-  const setProblem = (why: string) => setRefused({ why, view })
-  const problem = refused.view === view ? refused.why : ''
+  /* WHY SOMETHING WAS NOT SAVED, each view its own: a refusal of "Edit presets" is about a preset, never said above the event's Save, and goes as that view is left;
+     the event's waits behind it, for a look at the presets puts nothing right */
+  const [refused, setRefused] = useState({ event: '', types: '' })
+  const setProblem = (why: string) => setRefused(r => ({ ...r, [view]: why }))
+  const problem = refused[view]
   /* THE PRESETS' WAY BACK — to the event, or, opened from the Events list's "Edit presets", to the list (the code read's
      R3 and its fix read, 29 Oct 26). A name or short form is saved as its box loses focus, and the press that leaves is
      usually what takes the focus; from the list, the window used to close over a refusal and the rename was lost with no
@@ -384,11 +385,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
   /* A REFUSAL GOES AT THE NEXT CHANGE, as in the Holidays form ([EVENT-WINDOW-LEADS] 8; the walk of 1 Jan 27): of a box, the dates, or the events, rows and presets
      behind the window. D4951's words say "pick other dates", and stood on beside an amber line that says Save will work. Never shown again by itself */
-  const asked = [view, JSON.stringify(draft), pick, text, grid, period, eventRows, defs]
+  const asked = [JSON.stringify(draft), pick, text, grid, period, eventRows, defs]
   const [askedAt, setAskedAt] = useState(asked)
   if (asked.some((v, i) => v !== askedAt[i])) {
     setAskedAt(asked)
-    if (refused.why && (refused.view === 'event' || view === 'event')) setRefused({ why: '', view })
+    if (refused.event) setRefused({ ...refused, event: '' })
   }
 
   /* SAVE IS HELD AT THE WINDOW'S FOOT, and what is said stands just above it, always (his D4747): why, and what is measured for it, is eventfoot.ts and

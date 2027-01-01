@@ -160,6 +160,11 @@ describe('the red words go at the next change', () => {
   it('nothing changed: it stays, and a second refused Save says it still', () => {
     full(); open(14, 18); press('event-apply'); const said = red(); press('event-apply'); expect([said !== null, red()]).toEqual([true, said])
   })
+  it('"Edit presets" opened and left with nothing changed: the event is refused still, and says so; a refusal there takes none of it', () => {
+    full(); open(14, 18); press('event-apply'); const said = red()
+    press('event-edit-types'); expect(red()).toBeNull(); press('types-done'); expect([said !== null, red()]).toEqual([true, said])
+    press('event-edit-types'); press('evtype-add-btn'); expect(red()).toMatch(/needs a name/); press('types-back'); expect(red()).toBe(said)
+  })
   it('a refusal of "Edit presets" stays there: none of it above Save, none on going back in', () => {
     open(14, 18); press('event-edit-types'); press('evtype-add-btn'); expect(red()).toMatch(/needs a name/)
     press('types-done'); expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
