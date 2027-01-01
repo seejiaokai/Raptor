@@ -42,6 +42,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - + Add has no box to type a name in: a search matching nobody adds nothing, and with nobody on the roster to offer it adds nobody. No student has a pencil; a course's and a chart's stay (the agent's reading) [D4900].
 - "Last flown currency" is typed by the member for a non-syllabus flight and moves only the IP requirement (landing currency) [D1005, D4900].
 - Each person reopens the Tracker on his own last course, chart and student, on that browser, never another's; someone new starts on the first course, its last-graded student, else the first; a half-typed day in Done on or Failed on is refused, never recorded as today, an empty box still meaning today [D376, D292, D377].
+- A finger held on the ✕ of a student's lull period, his Failures or Down days as he is deleted at midnight opens the next student's when let go. Left so: nothing is saved by it, and the ✕ asks by name [D4961].
 
 ## Look
 - The flight symbol is the tapered wing, so the label reads clearly: sloping leading edges, a curved lower wing, the nose and tail as they were, a clear blue backing behind the label; the blocky wide wing stays rejected [D566].
