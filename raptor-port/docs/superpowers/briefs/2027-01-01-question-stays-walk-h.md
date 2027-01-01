@@ -143,7 +143,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 ## Your scenarios
 
 **H1. The window made narrow and wide again** · Saber (142's master admin) · D
-- **Setup:** Admin opened from the top bar, no page of Admin's own list pressed. (a) Ranger's (142's member's) row open, his Role and his access to 149 changed, not saved; RAISED by another name. (b) **+ Add a person**, callsign and initials typed; RAISED by **Quals**. (c) Inputs → the gear → **Calendar…** → **+ Add a holiday**, name and short name typed; RAISED by its ✕. (d) The Leave War, a day of somebody's row opened, AM pressed and Remarks typed; RAISED by its ✕.
+- **Setup:** Admin opened from the top bar, no page of Admin's own list pressed. (a) Ranger's (142's member's) row open, his Role and his access to 149 changed, not saved; RAISED by another name. (b) **+ Add a person**, callsign and initials typed; RAISED by **Quals**. (c) Inputs → the gear → **Calendar…** → **+ Add a holiday**, name and short name typed; RAISED by its ✕. (d) The Leave War, an EMPTY day of somebody's row opened (no leave, no bid on it: there the window keeps the Remarks and asks nothing), AM pressed and Remarks typed; RAISED by its ✕.
 - **Presses:** the window made 768 wide, REST, two presses BESIDE; made 1536 wide, REST; Escape once. Then the same start again, narrow and wide twice within a second, **Keep editing**. Once more for (a): narrow, and Escape while it is still narrow.
 - **EXPECTED:** the question up and IN REACH at each width. The first Escape is **Keep editing**: the question gone, the form in sight as it was typed, nothing saved (D4942, D3413). A second Escape then is the form's own: over two boxes changed the question comes again.
 - **DISPROVED BY:** an Escape that does nothing, or closes the form behind the question.
@@ -158,14 +158,14 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **H3. Two fingers on the Leave War's panels** · Saber · P, then L; by the installed Chrome's own touch input
 - **Setup:** (a) the picked-days panel: a hold and a drag over two empty days, AM pressed, Remarks typed; RAISED by a tap on another day. (b) The **Required** panel: several days picked, a number typed and another choice made; RAISED by a tap on another person's day.
-- **Presses:** one finger resting on the question, a second tapping the panel, on its words, its title and a button; lifted both ways round. Then one finger alone BESIDE TWICE, on the panel. **Keep editing**, REST, AM pressed once (a), **Apply** once (b), then **Undo**.
+- **Presses:** one finger resting on the question, a second tapping the panel, on its words, its title and a button; lifted both ways round. Then one finger alone BESIDE TWICE, on the panel. **Keep editing**, REST. (a) **PM** once (it lights, AM goes out), then a leave button such as **LL** once and **Undo** once. (b) **Apply** once, then **Undo** once.
 - **EXPECTED:** the question stays in front and IN REACH; no button of the panel pressed by the second finger; each button works at the FIRST PRESS AFTER.
 - **DISPROVED BY:** the panel over either answer; a leave or a number placed before the answer.
 - **DECIDES:** (a), (b) after each way of lifting, on P and L.
 
 **H4. What Escape and a press bring forward with no question up** · Saber · D
-- **Setup and presses:** two movable windows up (the Calendar and "Every Monday"; then the Changes window and a day's details, or two others the page lets stand together). Each pressed in turn, Escape after each. Admin → Users, a row open and the **Filter** open: Escape, Escape. An input's window changed in one box, its ✕: "Close it and lose them?"; the other window pressed.
-- **EXPECTED:** the window pressed comes in front; Escape closes the one in front, then the next. The **Filter** closes before the row. The Input window's own question closes at one press beside it, pressing nothing (D3225, D4942).
+- **Setup and presses:** two movable windows up that do not belong to each other (the Changes window and the ALL AVAIL window on Edit Schedule, or two others the page lets stand together): each pressed in turn, then Escape, Escape. Then the Calendar with "Every Monday", nothing changed in it: "Every Monday" pressed, Escape; both up again, the Calendar pressed, Escape. Admin → Users, a row open and the **Filter** open: Escape, Escape. An input's window changed in one box, its ✕: "Close it and lose them?"; the other window pressed.
+- **EXPECTED:** the window pressed comes in front; Escape closes the one in front, then the next. With "Every Monday" in front Escape closes it alone; with the Calendar in front it closes both, for "Every Monday" belongs to it (as built). The **Filter** closes before the row. The Input window's own question closes at one press beside it, pressing nothing (D3225, D4942).
 - **DISPROVED BY:** a window that will not come forward; Escape closing the one behind.
 - **DECIDES:** each pair after the press, and after Escape.
 
