@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* "TO GO OUT" AFTER A POSTING OUT WITH DELETE HAS RUN BY ITSELF (D4780, D2808): the run keeps what it did to each input, with no name, each line saying whose
    posting it was (ELogRow.po), and the list names whoever set that posting, counted from when it ran. Nothing is worked out from how the meeting looks
-   afterwards: three rounds of blind reads (2 Jan 27) broke that guess by an ordinary edit before the night or after it. The readers' cases, and their neighbours. */
+   afterwards: an ordinary edit before the night or after it makes such a guess wrong (2 Jan 27). */
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { on, pastMidnight, PID, signInAs, signOut, useMsqWorld } from '../test-support/msq-world'
 import { as, plainDay, useFriday } from '../test-support/waiting-doors'

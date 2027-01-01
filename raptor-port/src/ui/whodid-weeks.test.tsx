@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* "TO GO OUT" ON A MEETING THAT RUNS OVER A WEEKEND (D4780): it has one line, in one of its two weeks. In a week that does not hold the line every day of it reads
    "not on the programme", so each of those days that is out changes with the press that put the line elsewhere or brought it, though no line came to that
-   day or left it: whoever pressed is named. (The blind reads of 2 Jan 27: one Accept left "earlier" on the other week's day.) And the "till" tick that comes
+   day or left it: whoever pressed is named (2 Jan 27). And the "till" tick that comes
    back by itself as one day is made several again is theirs who did that. */
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { on, PID, signOut, useMsqWorld } from '../test-support/msq-world'
