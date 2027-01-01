@@ -19,6 +19,7 @@ import { DiscardCard } from './DiscardCard'
 import { askDiscard, discardStanding } from './discard'
 import { commitInput, draftOf } from './inputedit'
 import { wirePinch } from './pinchzoom'
+import { escCloses } from './sheetfocus'
 import { BELLLIST, DRAWER, INPEDIT, setDrawer, setInpEdit } from './pops'
 import { closeBellList } from './topstate'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -135,9 +136,10 @@ describe('a press beside "Discard what you typed?" does nothing (D4942)', () => 
     const s = await page(true)
     for (const gap of [90, 900, 90]) { await at(500, 418, 'mouse', { then: gap }); s.stands() }
   })
-  it('a busy page that hears the presses late: nothing', async () => {
+  /* (a mouse's click comes with its lift, however late the page hears the two) */
+  it('a busy page that hears each let-go and its click late: nothing', async () => {
     const s = await page(), one = { id: 1, kind: 'mouse' as const }
-    for (const k of [1, 2, 3]) { await send('pointerdown', 500, 418, one); await later(600); await send('pointerup', 500, 418, one); await later(600); await send('click', 500, 418, one); s.stands(`press ${k}`) }
+    for (const k of [1, 2, 3]) { await send('pointerdown', 500, 418, one); await later(600); await send('pointerup', 500, 418, one); await send('click', 500, 418, one); await later(k * 300); s.stands(`press ${k}`) }
   })
   it('nothing on the page hears such a press, nor its let-go or its click', async () => {
     const s = await page(), heard: string[] = []
@@ -218,6 +220,7 @@ describe('fingers', () => {
 describe('asked from a movable window dragged low, the phone’s slim Changes bar at the screen’s foot', () => {
   it.each([[true, 459], [false, 629]])('(the bar up: %s) the question stands clear of it', async (up, top) => {
     const win = make('div').b, x = button('✕', win), bar = make('div').b; win.className = 'floatwin'; bar.className = up ? 'chgwin bar' : ''
+    offs.push(escCloses(() => win as HTMLElement, () => {}))   // (in the app's list of what is open, as every such window is)
     render(<DiscardCard />)
     const at = (el: Element | null, side: 'left' | 'top') => parseFloat((el as HTMLElement | null)?.style[side] ?? '') || 0
     layOut(() => [[card(), at(card(), 'left'), at(card(), 'top'), 320, 122], [bar, 0, 720, innerWidth, 48], [x.b, 340, 590, 30, 30], [win, 20, 580, 360, 180]])
