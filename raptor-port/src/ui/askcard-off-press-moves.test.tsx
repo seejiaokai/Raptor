@@ -19,7 +19,7 @@ import { DiscardCard } from './DiscardCard'
 import { askDiscard, discardStanding } from './discard'
 import { commitInput, draftOf } from './inputedit'
 import { wirePinch } from './pinchzoom'
-import { escCloses } from './sheetfocus'
+import { escCloses, escHeld } from './sheetfocus'
 import { BELLLIST, DRAWER, INPEDIT, setDrawer, setInpEdit } from './pops'
 import { closeBellList } from './topstate'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -171,6 +171,14 @@ describe('"Discard", "Keep editing" and Escape each still answer it, at once aft
     await at(500, 418); s.stands()
     await escape(); expect([card(), s.answers]).toEqual([null, [false]])
   })
+  /* what is carried in the hand is put back first, as ever: only what is drawn in the page's own flow gives way to the question */
+  it('Escape with something carried in the hand puts that back, and the next answers the question', async () => {
+    const s = await page(); let back = 0
+    offs.push(escHeld(() => { back++ }))
+    await escape(); expect([back, !!card()]).toEqual([1, true])
+    offs.pop()!(); await escape(); expect([back, !!card()]).toEqual([1, false])
+    await later(50); expect(s.answers).toEqual([false])
+  })
   it('"Keep editing" itself: the second quick press is ignored, a third counts, as in the live app', async () => {
     const s = await page()
     layOut(() => [[card() ? s.stay : s.suspend.b, 480, 270, 130, 36], [card(), ...CARD]])
@@ -280,6 +288,19 @@ describe('Admin → Users', () => {
     await changed(); await press(name(PID.hunter)); expect(card()).not.toBeNull(); await later(800)
     layOut(() => [[card(), 240, 525, 320, 122], [$('#accEdOnOff'), 300, 300, 84, 36], [name(PID.hunter), 0, 0, innerWidth, 290]])
     for (const [x, y] of [[340, 318], [340, 318], [340, 318], [60, 100], [60, 600], [340, 318]] as const) { await at(x, y, kind); asHeWas(`at ${x}, ${y}`) }
+  })
+  /* A window made narrow shows Admin's list of pages alone, and made wide again draws Users anew: his open row, or "Add a person", joined Escape's list again as
+     the newest thing and took the key from the question, which then could not be answered by it (a walk, 1 Jan 27) */
+  it.each(['his open row', '"Add a person"'])('the window made narrow and wide again under the question (%s): Escape is still Keep editing', async what => {
+    const phone = HOOKS.isPhone; offs.push(() => { HOOKS.isPhone = phone })
+    await app('saber'); await doing(() => setPage('admin'))   // (as he comes to it: no page of Admin's list pressed)
+    const row = what === 'his open row', box = row ? '#accEdName' : '#accAddCs'
+    await press(row ? name(PID.ranger) : $('#accAddOpen'))
+    await typeIn(box, 'changed'); await typeIn(row ? '#accEdRole' : '#accAddIni', row ? 'admin' : 'CH')
+    await press($('#topnav [data-page="quals"]')); await later(800); expect(card(), 'premise: it is asked').not.toBeNull()
+    for (const narrow of [true, false]) await doing(() => { HOOKS.isPhone = () => narrow })
+    expect([!!card(), ($(box) as HTMLInputElement).value], 'premise: both still up').toEqual([true, 'changed'])
+    await escape(); expect([card(), discardStanding(), ($(box) as HTMLInputElement | null)?.value]).toEqual([null, null, 'changed'])
   })
   /* the reading of D4942: where the Filter's panel is open too, the question wins and the panel stays */
   it('the Filter open, the question raised by the keys: a press beside both leaves both, and nobody is suspended; its answer is its own', async () => {

@@ -1765,3 +1765,30 @@ test.describe('the question raised by the keys over an open window', () => {
     await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
   })
 })
+
+/* THE WINDOW MADE NARROW AND WIDE AGAIN UNDER THE QUESTION (a walk, 1 Jan 27): Admin shows its list of pages alone while it is narrow, and his form came back as
+   the newest thing Escape closes, so Escape answered nothing. The Calendar's window stands beside it, which is drawn anew by width too */
+test.describe('the window made narrow and wide again under the question: both answers in reach, and Escape is still Keep editing', () => {
+  const narrowAndWide = async (page: Page) => {
+    await page.waitForSelector(CARD)
+    for (const width of [768, 1536]) { await page.setViewportSize({ width, height: 864 }); await page.waitForTimeout(400); await inReach(page) }
+    await page.keyboard.press('Escape'); await expect(page.locator(CARD)).toHaveCount(0)
+  }
+  test('over "Add a person" on Admin → Users, come to with no page of Admin\'s list pressed', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page); await page.evaluate(() => (window as any).go('admin')); await page.waitForSelector('#accList')
+    await addPersonTwo(page)
+    await page.locator('#topnav [data-page="quals"]').click()
+    await page.waitForSelector(CARD); await page.setViewportSize({ width: 768, height: 864 })
+    await expect(page.locator('#accAddBlock'), 'the premise: Users goes while it is narrow').toBeHidden()
+    await narrowAndWide(page)
+    await expect(page.locator('#accAddIni')).toHaveValue('BK')
+  })
+  test('over the Calendar\'s holiday form', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page); await calendarHoliday(page)
+    await page.locator('[data-testid="win-holiday-x"]').click()
+    await narrowAndWide(page)
+    await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
+  })
+})

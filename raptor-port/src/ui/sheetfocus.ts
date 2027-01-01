@@ -268,6 +268,9 @@ export function locate(el: HTMLElement): () => HTMLElement | null {
    allow for: testing/escape-checker.ts fails any test in which something stands on the page and is not here.
    THE RULES, all in `escTop`:
    - THE NEWEST IN SIGHT ANSWERS. Newest: opened, or brought forward by a press, last. What hangs inside a thing goes before it.
+   - A QUESTION THAT KEEPS THE KEYS GOES BEFORE WHAT IS DRAWN IN THE PAGE'S OWN FLOW, whichever joined last: a row drawn anew under it is no new
+     opening. (A window made narrow and wide again: Admin's open row came back as the newest and Escape no longer answered "Discard what you
+     typed?", a walk of 1 Jan 27.) Not before what is carried in the hand, nor where a newer window stands over the question.
    - OUT OF SIGHT IS PASSED OVER, NOT FORGOTTEN: a window left up behind another tab answers again when he comes back to it.
    - WORDS HE HAS TYPED AND NOT SAVED ARE A THING TOO, as new as the typing: the keys in such a box, typed in since the newest thing
      opened, or inside that thing whenever it came forward (a press in his own box to move the caret brings its window forward), Escape
@@ -323,6 +326,10 @@ const within = (outer: HTMLElement, b: HTMLElement): boolean => outer !== b && o
 /** THE ONE DECISION: what the next Escape closes. */
 function front(): { entry: EscEntry; box: HTMLElement } | null {
   let best = newest()
+  if (best?.entry.inPlace && best.box !== document.body) {
+    const over = newest(x => !x.inPlace)
+    if (over?.entry.holds === 'each') best = over
+  }
   while (best && !best.entry.inPlace) {
     const outer: HTMLElement = best.box, inner = newest((_x, b) => within(outer, b))
     if (!inner) break
