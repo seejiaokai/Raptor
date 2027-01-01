@@ -4439,7 +4439,7 @@ line's own value and each jet on both sides. What it says:
   `deletionWasIssued` still answers "add-then-delete is a no-op"; any other
   box of it is pending only where it holds something (words, a man, a CX, a
   red box, a Flies tick), never for being empty, and never for the MAIN or
-  SPARE or the shift a standby row is made with;
+  SPARE or the shift a standby row is made with (D4963);
 - rows or notes on both sides in another order → one inert `mov:` for that
   list;
 - `inp:` pending keys are PRESERVED — an input filing addresses `INPUTS`,
