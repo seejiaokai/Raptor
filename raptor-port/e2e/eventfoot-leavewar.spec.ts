@@ -270,6 +270,25 @@ test('"Edit presets" by a finger: the name put right, one tap on Done, or on "â€
   await expect(tid('evtype-kind-3-nolv')).toHaveAttribute('aria-pressed', 'true')
   await expect(tid('event-problem')).toHaveCount(0)
 })
+/* a mouse leaves the box as it is pressed, and may be held: the words came, or an old one's went, a second and a half on, and Done moved from under it (2 Jan 27) */
+test('"Edit presets" by a mouse held on Done for two seconds: nothing moves under it, and its click arrives', async ({ page }) => {
+  test.skip(isPhone(), 'a mouse')
+  await ready(page)
+  const tid = tidOf(page), name = tid('evtype-name-1'), done = tid('types-done')
+  await opens(page, tid('event-0-2026-01-20')); await press(tid('event-edit-types')); await stands(page)
+  await page.evaluate(() => { (window as any).__clicks = 0; document.querySelector('[data-testid="types-done"]')!.addEventListener('click', () => { (window as any).__clicks++ }, true) })
+  const top = async () => Math.round((await done.boundingBox())!.y), clicks = () => page.evaluate(() => (window as any).__clicks as number)
+  const held = async () => {
+    const b = (await done.boundingBox())!, from = Math.round(b.y)
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(2000)
+    expect(await top(), 'held, and not moved').toBe(from)
+    await page.mouse.up()
+  }
+  await name.fill('PH'); await held()
+  await expect(tid('event-problem'), 'refused: said once it is let go').toHaveText('PH is already an event type'); expect(await clicks()).toBe(1)
+  await name.fill('Day off'); await held()
+  await expect(tid('event-types-sheet'), 'put right: that one press goes back').toHaveCount(0); await expect(tid(WIN)).toBeVisible()
+})
 /* its room was kept for November; May is some 2 px wider in every letter shape tried */
 test('with the calendar up the title keeps the room of its widest dates, whatever the month', async ({ page }) => {
   await ready(page)

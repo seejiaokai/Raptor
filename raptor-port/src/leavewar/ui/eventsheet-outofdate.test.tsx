@@ -12,7 +12,7 @@ import { resetSched, setDayApproved, signOf } from '../../engine/publish'
 import { stashClear } from '../../engine/weekstash'
 import { UNIT } from '../../engine/unitview'
 import { loadWeek, switchUnit } from '../../state/store'
-import { addEventBand, addEventRow, deleteEvent, eventLanding, getState, holidayAdd, lwRedo, lwUndo, saveEvent, setDayEvent, worldUnit, type EventSave } from '../state/store'
+import { addEventBand, addEventRow, deleteEvent, eventLanding, getState, holidayAdd, lwRedo, lwUndo, saveEvent, setDayEvent, updateEventType, worldUnit, type EventSave } from '../state/store'
 import { dayFacts, publishedDaysOf } from '../sync'
 import { dayEventKind } from '../engine/period'
 import { askLw } from './lwnav'
@@ -302,7 +302,37 @@ describe('it is a line and nothing more', () => {
   })
 })
 
+/* THE DAYS OF ONE EVENT MAY STORE DIFFERENT THINGS: one follows its preset, one carries a holiday's kind. The line names a day by what Save writes on THAT day */
+describe('a repeated event whose days store different things, its preset made Work in the window', () => {
+  const made = (first: string, second: string, extra = () => {}) => {
+    at142(THU); act(() => { holidayAdd({ kind: 'ph', name: 'PH', from: first, to: first }); setDayEvent(second, 0, 'PH'); extra() })
+    render(<EventSheet line={0} date={WED} to={THU} run onClose={() => {}} />)
+    press('event-edit-types'); press('evtype-kind-0-work'); press('types-done')
+  }
+  it('the published day follows the preset, so Save leaves it a working day: not named, whichever day comes first', () => {
+    made(WED, THU); expect(said()).toBeNull()
+    press('event-apply'); expect([dayFacts(WED).kind, dayFacts(THU).kind]).toEqual(['ph', null])
+  })
+  it('the published day carries the holiday and the day tapped follows the preset: a holiday already, so this Save changes nothing of it: not named; PH pressed, its one new day is', () => {
+    made(THU, WED); expect(said()).toBeNull()
+    press('event-apply'); expect([dayFacts(WED).kind, dayFacts(THU).kind]).toEqual([null, 'ph'])
+    cleanup(); act(() => { setDayEvent(THU, 0, 'PH') }); render(<EventSheet line={0} date={WED} to={THU} run onClose={() => {}} />)
+    press('event-other'); press('event-tag-off'); expect(said()).toContain('Thu 16 Jul is already published.')
+  })
+  it('made longer over another event, so the whole goes on another row: the same', () => {
+    made(WED, THU, () => { setDayEvent(FRI, 0, 'Visit') }); press('event-day-' + WED); press('event-day-' + FRI)
+    expect([screen.getByTestId('event-otherrow').textContent, said()]).toEqual([expect.stringContaining('Event 2'), null])
+    press('event-apply'); expect(dayFacts(THU).kind).toBeNull()
+  })
+})
+
 describe('only its own squadron’s days (D2195)', () => {
+  it('142’s preset PH renamed: 149’s event of that name follows 149’s own preset still', () => {
+    signInAs('saber'); act(() => { switchUnit('u149') }); setDayEvent(WED, 0, 'PH'); act(() => { switchUnit('u142') })
+    const tag = () => dayEventKind(getState().period.days.find(d => d.date === WED)!, 0)
+    setDayEvent(WED, 0, 'PH'); updateEventType(0, { name: 'Holiday' }); expect(tag()).toBe('off')
+    act(() => { switchUnit('u149') }); expect([tag(), getState().eventDefs[0]!.name]).toEqual([null, 'PH'])
+  })
   it('149’s window names 149’s published day and never 142’s; 142’s names its own', () => {
     at142(WED)
     act(() => { switchUnit('u149') })   // the master admin picks 149

@@ -4,7 +4,7 @@
    saved. The words are the drawings' of record: docs/mock/2026-12-31-event-over-event, 2026-12-31-event-six-rows. */
 import { readFileSync } from 'node:fs'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { addEventBand, addEventRow, getState, holidayAdd, initStore, MAX_EVENT_ROWS, setDayEvent, setRole } from '../state/store'
 import { memoryBackend } from '../state/storage'
 import { EventSheet } from './EventSheet'
@@ -204,6 +204,54 @@ describe('the red words go at the next change', () => {
     open(14, 18); press('event-edit-types')
     lifts(done(), named(1, 'PH')); await act(() => new Promise<void>(r => { setTimeout(r, 1600) })); expect(red()).toBe('PH is already an event type')
     fireEvent.blur(named(1, 'Day off')); expect(red()).toBeNull()
+  })
+  /* A MOUSE LEAVES THE BOX AS IT IS PRESSED, and may be held: nothing comes or goes while it is down, however long (2 Jan 27) */
+  const wait = (ms: number) => act(() => new Promise<void>(r => { setTimeout(r, ms) }))
+  const holds = async (on: HTMLElement, box: HTMLElement) => { fireEvent.pointerDown(on); fireEvent.blur(box); await wait(1600) }
+  const lets = (on: HTMLElement) => { fireEvent.pointerUp(on); fireEvent.click(on) }
+  it('a mouse held on Done: a refused name is said only once it is let go; a name put right leaves the old words standing till then, and that one press goes back', async () => {
+    open(14, 18); press('event-edit-types')
+    await holds(done(), named(1, 'PH')); expect(red(), 'held').toBeNull()
+    lets(done()); await settle(); expect([screen.queryByTestId('types-done') !== null, red()]).toEqual([true, 'PH is already an event type'])
+    await holds(done(), named(1, 'Day off')); expect(red(), 'held').toBe('PH is already an event type')
+    lets(done()); await settle(); expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
+  })
+  it('…dragged off it, or the press taken away: said once it is lifted, never before; and a window closed meanwhile says nothing', async () => {
+    open(14, 18); press('event-edit-types')
+    await holds(done(), named(1, 'PH')); fireEvent.pointerUp(document.body); expect(red()).toBeNull(); await wait(800); expect(red()).toBe('PH is already an event type')
+    fireEvent.blur(named(1, 'Day off')); expect(red()).toBeNull()
+    fireEvent.pointerDown(done()); fireEvent.blur(named(2, 'PH')); fireEvent.pointerCancel(done()); expect(red()).toBe('PH is already an event type')
+    fireEvent.blur(named(2, 'Away')); fireEvent.pointerDown(done()); fireEvent.blur(named(2, 'PH')); cleanup(); fireEvent.pointerUp(document.body); await wait(800)
+    open(14, 18); press('event-edit-types'); expect(red()).toBeNull()
+  })
+  it('an old press’s "saved" never takes away a newer one’s reason', async () => {
+    open(14, 18); press('event-edit-types')
+    lifts(done(), named(1, 'Day off')); const add = screen.getByTestId('evtype-add-btn')
+    fireEvent.pointerDown(add); lets(add); await wait(800); expect(red()).toMatch(/needs a name/)
+  })
+  /* THE WINDOW CLOSED FROM OUTSIDE over a name refused by that very press: held once, as Done is */
+  it.each(['a mouse outside', 'a finger outside', 'Escape'])('%s, a refused name still in its box: held once with the words, and the next closes it; a good name is saved and it closes at once', async how => {
+    const scrim = () => screen.getByTestId('sheet-scrim')
+    const out = (box: HTMLElement | null) => {
+      if (how === 'Escape') { fireEvent.keyDown(box ?? document.body, { key: 'Escape' }); return }
+      fireEvent.pointerDown(scrim()); if (how === 'a mouse outside') box?.blur(); fireEvent.pointerUp(scrim()); if (how === 'a finger outside') box?.blur(); fireEvent.click(scrim())
+    }
+    const typed = (name: string) => { const box = screen.getByTestId('evtype-name-1'); box.focus(); return named(1, name) }
+    for (const good of [false, true]) {
+      const onClose = vi.fn(); open(14, 18, '', { onClose }); press('event-edit-types')
+      out(typed(good ? 'Day off' : 'PH')); await settle()
+      if (good) expect([onClose.mock.calls.length, getState().eventDefs[1]!.name]).toEqual([1, 'Day off'])
+      else { expect([onClose.mock.calls.length, red()]).toEqual([0, 'PH is already an event type']); out(null); await settle(); expect(onClose).toHaveBeenCalledTimes(1) }
+      cleanup()
+    }
+  })
+  it('the ＋ row’s reason goes at any change in that row: its name, its letters, its kind; one met by that very press stays', () => {
+    open(14, 18); press('event-edit-types')
+    const row = (name: string, short = '') => { fireEvent.change(screen.getByTestId('evtype-add-name'), { target: { value: name } }); fireEvent.change(screen.getByTestId('evtype-add-short'), { target: { value: short } }); press('evtype-add-btn') }
+    row(''); expect(red()).toMatch(/needs a name/); fireEvent.change(screen.getByTestId('evtype-add-name'), { target: { value: 'Visit' } }); expect(red()).toBeNull()
+    row('PH'); expect(red()).toBe('PH is already an event type'); fireEvent.change(screen.getByTestId('evtype-add-name'), { target: { value: 'PHX' } }); expect(red()).toBeNull()
+    row('Visit', '#'); expect(red()).toMatch(/^The short form is/); fireEvent.change(screen.getByTestId('evtype-add-short'), { target: { value: 'V' } }); expect(red()).toBeNull()
+    row(''); expect(red()).toMatch(/needs a name/); press('evtype-add-kind-free'); expect(red()).toBeNull()
   })
   it('a name saved as ＋ is pressed never takes away what ＋ itself says, by the mouse or a finger', async () => {
     for (const finger of [false, true]) {

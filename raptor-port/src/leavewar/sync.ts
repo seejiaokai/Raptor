@@ -5063,9 +5063,9 @@ export function dayFacts(iso: string): WarDayFacts {
 }
 
 /** THE YEAR'S PUBLIC HOLIDAYS AND OFF DAYS, in date order — every period that reaches into the year, not only the one
- *  on screen. A line is the record as the war holds it: a merged band; a day's own Event line, with the same word
- *  repeated over neighbouring days read as ONE run (the Event sheet's "repeat" writes it that way); or the seeded
- *  holiday flag where no event names the day. A line that starts or ends outside the year is shown whole. */
+ *  on screen. A line is the record as the war holds it: a merged band; a day's own Event line, with the same EVENT on
+ *  neighbouring days read as ONE run (engine/eventlist.ts sameEvent, never the word alone: an old PH and a new one are
+ *  two, his D4971); or the seeded holiday flag where no event names the day. A line that starts or ends outside the year is shown whole. */
 export function holidaysIn(year: number | string): HolidayLine[] {
   const y = String(year).trim()
   if (!/^\d{4}$/.test(y)) return []

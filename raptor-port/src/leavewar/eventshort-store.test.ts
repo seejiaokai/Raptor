@@ -23,7 +23,7 @@ import { projectPeople } from './state/raptorRoster'
 import { dayEventShort, shortOf, SHORT_RULE } from './engine'
 import {
   addEventBand, addEventRow, addEventType, deleteEvent, getState, holidayAdd, holidayChange, initStore as lwInitStore,
-  rawState, lwHistInit, moveEvent, resetEventTypes, saveEvent, setDayEvent, setDayEventRange, setPeople, setRole, updateEventType,
+  rawState, lwHistInit, moveEvent, readStoredPeriods, resetEventTypes, saveEvent, setDayEvent, setDayEventRange, setPeople, setRole, updateEventType,
 } from './state/store'
 import { memoryBackend, type StorageBackend } from './state/storage'
 import { dayFacts, holidaysIn, wireLeaveWarSync } from './sync'
@@ -65,6 +65,10 @@ describe('the plain writers carry it', () => {
     expect(setDayEvent(D, 0, 'National Day', 'off', 'NATL')).toBe(false)
     expect(setDayEvent(D, 0, 'National Day', 'off', 'N D')).toBe(false)
     expect(ev(D)).toEqual(['', null, null])
+  })
+  it('a typed dot is refused too, on an event and on a preset', () => {
+    expect(saveEvent({ line: 0, date: D, scope: 'day', text: 'National Day', kind: 'off', short: '•' })).toMatchObject({ ok: false, reason: 'short' })
+    expect(updateEventType(0, { short: '•' })).toBe(SHORT_RULE); expect(ev(D)).toEqual(['', null, null])
   })
   it('written with none, it prints the preset’s or the derived one', () => {
     setDayEvent(D, 0, 'National Day', 'off')
@@ -273,6 +277,18 @@ describe('a reload keeps it', () => {
     globalRedo()
     lwInitStore(backend)
     expect(ev(D)).toEqual(['National Day', 'off', 'NAT'])
+  })
+})
+
+describe('three Saves in a row, a bar that meets another event among them', () => {
+  it('each Undo and each Redo gives back exactly what stood there, on screen and in what is stored', () => {
+    const now = () => { const p = readStoredPeriods(backend).periods.find(x => x.id === 'y2026')!; return [bands(), period().days, p.bands, p.days].map(x => JSON.stringify(x)) }
+    const week = { line: 0, date: '2026-05-11', from: '2026-05-11', to: '2026-05-15', text: 'PH', kind: null }, seen = [now()]
+    const step = (e: Parameters<typeof saveEvent>[0]) => { expect(saveEvent(e).ok).toBe(true); seen.push(now()) }
+    step({ line: 0, date: D, scope: 'day', text: 'Meet', kind: 'work', short: 'MT', was: null }); step({ ...week, scope: 'merge', was: null }); expect(bands().find(b => b.from === week.from)?.line).toBe(1)
+    step({ ...week, line: 1, scope: 'repeat', was: 'PH' }); expect([ev(D), ev(D, 1)]).toEqual([['Meet', 'work', 'MT'], ['PH', null, null]])
+    for (const i of [2, 1, 0]) { expect(globalUndo().ok).toBe(true); expect(now()).toEqual(seen[i]) }
+    for (const i of [1, 2, 3]) { expect(globalRedo().ok).toBe(true); expect(now()).toEqual(seen[i]) }
   })
 })
 

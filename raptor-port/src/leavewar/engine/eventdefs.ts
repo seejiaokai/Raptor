@@ -33,8 +33,8 @@
 import type { DayInfo } from './period'
 import type { EventBand } from './period'
 import { isWeekend } from './period'
-import { derivedShort, normShort, SHORT_RULE } from './eventshort'
-export { derivedShort, normShort, SHORT_RULE } from './eventshort'
+import { derivedShort, normShort, SHORT_RULE, typedShort } from './eventshort'
+export { derivedShort, NO_LETTERS, normShort, SHORT_RULE, typedShort } from './eventshort'
 
 export type EventKind = 'off' | 'free' | 'nolv' | 'work'
 
@@ -230,7 +230,7 @@ export function addEventDef(defs: EventDef[], name: string, kind: EventKind, sho
   if (defs.some(d => defKey(d.name) === key)) return `${clean} is already an event type`
   /* an empty box is "none typed" — its events print the form derived from the name; anything else must be a short form */
   const typed = short !== undefined && short.trim() !== ''
-  const sh = typed ? normShort(short) : null
+  const sh = typed ? typedShort(short) : null
   if (typed && !sh) return SHORT_RULE
   return [...defs, { name: clean, kind, ...(sh ? { short: sh } : {}) }]
 }
@@ -252,7 +252,7 @@ export function updateEventDef(
      rename would have erased the preset's short form. Named and empty = cleared; named and not a short form = refused. */
   let short = normShort(cur.short)
   if (patch.short !== undefined) {
-    short = patch.short.trim() === '' ? null : normShort(patch.short)
+    short = patch.short.trim() === '' ? null : typedShort(patch.short)
     if (patch.short.trim() !== '' && !short) return SHORT_RULE
   }
   return defs.map((d, i) => (i === index ? { name, kind, ...(short ? { short } : {}) } : d))

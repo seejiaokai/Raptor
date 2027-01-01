@@ -495,9 +495,11 @@ export const noHover = (): boolean => typeof window.matchMedia === 'function' &&
    what is open at its door (state/undo-wire.ts squadronRefusal → closeOpen), but this blur runs before it, OUTSIDE that
    closing step, on purpose — the box's words are then a change of their own, saved on the squadron they were typed on,
    and the Undo takes back the step it was pressed for, never them. Not a gap for the closing step to fill. */
+/* (…and a plain box of a window that saves itself as it is left, marked `data-saves-itself`: the Leave War's preset names and letters. His D4360: saved
+   first on an iPhone too, and that press takes back only the typing) */
 const offCaret = (body: () => void) => {
   const a = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null
-  if (a && a !== document.body && editingText()) { a.blur(); setTimeout(body, 0); return }
+  if (a && a !== document.body && (editingText() || a.matches('[data-saves-itself]'))) { a.blur(); setTimeout(body, 0); return }
   body()
 }
 /* A TAP ON A GREY ARROW (his D4252, D4360). The caret goes first, as at every press: words just typed in a box that saves itself are saved. Undo may

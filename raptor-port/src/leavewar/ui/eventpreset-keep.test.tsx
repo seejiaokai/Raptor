@@ -68,6 +68,10 @@ describe('its preset changed in "Edit presets", then Save with nothing else touc
     fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Founders Day' } })
     expect(val('event-short')).toBe('FD'); press('event-apply'); expect(ev(14)).toEqual(['Founders Day', 'off', null])
   })
+  it('the same for an Off day: its letters are suggested anew', () => {
+    setDayEvent(D(14), 0, 'Off day'); updateEventType(at('Off day'), { name: 'Stand-down' }); open(14); expect(val('event-short')).toBe('OFF')
+    fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Sports Day' } }); expect(val('event-short')).toBe('SD')
+  })
   it('opened after the rename, and the rename taken back behind it: it follows, and Save writes nothing of the undone', () => {
     setDayEvent(D(14), 0, 'Off day'); updateEventType(at('Off day'), { name: 'Stand-down' }); open(14); expect(val('event-short')).toBe('OFF')
     act(() => { updateEventType(at('Stand-down'), { name: 'Off day' }); setDayEvent(D(14), 0, 'Off day') }); expect(ev(14)).toEqual(['Off day', null, null])

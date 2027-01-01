@@ -27,6 +27,11 @@ export function normShort(v: unknown): string | null {
   const up = v.trim().toUpperCase()
   return up === NO_LETTERS || /^[A-Z0-9]{1,3}$/.test(up) ? up : null
 }
+/** …and as it is TYPED: the dot is what the app prints for want of letters, never letters he gives (SHORT_RULE; his D645) */
+export function typedShort(v: unknown): string | null {
+  const sh = normShort(v)
+  return sh === NO_LETTERS ? null : sh
+}
 
 /** A short form made from a name, or null where the name holds no letter or digit at all: the initials of its words
  *  where it has two or more (up to three — "National Day" → ND), else its first three ("Exercise" → EXE). Only letters

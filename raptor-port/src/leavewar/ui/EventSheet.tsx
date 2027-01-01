@@ -47,7 +47,10 @@ import {
   eventAt,
   EVENT_KINDS,
   EVENT_KIND_WORDS,
+  EVENTDEF_STD,
+  NO_LETTERS,
   normShort,
+  standsAlone,
   shortOf,
   type EventDef,
   type EventKind,
@@ -56,10 +59,12 @@ import {
   addEventType,
   deleteEvent,
   eventLanding,
+  eventsEpoch,
   getState,
   removeEventType,
   resetEventTypes,
   saveEvent,
+  stepChangesEvents,
   updateEventType,
   type EventLanding,
   type EventSave,
@@ -145,6 +150,14 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 }) {
   useVersion()
   const { period, eventDefs: defs, eventRows } = getState()
+  /* HIS OWN UNDO OR REDO CHANGED THE EVENTS BEHIND IT: THE WINDOW CLOSES (his word of 2 Jan 27, "A"; until [UNDO-BOXES-FOLLOW] has every window follow, his D4360).
+     Its days and its name are those of an event that may be split, moved or gone by then, and Save or Delete took another one: a public holiday lost, a man's leave
+     charged. Closed before the screen is drawn, so no press comes between; "Discard what you typed?" came first, before the step (`count.closesAt`). On whichever view:
+     the presets too, a press on Undo there taking back what he changed on them. Opened by itself from the Events list ("Edit presets") there is no event under it, and it stays */
+  const eventsAt = eventsEpoch(), [openedAt] = useState(eventsAt)
+  const closing = useRef(onClose)
+  useLayoutEffect(() => { closing.current = onClose })
+  useLayoutEffect(() => { if (!presets && eventsAt !== openedAt) closing.current() }, [presets, eventsAt, openedAt])
   // The band (if any) that owns this cell. Editing it means replacing it, so
   // it is captured up front and removed on apply/delete.
   // A DRAG opens the sheet already ranged from the swept span (owner, 27 Aug
@@ -157,7 +170,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const isNew = fresh || (dragged && !run && !exact)
   /* THE EVENT IT WAS OPENED ON, its days read this once and told to Save and Delete: worked out again there, by presets changed in this very window, a part of one holiday was
      taken for the whole, and the rest stood in its own way (the re-walk of 1 Jan 27) */
-  const opened = !isNew && met ? { was: met.text, wasFrom: met.from, wasTo: met.to, wasKind: met.kind, wasShort: met.short } : { was: null }
+  const [shown] = useState(() => met && { kind: met.kind ?? classifyEvent(defs, met.text), short: shortOf(defs, met.text, met.short) })
+  const opened = !isNew && met ? { was: met.text, wasFrom: met.from, wasTo: met.to, wasKind: met.kind, wasShort: met.short, wasShown: shown! } : { was: null }
   /* a repeated event swept whole is opened whole, as its one line in the Events list opens it: its title names every day, and Delete took the first alone */
   const whole = run || (exact && !met.band)
   const band = isNew ? null : bandAt(period.bands, line, date)
@@ -218,9 +232,12 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const typesErr = useRef('')
   const leaving = useRef(false)
   const pressing = useRef(false)
+  /* what the box left in this press has to say, until the press is over */
+  const waits = useRef<(() => void) | null>(null)
   useEffect(() => {
     if (view !== 'types') return
     let t = 0
+    const tell = () => { const w = waits.current; waits.current = null; w?.() }
     const down = (e: PointerEvent) => {
       clearTimeout(t)
       pressing.current = true
@@ -231,19 +248,27 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
       leaving.current = !!on && (!!on.closest('[data-testid="types-done"], [data-testid="types-back"]') || !on.closest('[data-testid="event-types-sheet"]'))
     }
     const over = () => { clearTimeout(t); pressing.current = false }
-    /* (lifted, and no click follows: a swipe, or dragged off what it began on) */
-    const up = () => { clearTimeout(t); t = window.setTimeout(over, 700) }
+    const gone = () => { over(); tell() }
+    /* (lifted, and no click follows: a swipe, or dragged off what it began on. Counted from the lift, never from the box being left: a mouse held on Done for longer than that
+       met the sentence coming or going, and Done moved from under it, 2 Jan 27) */
+    const up = () => { clearTimeout(t); t = window.setTimeout(gone, 700) }
+    /* (said once the click has been heard by what was pressed, so a question it raises is standing by then: as it leaves the page, or, where something stopped it on the
+       way, straight after) */
+    const click = () => { over(); t = window.setTimeout(tell) }
     document.addEventListener('pointerdown', down, true)
     document.addEventListener('pointerup', up, true)
-    document.addEventListener('pointercancel', over, true)
+    document.addEventListener('pointercancel', gone, true)
     /* (at the window, before anything acts on it: a tap outside leaves the box itself, inside its own click, where a finger has not — Sheet.tsx blurIn) */
-    window.addEventListener('click', over, true)
+    window.addEventListener('click', click, true)
+    window.addEventListener('click', tell)
     return () => {
       over()
+      waits.current = null
       document.removeEventListener('pointerdown', down, true)
       document.removeEventListener('pointerup', up, true)
-      document.removeEventListener('pointercancel', over, true)
-      window.removeEventListener('click', over, true)
+      document.removeEventListener('pointercancel', gone, true)
+      window.removeEventListener('click', click, true)
+      window.removeEventListener('click', tell)
     }
   }, [view])
   /* THE BOX LEFT BY THE PRESS THAT ASKS "DISCARD WHAT YOU TYPED?" (23 Dec 26): the sentence waits for his answer. Keep editing
@@ -251,21 +276,16 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const sayProblem = (err: string) => {
     const card = err ? discardStanding() : null
     if (!card) { setProblem(err); return }
+    /* (the question holds the window: a second hold on top of his "Discard" would keep it open) */
+    typesErr.current = ''
     void card.done.then(gone => { if (!gone) setProblem(err) })
   }
-  /* show a box's refusal, or take it away: at once, or — mid-press — after the press's click (or a short wait, for a press that never
-     becomes one), so nothing moves under the pointer. A box that saved takes nothing away that the press itself has said since (＋ with no name) */
+  /* show a box's refusal, or take it away: at once, or — mid-press — once the press is over (`gone`, `click`, above), so nothing moves under the pointer. The last
+     box left speaks alone, and one that saved takes nothing away that the press itself has said since (＋ with no name) */
   const showProblem = (err: string) => {
-    if (!pressing.current) { sayProblem(err); return }
-    let done = false
     const said = says.current
-    const run = () => { if (done) return; done = true; document.removeEventListener('click', onClick, true); removeEventListener('click', run); clearTimeout(t); if (err || said === says.current) sayProblem(err) }
-    /* (once the click has been heard by what was pressed, so a question it raises is standing by then: as it leaves the page, or, where
-       something stopped it on the way, straight after) */
-    const onClick = () => { setTimeout(run) }
-    addEventListener('click', run)
-    const t = setTimeout(run, 1500)
-    document.addEventListener('click', onClick, true)
+    waits.current = pressing.current ? () => { if (err || said === says.current) sayProblem(err) } : null
+    if (!pressing.current) sayProblem(err)
   }
   const boxDone = (err: string | null | undefined) => {
     /* A DOOR GOING THROUGH (step KR — his D2825; the plan §3, Astra 6): a refused name is dropped silently, its box already
@@ -274,16 +294,21 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     typesErr.current = err && leaving.current ? err : ''
     showProblem(err ?? '')
   }
-  const typesBack = () => {
+  const heldOnce = (): boolean => {
     // a box still holding what is being typed: saved (or refused) first, as a press that leaves
     const a = document.activeElement as HTMLElement | null
     if (a && a.tagName === 'INPUT' && a.closest('[data-testid="event-types-sheet"]')) { leaving.current = true; a.blur() }
     const hold = !!typesErr.current && !closingForDoor()
     leaving.current = false
     typesErr.current = ''
-    if (hold) return
+    return hold
+  }
+  const typesBack = () => {
+    if (heldOnce()) return
     if (presets) onClose(); else turn('event')
   }
+  /* (a press outside, or Escape, closes the whole window from an event: over the reason, unread, until 2 Jan 27) */
+  const typesClose = () => { if (presets) typesBack(); else if (!heldOnce()) onClose() }
 
   // THIS event's own tag (owner, 18 Aug 26 — "I don't want u to save it as a
   // type"). Tapping a tag used to write the typed word into the squadron's
@@ -325,7 +350,12 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const ownLetters = (e: typeof orig) => (e?.short && e.short !== shortOf(defs, e.text, null) ? e.short : '')
   const openGrid = ownLetters(orig)
   /* (the letters it would take onto ANOTHER name: settled once, as the window opens, never worked out again from presets changed behind it) */
-  const [carry] = useState(() => ownLetters(first))
+  const [carry] = useState(() => {
+    /* …nor the standard preset's own for the name it stands under, on an event its preset left behind (OFF on an old Off day: an old PH's were re-suggested, its were not),
+       nor the dot, which is no letters at all. (A squadron's own preset, gone from the list, leaves nothing to tell its letters from his) */
+    const own = ownLetters(first)
+    return own === NO_LETTERS || (first && standsAlone(first) && own === shortOf([...EVENTDEF_STD], first.text, null)) ? '' : own
+  })
   const [grid, setGrid] = useState('')
   const [gridTyped, setGridTyped] = useState(false)
   /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
@@ -368,6 +398,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const count = {
     boxes: formsOneByOne(changedBoxes(evBoxes, evOpened), addBoxes),
     ...(orig && !presets ? { record: { coll: 'lw.war', id: period.id } } : {}),
+    ...(presets ? {} : { closesAt: stepChangesEvents }),
   }
   // "‹" back to the event (G1-fix2 item 8): asks only for the add row's own count, the card at "‹"
   const askTypesBack = (at: HTMLElement) => {
@@ -389,16 +420,14 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     : defKey(textNow) !== defKey(preset.name) ? preset.kind : null
   /* A PUBLIC HOLIDAY ON DAYS ALREADY PUBLISHED is said before Save, in the Holidays form's own sentence (his D4740): those
      that went out as a working day or an Off day earn their crews no OIL until they are published again. Read from what Save would
-     write and from nothing else — the kind above, or with no tag the preset its name matches (as every reader of a saved
-     event takes it); no name yet, nothing would be saved — and the days Save would write: this day, or the dates picked,
-     less those a repeat skips (another merged bar on this line; one merged over it is refused, so nothing). Its own squadron's days alone (D2195 —
-     holidayOutOfDate). A line, never a question: Save is not held by it. */
-  const savesHoliday = !!textNow && ((kindAsIs ? orig!.kind : kindSaved) ?? classifyEvent(defs, textNow)) === 'off'
+     write and from nothing else: the days it would make a public holiday, each by the kind written on THAT day (`eventLanding`; asked once of the day the window was
+     opened on, it named a day that Save left a working one: the code reads of 2 Jan 27); no name yet, nothing would be saved. Its own squadron's days alone (D2195 —
+     holidayOutOfDate). A line, never a question: Save is not held by it: `days`, below. */
   /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; under another name, untouched, the letters it takes
      there (`carry`), else none — it then prints its preset's or one from its name, and follows them if they change.
      Untouched while its name stands, or emptied where that changes nothing the box shows, it is not handed in. */
   const own = !orig ? null : sameText ? orig.short : (carry || null)
-  const lettersAsIs = !gridTyped || (grid.trim() === '' && (!own || own === hint))
+  const lettersAsIs = !gridTyped || (grid.trim() === '' && (!own || own === hint)) || (own === NO_LETTERS && grid.trim() === own)
   const short: string | null | undefined = !lettersAsIs ? grid : sameText ? undefined : own
   /* ONE DRAFT for what the window says and for Save alike: one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet.
      The row is the writer's to settle (state/store.ts eventPlan): a new event from the list has none, an event that meets another gets a free one */
@@ -413,7 +442,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   /* the writer's own answer (`eventLanding`): none where it would refuse the place. A box to put right — a short form that is none — does not silence
      what is said: the same Save goes through a moment later on the same days and row */
   const landing = eventLanding(draft), otherRow = landing?.inWay.length ? otherRowSaid(landing) : ''
-  const days = savesHoliday && landing ? landing.days : null, written = new Set(days)
+  const days = landing?.holidays, written = new Set(days)
   const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => written.has(iso)) }))) : ''
 
   /* A REFUSAL GOES AT THE NEXT CHANGE, as in the Holidays form ([EVENT-WINDOW-LEADS] 8; the walk of 1 Jan 27): of a box, the dates, or the events, rows and presets
@@ -479,7 +508,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
   if (view === 'types') {
     return (
-      <Sheet testid="event-types-sheet" label="Event presets" onClose={() => (presets ? typesBack() : onClose())} count={count}>
+      <Sheet testid="event-types-sheet" label="Event presets" onClose={typesClose} count={count}>
         <div className="bidsheet-hd">
           <span className="who">PRESETS</span>
           <span className="dt">name · on grid · kind</span>
@@ -510,6 +539,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             <div className="evtype" key={d.name} data-testid={`evtype-${i}`}>
               <input
                 className="evtype-name"
+                data-saves-itself
                 defaultValue={d.name}
                 aria-label={`Name of event type ${i + 1}`}
                 data-testid={`evtype-name-${i}`}
@@ -525,6 +555,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
                   preset carries none and its events print one from the name. */}
               <input
                 className="evtype-short"
+                data-saves-itself
                 key={d.short ?? ''}
                 defaultValue={d.short ?? ''}
                 maxLength={3}
@@ -561,7 +592,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               </button>
             </div>
           ))}
-          <AddType onProblem={setProblem} onCount={setAddBoxes} />
+          <AddType onProblem={setProblem} onEdit={() => { if (refused.types) setProblem('') }} onCount={setAddBoxes} />
         </div>
         <div className="bidsheet-row">
           <button className="dchip" data-testid="types-reset" onClick={() => resetEventTypes()}>
@@ -783,7 +814,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 }
 
 /** The add-a-type row, its own small state so the name field clears on add. */
-function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCount: (n: number) => void }) {
+function AddType({ onProblem, onEdit, onCount }: { onProblem: (s: string) => void; /** a box of the row changed: what was said of it goes */ onEdit: () => void; onCount: (n: number) => void }) {
   const [name, setName] = useState('')
   const [short, setShort] = useState('')
   const [kind, setKind] = useState<EventKind>('off')
@@ -807,7 +838,7 @@ function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCou
         aria-label="New preset name"
         data-testid="evtype-add-name"
         value={name}
-        onChange={e => setName(e.target.value)}
+        onChange={e => { onEdit(); setName(e.target.value) }}
         onKeyDown={e => e.key === 'Enter' && add()}
       />
       <input
@@ -817,7 +848,7 @@ function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCou
         aria-label="What the grid prints for the new preset"
         data-testid="evtype-add-short"
         value={short}
-        onChange={e => setShort(e.target.value.toUpperCase())}
+        onChange={e => { onEdit(); setShort(e.target.value.toUpperCase()) }}
         onKeyDown={e => e.key === 'Enter' && add()}
       />
       <div className="evkinds">
@@ -827,7 +858,7 @@ function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCou
             className={`evkind ${k}${kind === k ? ' on' : ''}`}
             data-testid={`evtype-add-kind-${k}`}
             aria-pressed={kind === k}
-            onClick={() => setKind(k)}
+            onClick={() => { onEdit(); setKind(k) }}
           >
             {KIND_LABEL[k]}
           </button>

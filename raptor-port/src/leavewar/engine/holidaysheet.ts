@@ -14,7 +14,7 @@
      write it, giving the sheet's year in its example. Reading 9/8 as 9 August is the agent's reading, named at his look.
    - Kind PH, Public holiday, Off day or Off (any case); To empty is one day; On grid as the Holidays form's rule.
    Row numbers are the spreadsheet's own, the header row being row 1. */
-import { normShort, SHORT_RULE } from './eventshort'
+import { derivedShort, normShort, SHORT_RULE, typedShort } from './eventshort'
 import { MAX_HOLIDAY_NAME, validDate, type HolidayDraft, type HolidayKind } from './holidays'
 
 export const SHEET_HEAD = ['From', 'To', 'Name', 'Kind', 'On grid']
@@ -134,7 +134,8 @@ export function readHolidaySheet(text: string): SheetRow[] {
     if (!kind) return not(`the kind “${kindCell}” is not one the sheet takes. Write PH or Off day.`)
     if (name.length > MAX_HOLIDAY_NAME) return not(`the name is longer than ${MAX_HOLIDAY_NAME} letters.`)
     const shortCell = cell(r, ix.short)
-    if (shortCell && !normShort(shortCell)) return not(SHORT_RULE)
+    /* (the dot: as the app's own sheet writes a name with no letter or digit, and for no other) */
+    if (shortCell && !(derivedShort(name) ? typedShort(shortCell) : normShort(shortCell))) return not(SHORT_RULE)
     const draft: HolidayDraft = { kind, name, from, to, ...(shortCell ? { short: normShort(shortCell)! } : {}) }
     out.push({ row, name, draft })
   })

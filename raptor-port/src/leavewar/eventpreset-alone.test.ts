@@ -4,8 +4,9 @@
    (D4970), by one road after another. One meaning of "the same event" everywhere: the Events list, the Holidays list, and what a Save meets (engine/eventlist.ts sameEvent). */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { eventAt, eventLines, shortOf } from './engine'
+import { holidaySheetRows, readHolidaySheet } from './engine/holidaysheet'
 import {
-  addEventBand, addEventType, eventLanding, getState, holidayAdd, holidayChange, holidayRemove, initStore, lwHistInit, lwRedo, lwUndo, saveEvent, setDayEvent, setRole, updateEventType, type EventSave,
+  addEventBand, addEventType, deleteEvent, eventLanding, getState, holidayAdd, holidayChange, holidayRemove, holidaysImport, initStore, lwHistInit, lwRedo, lwUndo, moveEvent, saveEvent, setDayEvent, setRole, updateEventType, type EventSave,
 } from './state/store'
 import { memoryBackend } from './state/storage'
 import { holidaysIn } from './sync'
@@ -96,7 +97,7 @@ describe('one laid over the other: a free Event row, and the line above Save say
 })
 
 describe('an event opened, then something changed behind its window', () => {
-  const asOpened = { wasKind: null, wasShort: null }
+  const asOpened = { wasKind: null, wasShort: null, wasShown: { kind: 'off' as const, short: 'PH' } }
   it('the day it was opened on gone, the other an old one again: the old one is another event, kept as it is', () => {
     old(15)
     expect(saveEvent(own('repeat', [14, 15], 14, 15, asOpened)).ok).toBe(true)
@@ -133,6 +134,19 @@ describe('an event opened, then something changed behind its window', () => {
     expect(eventLanding(own('merge', [14, 15], 14, 15, { ...was, short: 'ZZ' }))).toMatchObject({ line: 0, inWay: [] })
     saveEvent(own('merge', [14, 15], 14, 15, { ...was, kind: 'nolv', short: 'ZZ' })); expect(bars(0)).toEqual([[D(14), D(15), 'PH', 'nolv', 'ZZ']])
   })
+  it('one of its other days with other letters by now: the same; one whose kind is the one he has since written on the event is its own still', () => {
+    setDayEvent(D(14), 0, 'PH'); setDayEvent(D(15), 0, 'PH', null, 'ND')
+    saveEvent(own('repeat', [14, 15], 14, 15, { ...asOpened, text: 'Camp', kind: 'work' })); expect([ev(15), ev(15, 1)[0]]).toEqual([['PH', null, 'ND'], 'Camp'])
+    lwUndo(); setDayEvent(D(14), 0, 'PH', 'nolv'); setDayEvent(D(15), 0, 'PH', 'nolv')
+    saveEvent(own('repeat', [14, 15], 14, 15, { ...asOpened, text: 'Camp' })); expect([ev(14)[0], ev(15)[0]]).toEqual(['Camp', 'Camp'])
+  })
+  it('one of its other days of another kind by now: kept as it is, whether the rest is renamed, made one bar or deleted', () => {
+    setDayEvent(D(14), 0, 'PH'); setDayEvent(D(15), 0, 'PH', 'free'); expect(lines()).toHaveLength(2)
+    for (const scope of ['repeat', 'merge'] as const) {
+      saveEvent(own(scope, [14, 15], 14, 15, { ...asOpened, text: 'Camp', kind: 'work', short: null })); expect(ev(15)).toEqual(['PH', 'free', null]); lwUndo()
+    }
+    saveEvent(own('repeat', [14, 15], 14, 15, { ...asOpened, text: '', kind: null })); expect(ev(15)).toEqual(['PH', 'free', null])
+  })
   it('a bar whose name was typed in other letters, then Undo: still its own, on its row', () => {
     addEventBand(0, D(14), D(16), 'PH'); old()
     expect(eventLanding({ line: 0, date: D(14), scope: 'merge', from: D(14), to: D(16), text: 'ph', was: 'ph', wasFrom: D(14), wasTo: D(16) })).toMatchObject({ line: 0, inWay: [] })
@@ -140,6 +154,25 @@ describe('an event opened, then something changed behind its window', () => {
 })
 
 describe('the Holidays form', () => {
+  it('its date alone changed: nothing is written on it that he did not press', () => {
+    setDayEvent(D(14), 0, 'PH', null, 'HOL'); const l = hols()[0]!
+    expect(holidayChange(l, { kind: 'ph', name: 'PH', from: D(15), to: D(15) }).ok).toBe(true); expect(ev(15)).toEqual(['PH', null, 'HOL'])
+  })
+  it('saved with nothing changed, a day, an Off day and a bar: nothing is written, and each goes on following its preset', () => {
+    setDayEvent(D(14), 0, 'PH'); setDayEvent(D(16), 0, 'Off day'); addEventBand(1, D(18), D(19), 'PH'); const was = snap()
+    for (const l of hols()) expect(holidayChange(l, { kind: l.kind, name: l.name, from: l.from, to: l.to }).ok).toBe(true)
+    expect([hols().length, snap()]).toEqual([3, was])
+    updateEventType(at('PH'), { kind: 'work' }); expect(hols().map(h => h.from)).toEqual([D(16)])
+  })
+  it('a bar’s date alone changed: nothing written on it either; a run whose one day carries its kind: the kind goes with it', () => {
+    addEventBand(0, D(18), D(19), 'PH'); holidayChange(hols()[0]!, { kind: 'ph', name: 'PH', from: D(21), to: D(22) }); expect(bars(0)).toEqual([[D(21), D(22), 'PH', null, null]])
+    setDayEvent(D(14), 0, 'PH'); holidayAdd({ kind: 'ph', name: 'PH', from: D(15), to: D(15) }); const l = hols()[0]!; expect([l.from, l.to]).toEqual([D(14), D(15)])
+    holidayChange(l, { kind: 'ph', name: 'PH', from: D(9), to: D(10) }); expect(bars(0)).toContainEqual([D(9), D(10), 'PH', 'off', null])
+  })
+  it('its kind or its name changed: written as he said', () => {
+    setDayEvent(D(14), 0, 'PH'); holidayChange(hols()[0]!, { kind: 'off', name: 'PH', from: D(14), to: D(14) }); expect(ev(14).slice(0, 2)).toEqual(['PH', 'free'])
+    holidayChange(hols()[0]!, { kind: 'ph', name: 'Founders', from: D(14), to: D(14) }); expect(ev(14).slice(0, 2)).toEqual(['Founders', 'off'])
+  })
   it('the new one’s line changed: the old one beside it is not touched', () => {
     old(15); updateEventType(at('PH'), { short: 'HOL' }); setDayEvent(D(14), 0, 'PH'); const l = hols()[0]!
     expect([l.from, l.to, l.short]).toEqual([D(14), D(14), 'HOL'])
@@ -154,6 +187,19 @@ describe('the Holidays form', () => {
 })
 
 describe('a name with no letter or digit', () => {
+  it('its dot, written as its preset left it: saved unchanged, as one bar, and moved, it stays; the Holidays sheet carries it out and in', () => {
+    addEventType('★', 'off', 'ST'); setDayEvent(D(15), 0, '★'); updateEventType(at('★'), { short: '' }); updateEventType(at('★'), { name: 'Star' }); expect(ev(15)).toEqual(['★', 'off', '•'])
+    const star = { text: '★', was: '★' }, was = snap()
+    expect(saveEvent(own('repeat', [15, 15], 15, 15, star)).ok).toBe(true); expect(snap()).toBe(was)
+    expect(saveEvent(own('merge', [15, 15], 15, 16, star)).ok).toBe(true); expect(bars(0)).toEqual([[D(15), D(16), '★', 'off', '•']]); lwUndo()
+    expect(moveEvent(0, D(15), D(15), 2)).toBe('moved'); expect(ev(17)).toEqual(['★', 'off', '•'])
+    const sheet = holidaySheetRows(hols()).map(r => r.join(',')).join('\r\n'), draft = readHolidaySheet(sheet)[0]!.draft!; expect(draft).toMatchObject({ name: '★', short: '•' })
+    deleteEvent(0, D(17)); expect(holidaysImport([draft])).toMatchObject({ ok: true, added: 1 }); expect(ev(17)).toEqual(['★', 'off', '•'])
+  })
+  it('a dot for a name that has letters is refused by the sheet and by the form', () => {
+    expect(readHolidaySheet([['From', 'To', 'Name', 'Kind', 'On grid'], [D(14), '', 'National Day', 'PH', '•']].map(r => r.join(',')).join('\r\n'))[0]!.why).toContain('The short form is')
+    expect(holidayAdd({ kind: 'ph', name: 'National Day', from: D(14), to: D(14), short: '•' })).toMatchObject({ ok: false }); expect(ev(14)).toEqual(NONE)
+  })
   it('left by a preset that had no letters, it prints its dot still, and a new preset of the name passes it by', () => {
     addEventType('★', 'off', 'ST'); setDayEvent(D(15), 0, '★'); updateEventType(at('★'), { short: '' }); updateEventType(at('★'), { name: 'Star' }); addEventType('★', 'off', 'XX')
     expect([ev(15)[1], shortOf(getState().eventDefs, '★', day(15).eventShorts?.[0])]).toEqual(['off', '•'])

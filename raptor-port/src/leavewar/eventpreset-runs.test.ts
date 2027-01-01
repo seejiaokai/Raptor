@@ -4,9 +4,9 @@
    own and is another event (his D4971: eventpreset-alone.test.ts); until that answer an old day and a new one were one run here.
    A Save hands in what he changed and nothing else, so each day keeps what it carries; and where several become one bar, the bar keeps what any of them carried. */
 import { beforeEach, describe, expect, it } from 'vitest'
-import { eventLines, shortOf } from './engine'
+import { classifyEvent, eventLines, shortOf } from './engine'
 import {
-  addEventBand, addEventType, getState, holidayAdd, holidayChange, initStore, lwHistInit, saveEvent, setDayEvent, setRole, updateEventType, type EventSave,
+  addEventBand, addEventType, eventLanding, getState, holidayAdd, holidayChange, initStore, lwHistInit, lwRedo, lwUndo, saveEvent, setDayEvent, setRole, updateEventType, type EventSave,
 } from './state/store'
 import { memoryBackend } from './state/storage'
 import { holidaysIn } from './sync'
@@ -77,6 +77,42 @@ describe('saved as days: each keeps what it carries', () => {
   })
   it('an event typed in small letters is the preset’s, and is kept as the name goes', () => {
     setDayEvent(D(14), 0, 'ph'); rename('PH', 'Holiday'); expect(ev(14)).toEqual(['ph', 'off', 'PH'])
+  })
+})
+
+describe('days that spell its name in two ways', () => {
+  const two = () => { setDayEvent(D(14), 0, 'PH'); setDayEvent(D(15), 0, 'ph'); expect(lines()).toEqual([[0, D(14), D(15)]]) }
+  it('the name not changed: each keeps its own, and a day it did not have takes the one of the day it was opened on', () => {
+    two(); const was = snap(); save('repeat', [14, 15], 14, 15); expect(snap()).toBe(was)
+    save('repeat', [14, 15], 14, 16); expect([14, 15, 16].map(n => ev(n)[0])).toEqual(['PH', 'ph', 'PH'])
+  })
+  it('capitals alone changed: on every day', () => {
+    two(); save('repeat', [14, 15], 14, 15, { text: 'ph' }); expect([14, 15].map(n => ev(n)[0])).toEqual(['ph', 'ph'])
+  })
+})
+
+describe('which days a Save makes a public holiday, told before it', () => {
+  const holiday = (n: number, l: number) => (ev(n, l)[1] ?? classifyEvent(getState().eventDefs, ev(n, l)[0] as string)) === 'off'
+  it.each([['its preset PH still', 'off', 14], ['its preset made Work', 'work', 17], ['the same, longer, over another event: on another row', 'work', 19]] as const)('%s: the days told are the days written', (_how, kind, last) => {
+    setDayEvent(D(14), 0, 'PH'); setDayEvent(D(15), 0, 'PH'); holidayAdd({ kind: 'ph', name: 'PH', from: D(16), to: D(16) })
+    if (kind === 'work') updateEventType(at('PH'), { kind }); setDayEvent(D(19), 0, 'Camp')
+    const to = Math.max(last, 16), e: EventSave = { line: 0, date: D(14), scope: 'repeat', from: D(14), to: D(to), text: 'PH', was: 'PH', wasFrom: D(14), wasTo: D(16) }
+    const told = eventLanding(e)!; saveEvent(e)
+    expect(told.holidays).toEqual([14, 15, 16, 17, 18, 19].filter(n => n <= to && holiday(n, told.line)).map(D)); expect(told.holidays).toContain(D(16)); expect(told.holidays.includes(D(14))).toBe(kind === 'off')
+  })
+  it('a bar: all of its days, or none; a note and an Off day none', () => {
+    const e = (more: Partial<EventSave>): EventSave => ({ line: 0, date: D(14), scope: 'merge', from: D(14), to: D(15), text: 'PH', kind: null, was: null, ...more })
+    expect([e({}), e({ kind: 'work' }), e({ text: 'Camp' }), e({ text: 'Camp', kind: 'off' }), e({ text: 'Off day' })].map(x => eventLanding(x)!.holidays.length)).toEqual([2, 0, 0, 2, 0])
+  })
+})
+
+describe('a bar saved again keeps its place among the others', () => {
+  const names = () => getState().period.bands.filter(b => b.from >= D(8) && b.from <= D(23)).map(b => b.text), first = () => holidaysIn(2026).filter(h => h.from === D(14)).map(h => h.name)
+  it.each([['First', 0], ['Second', 1]] as const)('%s of two holidays on the same days: nothing changed, nothing written; renamed or made longer, its place kept; Undo and Redo', (name, line) => {
+    addEventBand(0, D(14), D(15), 'First', 'off'); addEventBand(1, D(14), D(15), 'Second', 'off'); addEventBand(0, D(21), D(22), 'Third', 'off')
+    const was = snap(), own = { line, text: name, was: name }; save('merge', [14, 15], 14, 15, own); expect([snap(), first()]).toEqual([was, ['First', 'Second']])
+    save('merge', [14, 15], 14, 16, { ...own, text: 'New' }); const now = ['First', 'Second', 'Third'].map(n => (n === name ? 'New' : n)); expect(names()).toEqual(now)
+    lwUndo(); expect(names()).toEqual(['First', 'Second', 'Third']); lwRedo(); expect(names()).toEqual(now)
   })
 })
 
