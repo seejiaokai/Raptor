@@ -1734,6 +1734,32 @@ test.describe('two fingers on his iPhone (402 × 874, touch), the question asked
   })
 })
 
+/* A LEAVE WAR WINDOW CUTS OFF WHAT REACHES PAST IT, and may be dragged until a strip of it is left: both answers lay under the screen's edge and every tap was one
+   beside the question, which does nothing (D4942; a code read, 1 Jan 27) */
+test.describe('on his iPhone (402 × 874, touch), the question asked from a Leave War window dragged to the foot', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  for (const answer of ['discard-stay', 'discard-go']) test(`both answers are in reach, and ${answer} is heard`, async ({ page }) => {
+    await login(page)
+    await page.evaluate(() => (window as any).go('leavewar'))
+    await page.locator('[data-testid="settings-open"]').tap()
+    await page.locator('[data-testid="counter-add"]').tap()
+    await page.locator('[data-testid="cform-name"]').fill('abc')
+    await page.locator('[data-testid="cform-mode-team"]').tap()
+    const win = page.locator('[data-testid="counter-form"]'), head = (await win.locator('.bidsheet-hd').boundingBox())!
+    const touch = await page.context().newCDPSession(page), x = head.x + 25, y = head.y + 10
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let i = 1; i <= 10; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + (870 - y) * i / 10 }] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect.poll(async () => (await win.locator('.bidsheet-hd').boundingBox())!.y, 'premise: at the foot').toBeGreaterThan(780)
+    await page.waitForTimeout(700)
+    await page.locator('[data-testid="cform-close"]').tap()
+    await page.waitForSelector(CARD); await page.waitForTimeout(700); await inReach(page)
+    await page.locator(`[data-testid="${answer}"]`).tap(); await expect(page.locator(CARD)).toHaveCount(0)
+    if (answer === 'discard-go') await expect(win).toHaveCount(0)
+    else await expect(page.locator('[data-testid="cform-name"]')).toHaveValue('abc')
+  })
+})
+
 for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a desktop', width: 1536, height: 864 }]) {
   test(`presses beside the question in the bell's list do nothing, on the list itself too: both stay, then it answers (${size.name})`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height })

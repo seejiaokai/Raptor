@@ -414,7 +414,16 @@ function lineOn(n: HTMLElement, way: 1 | -1, page: boolean): { to: number; side:
   return { to: lines[to]!.top, side: -1 }
 }
 
-export function AskCard({ at, onCancel, portal, stays, testid, label, question, sub, warn, children }: AskCardProps) {
+/** THE QUESTION THAT STAYS IS DRAWN ON THE PAGE WHERE ITS WINDOW WOULD CUT IT. A Leave War window cuts off whatever reaches past it, and may be dragged until 48 pixels
+ *  of it are left, at the screen's foot or its side: both answers then lay out of sight, and a press beside the card does nothing (D4942), so on a phone no press
+ *  got him out (a code read, 1 Jan 27). On the page it stands as over every other movable window. Once there it stays there until it is answered. Every other
+ *  card goes by a press beside it, so it keeps its place */
+export function AskCard(props: AskCardProps) {
+  const [out, setOut] = useState(false)
+  return <Card key={out ? 'page' : 'own'} {...props} out={out} onCut={props.stays && props.portal && !out ? setOut : undefined} />
+}
+
+function Card({ at, onCancel, portal, stays, out, onCut, testid, label, question, sub, warn, children }: AskCardProps & { out: boolean; onCut?: (cut: true) => void }) {
   const card = useRef<HTMLDivElement>(null)
   const placeNow = useRef<(() => void) | null>(null)
   useQuestion(card, onCancel, true, stays)
@@ -517,8 +526,13 @@ export function AskCard({ at, onCancel, portal, stays, testid, label, question, 
         const fmid = fr ? (fr.left + fr.right) / 2 : vw / 2
         left = mid > fmid ? r.right - W : r.left
         left = Math.min(Math.max(left, lo), Math.max(lo, hi - W))
+        if (out) left = Math.max(EDGE, Math.min(left, vw - EDGE - W))   // (its window dragged nearly off the side: the screen's edges first)
       } else {
         left = Math.min(Math.max((orr ? orr.right : vw) - W - 8, orr && inside ? orr.left + SIDE : EDGE, EDGE), vw - W - EDGE)
+      }
+      if (onCut && clip != null) {
+        const s = holder!.getBoundingClientRect()
+        if (cap != null || left < s.left || left + W > s.right || left + W > vw) { onCut(true); return }
       }
       const px = r ? Math.min(Math.max((r.left + r.right) / 2 - left, 14), W - 14) : W - 22
       /* a sheet moved by a transform is the fixed card's frame of reference: where the card stands now, less the left and
@@ -538,7 +552,7 @@ export function AskCard({ at, onCancel, portal, stays, testid, label, question, 
     window.addEventListener('resize', place)
     document.addEventListener('scroll', place, true)
     return () => { placeNow.current = null; window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true) }
-  }, [at])
+  }, [at, out, onCut])
   /* ITS WORDS CHANGED WHILE IT STANDS: placed again at once (a blind read, 29 Dec 26). "Delete Kestrel?" left open over midnight gained its amber
      line as 149's other admin left, and on a phone on its side its answers went under the sheet's edge until something scrolled */
   useLayoutEffect(() => { placeNow.current?.() }, [question, sub, warn])
@@ -571,6 +585,6 @@ export function AskCard({ at, onCancel, portal, stays, testid, label, question, 
   )
   /* drawn into the window, or else the page, the control sits in — never loose on the document — so a press on it is a
      press there, and the window keeps its place in front (on a phone the opened day stands over the asking window) */
-  const into = portal ? ((at && (at.closest(FRAME) || at.closest('[id^="page-"]'))) as HTMLElement | null) || document.body : null
+  const into = portal ? ((at && ((!out && at.closest(FRAME)) || at.closest('[id^="page-"]'))) as HTMLElement | null) || document.body : null
   return into ? createPortal(node, into) : node
 }

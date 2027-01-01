@@ -18,6 +18,7 @@ import { AskCard, resetAnswerTwin } from './AskCard'
 import { DiscardCard } from './DiscardCard'
 import { askDiscard, discardStanding } from './discard'
 import { commitInput, draftOf } from './inputedit'
+import { holdPageScroll } from './floatwin'
 import { wirePinch } from './pinchzoom'
 import { _escFront, _layerOf, escCloses, escHeld } from './sheetfocus'
 import { standsAt } from './layers'
@@ -223,6 +224,35 @@ describe('fingers', () => {
     await send('pointerup', 375, 500, a); await send('pointerup', 525, 500, b); await touch('touchend', 0)
     expect([grid.style.transform, z > 1]).toEqual(['', true]); s.stands()
   })
+  /* A WINDOW THAT SCROLLS, the question hanging in it (ui/floatwin.ts holdPageScroll, D686): the window judges a swipe by where the finger came down, and the
+     question stops that event for what is under it. It was measured from his tap on the ✕ instead, at the window's top: a swipe up read as one down, and nothing
+     scrolled until he answered (a code read, 1 Jan 27) */
+  it.each([['at its top', 0, [false, true]], ['part way down', 200, [false, false]], ['at its foot', 600, [true, false]]] as const)('a swipe beside it on the window it hangs in, %s, scrolls that window as ever, again and again', async (_n, top, refused) => {
+    const win = make('div').b, x = button('✕', win), list = make('div', '', win).b, line = make('p', 'Remarks', list).b, form = make('div', '', list).b
+    win.className = 'floatwin'; offs.push(escCloses(() => win, () => {}, null, { id: 'mine', win: true }), holdPageScroll(win))
+    list.style.overflowY = 'auto'
+    for (const [k, value] of [['scrollHeight', 900], ['clientHeight', 300], ['scrollTop', top]] as const) Object.defineProperty(list, k, { value, configurable: true })
+    x.b.addEventListener('click', () => { void askDiscard({ forms: [{ name: 'Every Monday', open: () => true, el: () => form }], at: x.b }) })
+    render(<DiscardCard />)
+    layOut(() => [[card(), 60, 90, 320, 120], [x.b, 340, 40, 44, 44], [line, 20, 220, 360, 400], [win, 0, 30, 400, 700]])
+    const touch = async (type: string, y: number, on: Element) => {
+      const e = new Event(type, { bubbles: true, cancelable: true }); Object.defineProperty(e, 'touches', { value: type === 'touchend' ? [] : [{ identifier: 1, clientX: 180, clientY: y, target: on }] })
+      await act(async () => { on.dispatchEvent(e) }); return e.defaultPrevented
+    }
+    /* his finger down, moved by 100, and up again or taken by the browser for its scroll: was it refused? */
+    const swipe = async (by: number) => {
+      const one = { ...TOUCH, id: idOf('touch') }; await send('pointerdown', 180, 420, one); await touch('touchstart', 420, line)
+      const no = await touch('touchmove', 420 + by, line)
+      if (no) { await send('pointerup', 180, 420 + by, one); await touch('touchend', 0, line) } else await send('pointercancel', 180, 420 + by, one)
+      await later(600); return no
+    }
+    expect([await swipe(-100), await swipe(100)], 'premise: with no question up').toEqual(refused)
+    const one = { ...TOUCH, id: idOf('touch') }
+    await send('pointerdown', 360, 60, one); await touch('touchstart', 60, x.b); await send('pointerup', 360, 60, one); await touch('touchend', 0, x.b); await send('click', 360, 60, one)
+    await later(800); expect(card(), 'premise: the question is up').not.toBeNull()
+    for (const go of ['the first', 'the second']) expect([await swipe(-100), await swipe(100)], go).toEqual(refused)
+    expect(card()).not.toBeNull()
+  })
 })
 
 /* A PHONE HAS NO ESCAPE, so its two answers must be there to press: the slim Changes bar keeps its place over every movable window (ui/layers.ts), and a question
@@ -264,6 +294,11 @@ describe('another window brought forward while the question stands', () => {
     act(() => pressForward('other')); expect([over(), _escFront() === card()]).toEqual([true, true])
     await escape(); expect(card()).toBeNull()
     act(() => pressForward('other')); expect(over()).toBe(false)
+  })
+  it('a window opened since the question, over it: brought forward, it is in front, as it was', async () => {
+    await page(); const b = win('since'); expect(_escFront(), 'premise').toBe(b)
+    act(() => pressForward('since'))
+    expect([_escFront() === b, (_layerOf('since') ?? 0) > layer()]).toEqual([true, true])
   })
 })
 
@@ -339,7 +374,8 @@ describe('Admin → Users', () => {
     expect([!!panel(), !!card()], 'premise: both are up').toEqual([true, true])
     layOut(() => [[tid('discard-stay'), 420, 600, 120, 36], [card(), 240, 525, 320, 122], [panel(), 600, 225, 380, 300], [$('#accEdOnOff'), 300, 300, 84, 36]])
     for (const kind of KINDS) for (const [x, y] of [[340, 318], [60, 700], [700, 300]] as const) { await at(x, y, kind); asHeWas(`${kind} at ${x}, ${y}`); expect(panel(), 'the panel').not.toBeNull() }
-    await at(480, 618); expect([card(), on(), typed()]).toEqual([null, true, ['ranger.changed@mail', 'admin']])
+    /* (its own answer pressed is a press on a question in front: the panel goes with it, never left over his row) */
+    await at(480, 618); expect([card(), on(), typed(), panel()]).toEqual([null, true, ['ranger.changed@mail', 'admin'], null])
   })
 
   /* IT HANGS IN THE MENU IT WAS ASKED FROM, and each menu closes by a press outside itself: it took the question with it, unanswered, and the next press was his

@@ -626,11 +626,12 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     await page.waitForTimeout(700)
     /* the question asked with "Suspend" in plain view: pressed itself, three times quickly */
     await page.locator(row).evaluate(r => window.scrollBy(0, r.getBoundingClientRect().top - 260)); await page.waitForTimeout(300)
-    const near = await page.locator('#accList .acc-row:not(.od-row-on) .acc-tap').evaluateAll(els => { const on = document.querySelector('#accEdOnOff')!.getBoundingClientRect(); const b = els.map(x => x.getBoundingClientRect()).filter(r => r.top > 150 && r.bottom < innerHeight - 20 && Math.abs(r.top - on.top) > 30).at(0); return b ? [b.left + 40, b.top + b.height / 2] : null })
-    expect(near, 'premise: another name in sight').not.toBeNull()
+    const near = await page.locator('#accList .acc-row:not(.od-row-on) .acc-tap').evaluateAll(els => { const on = document.querySelector('#accEdOnOff')!.getBoundingClientRect(); const b = els.map(x => x.getBoundingClientRect()).filter(r => r.top > 150 && r.bottom < innerHeight - 20 && Math.abs(r.top - on.top) > 30).sort((p, q) => +(q.top > on.top) - +(p.top > on.top)).at(0); return b ? [b.left + 40, b.top + b.height / 2] : null })
+    expect(near, 'premise: another name in sight, clear of his row').not.toBeNull()
     await page.mouse.click(near![0]!, near![1]!); await expect(card).toBeVisible(); await page.waitForTimeout(600)
     const b = (await page.locator('#accEdOnOff').boundingBox())!, free = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('#accEdOnOff'), [b.x + b.width / 2, b.y + b.height / 2])
-    if (free) for (let k = 0; k < 3; k++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(80) }
+    expect(free, 'premise: "Suspend" is in plain view, beside the question').toBe(true)
+    for (let k = 0; k < 3; k++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(80) }
     await expect(card).toBeVisible(); await asHeWas()
     await page.keyboard.press('Escape'); await expect(card).toHaveCount(0); await asHeWas()
   })
