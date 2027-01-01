@@ -32,7 +32,8 @@ export type ListDid = { lines: string[]; was: number[]; now: number[] }
 /** `at`: each detail, before and after. `r|<row>` a row on the day ('1') or not (''); `b|<box>|<part>` a part of a box;
  *  `p|<place>|<person>` how many times a person stands on a place; `c|<place>|<cell>` who stands in one cell of it, where a placeholder came to
  *  that cell or left it (two of them can stand on a row at once); `h|<warning>` a warning hidden ('h') or not (''); `o|<decision>`
- *  an OIL decision of the scheduler's on the day ('' none; engine/oilev.ts oilDecisionsOf). Of a row that
+ *  an OIL decision of the scheduler's on the day ('' none; engine/oilev.ts oilDecisionsOf); `m|<input>` an input's row that the app itself
+ *  put on the day ('1') or took off it ('') for what the step did to the input: its dates, its filing (state/changelines.ts rowsMoved). Of a row that
  *  came or went, the row and the people who stood on it as it did.
  *  `of`: each list whose entries or order moved: rows by their ids, people by theirs, lines and notes by their words; and beside the
  *  notes' words, under `nid:<day>`, the notes' own ids in the same order, for two notes can read the same. */
@@ -196,6 +197,8 @@ export interface Hands<R> {
   person(u: Unit, place: string, person: string, came: boolean, other?: string): (Act<R> & { doubt?: true }) | null | undefined
   /** whose act put a whole row on the day, or took it off: a filing, a change of its dates, a version loaded. For an input's row, which no plan brings (D4781, D363). */
   loaded(u: Unit): R | null
+  /** …of an input still on the programme, whose row came to this day or left it: the last act that moved that row, by its dates too. */
+  moved(u: Unit, input: string): R | null
   /** who pressed the newest of these OIL decisions (engine/oilev.ts oilDecisionsMoved), null where nobody can be named for one of them. */
   decided(keys: readonly string[]): R | null
   /** whose it is that a warning is hidden, or flagged again. */
@@ -641,12 +644,19 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
   }
 
   const said = (i: Hand): R | null => (i == null ? null : acts[i].by)
+  /* the last act of the whole day's that put a row on it or took it off, where it left the row as it is now */
+  const rowBy = (u: Unit, ...more: string[]): R | null => {
+    const keys = ['r|' + pathsOver(u.item).at(-1), ...more]
+    for (const x of [...whole].reverse()) {
+      const key = x.put ? undefined : keys.find(k => x.did.at?.[k])
+      if (key) return x.did.at![key]![1] === (u.aspect === 'add' ? '1' : '') ? x.by : null
+    }
+    return null
+  }
   return {
     person: (u, place, who, came, other) => { const [i, doubt] = person(u, place, who, came, other); return i == null ? i : { ...acts[i]!, ...(doubt && { doubt }) } },
-    loaded: u => {
-      const key = 'r|' + pathsOver(u.item).at(-1), last = whole.filter(x => !x.put && x.did.at?.[key]).at(-1)
-      return last?.did.at![key]![1] === (u.aspect === 'add' ? '1' : '') ? last.by : null
-    },
+    loaded: u => rowBy(u),
+    moved: (u, input) => rowBy(u, 'm|' + input),
     decided: keys => { const now = oilDecisionsOf(live.oild), its = keys.map(k => one('o|' + k, [], now.get(k) ?? '') ?? null); return its.length ? said(newest(its)) : null },
     hide: (warning, hidden) => {
       const last = whole.filter(x => x.did.at?.['h|' + warning]).at(-1)

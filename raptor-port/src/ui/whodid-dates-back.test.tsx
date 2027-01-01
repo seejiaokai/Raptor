@@ -4,15 +4,17 @@
    they are put back, and the line stays where it is. "To go out" said "earlier" on both days: the dates read as they went out, so no line of the input's
    own differs, and the act that moved the line was not asked. */
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { PID, useMsqWorld } from '../test-support/msq-world'
+import { pastMidnight, PID, signInAs, signOut, useMsqWorld } from '../test-support/msq-world'
 import { as, plainDay, useFriday } from '../test-support/waiting-doors'
 import * as K from '../test-support/ground-load-kit'
 import { DAYS } from '../engine/data'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
+import { elogLoad } from '../engine/editlog'
+import { postOut } from '../leavewar/sync'
 import { pendListHTML } from './pendlist'
 
-const { WED, THU, FRI, line, file, card, pub, go, pend, span, undo, redo, on } = K
+const { WED, THU, FRI, line, file, card, pub, go, pend, span, undo, redo, on, unpub, save } = K
 useMsqWorld(); useFriday()
 let toast: any
 beforeEach(async () => {
@@ -54,4 +56,45 @@ it('carried to Tuesday and back by its bar: whoever carried it back put it on We
 it('another week, and back', async () => {
   on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
   await go(7); await go(FRI); both('Hunter', '09:05')
+})
+it('Friday not out, and its line stood there: on Wednesday, whoever moved it', async () => {
+  on(15, 9, 0); expect(await unpub(FRI)).toBe(true)
+  on(15, 9, 5); await span(WED, THU); as('saber', 10); await span(WED, FRI)
+  expect(pend(WED)).toBe(1); expect(said(WED)).toEqual([expect.stringContaining('Hunter15/7 09:05on the programme')])
+})
+it('by the member, on his own meeting', async () => {
+  signInAs('ranger'); on(15, 9); on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
+  both('Ranger', '09:05')
+})
+it('back on Friday by an Undo of it all: nothing waits; cut once more by another: theirs', async () => {
+  on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI); await undo(2)
+  expect([pend(WED), pend(THU), pend(FRI)]).toEqual([0, 0, 0])
+  as('saber', 10); on(15, 10, 5); await span(WED, THU); on(15, 10, 10); await span(WED, FRI); both('Saber', '10:05')
+})
+it('moved by Hunter, then rejected and accepted on Wednesday by Saber: each day, who moved it last', async () => {
+  on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
+  as('saber', 10); on(15, 10, 5); await card('x', WED); on(15, 10, 8); await card('g', WED)
+  expect(said(WED)[0]).toContain('Saber15/7 10:08'); expect(said(FRI)[0]).toContain('Hunter15/7 09:05')
+})
+it('its remark changed by Saber since: that is the newest part, and no day says "earlier"', async () => {
+  on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
+  as('saber', 10); on(15, 10, 5); await save({ remarks: 'BRING NOTES' })
+  expect(said(WED)[0]).toContain('15/7 10:05'); expect(said(FRI)[0]).not.toContain('earlier')
+})
+it('the history read back from what was saved: the same', async () => {
+  on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI); elogLoad()
+  both('Hunter', '09:05')
+})
+/* (the same checker's third find) */
+const post = async (d: number) => { expect(postOut(PID.ranger, '2026-07-' + d, 'delete')).toBe(true); await K.settle() }
+const night = async () => { signOut(); as('hunter', 9); pastMidnight(); await K.settle() }
+it('cut short by a posting out that deletes its one person: whoever set the posting, on both days', async () => {
+  as('saber', 8); on(15, 8, 30); await post(16); await night()
+  const lines = (di: number) => said(di).filter(x => /on the programme|no longer on this day/.test(x) && !/Conflict/.test(x))
+  expect(lines(WED)).toEqual([expect.stringContaining('Saber')]); expect(lines(FRI)).toEqual([expect.stringContaining('Saber')])
+})
+it('moved by Hunter first, then cut by the posting: on Wednesday still Hunter', async () => {
+  on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
+  as('saber', 10); await post(17); await night()
+  expect(said(WED)[0]).toContain('Hunter')
 })

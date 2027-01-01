@@ -1,0 +1,9 @@
+[
+{"n": 1, "name": "the move is never told", "file": "src/state/sched-commit.ts", "find": "    rowsMoved(env, stood)\n", "put": "    void rowsMoved; void stood\n", "tests": ["src/ui/whodid-dates-back.test.tsx"]},
+{"n": 2, "name": "a move told with a later step's line", "file": "src/state/changelines.ts", "find": "t => (t.step === step ? { at: t.at } : null)", "put": "t => (t.step === step ? null : { at: t.at })", "tests": ["src/ui/whodid-dates-back.test.tsx"]},
+{"n": 3, "name": "the line that came is not told", "file": "src/state/changelines.ts", "find": "...came.map(k => ['m|' + k, ['', '1']])", "put": "", "tests": ["src/ui/whodid-dates-back.test.tsx"]},
+{"n": 4, "name": "the line that left is not told", "file": "src/state/changelines.ts", "find": "...went.map(k => ['m|' + k, ['1', '']]), ", "put": "", "tests": ["src/ui/whodid-dates-back.test.tsx"]},
+{"n": 5, "name": "the move is not read for a row alone", "file": "src/ui/pendlist.ts", "find": "? h.hands.moved(u, String(row.src)) : h.hands.loaded(u)", "put": "? h.hands.loaded(u) : h.hands.loaded(u)", "tests": ["src/ui/whodid-dates-back.test.tsx"]},
+{"n": 6, "name": "the first act names the line, not the last", "file": "src/engine/waiting.ts", "find": "for (const x of [...whole].reverse()) {", "put": "for (const x of whole) {", "tests": ["src/ui/whodid-dates-back.test.tsx"]},
+{"n": 7, "name": "a posting that cut the meeting short names nobody on the day before", "file": "src/ui/pendlist.ts", "find": "(it.kind === 'add' ? wentWithAll(h, was, id, true, inputSpanIso(now)?.[1]) : null)", "put": "null", "tests": ["src/ui/whodid-dates-back.test.tsx"]}
+]

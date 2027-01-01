@@ -1627,6 +1627,9 @@ history).
     D2808), never that of whoever is signed in as the day turns.
   - **A posting out** names whoever set the date it runs on, on every day, and counts from that date beside another mark; one with "Delete", on the person's inputs too, though
     another had moved an input first. Archived by hand: whoever did it. A SANS availability a posting hides or shows again: whoever changed that (29 Dec 26).
+  - **A meeting's line on another day** (2 Jan 27, D4780, D4782): it stays on its day while the meeting's dates hold that day, else it goes to the first. The app works that out after the
+    press, so the press's own history line says which days the line left and reached (`m|<input>`; `state/changelines.ts rowsMoved`), and whoever moved it is named, its dates put back since or
+    not. Cut short by a posting out that deletes everyone in it: whoever set the posting, on the day the line goes to as well. Not known: dates changed while another week is open; that says "earlier".
   - **A person in a meeting and elsewhere:** they left the meeting by the earliest of three things that still says so (taken out, the meeting moved or rejected), and came by the newest.
   - **A change saved before its line was given** (words typed in the Traffic window, saved by something else before the box is left) waits for
     its maker's next line; another's change to that day, an Undo or a publish ends the wait.

@@ -67,6 +67,7 @@ import { WARNOFF, DPREV, prunePreviews } from './view'
 import { canEditSched } from './auth'
 import { deriveActor, isCommitting, isEnlisted, activeEnvelope } from '../command'
 import { rederive, daysNamed, baseGroundDay, marksOf } from './holderbase'
+import { rowsMoved, rowsStand } from './changelines'
 import { commitAs } from '../command/commit'
 import { systemActor } from '../command/actor'
 
@@ -639,7 +640,9 @@ function afterCommandPass(): void {
     if (PASS_FOR === env) PASS_FOR = null
     const back = env.type === 'undo.restore', undoes = back ? UNDOES : undefined
     UNDOES = undefined
+    const stood = rowsStand()
     const changed = rederive({ absorb: daysNamed(env.changes), live: true, step: back ? undefined : env.seq, undoes })
+    rowsMoved(env, stood)
     /* the baseline ALWAYS follows the pass — it may have changed the book (a deleted man's sign-off, his seat in a parked
        plan) with no day moving, and a stale baseline would charge that change to whoever's command came next, whose
        Undo would then be refused (the FULL check, Fable's final read F2; the delete's own effect resynced unconditionally

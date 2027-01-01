@@ -444,7 +444,8 @@ function inputEdit(
   }
   /* (accepted then and now, but its row came to this day or left it: theirs whose act moved the row, by a filing or by its dates. Its last
      filing cannot say: rejected and put back where it stood, it moved nothing) */
-  else if (was && (it.kind === 'add' || it.kind === 'delete')) found.push(h.hands.loaded(u))
+  /* (moved by no act of anyone's: a posting out that deleted everyone in it cut its days short, and the row went to an earlier one) */
+  else if (was && (it.kind === 'add' || it.kind === 'delete')) found.push(h.hands.moved(u, id) ?? (it.kind === 'add' ? wentWithAll(h, was, id, true, inputSpanIso(now)?.[1]) : null))
 
   /* A new record can supply the new side of a matched change. The
      disappearance of its predecessor cannot supply the new words. */
@@ -528,10 +529,12 @@ function partGone(h: PendingHistory, by: ELogRow, person: string, seen: Set<stri
 
 /* A PERSON DELETED is off each day from their last by the deletion, on every week, open or not, and no act on a day says so (state/person-delete.ts):
    whoever deleted them, or set the posting out that did, before the day went out or since. A posting takes them off on its date, not as
-   it is set: what was done to the day in between came first (`t`). */
-function deletedBy(h: PendingHistory, person: string): Part<ELogRow> | null {
+   it is set: what was done to the day in between came first (`t`). `upTo`: the last day of an input still standing, which the deletion cut short only
+   where it ends the day before (an earlier day then tells of it too). */
+const nextDay = (iso: string): string => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10) }
+function deletedBy(h: PendingHistory, person: string, upTo?: string): Part<ELogRow> | null {
   const p: any = (PEOPLE as any)[person], from = String(p?.deletedFrom || '')
-  if (!p?.deleted || !h.iso || h.iso < from) return null
+  if (!p?.deleted || !h.iso || (upTo ? !from || nextDay(upTo) !== from : h.iso < from)) return null
   const hand = h.marks.get(placeKey(person, 'deleted'))
   if (hand) return { by: hand, t: hand.t }
   const set = h.postings.get(person) || ELOG.rows.filter(r => r.sub === person && postedOut(r)).at(-1)
@@ -540,7 +543,7 @@ function deletedBy(h: PendingHistory, person: string): Part<ELogRow> | null {
 
 /* everyone who was in an input that is gone deleted by postings of their own: whoever set the last of those that ran. Who was in it as they ran,
    not as the day went out: people put in and taken out since are its own lines (29 Dec 26) */
-function wentWithAll(h: PendingHistory, was: any, id: string, stands = false): ELogRow | null {
+function wentWithAll(h: PendingHistory, was: any, id: string, stands = false, upTo?: string): ELogRow | null {
   if (!was || (!stands && INPUTS.some((r: any) => String(r?.iid || '') === id))) return null
   const inIt = new Set<string>(idsOf(was).map(personValue)), head = placeKey('member', 'iu:' + id, '').slice(0, -2)
   for (const [k, e] of h.facts) {
@@ -548,7 +551,7 @@ function wentWithAll(h: PendingHistory, was: any, id: string, stands = false): E
     const person = k.slice(head.length, -2)
     if (e.value === '1') inIt.add(person); else inIt.delete(person)
   }
-  const by = (inIt.size ? [...inIt] : idsOf(was).map(personValue)).map(x => deletedBy(h, x))
+  const by = (inIt.size ? [...inIt] : idsOf(was).map(personValue)).map(x => deletedBy(h, x, upTo))
   return by.length && by.every(Boolean) ? newestPart(by as Part<ELogRow>[]) : null
 }
 /* A MEETING THE APP PUT ON THE PROGRAMME BY ITSELF, as a version went out or was taken back: nobody did it, so nobody is named. Its filing alone
@@ -652,10 +655,11 @@ function editRowOf(
     return u.aspect === 'add' && !INPUTS.some((r: any) => String(r?.iid || '') === inputIdOf(it)) ? loaded ?? by : by ?? loaded
   }
 
-  /* …and that row alone, its input as it was: theirs who loaded the version. Gone again as another plan was picked, it is nobody's here */
+  /* …and that row alone, its input as it was: theirs who last moved it, by dates since put back (D4780), or loaded the version it came with, its
+     input deleted since. Gone again as another plan was picked, it is nobody's here */
   if (u.aspect === 'add' || u.aspect === 'remove') {
     const rid = rowIdsOfKey(u.item).at(-1), row = ((u.aspect === 'add' ? DAYS : h.issued)[di]?.ground || []).find((g: any) => g?.src && String(g.rid || '') === rid)
-    if (row) return h.hands.loaded(u)
+    if (row) return INPUTS.some((r: any) => String(r?.iid || '') === String(row.src)) ? h.hands.moved(u, String(row.src)) : h.hands.loaded(u)
   }
 
   /* The red box of an input row may be its own input detail. */
