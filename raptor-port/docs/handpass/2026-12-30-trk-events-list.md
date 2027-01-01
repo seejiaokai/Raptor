@@ -402,3 +402,14 @@ The Opus on the same batch: no STOP; the same picks of the editor (filed), O20 a
 | J2. Changing a lull period, the calendar does not shade the period being changed, and its first day must be pressed again | the same, on its pictures; `SidePanel.jsx LullCalendar` leaves it out on purpose, the live app too | older: [TRK-WALK-SMALL-ONES] 9 |
 | J3. Connect, then Undo: the chart is as before, yet ✓ Save changes stays lit and leaving asks | read in `core.js step`, the live app's the same | older: [TRK-WALK-SMALL-ONES] 10 |
 | RECORD: a begun Connect shows only as a brighter ring; nothing on the Lull periods card says "away", and nothing says a Copy landed | not run by the host | filed there, 11 |
+
+**Walker 4**, a fresh Opus in Claude's cloud, thinking high, 07:24 to 08:03, 6 of 6 rows, 270 pictures, no page error; copied to `D:/raptor-work/713/walks/2027-01-01-trk-left-open-4/`. Nothing wrong was saved in any row: midnight with everything open, a row held over it (8 of 8), the wrong dates (8 of 8), Undo and Redo, Import with a chart skipped (both sentences word for word, singular and plural), a course from nothing.
+
+| Find | What the host saw | What is done |
+|---|---|---|
+| J4. A finger held on the ✕ of a lull period, Failures or Down days as its student is deleted at midnight: let go, it opens the next student's (6 of 6 by finger, 0 of 3 by mouse). Nothing is saved; the ✕ asks a question that names the next one | the same here, by the walker's own script on the same build: two buttons by finger opened, the mouse did not, no record changed (`D:/raptor-work/713/host4/`) | the kind O13 and O21 had cured for a mouse, after the Fable's redesign: so no second patch (D4856). Put to him, Question 6, leaving it recommended |
+| J5. An event's bubble on a student who stays goes as another is deleted (3 of 3) | read in `core.js renderBoard`: every redraw of the chart puts the bubble away; it is one of the things that close by themselves (D2597) | accepted, nothing lost, the mouse moved off and on brings it back |
+| RECORD: after an Import the Tracker shows another chart, "No students on this course yet" (5 of 5) | not run by the host | filed before, [TRK-WALK-SMALL-ONES] 5 |
+| RECORD: a marking window left open over midnight still offers the day it was opened on | not run by the host | [TRK-WALK-SMALL-ONES] 12 |
+
+Not walked: a finger on a real iPhone; down days with a medical input in them; Import on a phone with Copy to… open behind the tab.
