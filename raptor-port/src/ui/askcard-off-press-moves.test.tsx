@@ -325,7 +325,9 @@ describe('Admin → Users', () => {
     await later(800); expect([open(), card()], 'premise: open, no question').toEqual([true, null])
     await at(60, 600); expect(open()).toBe(false)
   })
-  it.each(MENUS.filter(m => !m[0].startsWith('the top')))('%s taken away by another road while the question hangs in it: no question is left standing unseen, nothing moves, and the text keys are his again', async (_n, raise, open, away) => {
+  /* (a list leaves the page as its menu shuts; what the panel itself holds, a page link or Logout, stays on it out of sight) */
+  const LINK: (typeof MENUS)[number] = ['the ☰ menu, asked from its page link,', async () => { await doing(() => setDrawer(true)); await press($('#drawerNav a[data-page="quals"]'), 'the ☰ menu’s Quals') }, () => DRAWER, () => doing(() => setDrawer(false))]
+  it.each([...MENUS.filter(m => !m[0].startsWith('the top')), LINK])('%s taken away by another road while the question hangs in it: no question is left standing unseen, nothing moves, and the text keys are his again', async (_n, raise, open, away) => {
     await hung(raise, open); moved = 0
     await away(); expect([open(), card(), discardStanding(), moved, on(), typed()]).toEqual([false, null, null, 0, true, ['ranger.changed@mail', 'admin']])
     const z = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true })

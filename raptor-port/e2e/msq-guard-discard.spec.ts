@@ -1623,3 +1623,145 @@ test.describe('Keep editing on a desktop: the box stands clear of the buttons st
     await keptClear(page, HOLIDAY, was)
   })
 })
+
+/* THE QUESTION STAYS, AND IS IN REACH, WHEREVER IT IS ASKED (his D4942, 1 Jan 27; [FIRST-ADMIN-WALK-LEADS] (45), its plan's test 8). A press beside it does
+   nothing, so its two answers must always be there to press: a phone has no Escape. Only a real browser can say what is on top. The rest of the rule is
+   ui/askcard-off-press-moves.test.tsx; on Admin → Users, e2e/users-fit.spec.ts */
+/** the card stands whole on the screen and each answer is what a press at its middle meets */
+async function inReach(page: Page) {
+  await keepAndGoAreThemselves(page)
+  const r = (await page.locator(CARD).boundingBox())!, v = page.viewportSize()!
+  expect([r.x >= 0, r.y >= 0, r.x + r.width <= v.width, r.y + r.height <= v.height], `whole on the screen (${JSON.stringify(r)})`).toEqual([true, true, true, true])
+  return r
+}
+/** pressed all over the screen beside the card, whatever stands there: it stays where it was, the keys on its safe answer, and so does all that `up` names */
+async function pressesBeside(page: Page, up: string[]) {
+  const now = () => page.evaluate(sels => ({
+    page: (window as any).CURPAGE, y: scrollY, keys: (document.activeElement as HTMLElement | null)?.dataset.testid, unit: document.querySelector('#sqnMenuBtn')?.getAttribute('aria-label'),
+    up: sels.map(s => document.querySelectorAll(s).length), at: (({ left, top }) => [Math.round(left), Math.round(top)])(document.querySelector('[data-testid="discard-card"]')!.getBoundingClientRect()),
+  }), up)
+  const was = await now(), c = (await page.locator(CARD).boundingBox())!, v = page.viewportSize()!
+  expect(was.keys, 'the premise: the keys on Keep editing').toBe('discard-stay')
+  expect(was.up.every(n => n > 0), `the premise: all of it up (${was.up})`).toBe(true)
+  let pressed = 0
+  for (const fy of [0.03, 0.2, 0.4, 0.6, 0.8, 0.97]) for (const fx of [0.05, 0.35, 0.65, 0.95]) {
+    const x = v.width * fx, y = v.height * fy
+    if (x > c.x - 3 && x < c.x + c.width + 3 && y > c.y - 3 && y < c.y + c.height + 3) continue
+    await page.mouse.click(x, y); pressed++
+    expect(await page.locator(CARD).count(), `the card after a press at ${Math.round(x)}, ${Math.round(y)}`).toBe(1)
+  }
+  expect(pressed).toBeGreaterThan(12)
+  await page.waitForTimeout(300)
+  expect(await now(), 'nothing moved, closed or was pressed').toEqual(was)
+}
+const keepEditing = async (page: Page) => { await page.locator('[data-testid="discard-stay"]').click(); await expect(page.locator(CARD)).toHaveCount(0) }
+
+test.describe('the question asked from a window dragged low on his iPhone, the slim Changes bar at the screen\'s foot (402 × 874, touch)', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  test('it stands clear of the bar, both answers in reach; presses beside it, on the bar too, do nothing', async ({ page }) => {
+    await login(page)
+    await page.evaluate(() => (window as any).go('inputs'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+    await page.locator('#inGear').click()
+    await page.locator('[data-testid="iset-days"]').click()
+    await expect(page.locator('[data-testid="win-days"]')).toBeVisible()
+    await page.locator('[data-testid="days-wd-0"]').click()
+    const win = page.locator('[data-testid="win-every"]')
+    await expect(win).toBeVisible()
+    await page.locator('[data-testid^="every-cls-"][aria-pressed="false"]').first().click()
+    await page.locator('[data-testid="every-until-date"]').click()
+    /* Edit Schedule, its changes window hidden to the slim bar (the page's own calls for those presses: the Calendar lies over the top bar here) */
+    await page.evaluate(() => (window as any).go('editsched'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'editsched')
+    await expect(win, 'the premise: the form goes with him').toBeVisible()
+    await page.locator('#histBtn').evaluate(e => (e as HTMLElement).click())
+    await page.locator('.chgwin .win-hide').evaluate(e => (e as HTMLElement).click())
+    const bar = page.locator('.chgwin.bar')
+    await expect(bar).toBeVisible()
+    /* dragged down by its title as far as it goes */
+    const t = (await win.locator('.win-ttl').boundingBox())!
+    await page.mouse.move(t.x + 30, t.y + 8); await page.mouse.down()
+    await page.mouse.move(t.x + 30, 860, { steps: 10 }); await page.mouse.up()
+    const b = (await bar.boundingBox())!
+    await expect.poll(async () => b.y - (await win.boundingBox())!.y, 'the premise: only its title stands above the bar').toBeLessThan(80)
+    await page.locator('[data-testid="win-every-x"]').click()
+    await page.waitForSelector(CARD)
+    expect(await page.locator(`[data-testid="win-every"] ${CARD}`).count(), 'the premise: it hangs in the window').toBe(1)
+    const r = await inReach(page)
+    expect(r.y + r.height, `its foot 8 clear of the bar (${b.y})`).toBeLessThanOrEqual(b.y - 7.5)
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+    await pressesBeside(page, ['[data-testid="win-every"]', '[data-testid="win-days"]', '.chgwin.bar'])
+    await keepEditing(page)
+    await expect(win, 'Keep editing: the form as it was').toBeVisible()
+    await expect(page.locator('[data-testid="every-until-date"]')).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a desktop', width: 1536, height: 864 }]) {
+  test(`presses beside the question in the bell's list do nothing, on the list itself too: both stay, then it answers (${size.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height })
+    await login(page)
+    const iid = await an142Input(page)
+    await pick149(page); await users(page); await addPersonTwo(page); await pushLine(page, iid)
+    await page.locator('#notifyBell').click()
+    await page.locator('[data-testid="bell-line-e2eg12b"]').click()
+    await page.waitForSelector(CARD)
+    await inReach(page)
+    await pressesBeside(page, ['[data-testid="bell-list"]', '#accAddBlock'])
+    await keepEditing(page)
+    await expect(page.locator('#accAddIni')).toHaveValue('BK')
+    expect(await page.locator('#sqnMenuBtn').getAttribute('aria-label'), 'still 149').toMatch(/^Squadron 149 /)
+  })
+
+  test(`presses beside the question in the top bar's squadron list do nothing: both stay, then Escape answers (${size.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height })
+    await login(page); await users(page); await addPersonTwo(page); await openMenuPress149(page)
+    await inReach(page)
+    await pressesBeside(page, ['#sqnMenu', '#accAddBlock'])
+    await page.keyboard.press('Escape'); await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(page.locator('#accAddIni')).toHaveValue('BK')
+  })
+}
+
+/* RAISED BY THE KEYS OVER AN OPEN WINDOW ([G1-CARD-UNDER-POPUP-KEYS]: it stood behind the window then; what opens last is drawn in front since 22 Dec 26) */
+test.describe('the question raised by the keys over an open window', () => {
+  const byKeys = async (page: Page, door: string) => {
+    await page.locator(door).focus(); await page.keyboard.press('Enter'); await page.waitForSelector(CARD)
+  }
+  async function inputOne(page: Page) {
+    await page.evaluate(() => (window as any).go('inputs'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+    await page.locator('#inpCal [data-icday]').nth(10).click({ position: { x: 8, y: 8 } })
+    await page.locator('#icPopAdd').click()
+    await expect(page.locator('[data-testid="win-inputedit"]')).toBeVisible()
+    await page.fill('#inpEditRmk', 'one change')
+  }
+  test('over the Input window on a desktop: in front, both answers in reach, presses beside it do nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page); await inputOne(page)
+    await byKeys(page, '#roleBadge')
+    await inReach(page)
+    await pressesBeside(page, ['[data-testid="win-inputedit"]'])
+    await keepEditing(page)
+    await expect(page.locator('#inpEditRmk')).toHaveValue('one change')
+  })
+  test('over the Input window on his iPhone: in front, both answers in reach, presses beside it do nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 402, height: 874 })
+    await login(page); await inputOne(page)
+    await page.locator('#sqnMenuBtn').focus(); await page.keyboard.press('Enter')
+    await byKeys(page, '#sqnMenu .sqm-row[data-unit="u149"]')
+    await inReach(page)
+    await pressesBeside(page, ['[data-testid="win-inputedit"]', '#sqnMenu'])
+    await keepEditing(page)
+    await expect(page.locator('#inpEditRmk')).toHaveValue('one change')
+  })
+  test('over the Calendar and its holiday form on a desktop: in front, both answers in reach, presses beside it do nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page); await calendarHoliday(page)
+    await byKeys(page, '#logout')
+    await inReach(page)
+    await pressesBeside(page, ['[data-testid="win-holiday"]', '[data-testid="win-days"]'])
+    await page.keyboard.press('Escape'); await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
+  })
+})
