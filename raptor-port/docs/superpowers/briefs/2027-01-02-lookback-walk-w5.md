@@ -84,7 +84,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Blade `
 ## Not findings
 
 - "earlier" in place of a name after a rare order of presses, with lines, placeholders (ALL, ALL AVAIL) or people that look alike: RECORD it with the presses. A WRONG name is always a finding.
-- A published day before the date of a posting out reading "1 pending" with "Posted out": ruled (D321).
+- A published day that NAMES the person (a seat, a desk, a row, his own input), before the date of his posting out, reading "1 pending" with "Posted out": ruled (D321). A day where he is only in the ALL AVAIL crowd must read nothing pending for it (D327): that is a finding.
 - A line about Logic values, the brief setting on a day saved before names were kept, and a meeting the app itself put on as a day went out: no name is right.
 - The meeting's own OIL switch kept by each plan apart: the owner's to decide, RECORD. An OIL switch on a day coming back with the version loaded: as built, RECORD.
 - A problem that lives only in data already stored, where new data is right: the whole store is demo data, to be cleared.
@@ -150,7 +150,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Blade `
 - Notation:
   - `w` = yellow dotted, waiting
   - `1`, `2`, `3` = solid, in that amendment's colour
-  - `1•` = an older amendment's dot
+  - `1•` = an older amendment's mark: its colour alone on words and times, a small dot on a puck
   - "none" = no mark
 - **Read every mark twice:** by eye, and by attribute (`data-aln` waiting, `data-alc` out, `data-alo` older). An empty box that was never emptied can carry the attribute with no line drawn (`alnemp`). Examples are a new jet's blank remark, or Flies ticked beside a blank remark. Record both readings. Do not call the missing line a fault of this change.
 - Removals and new orders are never painted on the day. They show only in the count and "To go out".
@@ -239,7 +239,7 @@ At step 8 the two structural lines can name the same numbered position. Check **
 | 13 | Saber: AL3 out | 10:35 `3`, RED AIR X2 `2•` | 0 |
 | 14 | **Ranger** | the same as 13 | n/a |
 | 15 | Saber: Unpublish | 10:35 `w`, RED AIR X2 `2` | 1 |
-| 16 | Saber: take-off `10:45` | 10:45 `1•`, RED AIR X2 `2` | 0 (the button may still offer AL3; that is meant after a withdrawal) |
+| 16 | Saber: take-off `10:45` | 10:45 `1•`, RED AIR X2 `2` | 0, and no Publish AL button |
 | 17 | Undo, Redo, reload | as 15, as 16, as 16 | 1, 0, 0 |
 
 Pressing signs out and in between people. The Undo list starts empty for each.
@@ -528,16 +528,16 @@ Two notes of the very same words may trade a colour: accepted, never a FAIL.
 
 ### N-2. Four presses that once left a mark wrong (Saber; Friday and Thursday; Week)
 
-**Start:** Thursday and Friday published, a man in the front seat of a Friday jet and nowhere else, a meeting with two people on Thursday. D98, AM20.
+**Start:** Thursday and Friday published, a man in the front seat of a Friday jet and nowhere else, a meeting with two people on Thursday; one Friday wave with three In-time lines, the lower two reading the same, typed before the Original is published. D98, AM20. The first, fourth and sixth rows each open in a fresh copy of this start, with only the Original out.
 
 | Press | EXPECTED |
 |---|---|
 | In a copy of the world: Admin → Users, delete the man in the front seat. Back to Friday, and again after another week. | The emptied seat is marked as waiting, and it is counted. |
-| Cancel a Common Programme row with the reason `WX`. Publish AL1. Change a time elsewhere on Friday. Open the cancelled row's reason again, press Save reason with `WX` unchanged. | The row keeps AL1's look, not dotted. The count does not move. |
+| Cancel a Common Programme row typed by hand (SODB, never one that came from an input) with the reason `WX`. Publish AL1. Change a time elsewhere on Friday. Open the cancelled row's reason again, press Save reason with `WX` unchanged. | The row keeps AL1's look, not dotted. The count does not move. |
 | Press Undo once. | The time changed elsewhere goes back: the unchanged Save reason was no step. |
 | Put a man of Thursday's meeting into the Friday front seat and publish AL1. Put another man there. Now drag the first man from Thursday's meeting onto the seat. | The seat reads as AL1 did and wears AL1's mark again at once; Friday **0**. Thursday waits for its meeting. |
 | Undo, Redo, another week and back. | The same each time as before the press, and after it. |
-| Friday, a wave with two In-time lines reading the same and a third above them: remove the third. Then retime one of the two. | After the removal every In-time line of the wave is marked. After the retime the changed line is marked and its twin is not. |
+| Friday, the wave with the three In-time lines of the start: remove the top one. Then retime one of the two. | After the removal every In-time line of the wave is marked. After the retime the changed line is marked and its twin is not. |
 
 ### N-3. A callsign changed after an amendment keeps every In-time line's colour (Saber; Friday; Board, then Week and View-only Sched; the first table on the phone too)
 

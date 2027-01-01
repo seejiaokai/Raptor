@@ -83,7 +83,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Blade `
 ## Not findings
 
 - "earlier" in place of a name after a rare order of presses, with lines, placeholders (ALL, ALL AVAIL) or people that look alike: RECORD it with the presses. A WRONG name is always a finding.
-- A published day before the date of a posting out reading "1 pending" with "Posted out": ruled (D321).
+- A published day that NAMES the person (a seat, a desk, a row, his own input), before the date of his posting out, reading "1 pending" with "Posted out": ruled (D321). A day where he is only in the ALL AVAIL crowd must read nothing pending for it (D327): that is a finding.
 - A line about Logic values, the brief setting on a day saved before names were kept, and a meeting the app itself put on as a day went out: no name is right.
 - The meeting's own OIL switch kept by each plan apart: the owner's to decide, RECORD. An OIL switch on a day coming back with the version loaded: as built, RECORD.
 - A problem that lives only in data already stored, where new data is right: the whole store is demo data, to be cleared.
@@ -210,7 +210,7 @@ Make equivalent issued Wednesday OD groups on three fresh dates as in W2-6. S se
 
 After the first sequence S reopens the original shared duty, adds Hex back, **Save**, then removes him again through **Several people → Hex → Save**.
 
-**EXPECTED** Published differences compare with the issue. A restored difference drops out. History keeps the recorded acts, the moved input's history follows it (D98, D99, D4203, D4204).  
+**EXPECTED** Published differences compare with the issue. A restored difference drops out. History keeps the recorded acts (D98, D99, D4204). **RECORD, never a FAIL:** which history lines stand on Wednesday and which on Friday after H's move and S's remark (D4203, built in part, [MOVED-INPUT-HISTORY]).  
 **RECORD** Each removal's actual author and time. Does the first effective rejection survive a later deletion? Contrast restoration, date movement, addition and direct removal.  
 **Picture** Both dates, rejected and restored rows, before/after each person's action.
 **THE HOST ADDS (it wins where it differs):** EXPECTED: the name and the time of whoever made that very change, whichever plan is live; "earlier" only where two lines read alike and nothing tells them apart, or a record is gone (D4780). A wrong name is a FAIL; an "earlier" is a RECORD, with the presses that led to it.
@@ -219,14 +219,14 @@ After the first sequence S reopens the original shared duty, adds Hex back, **Sa
 
 Issue another shared OD. S separates Hex and Ranger with distinct remarks. R opens his own separate entry on **Inputs → List → All dates → Delete**. Check the rest after signing in as H.
 
-On another week file **LL**, Monday–Friday, for Hex and others. Use **No document** if asked. Issue Wednesday and Thursday, record both. Separate Hex, then file **ATT C** for him on Wednesday. Confirm the actual intervals saved. H opens **Leave War → month → Hex's Thursday → Thursday** rather than All days, then **Delete**. Inspect Wednesday, Thursday, Friday, the List and both issued days.
+On another week file **LL**, Monday–Friday, for Hex and others. Use **No document** if asked. Issue Wednesday and Thursday, record both. Separate Hex, then file **ATT C** for him on Wednesday. Confirm the actual intervals saved. H opens **Leave War → month → Hex's Thursday**, and only LOOKS at the choice between Thursday and All days: an LL filed on Inputs has no Delete in that window (D1565; a Delete there is a finding). He closes it, then takes Thursday off in the input's own window on Inputs. Inspect Wednesday, Thursday, Friday, the List and both issued days.
 
 Repeat the split on another copy, changing the surviving piece's **Person** to a different eligible person and saving. Include an unrelated duty of the same title beside it.
 
 **EXPECTED** Ranger can delete his own individual input, while other people's shared entry remains subject to its own permissions (D4239). The several-day window opens with its scope choice (D1565, D2965). Own hours count once (D4540).  
 **RECORD** Exact cut, affected person, Thursday versus Wednesday attribution, effects of handing over and same-title confusion.  
 **Picture** Scope selected before deletion, both saved dates, Ranger's own entry and the untouched people.
-**THE HOST ADDS (it wins where it differs):** EXPECTED: the name and the time of whoever made that very change, whichever plan is live; "earlier" only where two lines read alike and nothing tells them apart, or a record is gone (D4780). A wrong name is a FAIL; an "earlier" is a RECORD, with the presses that led to it. Also: a shared input's part handed to another man. And: once Ranger, a member, has deleted his own part, every scheduler of the squadron is told by the bell (D4347): look at Saber's and Hunter's bells. A scheduler's own delete: D4490.
+**THE HOST ADDS (it wins where it differs):** EXPECTED: the name and the time of whoever made that very change, whichever plan is live; "earlier" only where two lines read alike and nothing tells them apart, or a record is gone (D4780). A wrong name is a FAIL; an "earlier" is a RECORD, with the presses that led to it. Also: a shared input's part handed to another man. And the bells: once Ranger has deleted his own separated part, an input for one person, no scheduler is told as a scheduler: Hunter's bell gets no line. RECORD Saber's, who may be told as its filer. The same where H deletes Hex's own part. Every scheduler is told only when the SHARED input itself is deleted whole (D4347, D4490).
 
 **W2-9. Automatic removal versus deliberate removal** — D, S → H. A21, O17c.
 
@@ -357,7 +357,7 @@ Make Early first. Save a separate starting copy before dragging REVIEW onto EARL
 - **Here** means the schedule open at Mon 20–Sun 26. **Away** means open Mon 13–Sun 19 and leave it there. Find 22–24 July in Inputs without bringing up next week's schedule. Check the week heading before leaving for Inputs. For an Away sequence **do all its edits before opening the target week**, with no pick, sort or save of a schedule between. Use a fresh run stopped at each intermediate result to inspect it. Repeat the whole sequence without looking in between, then open the week and reload.
 - **Window** = Inputs → List → REVIEW → dates, first then last (twice on one day) → Save. **Bar** = Inputs → Calendar → carry the bar from its first day to the named date, release and check both ends. It keeps its length. Use the window for a cut or stretch. **M** in these tables means whoever made this run, H or R. R edits his own filing. In R’s runs read “ring” as the expected arrival on his own action, invisible to him. Confirm its appearance on H’s matching run, never by signing in as H after R. Use the same hand for the whole run unless a pick is assigned to H.
 - **After every Save or drop in 4-17 to 4-20, including every repeat**, read the range in Inputs. Check Wed, Thu, Fri and any day touched on either side. Only the stated day has a programme row, exactly one on the live plan and one in its place on each alternative when looked at. On every other day the two typed lines stay in the order above. Check the filing on each covered date, none outside, and no duplicate on Common or under Unavailable. A disappeared row fails even if the count is right. Compare all three **To go out** lists with issue. Unmentioned issued dates read **0**. A covered date with the row elsewhere still has its filing. Losing that filing counts once (D114). A change to printed till words counts once on a retained item (D189, D953). Never add those words a second time to a whole item arriving or leaving. No Order for a date or till change alone.
-- **Undo and Redo at every step.** On Inputs, before changing hands, Undo once to the **whole preceding row of the table** (first step to the issued start), Redo once to this row. Check dates, each list, count, makers, marks and both plans again. Neither rings. For Away or R use separate repeats ending just after Undo and just after Redo, then open the week as H for each comparison. Keep a clean straight-through run as well. Check a fresh arrival's ring in a separate immediate pass by H. Wait out any previous ring first. Opening a week late never starts the timer.
+- **Undo and Redo at every step.** On Inputs, before changing hands, Undo once to the **whole preceding row of the table** (first step to the issued start), Redo once to this row. Press Undo and Redo straight after the Save, before any plan is picked: a pick is an Undo step of its own, and it clears the Redo. Check dates, each list, count, makers and marks again. Read the other plan in a separate repeat, or as the very last press. Neither rings. For Away or R use separate repeats ending just after Undo and just after Redo, then open the week as H for each comparison. Keep a clean straight-through run as well. Check a fresh arrival's ring in a separate immediate pass by H. Wait out any previous ring first. Opening a week late never starts the timer.
 
 ### 4-18. DATES — Thursday holds it until Friday alone
 
@@ -444,10 +444,10 @@ Look at Original again. It remains STORES, REVIEW, LUNCH, with its issued signat
 | Press | EXPECTED |
 |---|---|
 | S moves REVIEW to Thursday on the Calendar. Types a remark on Friday's BASE and takes it off. Types a line on Thursday. | Fri BASE, **1** removal S. |
-| S moves REVIEW back to Friday. | Fri REVIEW, BASE. **0**. No Order, no removal, To go out empty. ORIG, its four names back. Publish AL1 not offered. |
-| Opens the next week, comes back. Loads Original. Undo. Redo. | **0** each time, the same two lines. |
+| S moves REVIEW back to Friday. | Fri REVIEW, BASE. **0**. No Order, no removal, To go out empty. ORIG, its issued Signed line as it was. Publish AL1 not offered. RECORD the four working sign-off boxes (publishing empties them, and nobody has signed since). |
+| Opens the next week, comes back. Loads Original. Undo. Redo. | At the load **0**, the same two lines, note "Friday is already at the Original.": with nothing waiting a load is no Undo step. So Undo takes back S's move: Fri BASE, **1** removal S. Redo: REVIEW, BASE, **0**. |
 | S rejects REVIEW, signs, publishes AL1. Loads Original, then AL1. | At Original the box: REVIEW, Ranger, Rejected. At AL1 no box; note "Friday is already at AL1." |
-| S accepts REVIEW, puts it out as AL2. Rejects it. Loads Original, then AL2. Presses ✕. Undo. | A box at each load. ✕ closes AL2's alone. At the Undo Original's box is back. |
+| S accepts REVIEW, types a new line EXTRA 14:00 (so that each load changes the day and is a step of its own), puts it out as AL2. Rejects REVIEW. Loads Original, then AL2. Presses ✕. Undo. | A box at each load. ✕ closes AL2's alone. At the Undo Original's box is back. |
 | Fresh copy: S puts the red box on REVIEW. Loads Original. | The red box stays. **1**. The note says one change to a member's input stays pending. |
 | Fresh copy with LATE 12:00 and LAST 13:00 typed, REVIEW dragged under BASE before issue. S moves REVIEW away and back; H drags LAST onto LATE. | REVIEW, BASE, LAST, LATE. **1 Order**, "Saber, Hunter": the newest last. |
 
@@ -461,7 +461,7 @@ Look at Original again. It remains STORES, REVIEW, LUNCH, with its issued signat
 |---|---|
 | S rejects REVIEW, signs, publishes AL1. Accepts it again, types its start 09:15. Presses **Unpublish** on AL1. | **1**, the time. 09:15 alone waits with a dotted line. The name REVIEW has no mark, nothing says a row was removed. |
 | Signs, publishes AL1 again. Opens View-only Sched. | 09:15 alone wears AL1's solid line. REVIEW's name has none. |
-| Undo back to before the Unpublish, then Redo, in a copy saved there. | At the Undo the marks as they stood before the press. At the Redo as in the first row. |
+| In a copy saved just before the Unpublish (a reopened copy has an empty Undo list): press Unpublish there, Undo, Redo. | At the Undo the marks as they stood before the press. At the Redo as in the first row. |
 | Fresh copy, issued without REVIEW. S files REVIEW, publishes AL1, sets its times to 09:10 and 10:20, Unpublishes AL1. | **1**. The name REVIEW alone is marked; its times and its person are not. The same once AL1 is out again. |
 | Fresh copy. S adds a second person to REVIEW, publishes AL1. Rejects REVIEW, publishes AL2. Accepts it, Unpublishes AL2. | **0**. The second person wears AL1's mark again, as he did when AL1 was the newest. |
 | S types a line BRIEF 13:00 on that copy, signs, publishes AL2. | BRIEF wears AL2. The second person still wears AL1's, older now: a dot. REVIEW's name wears nothing. |

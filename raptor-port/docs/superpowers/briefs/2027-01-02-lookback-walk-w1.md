@@ -83,7 +83,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Blade `
 ## Not findings
 
 - "earlier" in place of a name after a rare order of presses, with lines, placeholders (ALL, ALL AVAIL) or people that look alike: RECORD it with the presses. A WRONG name is always a finding.
-- A published day before the date of a posting out reading "1 pending" with "Posted out": ruled (D321).
+- A published day that NAMES the person (a seat, a desk, a row, his own input), before the date of his posting out, reading "1 pending" with "Posted out": ruled (D321). A day where he is only in the ALL AVAIL crowd must read nothing pending for it (D327): that is a finding.
 - A line about Logic values, the brief setting on a day saved before names were kept, and a meeting the app itself put on as a day went out: no name is right.
 - The meeting's own OIL switch kept by each plan apart: the owner's to decide, RECORD. An OIL switch on a day coming back with the version loaded: as built, RECORD.
 - A problem that lives only in data already stored, where new data is right: the whole store is demo data, to be cleared.
@@ -173,7 +173,7 @@ Issue the weekday if not already out. On the second VL BFM press **■** on RIGH
 
 Open the named Meeting on Inputs, change people to ALL AVAIL → **Save**, then back to Ranger. Try moving the Common input between programmes. **Reject → → Ground** or **Accept**. Change the date in Inputs → **Save**. Check both dates.
 
-**EXPECTED** Marks travel with the input, on the schedule only. ALL and ALL AVAIL belong on Common, named people on Ground. No manual transfer between those programmes (D760, D955). One input and its schedule row count as one item (D4165). Moved-input history follows it (D4203).  
+**EXPECTED** Marks travel with the input, on the schedule only. ALL and ALL AVAIL belong on Common, named people on Ground. No manual transfer between those programmes (D760, D955). One input and its schedule row count as one item (D4165). **RECORD, never a FAIL, what the history of an input moved to another date shows** (D4203, built in part, [MOVED-INPUT-HISTORY]): known today, its marks, times and remark follow it to the new date; the line that it was filed stays on the old date, which still lists its other lines; there are no date notes; a gold dot's bubble may lack what was written before the move.  
 **RECORD** Bare versus named mark wording, number of history entries per press, detail reached, duplicated entries and old-date dots.  
 **Picture** Both programmes, both bubbles and Personal Inputs, rejected/restored and old/new dates.
 
@@ -345,7 +345,7 @@ Make Early first. Save a separate starting copy before dragging REVIEW onto EARL
 - **Here** means the schedule open at Mon 20–Sun 26. **Away** means open Mon 13–Sun 19 and leave it there. Find 22–24 July in Inputs without bringing up next week's schedule. Check the week heading before leaving for Inputs. For an Away sequence **do all its edits before opening the target week**, with no pick, sort or save of a schedule between. Use a fresh run stopped at each intermediate result to inspect it. Repeat the whole sequence without looking in between, then open the week and reload.
 - **Window** = Inputs → List → REVIEW → dates, first then last (twice on one day) → Save. **Bar** = Inputs → Calendar → carry the bar from its first day to the named date, release and check both ends. It keeps its length. Use the window for a cut or stretch. **M** in these tables means whoever made this run, H or R. R edits his own filing. In R’s runs read “ring” as the expected arrival on his own action, invisible to him. Confirm its appearance on H’s matching run, never by signing in as H after R. Use the same hand for the whole run unless a pick is assigned to H.
 - **After every Save or drop in 4-17 to 4-20, including every repeat**, read the range in Inputs. Check Wed, Thu, Fri and any day touched on either side. Only the stated day has a programme row, exactly one on the live plan and one in its place on each alternative when looked at. On every other day the two typed lines stay in the order above. Check the filing on each covered date, none outside, and no duplicate on Common or under Unavailable. A disappeared row fails even if the count is right. Compare all three **To go out** lists with issue. Unmentioned issued dates read **0**. A covered date with the row elsewhere still has its filing. Losing that filing counts once (D114). A change to printed till words counts once on a retained item (D189, D953). Never add those words a second time to a whole item arriving or leaving. No Order for a date or till change alone.
-- **Undo and Redo at every step.** On Inputs, before changing hands, Undo once to the **whole preceding row of the table** (first step to the issued start), Redo once to this row. Check dates, each list, count, makers, marks and both plans again. Neither rings. For Away or R use separate repeats ending just after Undo and just after Redo, then open the week as H for each comparison. Keep a clean straight-through run as well. Check a fresh arrival's ring in a separate immediate pass by H. Wait out any previous ring first. Opening a week late never starts the timer.
+- **Undo and Redo at every step.** On Inputs, before changing hands, Undo once to the **whole preceding row of the table** (first step to the issued start), Redo once to this row. Press Undo and Redo straight after the Save, before any plan is picked: a pick is an Undo step of its own, and it clears the Redo. Check dates, each list, count, makers and marks again. Read the other plan in a separate repeat, or as the very last press. Neither rings. For Away or R use separate repeats ending just after Undo and just after Redo, then open the week as H for each comparison. Keep a clean straight-through run as well. Check a fresh arrival's ring in a separate immediate pass by H. Wait out any previous ring first. Opening a week late never starts the timer.
 
 | Press | EXPECTED |
 |---|---|
@@ -473,7 +473,7 @@ From issued Top reject on Week, scroll so only the control and no part of Ground
 
 #### RING-2. Common, and the arrivals that do not light up the Week
 
-**Both widths.** Use 4-12's issued Stores with SAFETY, keeping its people constant. Then use fresh drafts as indicated.
+**Both widths.** Start from the issued Stores day with these Common Programme rows: SODB 07:45, SAFETY (a meeting filed for ALL AVAIL) 14:00–14:30, SQN PT 15:00, MASS DEBRIEF 17:00 (the demo's own row reads MASS DEBRIEF + BEER CALL). Keep the people behind ALL AVAIL the same. Then use fresh drafts as indicated.
 
 | Press | EXPECTED |
 |---|---|
@@ -507,6 +507,6 @@ Take each picture whole: the host holds it beside the approved drawing.
 | Load Original again. | The box is back. |
 | H signs in. S signs in again. | No box for either. |
 
-From a saved copy with the box up, one ending each: publish AL1; Unpublish; pick another plan; reload the page. No box after any. A member on View-only Sched and Export as PDF never show it. History has one line for the load, ending with both names and their reasons.
+One ending each, every one from a copy saved just BEFORE the load (opening a saved copy is itself a reload and a sign-in, which ends the box): load the Original, take the picture with the box up, then press the one ending: publish AL1; Unpublish; pick another plan (made before the load); reload the page. No box after any. While the box is up look as Saber at View-only Sched and at Export as PDF: neither shows it. (Signing in as a member ends the box by itself.) History has one line for the load, ending with both names and their reasons.
 
 **Picture:** the Week and the Board with the box, both widths; the passing note while it shows; the PDF without it.

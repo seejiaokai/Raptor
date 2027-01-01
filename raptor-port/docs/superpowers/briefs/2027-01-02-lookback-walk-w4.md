@@ -84,7 +84,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Blade `
 ## Not findings
 
 - "earlier" in place of a name after a rare order of presses, with lines, placeholders (ALL, ALL AVAIL) or people that look alike: RECORD it with the presses. A WRONG name is always a finding.
-- A published day before the date of a posting out reading "1 pending" with "Posted out": ruled (D321).
+- A published day that NAMES the person (a seat, a desk, a row, his own input), before the date of his posting out, reading "1 pending" with "Posted out": ruled (D321). A day where he is only in the ALL AVAIL crowd must read nothing pending for it (D327): that is a finding.
 - A line about Logic values, the brief setting on a day saved before names were kept, and a meeting the app itself put on as a day went out: no name is right.
 - The meeting's own OIL switch kept by each plan apart: the owner's to decide, RECORD. An OIL switch on a day coming back with the version loaded: as built, RECORD.
 - A problem that lives only in data already stored, where new data is right: the whole store is demo data, to be cleared.
@@ -203,11 +203,11 @@ Make Early first. Save a separate starting copy before dragging REVIEW onto EARL
 - **Here** means the schedule open at Mon 20–Sun 26. **Away** means open Mon 13–Sun 19 and leave it there. Find 22–24 July in Inputs without bringing up next week's schedule. Check the week heading before leaving for Inputs. For an Away sequence **do all its edits before opening the target week**, with no pick, sort or save of a schedule between. Use a fresh run stopped at each intermediate result to inspect it. Repeat the whole sequence without looking in between, then open the week and reload.
 - **Window** = Inputs → List → REVIEW → dates, first then last (twice on one day) → Save. **Bar** = Inputs → Calendar → carry the bar from its first day to the named date, release and check both ends. It keeps its length. Use the window for a cut or stretch. **M** in these tables means whoever made this run, H or R. R edits his own filing. In R’s runs read “ring” as the expected arrival on his own action, invisible to him. Confirm its appearance on H’s matching run, never by signing in as H after R. Use the same hand for the whole run unless a pick is assigned to H.
 - **After every Save or drop in 4-17 to 4-20, including every repeat**, read the range in Inputs. Check Wed, Thu, Fri and any day touched on either side. Only the stated day has a programme row, exactly one on the live plan and one in its place on each alternative when looked at. On every other day the two typed lines stay in the order above. Check the filing on each covered date, none outside, and no duplicate on Common or under Unavailable. A disappeared row fails even if the count is right. Compare all three **To go out** lists with issue. Unmentioned issued dates read **0**. A covered date with the row elsewhere still has its filing. Losing that filing counts once (D114). A change to printed till words counts once on a retained item (D189, D953). Never add those words a second time to a whole item arriving or leaving. No Order for a date or till change alone.
-- **Undo and Redo at every step.** On Inputs, before changing hands, Undo once to the **whole preceding row of the table** (first step to the issued start), Redo once to this row. Check dates, each list, count, makers, marks and both plans again. Neither rings. For Away or R use separate repeats ending just after Undo and just after Redo, then open the week as H for each comparison. Keep a clean straight-through run as well. Check a fresh arrival's ring in a separate immediate pass by H. Wait out any previous ring first. Opening a week late never starts the timer.
+- **Undo and Redo at every step.** On Inputs, before changing hands, Undo once to the **whole preceding row of the table** (first step to the issued start), Redo once to this row. Press Undo and Redo straight after the Save, before any plan is picked: a pick is an Undo step of its own, and it clears the Redo. Check dates, each list, count, makers and marks again. Read the other plan in a separate repeat, or as the very last press. Neither rings. For Away or R use separate repeats ending just after Undo and just after Redo, then open the week as H for each comparison. Keep a clean straight-through run as well. Check a fresh arrival's ring in a separate immediate pass by H. Wait out any previous ring first. Opening a week late never starts the timer.
 
 ### 4-19. DATES — next Friday out and back without opening its week
 
-**PC · One day · Away first.** Keep the week of Wed 15 on the schedule. Run the two presses together from Inputs. First H by Bar, then R by Bar on a clean copy. Repeat by Window for H and R. Repeat the Bar as H Here. Take the separate stopping pictures described in 4-17.
+**PC · One day · Away first.** Keep the week of Wed 15 on the schedule. Run the two presses together from Inputs. First H by Bar, then R by Bar on a clean copy. Repeat by Window for H and R. Repeat the Bar as H Here. Take the separate stopping pictures that "Undo and Redo at every step", under the starting days of the DATES cases, describes.
 
 | Press | EXPECTED |
 |---|---|
@@ -394,7 +394,7 @@ From S's first Calendar drop, S drags the bar straight back. Thursday KIT, BUS, 
 
 Reopen after S's typing. H accepts LUNCH first. STORES, LUNCH, BRIEF, **3** REVIEW off R, BRIEF time S and Order H. Ring LUNCH. Thursday KIT, REVIEW, BUS, **1** R. R returns REVIEW. Friday STORES, REVIEW, LUNCH, BRIEF, **2** BRIEF time S and the same two turned pairs as above. Thursday KIT, BUS, **0**.
 
-**Read the pairs separately** (§12, 8 (iv)). STORES against LUNCH is H's in both. For REVIEW against LUNCH both inputs have come back by different hands. Where the two arrivals compete, §12 gives **earlier** for that pair. Keep H for the known turn. Never name S for typing BRIEF. Keep the exact line and time. Repeat the two returns with H moving REVIEW back too. Orders and counts stay the same and **Order H** alone is certain.
+**Who the Order line names.** STORES against LUNCH is H's in both runs. **RECORD** the whole Order line in each run, every name and its time, or "earlier" if it says so. S named for typing BRIEF is a FAIL. Then repeat the two returns with H moving REVIEW back too: orders and counts stay the same, and EXPECTED is **Order H** alone.
 
 **Picture:** both orders of return, both original removals, one Order line and its makers.
 
@@ -497,7 +497,7 @@ Use the saved point just after REVIEW went to Common. H on A, draft. Keep PARADE
 | Type REVIEW 08:00 under Personal Inputs. | STORES, REVIEW, BRIEF. **1** time S. |
 | Type REVIEW 09:00 on Edit Schedule's week. | STORES, REVIEW, BRIEF. **0**. |
 
-Before issue in a saved variant put a free person on STORES. On the Week drag his puck onto REVIEW's Ground row. Expect STORES, REVIEW, BRIEF, **1** person moved S, no Order. Check both rows and the meeting's actual people. Undo restores STORES, REVIEW, BRIEF, **0**.
+Before issue in a saved variant put a free person on STORES. On the Week drag his puck onto the **+ add** place of REVIEW's Ground row, not onto Ranger's puck. Expect STORES, REVIEW, BRIEF, **1** person added to REVIEW S, no Order; he still stands on STORES, and on REVIEW beside Ranger (D2774), so a clash warning on him is right. Check both rows and the meeting's actual people. Undo restores STORES, REVIEW, BRIEF, **0**.
 
 **Time first, drag second.** On Bus with STORES ending 09:30 before issue, S types STORES 09:00. Expect STORES, REVIEW, BRIEF, BUS, **1** time S. H drags STORES onto REVIEW. Expect REVIEW, STORES, BRIEF, BUS, **2** time S and Order H. H presses Auto sort. Expect STORES, REVIEW, BRIEF, BUS, **1** time S. Restore STORES 08:00. Expect STORES, REVIEW, BRIEF, BUS, **0**.
 
