@@ -8,7 +8,7 @@
    Everything is read back from the saved period. Dates keep clear of the demo year's seeded holidays. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  addEventBand, addEventRow, getState, initStore, lwHistInit, lwRedo, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole,
+  addEventBand, addEventRow, getState, holidayAdd, initStore, lwHistInit, lwRedo, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole, updateEventType,
 } from './state/store'
 import { memoryBackend } from './state/storage'
 
@@ -149,10 +149,28 @@ describe('the same event already on a day of that row', () => {
     expect([d.events[0], d.eventKinds?.[0], d.eventShorts?.[0]]).toEqual(['PH', 'off', 'ND'])
     expect(row(0)).toEqual(WEEK.map(() => 'PH'))
   })
-  it('a bar that would lose those goes on a free row', () => {
+  it('a bar takes it in, whatever tag or short form each has: one PH, not two', () => {
     setDayEvent(WED, 0, 'PH', 'off', 'ND')
     expect(put({ text: 'PH' }).ok).toBe(true)
-    expect([row(0), row(1)]).toEqual([['-', '-', 'PH', '-', '-'], WEEK.map(() => 'PH')])
+    expect([row(0), row(1)]).toEqual([WEEK.map(() => 'PH'), WEEK.map(() => '-')])
+  })
+  it.each(['merge', 'repeat'] as const)('a holiday made in the Holidays form, then the PH preset over it (%s), every other row used', scope => {
+    expect(holidayAdd({ kind: 'ph', name: '', from: WED, to: WED }).ok).toBe(true)
+    addEventBand(1, MON, SAT, 'X')
+    expect(put({ scope, text: 'PH' }).ok).toBe(true)
+    expect(row(0)).toEqual(WEEK.map(() => 'PH'))
+  })
+  it('the other way about, and a holiday of several days wholly inside', () => {
+    expect(holidayAdd({ kind: 'ph', name: '', from: TUE, to: WED }).ok).toBe(true)
+    expect(put({ text: 'PH' }).ok).toBe(true)
+    expect(getState().period.bands.filter(b => b.text === 'PH')).toMatchObject([{ line: 0, from: MON, to: FRI }])
+  })
+  it('a holiday taken in stays a holiday when the PH preset is renamed', () => {
+    holidayAdd({ kind: 'ph', name: '', from: WED, to: WED })
+    put({ text: 'PH' })
+    const i = getState().eventDefs.findIndex(d => d.name === 'PH')
+    expect(updateEventType(i, { name: 'Holiday' })).toBeNull()
+    expect(getState().period.bands.find(b => b.text === 'PH')!.kind).toBe('off')
   })
   it('a repeat over its bar fills the days beside it, wherever the bar ends, every other row used', () => {
     addEventBand(0, THU, SAT, 'PH'); addEventBand(1, MON, SAT, 'X')

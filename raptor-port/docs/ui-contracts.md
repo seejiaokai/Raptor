@@ -9045,7 +9045,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   row on the days asked for is, and then the whole event goes on the first row free on all of them, from the top, the whole of it leaving its old row. An
   amber line over the green words says so before Save: "“Off day” is already on 16 Dec, so Save puts this event on the Event 2 row." ("moves … to" where it leaves
   a row; two are both named; from three, "Other events are already on 4 of these days, so …"). **The same event already there,** by name and kind, is not in the
-  way: a repeat leaves it as it stands; a merged bar takes it in only where nothing of it is lost (the same tag and short form; a bar, wholly inside the dates).
+  way: a repeat leaves it as it stands; a merged bar takes it in, one event there, and keeps its tag where it has none of its own; only a bar reaching outside the dates is in its way.
   **No row free:** nothing is saved, and the reason is given, in the Holidays form too: with six rows used, D4951's words. Every reason above Save is the Holidays form's red,
   the amber line alone amber; "Edit presets" keeps its amber. **A drag** opens the event it swept exactly; a drag that only meets one opens a new event (no Move, no Delete), and
   the one it met stays. **An empty word** (the delete of a run) clears its own event's days alone and never changes rows. **"Move…"** of a bar onto an event of one day is refused.
