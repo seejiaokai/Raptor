@@ -335,7 +335,9 @@ test('Safari: a name the schedule shows whole is whole on the card, at every cou
           if (cs === 'Sidewinder') {
             await shot(page, `safari-${width}-${n}-sidewinder`); await told(page, [cs], [0]); await expect(page.locator('.c-students .chip.gone')).toHaveCount(1)
             const g = await look(page); if (g.one !== l.one) bad.push(`${width} wide, ${n} students, Sidewinder archived: the rows changed`); await shot(page, `safari-${width}-${n}-sidewinder-archived`)
-            if (g.cut.length || g.spill > 0 || g.out || same(g.wide) > 0.6) bad.push(`${width} wide, ${n} students, Sidewinder archived: cut ${g.cut}, spill ${g.spill}, out ${g.out}, widths ${same(g.wide)}`)
+            /* cut where the same man still here is, and nowhere else: letters drawn wider than his PC's may cut the name on the schedule
+               too (GitHub's machine, 1 Jan 27), which the first line above allows */
+            if (String(g.cut) !== String(l.cut) || g.spill > 0 || g.out || same(g.wide) > 0.6) bad.push(`${width} wide, ${n} students, Sidewinder archived: cut ${g.cut} (still here: ${l.cut}), spill ${g.spill}, out ${g.out}, widths ${same(g.wide)}`)
             await told(page, [cs])
           }
         }
