@@ -296,7 +296,7 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
     for (const q of early) refuse(q, inFront)
     /* …and the question that stays (D4942): so is a press held since before it, a button's or a drag's, the question raised meanwhile by a key. Its drag ends
        with no drop (ui/presses.ts makes a refused lift a cancel) */
-    if (stays) for (const q of pressesOwed()) if (q !== raiser && !early.includes(q)) refuse(q, inFront)
+    if (stays) for (const q of pressesOwed()) if (q !== raiser) refuse(q, inFront)
     if (early.length) { rep = early.at(-1)!; twinChecked = true }
     const again = (p: Press | null, e: PointerEvent, from: number, ms: number): boolean =>
       !!p && p.up !== null && (e.pointerType || 'mouse') === p.kind && e.button === p.button
@@ -450,6 +450,16 @@ export function AskCard(props: AskCardProps) {
   return <Card key={out ? 'page' : 'own'} {...props} out={out} onCut={props.stays && props.portal && !out ? setOut : undefined} />
 }
 
+/* drawn into the window, or else the page, the control sits in — never loose on the document — so a press on it is a
+   press there, and the window keeps its place in front (on a phone the opened day stands over the asking window) */
+const hangsIn = (at: HTMLElement | null, out: boolean): HTMLElement =>
+  ((at && ((!out && at.closest(FRAME)) || at.closest('[id^="page-"]'))) as HTMLElement | null) || document.body
+/* would the window it is drawn in, which cuts off what reaches past it, cut it? `tall`: taller than what that window shows */
+const cutOff = (by: DOMRect, left: number, wide: number, tall: boolean): boolean =>
+  tall || left < by.left || left + wide > Math.min(by.right, window.innerWidth)
+/* its window dragged nearly off the side: the screen's edges first */
+const onScreen = (left: number, wide: number): number => Math.max(EDGE, Math.min(left, window.innerWidth - EDGE - wide))
+
 function Card({ at, onCancel, portal, stays, out, onCut, testid, label, question, sub, warn, children }: AskCardProps & { out: boolean; onCut?: (cut: true) => void }) {
   const card = useRef<HTMLDivElement>(null)
   const placeNow = useRef<(() => void) | null>(null)
@@ -553,14 +563,11 @@ function Card({ at, onCancel, portal, stays, out, onCut, testid, label, question
         const fmid = fr ? (fr.left + fr.right) / 2 : vw / 2
         left = mid > fmid ? r.right - W : r.left
         left = Math.min(Math.max(left, lo), Math.max(lo, hi - W))
-        if (out) left = Math.max(EDGE, Math.min(left, vw - EDGE - W))   // (its window dragged nearly off the side: the screen's edges first)
+        if (out) left = onScreen(left, W)
       } else {
         left = Math.min(Math.max((orr ? orr.right : vw) - W - 8, orr && inside ? orr.left + SIDE : EDGE, EDGE), vw - W - EDGE)
       }
-      if (onCut && clip != null) {
-        const s = holder!.getBoundingClientRect()
-        if (cap != null || left < s.left || left + W > s.right || left + W > vw) { onCut(true); return }
-      }
+      if (onCut && clip != null && cutOff(holder!.getBoundingClientRect(), left, W, cap != null)) { onCut(true); return }
       const px = r ? Math.min(Math.max((r.left + r.right) / 2 - left, 14), W - 14) : W - 22
       /* a sheet moved by a transform is the fixed card's frame of reference: where the card stands now, less the left and
          top it was given, is where (0, 0) lands — subtracted */
@@ -610,8 +617,5 @@ function Card({ at, onCancel, portal, stays, out, onCut, testid, label, question
       <span className="askcard-btns">{children}</span>
     </div>
   )
-  /* drawn into the window, or else the page, the control sits in — never loose on the document — so a press on it is a
-     press there, and the window keeps its place in front (on a phone the opened day stands over the asking window) */
-  const into = portal ? ((at && ((!out && at.closest(FRAME)) || at.closest('[id^="page-"]'))) as HTMLElement | null) || document.body : null
-  return into ? createPortal(node, into) : node
+  return portal ? createPortal(node, hangsIn(at, out)) : node
 }
