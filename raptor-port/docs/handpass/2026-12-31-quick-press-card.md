@@ -436,6 +436,13 @@ Seen failing by the readers' own tests before, green after (53187280618, 5318778
 
 No further mends, as he was told: what is left is rare, and each round of mends brought one or two of its own.
 
+### The re-walk of the mends X1 to Y4 (walker k, a fresh Opus 5.6, Claude's cloud, thinking high, 19:54 to 20:36 UTC, on 79b75f9493; signs off)
+
+**4 of 4 passed, no find** (376 pictures, the count right; `D:/raptor-work/723/walks/2027-01-02-held-k/`). A day, a month, a face and an event each answered at the first press, 0.1 to 0.3 s after the one before; the chart's next drag landed eight of eight with the page slowed six times and the first tap's click heard late, as X4 had it. The host opened the deciding pictures of M1, M2 and M3: as written. Z1's one line came after it (Escape between two fingers of a pinch, as in the live app): tests alone. Two leads, both older, filed at (47): on a computer a note pushed hard against the screen's side does not turn the month (the live app, built beside it, the same); a help line over the Tracker's row of buttons on a phone.
+
+**Walk:** i, j, k · 20 scenarios · phone, its side, computer, Chrome · 1,518 pictures · signed off by i and k. Kept: `kept/2027-01-02-held-list/`.
+**The final full check passed whole on dfec47d13b** (53191250792). Two browser tests passed at their second try, each with no file of theirs changed here: `e2e/eventfoot-leavewar.spec.ts` ("on its side", read before the scroll had settled) and, the run before, `e2e/kbscroll.spec.ts` KS1 (the page behind 1 pixel off); filed.
+
 ## Not checked
 
 - **Safari's engine and a real iPhone** for D4981's build: both walkers had Chrome with touch alone. So how an iPhone takes a finger away, its keyboard, and a phone that really leaves the app. To ask at his look: one person and one row dragged in the secured browser at work too.
