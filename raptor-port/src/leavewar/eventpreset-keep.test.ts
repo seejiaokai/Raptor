@@ -187,7 +187,7 @@ describe('those events then stand on their own', () => {
   it('such a run opened whole and saved again: each day keeps what it carries', () => {
     setDayEvent(TUE, 0, 'Off day'); rename('Off day', 'Stand-down'); rename('Stand-down', 'Off day'); setDayEvent(MON, 0, 'Off day')
     expect(lines()).toEqual([[0, MON, TUE, 'Off day', 'free']])
-    expect(saveEvent({ line: 0, date: MON, scope: 'repeat', from: MON, to: WED, text: 'Off day', kind: null, was: 'Off day', wasFrom: MON, wasTo: TUE }).ok).toBe(true)
+    expect(saveEvent({ line: 0, date: MON, scope: 'repeat', from: MON, to: WED, text: 'Off day', was: 'Off day', wasFrom: MON, wasTo: TUE }).ok).toBe(true)
     expect([ev(MON), ev(TUE), ev(WED)]).toEqual([['Off day', null, null], ['Off day', 'free', 'OFF'], ['Off day', null, null]])
   })
   it('a note has nothing written on it, at a rename beside it or a delete', () => {

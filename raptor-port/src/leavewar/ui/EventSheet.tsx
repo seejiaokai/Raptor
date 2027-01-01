@@ -29,7 +29,8 @@
 // Two rules both readers of the plan asked for, and the tests pin (ui/eventsheet-presets.test.tsx):
 //   A. OPENING AN EVENT NEVER CHANGES IT. A preset is lit only when its NAME matches the text AND its kind is the
 //      event's real kind (its own tag, else its word's); anything else opens on "Other…" with its real kind lit. A
-//      Save with nothing changed writes the same text, tag and short form back.
+//      Save with nothing changed writes nothing: THE WINDOW HOLDS HIS OWN TOUCHES ALONE and shows the event as it
+//      stands now, and a kind or letters he did not touch are not handed in, so each day of a run keeps its own (D4970).
 //   B. "NOTE" IS "NO TAG", AND NO TAG IS NOT NO KIND. An untagged word that matches a preset takes that preset's kind
 //      by its name, as it always has — so a name that matches a preset IS that preset: as it is typed the sheet
 //      lights it and leaves "Other…", and "Note" can never be paired with a preset's name.
@@ -162,13 +163,15 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const band = isNew ? null : bandAt(period.bands, line, date)
   const day = isNew ? undefined : period.days.find(d => d.date === date)
 
-  /* THE EVENT AS IT WAS SAVED — its text, its own tag and its own short form — read once, when the sheet opens. Null
-     for an empty cell. Everything below starts from it and nothing is worked out again from a preset: opening an
-     event never changes it (rule A at the head of this file). Read again only where the event itself is written behind the window (`kept`, below). */
+  /* THE EVENT AS IT IS SAVED — its text, its own tag and its own short form. Null for an empty cell. Read at every drawing while it is still the one the window was
+     opened on, by its name: "Edit presets" in this very window, or an Undo, writes on it (his D4970: engine/presetkeep.ts), and what is written shows by itself. Gone, or
+     another in its place, the window goes on showing the one it was opened on. Opening an event never changes it (rule A at the head of this file). */
   const now: { text: string; kind: EventKind | null; short: string | null } | null = band
     ? { text: band.text, kind: band.kind ?? null, short: normShort(band.short) }
     : day?.events[line] ? { text: day.events[line]!, kind: dayEventKind(day, line), short: dayEventShort(day, line) } : null
-  const [orig, setOrig] = useState(now)
+  const [first] = useState(now)
+  const stands = !!now && !!first && defKey(now.text) === defKey(first.text)
+  const orig = stands ? now : first
   const [text, setText] = useState(orig ? orig.text : '')
   const [scope, setScope] = useState<'day' | 'range'>(band || dragged || fresh ? 'range' : 'day')
   // A RANGE opens on ONE MERGED BAR (owner, 28 Aug 26 — "can the default
@@ -289,7 +292,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   // buttons light is that, or failing it the library's word match — so "PH"
   // still reads as an off day without anyone tagging it again.
   /* WHAT IS PICKED. `pressed` is his own choice — a preset's place in the list, "Other…", or nothing yet; `otherKind`
-     is the kind lit in the Kind row (null = Note). What the sheet SHOWS as picked is worked out from those and the
+     is the kind lit in the Kind row (null = Note). Until he presses (`hisPress`, `hisKind`) both are the event's, as it stands now. What the sheet SHOWS as picked is worked out from those and the
      Name, because a name that matches a preset IS that preset (rule B):
        · "Other…" with a kind chosen holds, whatever the name — that is how a "PH" is tagged Off day;
        · else a name that matches a preset lights that preset;
@@ -297,15 +300,20 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      An existing event starts on the preset it IS (name and kind both), else on "Other…" with its real kind. */
   const kindOf = (e: typeof orig) => (e ? (e.kind ?? classifyEvent(defs, e.text)) : null)
   const startsOn = (e: typeof orig) => (!e || presetOf(defs, e.text, kindOf(e)) >= 0 ? null : 'other' as const)
-  const [startedOn, setStartedOn] = useState(() => startsOn(orig))
-  const [pressed, setPressed] = useState<number | 'other' | null>(startedOn)
-  const [otherKind, setOtherKind] = useState<EventKind | null>(() => kindOf(orig))
+  const startedOn = startsOn(orig)
+  const [hisPress, setPressed] = useState<number | 'other' | null>(null)
+  const pressed = hisPress ?? startedOn
+  const [hisKind, setOtherKind] = useState<EventKind | null | undefined>(undefined)
+  const otherKind = hisKind !== undefined ? hisKind : kindOf(orig)
   const named = presetNamed(defs, text)
-  const pick: number | 'other' | null =
-    pressed === 'other' && otherKind !== null ? 'other'
-      : named >= 0 ? named
-        : typeof pressed === 'number' ? (pressed < defs.length ? pressed : null)
-          : pressed ?? (text.trim() ? 'other' : null)
+  const pickFor = (name: string, press: number | 'other' | null, kind: EventKind | null): number | 'other' | null => {
+    const at = presetNamed(defs, name)
+    return press === 'other' && kind !== null ? 'other'
+      : at >= 0 ? at
+        : typeof press === 'number' ? (press < defs.length ? press : null)
+          : press ?? (name.trim() ? 'other' : null)
+  }
+  const pick = pickFor(text, pressed, otherKind)
   const preset = typeof pick === 'number' ? defs[pick]! : null
   /* the event's text as it would be saved: the Name, else the picked preset's own name */
   const textNow = text.trim() || (preset ? preset.name : '')
@@ -315,9 +323,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      typed": the suggestion prints anyway). An event's own saved short form counts as typed — but not one that is what the
      app would suggest: an event left by its preset carries those (engine/presetkeep.ts), and another name has its own. */
   const ownLetters = (e: typeof orig) => (e?.short && e.short !== shortOf(defs, e.text, null) ? e.short : '')
-  const [openGrid, setOpenGrid] = useState(() => ownLetters(orig))
-  const [grid, setGrid] = useState(openGrid)
-  const [gridTyped, setGridTyped] = useState(!!openGrid)
+  const openGrid = ownLetters(orig)
+  /* (the letters it would take onto ANOTHER name: settled once, as the window opens, never worked out again from presets changed behind it) */
+  const [carry] = useState(() => ownLetters(first))
+  const [grid, setGrid] = useState('')
+  const [gridTyped, setGridTyped] = useState(false)
   /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
      docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 8). The event's boxes against how it opened:
      its name, the preset pressed, the kind under "Other…", On grid — only once typed (the app suggests it until then, as
@@ -340,31 +350,18 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        as it opened, or carried in from the preset lit when "Other…" was pressed (D3613's row, told on his page and not
        contradicted: a box the app fills itself is not counted — applied here to the kind carried in, which is not in
        his words: READING D3613; `kindAt`, below). */
-  const [openPick, setOpenPick] = useState(pick)
-  const [kindAt, setKindAt] = useState(otherKind)
   const [openText] = useState(text)
-  /* ITS PRESET RENAMED, DELETED OR RESET AWAY IN THIS VERY WINDOW wrote the event's kind and letters on the event (his D4970: engine/presetkeep.ts),
-     where the window had found none as it opened: taken up, or Save would wipe them. Undo of that, behind a window opened since, takes them off again. What he has pressed
-     or typed himself stands; else the window shows the event as it would open on it now, and that counts as no change of his */
-  if (orig && now && defKey(now.text) === defKey(orig.text) && (now.kind !== orig.kind || now.short !== orig.short)) {
-    setOrig(now)
-    if (pressed === startedOn && otherKind === kindAt) {
-      const start = startsOn(now), kind = kindOf(now)
-      setStartedOn(start); setPressed(start); setOtherKind(kind); setKindAt(kind)
-      setOpenPick(start ?? presetOf(defs, now.text, kind))
-    }
-    if ((gridTyped ? grid : '') === openGrid) {
-      const own = defKey(text) === defKey(now.text) ? ownLetters(now) : ''
-      setOpenGrid(own); setGrid(own); setGridTyped(!!own)
-    }
-  }
+  /* (what it would show untouched, on the event as it stands now: what is written on it behind the window counts as no change of his) */
+  const openPick = pickFor(openText, startedOn, kindOf(orig))
+  const [hisKindAt, setKindAt] = useState<EventKind | null | undefined>(undefined)
+  const kindAt = hisKindAt !== undefined ? hisKindAt : kindOf(orig)
   /* (the Name and On grid against how they opened, read by the presets of now: one renamed here is no change of the Name) */
   const nameBox = (t: string) => (presetNamed(defs, t) >= 0 ? '' : t)
   const evBoxes: unknown[] = [
     nameBox(text) !== nameBox(openText),
     (pressed !== null || named >= 0) && pick !== openPick,
     pick === 'other' && otherKind !== kindAt,
-    (gridTyped ? grid : '') !== openGrid, scope, mode, range,
+    (gridTyped ? grid : openGrid) !== openGrid, scope, mode, range,
   ]
   const [evOpened] = useState(() => evBoxes)
   const [addBoxes, setAddBoxes] = useState(0)
@@ -384,21 +381,25 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   /* THE KIND SAVED ON THE EVENT. Under "Other…": the kind lit there (Note = none). Under a preset: its kind, saved
      on the event itself when the name is the event's own ("National Day" under PH) so the name need not match a
      library word; with the preset's own name the event carries no tag and follows its preset, as a typed "PH"
-     always has — unless it is the event as it was opened, which keeps the tag it had. */
+     always has. UNTOUCHED — its name stands, and the window shows for its kind what it shows untouched — it is not
+     handed in, and each day keeps what it stores (`undefined`; the event gone from under the window, what it had). */
   const sameText = !!orig && defKey(orig.text) === defKey(textNow)
-  const kindSaved: EventKind | null = !preset ? otherKind
-    : defKey(textNow) !== defKey(preset.name) ? preset.kind : sameText ? orig!.kind : null
+  const kindAsIs = sameText && pick === openPick && (pick !== 'other' || otherKind === kindOf(orig))
+  const kindSaved: EventKind | null | undefined = kindAsIs ? (stands ? undefined : orig!.kind) : !preset ? otherKind
+    : defKey(textNow) !== defKey(preset.name) ? preset.kind : null
   /* A PUBLIC HOLIDAY ON DAYS ALREADY PUBLISHED is said before Save, in the Holidays form's own sentence (his D4740): those
      that went out as a working day or an Off day earn their crews no OIL until they are published again. Read from what Save would
      write and from nothing else — the kind above, or with no tag the preset its name matches (as every reader of a saved
      event takes it); no name yet, nothing would be saved — and the days Save would write: this day, or the dates picked,
      less those a repeat skips (another merged bar on this line; one merged over it is refused, so nothing). Its own squadron's days alone (D2195 —
      holidayOutOfDate). A line, never a question: Save is not held by it. */
-  const savesHoliday = !!textNow && (kindSaved ?? classifyEvent(defs, textNow)) === 'off'
-  /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; untouched, the one it had while its name stands;
-     else none — it then prints its preset's or one from its name, and follows them if they change. */
-  const own = sameText ? orig!.short : null
-  const short = gridTyped ? grid : own
+  const savesHoliday = !!textNow && ((kindAsIs ? orig!.kind : kindSaved) ?? classifyEvent(defs, textNow)) === 'off'
+  /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; under another name, untouched, the letters it takes
+     there (`carry`), else none — it then prints its preset's or one from its name, and follows them if they change.
+     Untouched while its name stands, or emptied where that changes nothing the box shows, it is not handed in. */
+  const own = !orig ? null : sameText ? orig.short : (carry || null)
+  const lettersAsIs = !gridTyped || (grid.trim() === '' && (!own || own === hint))
+  const short: string | null | undefined = !lettersAsIs ? grid : sameText && stands ? undefined : own
   /* ONE DRAFT for what the window says and for Save alike: one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet.
      The row is the writer's to settle (state/store.ts eventPlan): a new event from the list has none, an event that meets another gets a free one */
   const draft = ((): EventSave | null => {
