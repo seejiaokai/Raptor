@@ -19,3 +19,25 @@ out" unchanged.
 3. **"We can fix it now. Did Astra help to see to solve this problem"**
 
 **The reading:** B.
+
+## Question 13 (the same evening): which notes wear dots
+
+Put to him after Astra's redesign had been refused twice, with one picture (two notes typed over with each other's words: "1 pending", no
+dots), and explained again four times as he asked.
+- **A, recommended, go by the words:** the app looks only at what each note says, never at how it was changed. Words that were in the
+  published version wear no dots, even in a different place; new words wear dots. Shown as a table, today beside A, Friday published with
+  NO FLYING, then FLYING ORDERS: changed to NO FLYING AM, dots (the same as today); a new note BRING ID, dots (the same); FLYING ORDERS
+  dragged to the top, none (the same); NO FLYING deleted and typed again, none (today: dots); the two swapped by typing, none (today: dots).
+- **Told what he gives up:** two notes swapped by typing show "1 pending" and "order changed", no dots, and no colour once published; the
+  same for a note deleted and its words typed over another ("1 pending", or "2 pending" where the notes left also change order).
+- **Told it is about the day's notes alone:** "A changed time, name or seat still gets its dots."
+- **Told it accepts the same-words case:** "I build it now and accept the same-words case as it is": of two notes with exactly the same
+  words, an amendment's colour can land on the other one.
+- **B:** the whole fix out, left for a later job; the Unpublish fault stays until then.
+
+**What he said, in order:** "Can explain to me simply concise and short what's the problem"; "Explain to me simply what's the concept behind
+the applicable areas which they get their data reference from. What's the mechanism that caused it to go wrong. And a scenario which got into
+the error. Be concise"; "So what is go by the words"; "Fable and Astra what do u think" (both asked, each blind to the other: both A; told
+Astra's point that order can matter where notes sit under "morning" and "afternoon" headings); then **"A but do in new chat"**.
+
+**The reading:** A, built by a fresh chat on this branch, in pull request 1088.
