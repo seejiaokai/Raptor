@@ -227,4 +227,48 @@ it has moved". Four times slower it holds, and at a phone's size at both speeds;
 where "Suspend" comes, suspends him: as built, told to him once. (3) "Undid: Ranger’s role" after an Undo that took back two changes: older, to file. (4) The Leave War: leave typed for several days is lost with no question when other days are picked: older, to file. (5) The same holiday saved twice, nothing said: older, to file. (6) Somebody who taps every 0.4 s never
 gets in, and nothing says why: D4940's cost.
 
+## "1C": a press beside the question does nothing (his D4942; chats 716, 720, 721; 1 Jan 27)
+High risk (a safety guard; its cures had failed). The plan read blind by a fresh Astra and a fresh Opus, cleared as V-b0f0c273, its one changed line as V-2ff2c698. Before the build 68 cases failed as they should (run 53095326911);
+each of its eleven guards taken out at a time was caught (runs 53098322999, 53098911213).
+
+**The eight questions:** as at the head of this sheet: a shared drawer YES, the rest NO. **Roll-call:** one card alone says `stays` (`DiscardCard.tsx`), by a search for every `AskCard` and `useQuestion`; the other question cards (the one-day window's, the picked days', the
+Inputs calendar's, the Input window's own, the shared delete, "Take people off?") must not, D4942. Every road that raises it goes through one function, `askDiscard` (19 files). What closes at a press outside itself and could take it along: the bell's list, the two squadron lists (has it), the ☰ menu (its shade
+hears the click the card eats), the Filter (has it); the movable windows and the sheets ask at their own press, which is eaten. What may lie over it: the slim Changes bar (kept clear of), a passing note (the walk, G5 (c), F8).
+
+**The first full check of this form** (run 53099309995, on b8dd191a0c): every browser test passed, the new ones at both sizes among them (the question from a window dragged low over the Changes bar; in the bell's list and the squadron list; raised by the keys over
+the Input window and the Calendar; Admin → Users). **Five older unit tests failed, all for one slip of the build:** "the menu gone, the question goes" was asked of the line he pressed, so one line leaving a list that stays dropped the question unanswered. Asked now of the box it is
+drawn in. Five neighbouring cases written (the side menu too, the row or the whole list; the line gone, then the list), the three first ones seen failing before the mend (run 53101772434), all green after it (runs 53101859966, 53102504189 and the last send; the question's other 28 files:
+two sends, 53101883115 and 53101883715). One is not as in the live app and better: with one squadron left the top bar's list goes whole, and the question with it as Keep editing, where the live app leaves it standing unseen.
+
+**In a real browser on GitHub** (`cardjump.mjs`, run 53102603615, a computer's size; pictures `D:/raptor-work/721/cj2/`): the nine tries all say "nothing changed", the one that broke the half-second wait among them: the page slowed six times, a search hiding his row, ten presses over two seconds.
+After "Keep editing" and a rest ONE press on that very spot suspended him, so the spot was the dangerous one. The host opened its picture.
+
+### The walk's scenarios and its size
+Two lists, each blind to the other: Astra 16, a fresh Opus 16 (`D:/raptor-work/721/report-scen-ASTRA.md`, `report-scen-OPUS.md`), both with a table of doors. Joined into walker f (Admin → Users, the menus, the bell, Undo, the plain round; signs off) and walker g (every other page; breaks):
+`docs/superpowers/briefs/2027-01-01-question-stays-walk-f.md`, `-g.md`. S = Astra's, O = the Opus's.
+| Here | From | | Here | From |
+|---|---|---|---|---|
+| F1 | O1, S2 | | G1 | O4, O9, S7 |
+| F2 | O2 | | G2 | O8 |
+| F3 | O3, S1 | | G3 | S11 |
+| F4 | O5, S3 | | G4 | O7, S12 |
+| F5 | O16, S9 | | G5 | O6, S8 |
+| F6 | O14 (a), (b), S5 | | G6 | O13, S14 |
+| F7 | O12, S6, S14 (the drags) | | G7 | O14 (c), (d), S13 |
+| F8 | O15, S10 | | G8 | both tables of doors |
+| F9 | O10, S16 | | G9 | O16, S16 (Back, Reload) |
+| F10 | O11, S15, a round of his own | | G10 | a round of his own |
+
+**Two finds by reading, neither pressed yet, both the Opus's:** a press begun on the card and let go on an award of the OIL tracker may ask the question again at another place (G4); the note with two buttons, "Use this section order as the default for every day?", stands up to seven seconds
+and, over a low card, takes the answer's press (G5 (c)). Live too.
+
+**Set aside, each with its reason:** S4, the phone's keyboard up: only his iPhone shows it, named to him. S14's pen and mouse in turn: a test with each. One change put back, a file, a sheet read in: whether the question comes at all is untouched. Every notification's line: one list, one closing; F5 walks one.
+
+**The five lines.** 1. Type C (what a press does) with D (every door of the one card). No look changed, no drawing. 2. Only a walk finds: whether both answers can be reached wherever the question can be asked, scrolled, turned or covered; whether everything works at the first press after it. The tests press at made-up
+places; a real browser has pressed seven doors. 3. The ledger: this job's own five walks, 40 to 87 minutes each: two faults that failed a cure. 4. Two fresh Opus in Claude's cloud at once (high risk: f signs off, g breaks), 10 scenarios each, phone, phone on its side and computer, about 115 and 120 minutes, side by
+side. 5. Its row in `docs/walk-ledger.md` after it.
+**The lessons of §7.11:** as held for the first walk above, with these places: 1, 20, 30, 51, 55: F1, F2, G1. 2: F2, G1. 4, 12, 19: G5, G7, G8. 5, 34, 38, 39: F7, G4. 10, 46: F9, G9. 14, 36: F4, F5 (a letter typed after). 17, 66: F1, G4. 22: every picture of an answer's middle. 24: F2 (the page's
+end). 25, 57, 62: G8. 33: the question's words read, in the order. 35, 45, 52: STAYS. 49: F3. 56: G1. 60: G7. 63: F1, F8 (one Undo for one Save). 21, 47: his iPhone, named to him. What cannot apply is as listed there.
+**Guide:** none: nothing people set out to do was added.
+
 ## Not checked
