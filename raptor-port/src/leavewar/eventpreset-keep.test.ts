@@ -177,18 +177,19 @@ describe('those events then stand on their own', () => {
     addEventType('National Day', 'off', 'NAT')
     expect([ev(MON), prints(MON)]).toEqual([['National Day', 'off', null], 'NAT'])
   })
-  it('an old one and a new one on next-door days that look the same are one line, in both lists; printed otherwise, two', () => {
+  /* (one line while they looked the same, until his D4971, 1 Jan 27) */
+  it('an old one and a new one on next-door days are two lines, in both lists, though they look the same; printed otherwise, two still', () => {
     setDayEvent(MON, 0, 'Off day'); rename('Off day', 'Stand-down'); rename('Stand-down', 'Off day'); setDayEvent(TUE, 0, 'Off day')
-    expect(lines()).toEqual([[0, MON, TUE, 'Off day', 'free']])
-    expect(holidaysIn(2026).filter(h => h.from >= MON && h.from <= FRI).map(h => [h.from, h.to])).toEqual([[MON, TUE]])
+    expect(lines()).toEqual([[0, MON, MON, 'Off day', 'free'], [0, TUE, TUE, 'Off day', 'free']])
+    expect(holidaysIn(2026).filter(h => h.from >= MON && h.from <= FRI).map(h => [h.from, h.to])).toEqual([[MON, MON], [TUE, TUE]])
     updateEventType(at('Off day'), { short: 'REST'.slice(0, 3) })
     expect([prints(MON), prints(TUE)]).toEqual(['OFF', 'RES']); expect(lines().map(l => [l[1], l[2]])).toEqual([[MON, MON], [TUE, TUE]])
   })
-  it('such a run opened whole and saved again: each day keeps what it carries', () => {
+  it('the new one made longer over the old one: it moves whole to a free row, and the old one keeps what it carries (D4971)', () => {
     setDayEvent(TUE, 0, 'Off day'); rename('Off day', 'Stand-down'); rename('Stand-down', 'Off day'); setDayEvent(MON, 0, 'Off day')
-    expect(lines()).toEqual([[0, MON, TUE, 'Off day', 'free']])
-    expect(saveEvent({ line: 0, date: MON, scope: 'repeat', from: MON, to: WED, text: 'Off day', was: 'Off day', wasFrom: MON, wasTo: TUE }).ok).toBe(true)
-    expect([ev(MON), ev(TUE), ev(WED)]).toEqual([['Off day', null, null], ['Off day', 'free', 'OFF'], ['Off day', null, null]])
+    expect(saveEvent({ line: 0, date: MON, scope: 'repeat', from: MON, to: WED, text: 'Off day', was: 'Off day', wasFrom: MON, wasTo: MON }).ok).toBe(true)
+    expect([ev(MON), ev(TUE), ev(WED)]).toEqual([['', null, null], ['Off day', 'free', 'OFF'], ['', null, null]])
+    expect([MON, TUE, WED].map(d => ev(d, 1))).toEqual([MON, TUE, WED].map(() => ['Off day', null, null]))
   })
   it('a note has nothing written on it, at a rename beside it or a delete', () => {
     setDayEvent(MON, 0, 'Polling Day'); setDayEvent(TUE, 0, 'PH')
