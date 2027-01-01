@@ -306,6 +306,13 @@ for (const engine of ['Chrome', 'Safari'] as const) test(`${engine}: the crew bo
   expect(bad).toEqual([])
 })
 
+/* the first puck as it is painted, its fade taken off, once it stands still */
+const puckOf = async (page: Page) => {
+  const off = await page.addStyleTag({ content: '.chip.gone .puck{opacity:1!important}' }), puck = page.locator('.c-students .puck').first()
+  let png = await puck.screenshot()
+  for (let i = 0; i < 10; i++) { await page.waitForTimeout(60); const next = await puck.screenshot(); if (next.equals(png)) break; png = next }
+  await off.evaluate(e => (e as Element).remove()); return png
+}
 /* HIS PHONE'S OWN ENGINE (the walk's find, 1 Jan 27). The Info half is drawn at 80%, and Safari draws no letter smaller than 9
    where Chrome shrinks it with the puck: a name of ten letters, whole on the schedule, was cut on the card, two to a row and one.
    What "whole at the usual width" means is asked of a puck of the same man outside the Info half, where the schedule draws it. */
@@ -333,10 +340,13 @@ test('Safari: a name the schedule shows whole is whole on the card, at every cou
           if (!usual && l.one && row[0] === '2') bad.push(`${width} wide, ${n} students, ${cs}: one to a row for a name cut everywhere`)
           if (l.spill > 0 || l.out || same(l.wide) > 0.6) bad.push(`${width} wide, ${n} students, ${cs}: spill ${l.spill}, out ${l.out}, widths ${same(l.wide)}`)
           if (cs === 'Sidewinder') {
-            await shot(page, `safari-${width}-${n}-sidewinder`); await told(page, [cs], [0]); await expect(page.locator('.c-students .chip.gone')).toHaveCount(1)
+            await shot(page, `safari-${width}-${n}-sidewinder`); const here = await puckOf(page), place = () => page.evaluate(() => { const r = document.querySelector('.c-students .puck')!.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(x => Math.round(x * 10) / 10).join(' ') }), stood = await place(); await told(page, [cs], [0]); await expect(page.locator('.c-students .chip.gone')).toHaveCount(1)
             const g = await look(page); if (g.one !== l.one) bad.push(`${width} wide, ${n} students, Sidewinder archived: the rows changed`); await shot(page, `safari-${width}-${n}-sidewinder-archived`)
-            /* cut where the same man still here is, and nowhere else: letters drawn wider than his PC's may cut the name on the schedule
-               too (GitHub's machine, 1 Jan 27), which the first line above allows */
+            /* archived, his puck is faded and in its place, and but for the fade that of the same man still here, pixel for pixel (D4960): so
+               cut as his is, or not at all. Letters drawn wider than his PC's may cut the name on the schedule too (GitHub's machine, 1 Jan 27), which the first
+               line above allows */
+            const fade = (await greys(page)).pucks[0], stands = await place(); if (fade !== 0.55 || stands !== stood) bad.push(`${width} wide, ${n} students, Sidewinder archived: fade ${fade}, at ${stands}, was ${stood}`)
+            if (!(await puckOf(page)).equals(here)) bad.push(`${width} wide, ${n} students, Sidewinder archived: his puck, its fade taken off, is not that of the same man still here`)
             if (String(g.cut) !== String(l.cut) || g.spill > 0 || g.out || same(g.wide) > 0.6) bad.push(`${width} wide, ${n} students, Sidewinder archived: cut ${g.cut} (still here: ${l.cut}), spill ${g.spill}, out ${g.out}, widths ${same(g.wide)}`)
             await told(page, [cs])
           }
