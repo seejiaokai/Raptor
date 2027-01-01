@@ -57,7 +57,7 @@ async function bring(f: any) { (window as any).__pickOpenForTests = async () => 
 const OK = /students & marks restored/i
 const course = async (name = 'ZZ COURSE') => { await job(() => C.addCourse(), m => (/name/i.test(m) ? name : true)); await settle(); expect(C.roster).toEqual([]); return C.course as string }
 const chips = () => { const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(SidePanel as any)); return [...d.querySelectorAll('.chips .chip')].map(x => (x.textContent || '').trim()) }
-const drop = () => { const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(Header as any)); return [...d.querySelectorAll('option')].map(x => (x.textContent || '').trim()) }
+const drop = () => { const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(Header as any)); return [...d.querySelectorAll('#activeSel option')].map(x => (x.textContent || '').trim()) }
 const rows = () => { const t = (wb.snapshot() as any).tracker as Record<string, string>; return Object.fromEntries(Object.entries(t).sort()) }
 /* the store's list of a chart, a row put in by hand (a state only a file or old data can bring today) */
 const list = async (c: string, y: string) => JSON.parse((await C.storedRecordForTests(`v3:${c}:${y}:roster`)) || '[]')

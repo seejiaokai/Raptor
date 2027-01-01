@@ -9,7 +9,7 @@ const ctl = await page.evaluate(() => {
   const out = []
   for (const el of document.querySelectorAll('#page-tracker button, #page-tracker select, #page-tracker input, #page-tracker [role=tab]')) {
     const r = el.getBoundingClientRect()
-    if (r.width < 2 || r.height < 2) continue
+    if (r.width < 2 || r.height < 2 || getComputedStyle(el).visibility === 'hidden') continue
     out.push({ tag: el.tagName, id: el.id, cls: String(el.className).slice(0, 40), t: (el.innerText || el.value || el.getAttribute('aria-label') || el.title || '').trim().slice(0, 30), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) })
   }
   return out

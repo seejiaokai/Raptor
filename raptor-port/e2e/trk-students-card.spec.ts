@@ -63,7 +63,9 @@ const shot = async (page: Page, name: string, sel = '.c-students') => { if (SHOT
 const crew = (page: Page) => page.evaluate(() => {
   const s = document.querySelector('#activeSel')!, w = document.querySelector('.crewnow'), a = s.getBoundingClientRect()
   const t = document.createRange(); if (w) t.selectNodeContents(w)
-  const b = w ? t.getBoundingClientRect() : a
+  /* what is seen of his name: its letters, as far as what holds them lets them show */
+  const l = w ? t.getBoundingClientRect() : a, edge = w && getComputedStyle(w).overflowX !== 'visible' ? w.getBoundingClientRect().right : Infinity
+  const b = { left: l.left, right: Math.min(l.right, edge), top: l.top, bottom: l.bottom }
   return { bar: document.querySelector('#page-tracker header')!.getBoundingClientRect().height, h: a.height, w: a.width, left: b.left - a.left, right: a.right - b.right, mid: (b.top + b.bottom - a.top - a.bottom) / 2, clear: getComputedStyle(s).webkitTextFillColor, arrow: getComputedStyle(s).color }
 })
 
@@ -115,8 +117,7 @@ for (const width of [402, 360]) {
         const c = await crew(page); await shot(page, `bar-${width}-${cs}`, '#page-tracker header')
         expect(c.left, cs).toBeGreaterThan(4); expect(c.right, `${cs}: clear of the arrow`).toBeGreaterThan(14); expect(Math.abs(c.mid), cs).toBeLessThan(1.5)
         expect(c.clear).toBe('rgba(0, 0, 0, 0)'); expect(c.arrow, 'the arrow keeps its colour').toBe(was.arrow); expect(c.h).toBe(was.h)
-        /* the bar is as tall as the same callsign makes it for a man still here, but for the longest there can be (14 letters),
-           which the ordinary box shortens and this one shows whole */
+        /* the bar is as tall as the same callsign makes it for a man still here: a long one may bring one more row, for both */
         if (cs === 'Recon') expect(c.bar, 'the bar takes no more room').toBe(usual); else expect(c.bar).toBeLessThanOrEqual(was.bar + 33)
       }
       await told(page, [null, 'Recon'], []); await expect(page.locator('.crewnow')).toHaveCount(0); expect((await greys(page)).pucks).toEqual([1, 1, 1, 1, 1, 1])
@@ -194,17 +195,21 @@ test('Safari: the closed crew box of a gone man shows his name whole where a man
 for (const engine of ['Chrome', 'Safari'] as const) test(`${engine}: the crew box is one width whoever is picked, gone or not, and nothing beside it moves (D4960, D1171)`, async ({ browser, baseURL }) => {
   test.skip(engine === 'Safari' && !existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(150_000)
   const b = engine === 'Safari' ? await webkit.launch() : browser, bad: string[] = []
-  const bar = (page: Page) => page.evaluate(() => { const r = (q: string) => document.querySelector(q)!.getBoundingClientRect(); return [r('#activeSel').width, r('#activeSel').height, r('#courseSel').left, r('#courseSel').top, r('#sylSel').left, r('#page-tracker header').height].map(x => Math.round(x * 10) / 10).join(' ') })
+  const bar = (page: Page) => page.evaluate(() => { const r = (q: string) => document.querySelector(q)!.getBoundingClientRect(); return [r('#activeSel').width, r('#activeSel').height, r('#courseSel').left, r('#courseSel').top, r('#sylSel').left, r('#page-tracker header').height, r('#page-tracker .controls .lbltx').top].map(x => Math.round(x * 10) / 10).join(' ') })
   try {
-    for (const width of [1536, 402, 360]) {
+    for (const width of [1536, 700, 402, 360]) {
       const ctx = await b.newContext({ baseURL, viewport: { width, height: 864 }, hasTouch: width < 600 }), page = await ctx.newPage(); await card(page, 3)
-      for (const names of [['Recon', 'Ace', 'Zulu'], ['Ace', 'Sidewinder', 'Zulu'], ['Sidewinder', 'Ace', 'Zulu'], ['Fourteenletter', 'Ace', 'Zulu']]) {
+      for (const names of [['Recon', 'Ace', 'Zulu'], ['Ace', 'Sidewinder', 'Zulu'], ['Sidewinder', 'Ace', 'Zulu'], ['Fourteenletter', 'Ace', 'Zulu'], ['Windstormalpha', 'Ace', 'Zulu'], ['W'.repeat(14), 'M'.repeat(14), 'Zulu']]) {
         await told(page, names); await page.selectOption('#activeSel', { index: 1 }); const before = await bar(page)
         for (const gone of [[0], [0, 1], [0, 1, 2]]) {
           await told(page, names, gone); await expect(page.locator('.c-students .chip.gone')).toHaveCount(gone.length)
           for (const index of [0, 1, 2]) {
             await page.selectOption('#activeSel', { index }); await expect(page.locator('.crewnow')).toHaveCount(gone.includes(index) ? 1 : 0); const now = await bar(page)
             if (now !== before) bad.push(`${width} wide, ${names.join(' ')}, ${gone.length} gone, no. ${index + 1} picked: ${before} is now ${now}`)
+            /* a name too wide for the box is cut inside it, as the box cuts that of a man still here; never under its arrow or beside it */
+            const c = await crew(page); if (gone.includes(index) && (c.right < 14 || c.left < 4)) bad.push(`${width} wide, ${names[index]}: his name ${c.right} from the right edge`)
+            /* the unseen twin lies over the box: a press must reach the box itself */
+            if (!await page.evaluate(() => { const s = document.querySelector('#activeSel')!, r = s.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === s })) bad.push(`${width} wide, ${names[index]}: a press does not reach the box`)
           }
         }
         if (SHOTS) { await told(page, names, [0]); await page.selectOption('#activeSel', { index: 0 }); await shot(page, `crew-${engine}-${width}-${names[0]}`, '#page-tracker header'); await page.selectOption('#activeSel', { index: 1 }); await shot(page, `crew-${engine}-${width}-${names[0]}-other`, '#page-tracker header') }

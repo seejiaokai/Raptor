@@ -413,3 +413,5 @@ The Opus on the same batch: no STOP; the same picks of the editor (filed), O20 a
 | RECORD: a marking window left open over midnight still offers the day it was opened on | not run by the host | [TRK-WALK-SMALL-ONES] 12 |
 
 Not walked: a finger on a real iPhone; down days with a medical input in them; Import on a phone with Copy to… open behind the tab.
+
+**The short read of J1's mend** (on `389741137b`; `D:/raptor-work/713/read9/`), 08:33 to 08:36: no STOP; all three, each alone, found one slip in it: an archived student's callsign wider than the box (fourteen W's, Windstormalpha) ran under its arrow or over Course. Mended: it is cut inside the box, as the box cuts that of a student still here; red first, both engines. With it, from the Opus: the word Crew 1 to 4.5 higher than Course while anyone is gone (`baseline`), a press reaching the box under its unseen twin, and 700 wide, now all in the same test; from Astra 2: three counts of the bar's controls that would have taken the twin for one. Not checked by any reader: D1424, the drawings being out of their copies; the host set it beside `box-p.png`.
