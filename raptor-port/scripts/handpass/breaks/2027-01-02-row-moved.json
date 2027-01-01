@@ -20,5 +20,7 @@
 {"n": 19, "name": "the week opened rings nothing", "file": "src/state/store.ts", "find": "  ringCame()                  // an input that came here while another week was open (D4882)\n", "put": "", "tests": ["src/ui/ground-ring-late.test.tsx"]},
 {"n": 20, "name": "the ring starts its six seconds over", "file": "src/state/sched-commit.ts", "find": "HOOKS.flashAdded(`gr:${di}.${g.rid}.prog`, c.till - now)", "put": "HOOKS.flashAdded(`gr:${di}.${g.rid}.prog`)", "tests": ["src/ui/ground-ring-late.test.tsx"]},
 {"n": 21, "name": "a ring outlives its six seconds", "file": "src/state/sched-commit.ts", "find": "if (c.till <= now) CAME.delete(src)", "put": "if (c.till < 0) CAME.delete(src)", "tests": ["src/ui/ground-ring-late.test.tsx"]},
-{"n": 22, "name": "the ring goes by the input, not its arrival", "file": "src/state/sched-commit.ts", "find": "if (c && c.n === g.arr) HOOKS", "put": "if (c) HOOKS", "tests": ["src/ui/ground-ring-late.test.tsx"]}
+{"n": 22, "name": "the ring goes by the input, not its arrival", "file": "src/state/sched-commit.ts", "find": "if (c && c.n === g.arr) HOOKS", "put": "if (c) HOOKS", "tests": ["src/ui/ground-ring-late.test.tsx"]},
+{"n": 23, "name": "a plan picked later places an input by its time today", "file": "src/engine/drafts.ts", "find": "if (came?.at != null && came.t === x.arr) x.str = came.at", "put": "if (came?.at === null && came.t === x.arr) x.str = came.at", "tests": ["src/ui/ground-load.test.tsx"]},
+{"n": 24, "name": "…and shows the time it came with", "file": "src/engine/drafts.ts", "find": "  now.forEach((str, x) => { x.str = str })\n", "put": "", "tests": ["src/ui/ground-load.test.tsx"]}
 ]

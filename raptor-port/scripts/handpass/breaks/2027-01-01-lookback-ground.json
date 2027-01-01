@@ -233,7 +233,7 @@
   "n": 26,
   "name": "the picker named for what an input did",
   "file": "src/engine/waiting.ts",
-  "find": "    if (act && !(act.put && !act.base && again.length)) return",
+  "find": "    if (act && !(act.put && again.length)) return",
   "put": "    if (act) return",
   "tests": [
    "src/ui/ground-arrive.test.tsx",
@@ -244,8 +244,8 @@
   "n": 27,
   "name": "an input that did nothing named for a pick",
   "file": "src/engine/waiting.ts",
-  "find": "(act.put && !act.base && again.length)",
-  "put": "(act.put && !act.base)",
+  "find": "(act.put && again.length)",
+  "put": "(act.put)",
   "tests": [
    "src/ui/plan-inputs.test.tsx"
   ]
@@ -274,8 +274,8 @@
   "n": 30,
   "name": "no ring by the arrival",
   "file": "src/state/sched-commit.ts",
-  "find": "    if (came?.size) (DAYS",
-  "put": "    if (came?.size === -1) (DAYS",
+  "find": "    if (came?.size) { came.forEach",
+  "put": "    if (came?.size === -1) { came.forEach",
   "tests": [
    "src/ui/ground-arrive.test.tsx"
   ]
