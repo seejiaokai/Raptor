@@ -151,11 +151,14 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const dragged = to !== undefined && to !== date
   /* …AND IS A NEW EVENT, unless it swept exactly the days of one that is there (his D4950: a save never deletes another event): opened as the event on
      its first day, whichever way the finger went, Save wrote over that one. Settled as the window opens; an event it met stays, like any other in the way */
-  const [swept] = useState(() => (fresh || !dragged || run ? null : eventAt(period, line, date, defs)))
-  const exact = !!swept && swept.from === date && swept.to === to
+  const [met] = useState(() => (fresh ? null : eventAt(period, line, date, defs)))
+  const exact = dragged && !run && !!met && met.from === date && met.to === to
   const isNew = fresh || (dragged && !run && !exact)
+  /* THE EVENT IT WAS OPENED ON, its days read this once and told to Save and Delete: worked out again there, by presets changed in this very window, a part of one holiday was
+     taken for the whole, and the rest stood in its own way (the re-walk of 1 Jan 27) */
+  const opened = !isNew && met ? { was: met.text, wasFrom: met.from, wasTo: met.to } : { was: null }
   /* a repeated event swept whole is opened whole, as its one line in the Events list opens it: its title names every day, and Delete took the first alone */
-  const whole = run || (exact && !swept.band)
+  const whole = run || (exact && !met.band)
   const band = isNew ? null : bandAt(period.bands, line, date)
   const day = isNew ? undefined : period.days.find(d => d.date === date)
 
@@ -198,7 +201,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   /* WHY SOMETHING WAS NOT SAVED, each view its own: a refusal of "Edit presets" is about a preset, never said above the event's Save, and goes as that view is left;
      the event's waits behind it, for a look at the presets puts nothing right */
   const [refused, setRefused] = useState({ event: '', types: '' })
-  const setProblem = (why: string) => setRefused(r => ({ ...r, [view]: why }))
+  const says = useRef(0)
+  const setProblem = (why: string) => { says.current++; setRefused(r => ({ ...r, [view]: why })) }
   const problem = refused[view]
   /* THE PRESETS' WAY BACK — to the event, or, opened from the Events list's "Edit presets", to the list (the code read's
      R3 and its fix read, 29 Oct 26). A name or short form is saved as its box loses focus, and the press that leaves is
@@ -208,30 +212,37 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        sentence is read — a refusal met earlier, already on view, never holds a later press;
      - a box still being typed in when the window is left (an iPhone keeps the focus there when Done is tapped) is saved
        — or refused — first, not dropped;
-     - the sentence is drawn only once the press has finished: drawn at the press, it grew the window under the pointer,
-       Done moved 23px, and the release fell on the sentence (the press lost; three presses to leave). */
+     - the sentence comes, and goes, only once the press has finished: drawn at the press, it grew the window under the pointer,
+       Done moved 23px, and the release fell on the sentence (the press lost; three presses to leave). A PRESS LASTS UNTIL ITS
+       CLICK: a mouse leaves the box as it goes down, a finger only after it is lifted, just before the click (the re-walk of 1 Jan 27). */
   const typesErr = useRef('')
   const leaving = useRef(false)
   const pressing = useRef(false)
   useEffect(() => {
     if (view !== 'types') return
+    let t = 0
     const down = (e: PointerEvent) => {
+      clearTimeout(t)
       pressing.current = true
-      /* a press of its own: a refusal the last one met is on view by now and holds nothing. By a finger that press's click can fall on the sentence and never
-         reach Done, which then held the next one too (the host's press on a phone, 1 Jan 27) */
+      /* a press of its own: a refusal the last one met, dragged off Done before it was one, holds nothing */
       typesErr.current = ''
-      const t = e.target as HTMLElement | null
+      const on = e.target as HTMLElement | null
       // a press on ‹ / Done, or anywhere outside the window (the backdrop), is a press that leaves
-      leaving.current = !!t && (!!t.closest('[data-testid="types-done"], [data-testid="types-back"]') || !t.closest('[data-testid="event-types-sheet"]'))
+      leaving.current = !!on && (!!on.closest('[data-testid="types-done"], [data-testid="types-back"]') || !on.closest('[data-testid="event-types-sheet"]'))
     }
-    const up = () => { pressing.current = false }
+    const over = () => { clearTimeout(t); pressing.current = false }
+    /* (lifted, and no click follows: a swipe, or dragged off what it began on) */
+    const up = () => { clearTimeout(t); t = window.setTimeout(over, 700) }
     document.addEventListener('pointerdown', down, true)
     document.addEventListener('pointerup', up, true)
-    document.addEventListener('pointercancel', up, true)
+    document.addEventListener('pointercancel', over, true)
+    document.addEventListener('click', over, true)
     return () => {
+      over()
       document.removeEventListener('pointerdown', down, true)
       document.removeEventListener('pointerup', up, true)
-      document.removeEventListener('pointercancel', up, true)
+      document.removeEventListener('pointercancel', over, true)
+      document.removeEventListener('click', over, true)
     }
   }, [view])
   /* THE BOX LEFT BY THE PRESS THAT ASKS "DISCARD WHAT YOU TYPED?" (23 Dec 26): the sentence waits for his answer. Keep editing
@@ -241,12 +252,13 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     if (!card) { setProblem(err); return }
     void card.done.then(gone => { if (!gone) setProblem(err) })
   }
-  /* show a box's refusal: at once, or — mid-press — after the press's click (or a short wait, for a press that never
-     becomes one), so nothing moves under the pointer */
+  /* show a box's refusal, or take it away: at once, or — mid-press — after the press's click (or a short wait, for a press that never
+     becomes one), so nothing moves under the pointer. A box that saved takes nothing away that the press itself has said since (＋ with no name) */
   const showProblem = (err: string) => {
     if (!pressing.current) { sayProblem(err); return }
     let done = false
-    const run = () => { if (done) return; done = true; document.removeEventListener('click', onClick, true); removeEventListener('click', run); clearTimeout(t); sayProblem(err) }
+    const said = says.current
+    const run = () => { if (done) return; done = true; document.removeEventListener('click', onClick, true); removeEventListener('click', run); clearTimeout(t); if (err || said === says.current) sayProblem(err) }
     /* (once the click has been heard by what was pressed, so a question it raises is standing by then: as it leaves the page, or, where
        something stopped it on the way, straight after) */
     const onClick = () => { setTimeout(run) }
@@ -373,7 +385,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     if ((fresh || scope !== 'day') && !range) return null
     const oneDay = fresh && range!.from === range!.to
     return {
-      line: fresh ? 0 : line, anyRow: fresh, was: orig ? orig.text : null, date: fresh ? range!.from : date,
+      line: fresh ? 0 : line, anyRow: fresh, ...opened, date: fresh ? range!.from : date,
       scope: scope === 'day' || oneDay ? 'day' : mode, from: range?.from, to: range?.to, text: textNow, kind: kindSaved, short,
     }
   })()
@@ -415,7 +427,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
   const del = () => {
     /* a run of one word (F1): every day of it, in one command — an empty word written over the run */
-    if (whole && to && to !== date) saveEvent({ line, date, scope: 'repeat', from: date, to, text: '', kind: null })
+    if (whole && to && to !== date) saveEvent({ line, date, scope: 'repeat', from: date, to, text: '', kind: null, ...opened })
     else deleteEvent(line, date)
     onClose()
   }

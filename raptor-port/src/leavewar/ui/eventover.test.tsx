@@ -170,14 +170,49 @@ describe('the red words go at the next change', () => {
     press('types-done'); expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
     press('event-edit-types'); expect(red()).toBeNull()
   })
-  it('a finger on Done whose tap is lost as the sentence comes: the next tap goes back, it is not held a second time', () => {
+  /* A FINGER LEAVES THE BOX AFTER IT IS LIFTED and before its click (the re-walk of 1 Jan 27, its first find; Fable's redesign): the sentence, a line of the buttons' own row, came or
+     went there, Done moved 23px and the tap fell beside it. Nothing of it changes before the tap's click has reached what was pressed */
+  const done = () => screen.getByTestId('types-done'), settle = () => act(() => new Promise<void>(r => { setTimeout(r, 30) }))
+  const lifts = (on: HTMLElement, box: HTMLElement) => { fireEvent.pointerDown(on); fireEvent.pointerUp(on); fireEvent.blur(box) }
+  const named = (i: number, name: string) => { const box = screen.getByTestId(`evtype-name-${i}`); fireEvent.change(box, { target: { value: name } }); return box }
+  it('a finger on Done with a name that is refused: nothing drawn before its click, then held once with the words; the next tap goes back, it is not held a second time', async () => {
     open(14, 18); press('event-edit-types')
-    const box = screen.getByTestId('evtype-name-1'), done = () => screen.getByTestId('types-done')
-    fireEvent.change(box, { target: { value: 'PH' } })
-    fireEvent.pointerDown(done()); fireEvent.pointerUp(done()); fireEvent.blur(box)      // the click falls on the sentence
-    expect(red()).toBe('PH is already an event type')
+    lifts(done(), named(1, 'PH')); await settle(); expect(red(), 'the tap not finished').toBeNull()
+    fireEvent.click(done()); await settle()
+    expect([screen.queryByTestId('types-done') !== null, red()]).toEqual([true, 'PH is already an event type'])
     fireEvent.pointerDown(done()); fireEvent.pointerUp(done()); fireEvent.click(done())
     expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
+  })
+  it('a finger on Done, or on ‹, with the name put right: the words stand till its click, and that one tap goes back', async () => {
+    for (const id of ['types-done', 'types-back']) {
+      open(14, 18); press('event-edit-types')
+      fireEvent.blur(named(1, 'PH')); expect(red()).not.toBeNull()
+      lifts(screen.getByTestId(id), named(1, 'Day off')); await settle(); expect(red(), 'the tap not finished').toBe('PH is already an event type')
+      press(id); expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
+      await settle(); press('event-edit-types'); expect(red(), 'gone for good').toBeNull()
+      cleanup(); initStore(memoryBackend()); setRole('admin')
+    }
+  })
+  it('…on another preset’s kind: the same, and the words go once it is pressed', async () => {
+    open(14, 18); press('event-edit-types')
+    fireEvent.blur(named(1, 'PH'))
+    const kind = screen.getByTestId('evtype-kind-3-nolv')
+    lifts(kind, named(1, 'Day off')); await settle(); expect(red()).not.toBeNull()
+    fireEvent.click(kind); await settle(); expect([red(), getState().eventDefs[3]!.kind]).toEqual([null, 'nolv'])
+  })
+  it('a press that never becomes one shows the words all the same, a moment later; the next box left says its own at once', async () => {
+    open(14, 18); press('event-edit-types')
+    lifts(done(), named(1, 'PH')); await act(() => new Promise<void>(r => { setTimeout(r, 1600) })); expect(red()).toBe('PH is already an event type')
+    fireEvent.blur(named(1, 'Day off')); expect(red()).toBeNull()
+  })
+  it('a name saved as ＋ is pressed never takes away what ＋ itself says, by the mouse or a finger', async () => {
+    for (const finger of [false, true]) {
+      open(14, 18); press('event-edit-types')
+      const add = screen.getByTestId('evtype-add-btn'), box = named(1, 'Day off')
+      if (finger) lifts(add, box); else { fireEvent.pointerDown(add); fireEvent.blur(box); fireEvent.pointerUp(add) }
+      fireEvent.click(add); await settle(); expect(red(), finger ? 'a finger' : 'the mouse').toMatch(/needs a name/)
+      cleanup(); initStore(memoryBackend()); setRole('admin')
+    }
   })
   it('a preset’s name refused as Done is pressed is said in "Edit presets", which waits once; the next Done goes back', async () => {
     open(14, 18); press('event-edit-types')
@@ -187,5 +222,28 @@ describe('the red words go at the next change', () => {
     await act(() => new Promise<void>(r => { setTimeout(r, 30) }))
     expect([screen.queryByTestId('types-done') !== null, red()]).toEqual([true, 'PH is already an event type'])
     press('types-done'); expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
+  })
+})
+
+/* ITS PRESET CHANGED INSIDE THE WINDOW (the re-walk of 1 Jan 27, its second find): the amber line named the event's own days, and Save left the holiday on two rows */
+describe('an event whose preset is changed in "Edit presets" while its window is open', () => {
+  const WEEK = [14, 15, 16, 17, 18], row = (l: number) => WEEK.map(n => on(n, l) || '-')
+  const opened = (change: () => void) => {
+    holidayAdd({ kind: 'ph', name: '', from: D(16), to: D(16) })
+    for (const n of WEEK) if (n !== 16) setDayEvent(D(n), 0, 'PH')
+    open(14, 18, '', { run: true })
+    press('event-edit-types'); change(); press('types-done')
+  }
+  const rename = () => { const box = screen.getByTestId('evtype-name-0'); fireEvent.change(box, { target: { value: 'Holiday' } }); fireEvent.blur(box) }
+  it('renamed: no amber line, and Save leaves it on its own row alone', () => {
+    opened(rename); expect(line()).toBeNull()
+    press('event-apply'); expect([row(0), row(1)]).toEqual([WEEK.map(() => 'PH'), WEEK.map(() => '-')])
+  })
+  it('given another kind: the same', () => {
+    opened(() => press('evtype-kind-0-free')); expect(line()).toBeNull()
+    press('event-apply'); expect([row(0), row(1)]).toEqual([WEEK.map(() => 'PH'), WEEK.map(() => '-')])
+  })
+  it('renamed, then Delete: every day its title names goes', () => {
+    opened(rename); press('event-delete'); expect(row(0)).toEqual(WEEK.map(() => '-'))
   })
 })

@@ -227,6 +227,49 @@ test('"Done" of the presets pressed twice quickly deletes and saves nothing; "Ed
   await page.waitForTimeout(650); await press(tid('event-delete'))
   await expect(bar, 'Delete pressed for itself').toHaveCount(0)
 })
+/* the re-walk's (1 Jan 27), seen to fail first: a finger leaves the box it typed in only once it is lifted, before its click. The refusal under the names came or went there, the
+   window grew or shrank a line, "Done" moved 23 px and the tap fell beside it */
+test('"Edit presets" by a finger: the name put right, one tap on Done, or on "‹", goes back, and nothing moves under it', async ({ page }) => {
+  test.skip(!isPhone(), 'a finger')
+  test.setTimeout(90_000)
+  await ready(page)
+  const tid = tidOf(page), name = tid('evtype-name-1'), box = (id: string) => page.evaluate(id => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().top, id)
+  /* where the button stands as the finger lands and as its click arrives */
+  await page.evaluate(() => {
+    const w = window as any
+    w.__tap = []
+    for (const k of ['pointerdown', 'click']) addEventListener(k, e => { const b = (e.target as HTMLElement).closest?.('button'); if (b) w.__tap.push([k, b.dataset.testid, Math.round(b.getBoundingClientRect().top)]) }, true)
+  })
+  const tap = async (id: string) => { await page.evaluate(() => { (window as any).__tap = [] }); await tid(id).tap(); await page.waitForTimeout(150); return page.evaluate(() => (window as any).__tap as [string, string, number][]) }
+  const fromEvent = async () => { await opens(page, tid('event-0-2026-01-20')); await press(tid('event-edit-types')); await stands(page) }
+  const fromList = async () => { await press(tid('settings-open')); await stands(page); await press(tid('settings-events')); await stands(page); await press(tid('events-presets')); await stands(page) }
+  for (const [where, go, back] of [['an event', fromEvent, WIN], ['the Events list', fromList, 'events-add']] as const) for (const id of ['types-done', 'types-back']) {
+    await go()
+    const low = await box('types-done')
+    await name.fill('PH'); const held = await tap(id)
+    expect(held.map(t => t[1]), `${where}, ${id}: the refused name's tap reaches it`).toEqual([id, id])
+    expect(held[0]![2], 'not moved under the finger').toBe(held[1]![2])
+    await expect(tid('event-problem'), 'held once, and why').toHaveText('PH is already an event type')
+    expect(await box('types-done'), 'the words take a line').not.toBe(low)
+    await stands(page); await name.fill('Day off')
+    const gone = await tap(id)
+    expect(gone.map(t => t[1]), `${where}, ${id}: the name put right, the tap reaches it`).toEqual([id, id])
+    expect(gone[0]![2], 'not moved under the finger').toBe(gone[1]![2])
+    await expect(tid('event-types-sheet'), 'one tap goes back').toHaveCount(0)
+    await expect(tid(back)).toBeVisible()
+    /* put back for the next round */
+    await stands(page); await press(tid(back === WIN ? 'event-edit-types' : 'events-presets')); await stands(page)
+    await name.fill('Off day'); await tid('types-done').tap(); await expect(tid('event-types-sheet')).toHaveCount(0); await stands(page)
+    await press(tid(back === WIN ? 'event-cancel' : 'events-close')); await expect(tid(back)).toHaveCount(0); await stands(page)
+  }
+  /* any other press in there is a finger's too: another preset's kind */
+  await fromEvent(); await name.fill('PH'); await name.press('Enter'); await expect(tid('event-problem')).toBeVisible()
+  await name.fill('Day off')
+  const kind = await tap('evtype-kind-3-nolv')
+  expect([kind.map(t => t[1]), kind[0]![2] === kind[1]![2]]).toEqual([['evtype-kind-3-nolv', 'evtype-kind-3-nolv'], true])
+  await expect(tid('evtype-kind-3-nolv')).toHaveAttribute('aria-pressed', 'true')
+  await expect(tid('event-problem')).toHaveCount(0)
+})
 /* its room was kept for November; May is some 2 px wider in every letter shape tried */
 test('with the calendar up the title keeps the room of its widest dates, whatever the month', async ({ page }) => {
   await ready(page)

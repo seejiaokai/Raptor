@@ -8,7 +8,7 @@
    Everything is read back from the saved period. Dates keep clear of the demo year's seeded holidays. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  addEventBand, addEventRow, eventLanding, getState, holidayAdd, initStore, lwHistInit, lwRedo, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole, updateEventType,
+  addEventBand, addEventRow, addEventType, eventLanding, getState, holidayAdd, initStore, lwHistInit, lwRedo, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole, updateEventType,
 } from './state/store'
 import { dayEventKind, eventAt, eventLines } from './engine'
 import { memoryBackend } from './state/storage'
@@ -318,5 +318,78 @@ describe('one event, one line: a day saved with its own tag beside days that fol
     saveEvent({ line: 0, date: WED, scope: 'day', text: 'PH', kind: null, short: 'ND' })
     setDayEvent(FRI, 0, 'PH')
     expect(lines().map(l => l.slice(0, 2))).toEqual([[MON, MON], [TUE, TUE], [WED, WED], [FRI, FRI]])
+  })
+})
+
+/* THE WINDOW SAYS WHICH DAYS IT WAS OPENED ON (the re-walk of 1 Jan 27, its second find; Fable's redesign): the presets can be changed inside the event window, and the extent of
+   "its own event", read again at Save, was then a part of it. The rest stood "in its way", and Save left a public holiday on two rows */
+describe('its own event is the days it was opened on, whatever the presets say by Save', () => {
+  const at = (name: string) => getState().eventDefs.findIndex(d => d.name === name)
+  const SPAN = { was: 'PH', wasFrom: MON, wasTo: FRI }
+  const week = (over: Partial<Parameters<typeof saveEvent>[0]> = {}) => ({ line: 0, date: MON, scope: 'repeat' as const, from: MON, to: FRI, text: 'PH', kind: 'off' as const, ...SPAN, ...over })
+  const lines = () => eventLines(getState().period, getState().eventRows, getState().eventDefs, MON).filter(l => l.from >= MON && l.from <= SAT).map(l => [l.line, l.from, l.to, l.text])
+  /* a holiday of the Holidays form on Wed, the same "PH" over the week as a repeat: one event, one of its days with a tag of its own */
+  const holidayWeek = () => { holidayAdd({ kind: 'ph', name: '', from: WED, to: WED }); put({ scope: 'repeat', text: 'PH' }); expect(lines()).toEqual([[0, MON, FRI, 'PH']]) }
+  const EMPTY = WEEK.map(() => '-'), ALL = (t: string) => WEEK.map(() => t)
+
+  it('its preset renamed in the window: nothing in the way, still one event on its row, one Undo', () => {
+    holidayWeek(); updateEventType(at('PH'), { name: 'Holiday' })
+    const before = snap()
+    expect(eventLanding(week())).toMatchObject({ line: 0, inWay: [], moves: false })
+    expect(saveEvent(week()).ok).toBe(true)
+    expect([row(0), row(1), lines()]).toEqual([ALL('PH'), EMPTY, [[0, MON, FRI, 'PH']]])
+    lwUndo(); expect(snap()).toBe(before)
+  })
+  it('its preset given another kind: the same', () => {
+    holidayWeek(); updateEventType(at('PH'), { kind: 'free' })
+    expect(eventLanding(week({ kind: null }))?.inWay).toEqual([])
+    saveEvent(week({ kind: null }))
+    expect([row(0), row(1)]).toEqual([ALL('PH'), EMPTY])
+  })
+  it('deleted whole after the rename: every day of it goes', () => {
+    holidayWeek(); updateEventType(at('PH'), { name: 'Holiday' })
+    saveEvent(week({ text: '', kind: null }))
+    expect(row(0)).toEqual(EMPTY)
+  })
+  it('opened on one of its days and made shorter after the rename: nothing in the way, the day left out stays', () => {
+    holidayWeek(); updateEventType(at('PH'), { name: 'Holiday' })
+    const e = week({ date: TUE, from: TUE, text: 'Camp' })
+    expect(eventLanding(e)).toMatchObject({ line: 0, inWay: [] })
+    saveEvent(e)
+    expect([row(0), row(1)]).toEqual([['PH', 'Camp', 'Camp', 'Camp', 'Camp'], EMPTY])
+  })
+  it('a day of it made another event behind the window: that one is kept, and the rest moves whole', () => {
+    for (const d of WEEK) setDayEvent(d, 0, 'Camp')
+    setDayEvent(WED, 0, 'Off day', 'free')
+    const e = week({ text: 'Camp 2', kind: null, was: 'Camp' })
+    expect(eventLanding(e)).toMatchObject({ line: 1, moves: true, inWay: [{ text: 'Off day', from: WED, to: WED }] })
+    saveEvent(e)
+    expect([row(0), row(1)]).toEqual([['-', '-', 'Off day', '-', '-'], ALL('Camp 2')])
+  })
+  it('the day it was opened on made another event: the same, and a bar put over some of its days is kept too', () => {
+    for (const d of WEEK) setDayEvent(d, 0, 'Camp')
+    setDayEvent(MON, 0, 'Off day', 'free'); addEventBand(0, THU, FRI, 'Visit')
+    saveEvent(week({ text: 'Camp 2', kind: null, was: 'Camp' }))
+    expect([row(0), row(1)]).toEqual([['Off day', '-', '-', 'Visit', 'Visit'], ALL('Camp 2')])
+  })
+  it('an event next door that the presets made look the same is still another one: named alone, and kept', () => {
+    setDayEvent(MON, 0, 'Ex', 'work'); setDayEvent(TUE, 0, 'Ex'); setDayEvent(WED, 0, 'Ex')
+    expect(eventAt(getState().period, 0, TUE, getState().eventDefs)).toMatchObject({ from: TUE, to: WED })
+    addEventType('Ex', 'work')
+    const e = week({ date: TUE, to: WED, text: 'Ex', kind: 'nolv', was: 'Ex', wasFrom: TUE, wasTo: WED })
+    expect(eventLanding(e)?.inWay).toEqual([{ text: 'Ex', from: MON, to: MON }])
+    saveEvent(e)
+    expect([row(0), row(1)]).toEqual([['Ex', '-', '-', '-', '-'], ['Ex', 'Ex', 'Ex', '-', '-']])
+    expect(dayEventKind(getState().period.days.find(d => d.date === MON)!, 0)).toBe('work')
+  })
+  it('the whole of it gone behind the window: nothing is its own, and nothing else is touched', () => {
+    setDayEvent(WED, 0, 'Off day', 'free')
+    saveEvent(week({ text: '', kind: null, was: 'Camp' }))
+    expect(row(0)).toEqual(['-', '-', 'Off day', '-', '-'])
+  })
+  it('a merged bar named as it was is its own, whole', () => {
+    addEventBand(0, MON, WED, 'Camp')
+    saveEvent(week({ scope: 'merge', text: 'Camp 2', kind: null, was: 'Camp', wasFrom: MON, wasTo: WED }))
+    expect([row(0), getState().period.bands.filter(b => b.line === 0 && b.from >= MON && b.from <= SAT).length]).toEqual([ALL('Camp 2'), 1])
   })
 })
