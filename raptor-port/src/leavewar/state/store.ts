@@ -5097,8 +5097,6 @@ export interface EventSave {
    *  never handed in as `kind` and `short`: that wrote a new event's nothing over an old public holiday which Undo had put back (his D4970) */
   wasKind?: EventKind | null
   wasShort?: string | null
-  /** the kind and letters it SHOWED as the window opened, its preset's where it had none of its own: a day of it that carries others by now is another event (`stillIts`) */
-  wasShown?: { kind: EventKind | null; short: string }
   /** no row was tapped (a new event from the Events list): the first one free across its dates, `line` not read */
   anyRow?: boolean
 }
@@ -5155,14 +5153,10 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   const tapped = named.find(d => d.date === e.date)
   const event: EventStored | null = ownBand ?? (tapped ? dayStored(tapped, e.line) : opened ?? (named[0] ? dayStored(named[0], e.line) : null))
   /* …and of the days it was opened on, one that an Undo made another event is not its own: one standing on its own where this one does not, or the other way about (his D4971).
-     Nor is one that carries a kind, or letters, neither shown as the window opened nor written on the event since (Camp, Work, over a Camp that Undo made a public holiday
-     again: renamed or deleted with the rest, the holiday was gone and a man's leave that day was charged). One that carries none follows its preset still, and may show what
-     that has become. For one merged bar, nor is one that by now shows another kind, or other letters, where he changed neither: the bar has one of each, and that day's would go */
+     (No more is asked of a day's own kind or letters: a preset changed in the very window writes them too, and its own day was taken for another event. That an Undo changed
+     them behind it is answered by the window, which closes: his D4990.) For one merged bar, nor is one that by now shows another kind, or other letters, where he changed neither: the bar has one of each, and that day's would go */
   const shownKind = (s: EventStored) => s.kind ?? classifyEvent(state.eventDefs, s.text), shownShort = (s: EventStored) => shortOf(state.eventDefs, s.text, s.short)
-  const shown = e.wasShown
-  const carriesOther = (s: EventStored) => !!shown && ((!!s.kind && s.kind !== shown.kind && s.kind !== event?.kind)
-    || (!!normShort(s.short) && normShort(s.short) !== shown.short && normShort(s.short) !== normShort(event?.short)))
-  const stillIts = (s: EventStored): boolean => !event || !!ownBand || (standsAlone(s) === standsAlone(event) && !carriesOther(s) && (e.scope !== 'merge'
+  const stillIts = (s: EventStored): boolean => !event || !!ownBand || (standsAlone(s) === standsAlone(event) && (e.scope !== 'merge'
     || ((e.kind !== undefined || shownKind(s) === shownKind(event)) && (e.short !== undefined || shownShort(s) === shownShort(event)))))
   const ownDays = new Set(named.filter(d => stillIts(dayStored(d, e.line))).map(d => d.date))
   const ownDay = (iso: string) => ownDays.has(iso)
@@ -5336,7 +5330,8 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   if (typed.length > MAX_HOLIDAY_NAME) return holFail('bad', `A holiday's name is at most ${MAX_HOLIDAY_NAME} letters.`)
   /* no name typed: the squadron's own word for the kind (its first event type of that kind), else the standard one */
   const kind = h.kind === 'ph' ? 'off' : 'free'
-  const name = typed || state.eventDefs.find(d => d.kind === kind)?.name || (h.kind === 'ph' ? 'PH' : 'Off day')
+  /* (the name as the form opened with it is the holiday's own, its spaces too: nothing of his to tidy) */
+  const name = replacing?.name && h.name === replacing.name ? replacing.name : typed || state.eventDefs.find(d => d.kind === kind)?.name || (h.kind === 'ph' ? 'PH' : 'Off day')
   /* its short form ("On grid" — the plan §3.12, D652): one typed must be a short form; none typed stores none. (The dot, for a name with no letter or digit alone:
      the app's own sheet writes it, and it prints that anyway) */
   if (badShort(h.short) && (derivedShort(name) || !normShort(h.short))) return holFail('bad', SHORT_RULE)
@@ -5393,7 +5388,10 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   if (line < 0) return holFail('full', rowsFull())
   const writes: Array<[string, Period]> = []
   if (source && source !== target) writes.push([source.period.id, cleared!])
-  writes.push([target.period.id, withHoliday(base, line, draft, own)])
+  /* (a bar changed stays where it stood in the list, as in the event window: of two holidays on one day the calendars name the first) */
+  const stood = replacing?.src === 'band' && source === target
+    ? target.period.bands.findIndex(b => b.line === replacing.line && b.from === replacing.from && b.to === replacing.to) : -1
+  writes.push([target.period.id, withHoliday(base, line, draft, own, stood)])
   return { writes, draft, made: { warId: target.period.id, src: draft.from === draft.to ? 'day' : 'band', line, from: draft.from, to: draft.to, kind: draft.kind, name: draft.name, ...(draft.short ? { short: draft.short } : {}) } }
 }
 function holidayRun(type: string, op: 'add' | 'change' | 'remove', writes: Array<[string, Period]>, what: { kind: string; from: string; to: string }): HolidayResult {

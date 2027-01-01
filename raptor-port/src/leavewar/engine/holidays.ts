@@ -64,13 +64,14 @@ export function freeEventLine(p: Period, rows: number, from: string, to: string)
 }
 
 /** the period with the holiday written on `line` — which the caller found free across the range. `own`: the kind written on it where that is not simply the
- *  holiday's: a changed holiday whose kind he left alone goes on storing what it stored (null, none: it follows its preset) */
-export function withHoliday(p: Period, line: number, h: HolidayDraft, own?: EventKind | null): Period {
+ *  holiday's: a changed holiday whose kind he left alone goes on storing what it stored (null, none: it follows its preset). `at`: the place in the list of the bar it replaces; none, it goes last */
+export function withHoliday(p: Period, line: number, h: HolidayDraft, own?: EventKind | null, at = -1): Period {
   const kind = own === undefined ? holidayEventKind(h.kind) : own
   /* text, kind and short form are written together (the build plan §3.12) */
   const short = normShort(h.short)
   if (h.from === h.to) return { ...p, days: p.days.map(d => (d.date === h.from ? writeDayEvent(d, line, h.name, kind, short) : d)) }
-  return { ...p, bands: [...p.bands, { line, from: h.from, to: h.to, text: h.name, kind, ...(short ? { short } : {}) }] }
+  const bar = { line, from: h.from, to: h.to, text: h.name, kind, ...(short ? { short } : {}) }
+  return { ...p, bands: at < 0 ? [...p.bands, bar] : [...p.bands.slice(0, at), bar, ...p.bands.slice(at)] }
 }
 
 /** the period with that record taken away — null where it is no longer what the line said.

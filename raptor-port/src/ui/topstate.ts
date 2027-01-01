@@ -28,7 +28,7 @@ import { PEOPLE } from '../engine/people'
 import { unreadFor, markNoticeRead } from '../state/noticeseen'
 import { trackerUndoApi, onTrackerUndo, trackerUndoVersion } from '../tracker/undo-bridge.js'
 import { trackerCover } from '../state/typing-hold'
-import { saidByGuard, askDiscardAt, type GuardOpts } from '../state/guard'
+import { saidByGuard, askDiscardAt, warPressHeld, type GuardOpts } from '../state/guard'
 import { undoPress } from '../state/undo-wire'
 import { CURPAGE } from '../state/view'
 
@@ -496,10 +496,15 @@ export const noHover = (): boolean => typeof window.matchMedia === 'function' &&
    closing step, on purpose — the box's words are then a change of their own, saved on the squadron they were typed on,
    and the Undo takes back the step it was pressed for, never them. Not a gap for the closing step to fill. */
 /* (…and a plain box of a window that saves itself as it is left, marked `data-saves-itself`: the Leave War's preset names and letters. His D4360: saved
-   first on an iPhone too, and that press takes back only the typing) */
+   first on an iPhone too, and that press takes back only the typing. Words it will not have are put back by the box with its reason, and the press stops there, or the
+   step before went and its window closed over the reason. The WINDOW knows that (state/guard.ts warPressHeld): by a finger the box is left just before the click, and
+   there is no box here to read by then, 2 Jan 27. Asked in the click itself, for the window forgets as it ends; the box found first, for the window may leave it as it
+   answers) */
 const offCaret = (body: () => void) => {
   const a = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null
-  if (a && a !== document.body && (editingText() || a.matches('[data-saves-itself]'))) { a.blur(); setTimeout(body, 0); return }
+  const typing = !!a && a !== document.body && (editingText() || a.matches('[data-saves-itself]'))
+  if (warPressHeld()) return
+  if (typing) { a.blur(); setTimeout(body, 0); return }
   body()
 }
 /* A TAP ON A GREY ARROW (his D4252, D4360). The caret goes first, as at every press: words just typed in a box that saves itself are saved. Undo may

@@ -168,7 +168,7 @@ Two Astras (high) and a fresh Opus, blind, each on its own sealed copy; their re
 
 | | What a person meets | New or older | Found by | What is done |
 |---|---|---|---|---|
-| R1 | A phone or tablet: a run of two days open, Undo makes its SECOND day another event again (a public holiday, an Off day); Save or Delete takes that one too, no amber line; a leave day charged again | older; the mend of D4971, 4 (`stillIts`) misses it | all three | **mended, his "A" (D4990):** the window closes at his Undo or Redo of events; the writer also knows what the window showed as it opened |
+| R1 | A phone or tablet: a run of two days open, Undo makes its SECOND day another event again (a public holiday, an Off day); Save or Delete takes that one too, no amber line; a leave day charged again | older; the mend of D4971, 4 (`stillIts`) misses it | all three | **mended, his "A" (D4990):** the window closes at his Undo or Redo of events; (the writer's second guard, built with it, went again: S1) |
 | R2 | The green words name a published day that Save leaves a working day: a run whose days store different kinds, its preset made Work in the window | new | both Astras | **mended:** the planner hands back the days that become a public holiday |
 | R3 | The Holidays form saved unchanged, or its date alone changed, writes the kind on the event, which then stands on its own | older | all three | **mended** (a run of several days is still made one bar: 53) |
 | R4 | A merged bar saved unchanged goes to the end of the list: an Undo step that does nothing, and another holiday's name on the calendars | older | all three | **mended:** kept in its place |
@@ -183,6 +183,24 @@ Two Astras (high) and a fresh Opus, blind, each on its own sealed copy; their re
 
 **The mends, 2 Jan 27** (commit `dc387271cb`, a fresh Opus beside the chat; the plan's part "D4990", cleared as V-f28381e5). Each fault's own test failed first. 174 unit test files and `e2e/eventfoot-leavewar.spec.ts` passed on it.
 **Pressed by the host,** a computer in Chromium and a phone's size in WebKit (an iPhone's engine): R1 from the list, the grid and a new event's window, by Undo and by Redo, the question with Keep editing and Discard, a leave bid undone (the window stays, what was typed in it too), a preset's name still being typed (saved, then taken back); R3, R4, R6, R7, R9, R10. All as they should be, no page error. `D:/raptor-work/730/press.mjs`, pictures `D:/raptor-work/730/press/`. On a computer a mouse press on Undo closes the window and undoes nothing, as before.
+
+### The fix round, 2 Jan 27, on `9cf744818a`: changes required, ten finds, all mended
+The mends alone, read by two fresh Astras (high) and a fresh Opus (security beside it), blind, each on its own sealed copy; reports whole: `D:/raptor-work/730/reports/report-FIX1.md`, `report-FIX2.md`, `report-FIXO.md`. No security fault, and no road left by which an Undo leaves the window open over changed events. Every find was shown by a test failing on GitHub before its mend.
+
+| | What a person meets | New or older | Found by | What is done |
+|---|---|---|---|---|
+| S1 | PH on two days, one made in the Holidays form; in the window the preset PH made Work, then deleted or renamed; Save with nothing touched: the working day is a public holiday again (Delete: one day stays) | **new, by R1's second guard** | Astra 2, Opus | the guard is out: the close alone answers an Undo |
+| S2 | Escape in a preset's box saves the half-typed name, every event of it too, and closes | **new, by R9** | Astra 1, Opus | Escape puts the old words back, the next one closes |
+| S3 | By finger, Undo over a preset name that is refused: the event is undone and the window closes over the reason | **new, by R1** | Astra 2, Opus | that press only says why. The first mend passed its test and failed by a real tap (WebKit, Chromium), pressed by the host; a fresh Fable's redesign, [FAILED-FIX-TRIAL] 17, holds in both |
+| S4 | "PH" typed over as "ph" and On grid changed, then Undo: nothing asked, both lost | gap in R1 | both Astras | the capitals count as a changed box |
+| S5 | The mouse let go beside Done over a refusal: the next Escape, Done or "Discard" by the keys does nothing | **new, by R9 and R11** | both Astras | the hold ends with its press |
+| S6 | A squadron's own preset Camp (CP); an event Camp with letters CAM, renamed: CAM is lost | gap in R7 | Astra 1 | only the standard preset of its own name is left behind |
+| S7 | The Holidays form: one of two holidays on the same days changed; the calendars name the other | older | Astra 1, Opus | the bar keeps its place |
+| S8 | The Holidays form: a name with two spaces saved unchanged is rewritten | older | both Astras | left alone |
+| S9 | An event on the second row saved unchanged: an Undo step that does nothing | older | Astra 1 | not written |
+| S10 | "PH is already an event type" stays after PH is deleted, reset or undone away | older | Astra 2 | gone with it |
+
+**Pressed by the host on the mends,** a computer in Chromium, a phone's size in WebKit (S2, S3, S4, S10) and a tablet's in Chromium (S3): all as they should be, no page error; S6 and S7 by their tests alone. `D:/raptor-work/730/press4.mjs`, `order-of-press.mjs`, pictures `D:/raptor-work/730/press4/`.
 
 Readings to tell him with his look, met by the Opus: one day of a repeated public holiday opened, named Camp, made Work and ranged over the next days takes them with it, no word (they are its own event); a preset renamed by mistake and renamed back BY HAND leaves its earlier events standing on their own.
 Done, and not in the plan: [EVENT-WINDOW-LEADS] 1 (an Off day named PH, the preset PH pressed, Save) now becomes a public holiday; it wants a test, and its line closed.

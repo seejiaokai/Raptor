@@ -97,7 +97,7 @@ describe('one laid over the other: a free Event row, and the line above Save say
 })
 
 describe('an event opened, then something changed behind its window', () => {
-  const asOpened = { wasKind: null, wasShort: null, wasShown: { kind: 'off' as const, short: 'PH' } }
+  const asOpened = { wasKind: null, wasShort: null }
   it('the day it was opened on gone, the other an old one again: the old one is another event, kept as it is', () => {
     old(15)
     expect(saveEvent(own('repeat', [14, 15], 14, 15, asOpened)).ok).toBe(true)
@@ -134,18 +134,9 @@ describe('an event opened, then something changed behind its window', () => {
     expect(eventLanding(own('merge', [14, 15], 14, 15, { ...was, short: 'ZZ' }))).toMatchObject({ line: 0, inWay: [] })
     saveEvent(own('merge', [14, 15], 14, 15, { ...was, kind: 'nolv', short: 'ZZ' })); expect(bars(0)).toEqual([[D(14), D(15), 'PH', 'nolv', 'ZZ']])
   })
-  it('one of its other days with other letters by now: the same; one whose kind is the one he has since written on the event is its own still', () => {
-    setDayEvent(D(14), 0, 'PH'); setDayEvent(D(15), 0, 'PH', null, 'ND')
-    saveEvent(own('repeat', [14, 15], 14, 15, { ...asOpened, text: 'Camp', kind: 'work' })); expect([ev(15), ev(15, 1)[0]]).toEqual([['PH', null, 'ND'], 'Camp'])
-    lwUndo(); setDayEvent(D(14), 0, 'PH', 'nolv'); setDayEvent(D(15), 0, 'PH', 'nolv')
+  it('one of its other days whose kind is the one he has since written on the event is its own still', () => {
+    setDayEvent(D(14), 0, 'PH', 'nolv'); setDayEvent(D(15), 0, 'PH', 'nolv')
     saveEvent(own('repeat', [14, 15], 14, 15, { ...asOpened, text: 'Camp' })); expect([ev(14)[0], ev(15)[0]]).toEqual(['Camp', 'Camp'])
-  })
-  it('one of its other days of another kind by now: kept as it is, whether the rest is renamed, made one bar or deleted', () => {
-    setDayEvent(D(14), 0, 'PH'); setDayEvent(D(15), 0, 'PH', 'free'); expect(lines()).toHaveLength(2)
-    for (const scope of ['repeat', 'merge'] as const) {
-      saveEvent(own(scope, [14, 15], 14, 15, { ...asOpened, text: 'Camp', kind: 'work', short: null })); expect(ev(15)).toEqual(['PH', 'free', null]); lwUndo()
-    }
-    saveEvent(own('repeat', [14, 15], 14, 15, { ...asOpened, text: '', kind: null })); expect(ev(15)).toEqual(['PH', 'free', null])
   })
   it('a bar whose name was typed in other letters, then Undo: still its own, on its row', () => {
     addEventBand(0, D(14), D(16), 'PH'); old()

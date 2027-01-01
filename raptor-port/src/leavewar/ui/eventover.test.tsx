@@ -230,10 +230,9 @@ describe('the red words go at the next change', () => {
     fireEvent.pointerDown(add); lets(add); await wait(800); expect(red()).toMatch(/needs a name/)
   })
   /* THE WINDOW CLOSED FROM OUTSIDE over a name refused by that very press: held once, as Done is */
-  it.each(['a mouse outside', 'a finger outside', 'Escape'])('%s, a refused name still in its box: held once with the words, and the next closes it; a good name is saved and it closes at once', async how => {
+  it.each(['a mouse outside', 'a finger outside'])('%s, a refused name still in its box: held once with the words, and the next closes it; a good name is saved and it closes at once', async how => {
     const scrim = () => screen.getByTestId('sheet-scrim')
     const out = (box: HTMLElement | null) => {
-      if (how === 'Escape') { fireEvent.keyDown(box ?? document.body, { key: 'Escape' }); return }
       fireEvent.pointerDown(scrim()); if (how === 'a mouse outside') box?.blur(); fireEvent.pointerUp(scrim()); if (how === 'a finger outside') box?.blur(); fireEvent.click(scrim())
     }
     const typed = (name: string) => { const box = screen.getByTestId('evtype-name-1'); box.focus(); return named(1, name) }

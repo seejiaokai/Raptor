@@ -170,8 +170,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const isNew = fresh || (dragged && !run && !exact)
   /* THE EVENT IT WAS OPENED ON, its days read this once and told to Save and Delete: worked out again there, by presets changed in this very window, a part of one holiday was
      taken for the whole, and the rest stood in its own way (the re-walk of 1 Jan 27) */
-  const [shown] = useState(() => met && { kind: met.kind ?? classifyEvent(defs, met.text), short: shortOf(defs, met.text, met.short) })
-  const opened = !isNew && met ? { was: met.text, wasFrom: met.from, wasTo: met.to, wasKind: met.kind, wasShort: met.short, wasShown: shown! } : { was: null }
+  const opened = !isNew && met ? { was: met.text, wasFrom: met.from, wasTo: met.to, wasKind: met.kind, wasShort: met.short } : { was: null }
   /* a repeated event swept whole is opened whole, as its one line in the Events list opens it: its title names every day, and Delete took the first alone */
   const whole = run || (exact && !met.band)
   const band = isNew ? null : bandAt(period.bands, line, date)
@@ -213,11 +212,12 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     document.querySelector<HTMLElement>(`[data-testid="${view === 'types' ? 'types-back' : 'event-edit-types'}"]`)?.focus({ preventScroll: true })
   }, [view])
   /* WHY SOMETHING WAS NOT SAVED, each view its own: a refusal of "Edit presets" is about a preset, never said above the event's Save, and goes as that view is left;
-     the event's waits behind it, for a look at the presets puts nothing right */
-  const [refused, setRefused] = useState({ event: '', types: '' })
+     the event's waits behind it, for a look at the presets puts nothing right. What is said of the presets is said of them as they stood (`of`): "PH is already an event
+     type" goes with that PH, deleted, reset or undone away */
+  const [refused, setRefused] = useState({ event: '', types: '', of: defs })
   const says = useRef(0)
-  const setProblem = (why: string) => { says.current++; setRefused(r => ({ ...r, [view]: why })) }
-  const problem = refused[view]
+  const setProblem = (why: string) => { says.current++; setRefused(r => ({ ...r, [view]: why, ...(view === 'types' ? { of: getState().eventDefs } : {}) })) }
+  const problem = view === 'types' && refused.of !== defs ? '' : refused[view]
   /* THE PRESETS' WAY BACK — to the event, or, opened from the Events list's "Edit presets", to the list (the code read's
      R3 and its fix read, 29 Oct 26). A name or short form is saved as its box loses focus, and the press that leaves is
      usually what takes the focus; from the list, the window used to close over a refusal and the rename was lost with no
@@ -237,7 +237,12 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   useEffect(() => {
     if (view !== 'types') return
     let t = 0
-    const tell = () => { const w = waits.current; waits.current = null; w?.() }
+    /* (and with it the press's own hold: one that closed nothing holds no later press, nor "Discard") */
+    const tell = () => { const w = waits.current; waits.current = null; w?.(); typesErr.current = ''; leaving.current = false }
+    /* ESCAPE IN A BOX PUTS ITS OLD WORDS BACK FIRST, and only the next one closes: the app's one list (ui/sheetfocus.ts, `data-stands`) tells the box so. Left to the
+       window's close, half a name was saved as it went, and every event of that preset with it */
+    const revert = (e: Event) => { const box = e.target as HTMLInputElement; if (box.matches('[data-saves-itself]')) box.value = box.dataset.stands ?? '' }
+    document.addEventListener('lw-revert', revert, true)
     const down = (e: PointerEvent) => {
       clearTimeout(t)
       pressing.current = true
@@ -264,6 +269,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     return () => {
       over()
       waits.current = null
+      document.removeEventListener('lw-revert', revert, true)
       document.removeEventListener('pointerdown', down, true)
       document.removeEventListener('pointerup', up, true)
       document.removeEventListener('pointercancel', gone, true)
@@ -354,7 +360,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     /* …nor the standard preset's own for the name it stands under, on an event its preset left behind (OFF on an old Off day: an old PH's were re-suggested, its were not),
        nor the dot, which is no letters at all. (A squadron's own preset, gone from the list, leaves nothing to tell its letters from his) */
     const own = ownLetters(first)
-    return own === NO_LETTERS || (first && standsAlone(first) && own === shortOf([...EVENTDEF_STD], first.text, null)) ? '' : own
+    return own === NO_LETTERS || (first && standsAlone(first) && EVENTDEF_STD.some(d => defKey(d.name) === defKey(first.text) && own === shortOf([d], d.name, null))) ? '' : own
   })
   const [grid, setGrid] = useState('')
   const [gridTyped, setGridTyped] = useState(false)
@@ -387,8 +393,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const kindAt = hisKindAt !== undefined ? hisKindAt : kindOf(orig)
   /* (the Name and On grid against how they opened, read by the presets of now: one renamed here is no change of the Name) */
   const nameBox = (t: string) => (presetNamed(defs, t) >= 0 ? '' : t)
+  /* (its spelling alone, "PH" typed over as "ph": Save writes it, so it counts) */
+  const respelt = !!openText && !!text.trim() && defKey(text) === defKey(openText) && text.trim() !== openText.trim()
   const evBoxes: unknown[] = [
-    nameBox(text) !== nameBox(openText),
+    nameBox(text) !== nameBox(openText) || respelt,
     (pressed !== null || named >= 0) && pick !== openPick,
     pick === 'other' && otherKind !== kindAt,
     (gridTyped ? grid : openGrid) !== openGrid, scope, mode, range,
@@ -399,6 +407,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     boxes: formsOneByOne(changedBoxes(evBoxes, evOpened), addBoxes),
     ...(orig && !presets ? { record: { coll: 'lw.war', id: period.id } } : {}),
     ...(presets ? {} : { closesAt: stepChangesEvents }),
+    /* (Undo and Redo, in reach over the window on a phone or a tablet, stop at a reason not yet read, as Done does) */
+    ...(view === 'types' ? { holds: heldOnce } : {}),
   }
   // "‹" back to the event (G1-fix2 item 8): asks only for the add row's own count, the card at "‹"
   const askTypesBack = (at: HTMLElement) => {
@@ -540,6 +550,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               <input
                 className="evtype-name"
                 data-saves-itself
+                data-stands={d.name}
                 defaultValue={d.name}
                 aria-label={`Name of event type ${i + 1}`}
                 data-testid={`evtype-name-${i}`}
@@ -556,6 +567,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               <input
                 className="evtype-short"
                 data-saves-itself
+                data-stands={d.short ?? ''}
                 key={d.short ?? ''}
                 defaultValue={d.short ?? ''}
                 maxLength={3}

@@ -62,12 +62,6 @@ it('a run of two new days, one of them the old one again by Undo, Delete: the ol
   newDayBesideUndone(); undoTwice(); expect([ev(14), ev(15)]).toEqual([NEW, OLD])
   press('event-delete'); expect([ev(14), ev(15)]).toEqual([NONE, OLD])
 })
-it.each(['Save', 'Delete'])('a run of two days, one of them another kind again by Undo, another name typed, %s: that day is kept', how => {
-  one(14); one(15, { kind: 'free' }); open(15); press(`event-quick-${at('PH')}`); press('event-apply'); cleanup()
-  expect([ev(14), ev(15)]).toEqual([NEW, NEW]); open(14, { to: D(15), run: true }); type('event-text', 'Camp')
-  act(() => { lwUndo() }); expect(ev(15)).toEqual(['PH', 'free', null])
-  press(how === 'Save' ? 'event-apply' : 'event-delete'); expect(ev(15)).toEqual(['PH', 'free', null])
-})
 it('an old bar, its name typed "ph", opened again, Undo, Save: one event still, on its row (T5)', () => {
   addEventBand(0, D(14), D(16), 'PH'); updateEventType(at('PH'), { name: 'Holiday' }); open(14); type('event-text', 'ph'); press('event-apply'); cleanup()
   open(14); act(() => { lwUndo() }); expect(document.body.textContent).not.toContain('is already on'); press('event-apply')
