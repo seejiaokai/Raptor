@@ -14,41 +14,41 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 **Every door a chart, or a student's records, come in by**
 | Door | Asks the rule | Usable | What it does with what is not readable | Seen |
 |---|---|---|---|---|
-| Import, "Replace it" | yes | yes | refuses what cannot be filed, stores the rest | the host's press; not yet walked |
-| Import, under a new name | yes | yes | the same | not yet walked |
-| Import of a full backup, students and marks too | yes | yes | the same; a student's bad record is read as none | the host's press; not yet walked |
+| Import, "Replace it" | yes | yes | refuses what cannot be filed, stores the rest | the host's press; W24, W26 |
+| Import, under a new name | yes | yes | the same | W24 |
+| Import of a full backup, students and marks too | yes | yes | the same; a student's bad record is read as none | the host's press; W15, W17 to W19 |
 | Import of an older file, its details in one table | yes | yes | a detail that is no text says nothing | by a test |
-| The app opened, or the page reloaded | yes | must not refuse | opens it put right; the store gets missing places and nothing else | the host's press; not yet walked |
-| Another syllabus or course picked | yes | must not refuse | the same | not yet walked |
-| Another squadron's Tracker picked | yes | must not refuse | the same | not yet walked |
-| ✓ Save changes, Revert edits only | yes: they read every student's marks and days | yes | reads them as at opening | not yet walked |
-| Undo and Redo | must not, because each step holds a chart that was already in hand | yes | | not yet walked |
-| Duplicate, Export | must not, because they copy what is stored, what cannot be shown too | yes | | not yet walked |
-| + Flight, + Acad, + Test, + Sim, + CFT | yes: a name the app cannot take | yes | refused in today's sentence | the host's press; not yet walked |
-| Edit poke-ball, Connect, a drawn line | must not, because each makes one readable event | yes | | not yet walked |
+| The app opened, or the page reloaded | yes | must not refuse | opens it put right; the store gets missing places and nothing else | the host's press; W17, W26 |
+| Another syllabus or course picked | yes | must not refuse | the same | W20, W26 |
+| Another squadron's Tracker picked | yes | must not refuse | the same | W21 |
+| ✓ Save changes, Revert edits only | yes: they read every student's marks and days | yes | reads them as at opening | W22, W25 (✓ Save changes); "Revert edits only" by a test, not walked |
+| Undo and Redo | must not, because each step holds a chart that was already in hand | yes | | W23 |
+| Duplicate, Export | must not, because they copy what is stored, what cannot be shown too | yes | | Export W15, W17; Duplicate by tests, not walked |
+| + Flight, + Acad, + Test, + Sim, + CFT | yes: a name the app cannot take | yes | refused in today's sentence | the host's press; W25 |
+| Edit poke-ball, Connect, a drawn line | must not, because each makes one readable event | yes | | Connect W25; the other two by tests, not walked |
 | **Edit events** | gone | gone | | the host's press, desktop and phone; by a test, admin and member |
 
 **Every place that reads them**
 | Place | Must read right | Seen |
 |---|---|---|
-| The balls and the arrows between them | every event, once | the host's press; not yet walked |
-| What a student can do next | prerequisites left out are none | not yet walked |
-| The grading pop-up | the ball's own event | not yet walked |
-| Edit poke-ball | a label that was a number is text; links left alone stay | not yet walked |
-| Find | a label is always text | not yet walked |
-| Show All, Overall, the pace, Failures, the lull periods | the same events; every failure listed, a bare number at most 99 | the host's press (Failures); not yet walked |
-| Export's file, and the file brought back | what is on the chart, and what cannot be shown | not yet walked |
+| The balls and the arrows between them | every event, once | the host's press; W24, W26 |
+| What a student can do next | prerequisites left out are none | W16 |
+| The grading pop-up | the ball's own event | W0 |
+| Edit poke-ball | a label that was a number is text; links left alone stay | by tests; not walked |
+| Find | a label is always text | W24; a label that is a number by a test |
+| Show All, Overall, the pace, Failures, the lull periods | the same events; every failure listed, a bare number at most 99 | the host's press (Failures); W14, W16, W24 |
+| Export's file, and the file brought back | what is on the chart, and what cannot be shown | W17, W24 |
 | The check for a deleted man's charts | must not change: it draws nothing | by the tests |
 
 **What the three mends add to it**
 | Place | Must | Seen |
 |---|---|---|
-| The opening: the course, its chart and students, the typed details, the flex settings, the converters, the deleted men's sweep | never end in "Loading…" or a blank app; unread means view-only | by tests; not yet walked |
-| Every write while view-only | refused at the one door, "This change could not be saved.", the store byte for byte as before | by a test over every command the program exports; not yet walked |
-| Another chart or course picked, Import, a move of squadron, while view-only | the way out: the Tracker whole again | by tests, the squadron's not; not yet walked |
-| Export and Duplicate while view-only | refused before anything is asked | by tests; not yet walked |
-| A students file: marks, days, pace, lulls, the course's own plan | only the students on its lists | by tests; not yet walked |
-| A drawn line, its two ends, its points; a place | read by its kind; the prerequisite stays | by tests; not yet walked |
+| The opening: the course, its chart and students, the typed details, the flex settings, the converters, the deleted men's sweep | never end in "Loading…" or a blank app; unread means view-only | by tests; W26, a chart too large to draw; the readings that fail are forced, no press brings one about, so not walked |
+| Every write while view-only | refused at the one door, "This change could not be saved.", the store byte for byte as before | by a test over every command the program exports; not walked: no press brings view-only about |
+| Another chart or course picked, Import, a move of squadron, while view-only | the way out: the Tracker whole again | by tests, the squadron's not; not walked, the same |
+| Export and Duplicate while view-only | refused before anything is asked | by tests; not walked, the same |
+| A students file: marks, days, pace, lulls, the course's own plan | only the students on its lists | by tests; W18, W19 |
+| A drawn line, its two ends, its points; a place | read by its kind; the prerequisite stays | by tests; not walked |
 | The twelve windows | shut by itself when it cannot be drawn, the page there | by tests, all twelve; nothing known makes one fail, so not walked |
 
 **The door check:** no new control, so no new door. One goes: its tool strip closes up, and the windows' lists other code asks about lose it.
@@ -75,6 +75,18 @@ Of the whole job, the window that went and the students: the last section of thi
 **The opening's depth, in real Chrome** (31 Dec, this build): Chrome cannot copy past about 2,130 lists deep, its indented text past 2,936. A chart whose event held a field 2,031, 2,231 and 2,636 deep was brought in by the File menu over the one on screen, drew, and was there after a reload; at 3,236 Import refused it, in the browser's own words, nothing changed ([TRK-IMPORT-REFUSE]).
 
 ## What the walks showed
+Seven walks, every one a fresh Opus that did not build it, thinking high. The rows pressed (W0 to W27) are in `docs/superpowers/briefs/2026-12-31-trk-roster-only-walk.md`; what each found and what became of it stands further down, beside the build it walked.
+
+| Walk | Where | Build | Rows | Pictures | New in this job's change |
+|---|---|---|---|---|---|
+| A, what a person sees | Claude's cloud | `c44379817f` | 11 of 11 | 501 | none |
+| B, what is saved | Claude's cloud | the same | 13 of 13 | 356 | none; two wrong messages, older, mended |
+| C, exact looks | this PC, his phone's engine | the same | 5 of 5 | 274 | 2, mended or answered (D4960) |
+| The re-walk, 1 and 2 | this PC; the cloud | `842d2f8750` | 6 of 6; 5 of 5 | 330; 222 | E1 to E4: his "A", two mended, one left and told |
+| The last, 3 and 4 | this PC; the cloud | `aa6406e278` | 7 of 7; 6 of 6 | 88; 270 | J1 mended; J4 left as it is (D4961) |
+
+In all 53 rows, 2,041 pictures, no grade, date or person lost, doubled or moved by this change. **Kept:** the everyday page, twelve students, two archived, desktop and phone, and the finger held at midnight: `docs/handpass/kept/2027-01-01-trk-students/`. The rest are in the chat's folder on D, two weeks past live.
+**After the last walk** the closed Crew box alone changed in the app (redesigned, trial bug 15): not walked again by a helper; held by its 18 browser tests in both engines, looked at by the host on their pictures, set against the live app's box by a reader.
 
 ## Tests and break tests
 **What stands:** `trk-opening` (73) and `trk-window-nets` (13), new with the mends, `trk-students-file` (74), `trk-file-odd`, `trk-write-seam` (8), `trk-spoilt-engine-1` to `-4`, `trk-spoilt-app-1` to `-3` and `trk-spoilt-refused` (about 1,270 files, every value of a backup wrong in eight ways), `trk-no-edit-events` (5), `trk-chart-escapes` (5), `trk-any-name` (34), `trk-chart-net` (5), `trk-chart-sound` (52), `trk-events-list` (18), `trk-events-list-app` (1). The spoiling case was one eight-minute file; split 31 Dec, 45 tests before and the same 45 after, with a roll-call that every part has its file.
@@ -124,6 +136,12 @@ Of the whole job, the window that went and the students: the last section of thi
 - Import's refusal names the chart by its code (“scmy…”), not its name, when the file is this app's own export. As before this change; its words are drawn for him with the event list.
 
 ## Not walked, and why
+- **A real iPhone:** a tap on the Crew box, its open list, a finger held: no tool here shows it. His look.
+- **The Crew box's open list on a PC:** no tool can picture it; its lines' colours are read by a test.
+- **View-only after a failed reading, and a store that gives back less than it holds:** nobody can bring either about today (D4568); by tests, and [TRK-SHORT-READS].
+- **Duplicate, Revert edits only, Edit poke-ball, a drawn line:** unchanged to look at; by tests.
+- **Down days with a medical input in them; Import on a phone with Copy to… open behind the tab; a callsign changed or a man restored behind an open window on a phone:** not reached by the walkers; the windows' rule is held by `trk-open-on.test.tsx`, the names by `trk-who.test.tsx`.
+- **Windows' contrast themes:** the app deals with them nowhere ([TRK-WALK-SMALL-ONES] 13).
 
 ## The build of [TRK-NO-TYPED-STUDENT] (his D4900, D4901; plan V-1b0cd3a4), chat 705, from 31 Dec 26
 
