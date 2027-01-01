@@ -46,3 +46,15 @@ Astra's point that order can matter where notes sit under "morning" and "afterno
 dotted line under waiting words, not the small round dot an older amendment leaves on a puck; the line and the colour are one mark at two
 stages, so a note with no line takes no colour; notes that changed places could be marked, dragged and typed alike, as a separate job, if he
 wants it (not asked as a question; not answered).
+
+**Later the same evening**, after the handoff: "I see so the app doesn't highlight changes for position swap for all?" (told, in a table: a line or
+block dragged, no; in-time lines, yes, every one in the wave; two people swapped, yes, both; moved lines could be highlighted everywhere as a
+job of its own, if he wants it); "So after the change what would it be"; "How do u swap notes by typing"; "So to say that the order of thing
+doesn't highlight that there is a change for the whole schedule right?" (told: yes, except in-time lines; "1 pending" and "order changed"
+still show; a reader of the published schedule sees the new order, nothing coloured). Then: **"Ok since auto sort changes the order eventually.
+Seems like dont need to highlight"** (D4965).
+
+He then asked "Does it make sense? That new order don't need highlight?" and was told: yes, and keep it (nothing people act on has changed;
+fewer highlights mean more; the scheduler still sees it); the weak spot is notes, which Auto sort never moves, so a swap under "MORNING:" and
+"AFTERNOON:" headings shows nothing, and putting the time in the note itself avoids it; in-time lines stay highlighted when reordered, left as
+they are. In the message that gave him the opening line again he was told that Traffic lines are a second exception and stay as they are.
