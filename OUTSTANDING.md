@@ -706,7 +706,10 @@ Low harm each; none changes the count or a published day.
 5. **A meeting of several days whose first day is moved earlier** follows it where its day was never saved, and stays where it stood once saved (D175 allows both).
 6. **Code nobody can reach now:** `adopts` and `strays` in `ui/interactions.ts` (an Accept that finds its row standing) and their note: for the code-tidiness audit.
 7. **At the shared database:** an Accept, or a template, writes `came` on the member's own input, so his save at the same moment could be refused over something he cannot see: keep `came` out of that comparison, or on a record of its own ([DB-STEP], [DB-SYNC-MODEL]).
-**Place:** 1 with the next job on plans; 2 to 5 with the next job on loads; 6 with the audit; 7 with the database step.
+8. **The note after a load is silent on a meeting of several days moved onto the day** (older; 1 Jan 27, seen failing in `D:/raptor-work/680/pub/c13-astra2`, `zz-reader/proof.test.tsx`): Review covers Thursday and Friday, its line on Thursday as Friday goes out; rejected there, accepted on Friday; Friday's Original loaded: "Friday is already at the Original." beside "1 pending". `engine/drafts.ts inputsLeftSaid`: count the added lines by their inputs, against the version's own.
+9. **The box "Left out"** keeps its line where the meeting came back and left again while Edit Schedule was not open (two drags on the Inputs calendar): its words are true, so left; `ui/leftout.ts leftOut` learns of a return only as it is drawn.
+10. **The demo's own two July weeks with a week of 2027 on screen:** a meeting that comes back there finds no neighbours and can stand by its latest time. The demo weeks go at the database step (D56): accepted, no fix.
+**Place:** 1 with the next job on plans; 2 to 5, 8 and 9 with the next job on loads; 6 with the audit; 7 with the database step.
 
 ### [REFILED-READS-PENDING] A meeting deleted and filed again just the same: "2 pending", nothing differs (found 29 Dec 26, chat 650, by an Opus reader of pull request 1088) — OPEN
 **What happens:** Friday is out with Nomad's Review, 09:00 to 10:00. Hunter deletes it (1 pending, right), then files the very same meeting again. "To go out" says "Review, on the programme" and "REVIEW, on the programme → removed", 2 pending; an amendment would go out for nothing. The same presses with a leave give 0.
