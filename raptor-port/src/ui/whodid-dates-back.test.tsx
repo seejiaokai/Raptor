@@ -103,7 +103,7 @@ it.each([[true, 'Saber15/7 10:00'], [false, 'Hunter15/7 09:05']])('moved by Hunt
   expect(PEOPLE[PID.ranger].deleted).toBe(true); expect(inputSpanIso(K.inp())?.[1]).toBe('2026-07-16')
   expect(said(WED)[0]).toContain(who)
 })
-/* THE TWO ASTRAS' FINDS OF THE READ, 2 Jan 27 */
+/* …IN EVERY WEEK, WHATEVER ITS FILING, INTO ANOTHER ORDER, AND CUT BY A POSTING (2 Jan 27) */
 it('moved by Hunter, then away and back by Saber with the next week open: Saber, who moved it last', async () => {
   on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
   signOut(); as('saber', 10); await go(7); on(15, 10, 5); await span(1, THU); on(15, 10, 6); await span(WED, FRI); await go(FRI)
@@ -149,7 +149,6 @@ it('"till 17 Jul" made "till 16 Jul" by a posting, its line elsewhere: whoever s
   on(15, 9, 0); await post(17); await night(); await again()
   expect(review(THU)).toEqual([expect.stringContaining('Hunter15/7 09:00')]); expect(review(FRI)).toEqual([expect.stringContaining('Hunter15/7 09:00')])
 })
-/* THE OPUS'S, of the same read */
 it('cut by hand to the day before a posting that comes later: the posting moved nothing of it', async () => {
   await go(7); on(15, 9, 5); await span(WED, THU); await go(FRI)
   signOut(); as('saber', 10); await post(17); await night(); await again()

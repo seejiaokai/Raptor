@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /* A MEMBER'S OWN LINE LET INTO A SQUADRON THEY HOLD NO RIGHTS IN (D4512) CARRIES NO RECORD OF THE DAY (engine/editlog.ts push). What a step did to a published
    day rides on its first history line; a member's line never had any until the move of a meeting's line was told there (2 Jan 27, D4780), and the
-   guard on that squadron's history refused the whole line: the dates changed, and no history said so. Found by the blind Opus of that read. Nobody can change
-   squadron in the app yet, so the world moves him. */
+   guard on that squadron's history refused the whole line: the dates changed, and no history said so. Nobody can change squadron in the app
+   yet, so the test world moves him. */
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { moveMan, on, PID, signInAs, signOut, useMsqWorld } from '../test-support/msq-world'
 import { useFriday } from '../test-support/waiting-doors'
