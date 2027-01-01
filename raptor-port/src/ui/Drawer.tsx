@@ -243,7 +243,7 @@ function DrawerSquadron({ closeMenu }: { closeMenu: () => void }) {
        the door, but since his D2825 a pick can be refused after it — the save its own closing started (a box left as the
        door closed it, D2838) failing, or a save it waited for — and the menu stood open over the "Not saved" band and its
        Retry. Read again once the door has answered: not entered and "Not saved" showing, the menu closes (D2627 A16). */
-    const late = () => { if (UNIT !== u && saveRefused() && DRAWER) { setDrawer(false); notify() } }
+    const late = () => { if (UNIT !== u && saveRefused() && DRAWER) { closeMenu(); notify() } }
     if (!closesMenu) { if (r) void r.then(late); else late() }
   }
   const move = (e: ReactKeyboardEvent) => {

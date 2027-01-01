@@ -100,7 +100,10 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     letGo.current ??= escHeld(endDrag, d.by)
     setSpan({ lo: Math.min(d.start, ix), hi: Math.max(d.start, ix), closing: d.closing })
   }
-  useEffect(() => () => letGo.current?.(), [])
+  /* (the window closed by the keys with months in the hand: letting go then opens or closes none) */
+  const ends = useRef(endDrag)
+  useLayoutEffect(() => { ends.current = endDrag })
+  useEffect(() => () => ends.current(), [])
   /* an armed drag owns the finger: the page must not scroll under it (a listener that can cancel, so not React's) */
   useEffect(() => {
     const el = stripRef.current

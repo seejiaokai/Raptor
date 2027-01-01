@@ -3875,6 +3875,7 @@ function step(from, to, dir) {
 }
 /* (a press still held ends first, and never happened — cancelGestures, "a press never outlives its gesture"; the lists
    are read after it, since it puts them back as they stood before the press) */
+/* …and so does every edit of the chart the keys can make with a press still held: what is saved is never a half-done drag (D4981) */
 const endPressForStep = () => { if (cancelGestures()) { renderBoard(); notify(); } };
 export async function doUndo() { endPressForStep(); return step(undoStack, redoStack, 'undo'); }
 export async function doRedo() { endPressForStep(); return step(redoStack, undoStack, 'redo'); }
@@ -5000,6 +5001,7 @@ function connectClick(id) {
   markDirty(); renderBoard(); renderSide();
 }
 export async function addModule(type) {
+  endPressForStep();
   let id = ((await uiPrompt('Name for the new ' + type + ' event:')) || '').trim();
   if (!id) return;
   /* (…or one the app cannot carry: a word of the browser's own — fileFormat.js isCode — told as it always was) */
@@ -5148,6 +5150,7 @@ function linksTyped(text, ev) {
 }
 /* Values from the modal; returns an error string, or null on success. */
 export async function saveEdit(vals) {
+  endPressForStep();
   const ev = byid[editId]; if (!ev) { closeEdit(); return null; }
   /* --- validate the prereq links before touching anything --- */
   const list = linksTyped(vals.links, ev);
@@ -7258,6 +7261,7 @@ export async function toolButtonClick(t) {
   setTool(t);
 }
 export function arrowClick() {
+  endPressForStep();
   const FL = lineById(selLine);
   if (FL) {
     pushUndo(); FL.arrow = (lineArrow(FL) + 1) % 3;
@@ -7282,12 +7286,14 @@ export function currentFont() {
   return (id && f[FMT.placeKey(id)]) || f.__all || 8.5;
 }
 export function setFont(v) {
+  endPressForStep();
   v = parseFloat(v) || 8.5;
   pushUndo(); layout.__font = layout.__font || {};
   if (selBalls.size) selBalls.forEach(id => layout.__font[FMT.placeKey(id)] = v); else layout.__font.__all = v;
   markDirty(); saveLayout(); renderBoard();
 }
 export async function resetLayoutClick() {
+  endPressForStep();
   /* Name the lines. "Manual moves" read as "the boxes I dragged", but this
      empties the whole layout — every hand-drawn line goes with it, and once any
      later edit saves the empty state the shipped lines stop coming back. */
@@ -7301,6 +7307,7 @@ export async function resetLayoutClick() {
 }
 /* Resolves true when something was deleted, false when the user said no. */
 async function deleteEvents(ids) {
+  endPressForStep();
   const list = [...new Set((ids || []).filter(id => id && byid[id]))];
   if (!list.length) return false;
   const names = list.map(id => byid[id].label || id);

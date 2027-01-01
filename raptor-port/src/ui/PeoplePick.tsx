@@ -161,9 +161,18 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const b = (e.target as HTMLElement).closest('[data-pp]') as HTMLElement | null
     over()
+    /* a new press ends the swallow: the click a drag leaves, if any, comes before it, and a finger's drag leaves none (it ate the next real tap) */
+    swallow.current = 0
     if (!b || e.button) return
     const id = b.getAttribute('data-pp')!
-    drag.current = { id, on: !live.current.includes(id), x: e.clientX, y: e.clientY, active: false, touch: e.pointerType === 'touch', seen: new Set(), done: carried(holdOf(e), over) }
+    /* his let-go is heard wherever it is made: one just outside, before the drag was this picker's, left a free mouse picking faces later */
+    const pid = e.pointerId, off = carried(holdOf(e), over)
+    const up = (ev: PointerEvent) => { if (ev.pointerId === pid) over() }
+    const ENDS = ['pointerup', 'pointercancel'] as const
+    // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- taken off by the drag's own `done`, which its end, the next press and the picker's going all call
+    for (const t of ENDS) window.addEventListener(t, up)
+    drag.current = { id, on: !live.current.includes(id), x: e.clientX, y: e.clientY, active: false, touch: e.pointerType === 'touch', seen: new Set(),
+      done: () => { off(); for (const t of ENDS) window.removeEventListener(t, up) } }
   }
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current

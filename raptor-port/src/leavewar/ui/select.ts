@@ -264,6 +264,10 @@ function watchFingers() {
   const allUp = (e: TouchEvent) => { if (!e.touches || e.touches.length === 0) fingers.clear() }
   document.addEventListener('touchend', allUp, true)
   document.addEventListener('touchcancel', allUp, true)
+  /* lifted over another window or app, it is never heard: the first hold after coming back was refused */
+  const away = () => fingers.clear()
+  window.addEventListener('blur', away); window.addEventListener('pagehide', away)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away() })
 }
 /** another finger than `id` is on the glass now */
 function otherFingerDown(id: number): boolean {

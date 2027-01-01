@@ -350,4 +350,24 @@ test "a Leave War window carried to the foot with the question up" (Escape now r
 **His answer, 1 Jan 27, late evening: "A" (D4981).** Designed by a fresh Astra alone (`docs/superpowers/plans/2027-01-01-held-list-design.md`), judged twice by a fresh Opus that had first written 20 ways any cure could fail, built 2 Jan 27 to `2027-01-02-held-list-build-plan.md` (V-952150c5). Red first: 32 tests (runs 53162240771, 53162240468, 53162241164); then all green.
 No test expects anything new: made-up moves that never said a button was down now say so (`src/testing/held-moves.ts`). Left, to be told him: a window, an edge or the Tracker's chart may follow a free mouse after a switch until the next click; a finger taken for a scroll no longer counts as held; a second finger's lift may end another's drag (live too).
 
+### The reads of D4981's build (2 Jan 27, on bb3041248a; the quick check of it passed whole, run 53165075618)
+Three fresh, blind readers. Each claim was run on GitHub first: Opus 53166870321, Astra 1 53167848327, Astra 2 53168010936. **The question never came up over something carried, but in U5; none says the design is wrong.** The Opus: may go live once its tests are in; the Astras: once their finds are mended.
+
+| | Who | What | How often, by the reader | Now |
+|---|---|---|---|---|
+| U1 | Opus | a browser that never says which button is down: every mouse drag would die at its first move. Not known of any, the camp's included | never, or always | MENDED where the press says none either; to be tried there by him |
+| U2 | Opus | five breaks no test caught; a test that passed if Escape went dead; the ☰ menu shut late leaving the keys nowhere (live too) | | tests in; MENDED |
+| U3 | Astra 1, 2 | a face pressed at the picker's edge, let go just outside, a switch: a free mouse picks people (live too) | now and then | MENDED |
+| U4 | Astra 2 | a sweep over faces by finger, then a tap within 0.4 s: the tap is lost (live too) | now and then | MENDED |
+| U5 | Astra 1 | a mouse held, a switch and back, a pen passing first: Escape asks though the mouse is down | only on purpose | MENDED |
+| U6 | Astra 1 | two fingers on one thing that leaves the page, one lifted: Escape stays dead till the next press | only on purpose | MENDED |
+| U7 | Astra 1 | a person held on the Board by a finger as its day is changed by the keys: he stays on the screen after the lift and a switch | only on purpose | MENDED |
+| U8 | Astra 1 | months swept, Escape, back to the far corner of the first month, the right button held and the left let go: that month opens or closes | only on purpose | MENDED |
+| U9 | Astra 1 | months swept and the window closed by the keys: letting go opens them (live too) | only on purpose | MENDED |
+| U10 | Astra 2 | the Tracker's Font stepped by the keys with an event in the hand: the half-done move is saved (live too); five more chart edits alike | only on purpose | MENDED, all six |
+| U11 | Astra 2 | Leave War: fingers lifted over another app, the first hold after coming back refused (live too) | now and then | MENDED |
+| U12 | Astra 2 | a pen cancelled just after a month turned: the month goes on turning (live too; its order of events not known of a real pen) | | MENDED |
+
+Their tests are `ui/held-*.test.*`, `tracker/held-chart.test.tsx` and `leavewar/ui/held-grid.test.ts`; green, with every neighbour: `D:/raptor-work/723/f81*.txt`, `g81*.txt`, `h81*.txt`.
+
 ## Not checked

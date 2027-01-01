@@ -35,6 +35,8 @@ export interface Hold {
   /** the one button it began with, and every button down now, by the browser's own bits */
   readonly first: number
   buttons: number
+  /** its going down said that a button is down, as every ordinary browser's does. One that did not (a remote, locked-down one) says nothing by a move with none */
+  readonly says: boolean
   /** on a list of choices: no hold */
   readonly none: boolean
   readonly carries: Set<Carry>
@@ -52,8 +54,8 @@ const loose = new Set<Carry>()
 /* the press whose going down is being heard (its pointerdown, then the mousedown the browser makes of it), and the last event heard of any hold */
 let landing: { h: Hold; e: Event } | null = null
 let heard: { h: Hold; e: Event } | null = null
-/* a move may tell of a button still down: since a switch, until a move or a press has answered */
-let back = false
+/* a move may tell of a button still down: since a switch, until a move or a press of that very kind has answered (a pen passing over says nothing of the mouse) */
+const back = new Set<string>()
 let tellPresses: (down: PointerEvent) => void = () => {}
 
 type Who = { pointerType?: string; pointerId?: number }
@@ -63,7 +65,7 @@ const find = (e: Who): Hold | undefined => holds.find(h => h.kind === kindOf(e) 
 const going = (e: Event): boolean => e.eventPhase !== 0
 
 const hears = (): void => {
-  const want = back || holds.some(h => h.kind !== 'touch')
+  const want = !!back.size || holds.some(h => h.kind !== 'touch')
   if (want) window.addEventListener('pointermove', moved, { capture: true, passive: true })
   else window.removeEventListener('pointermove', moved, { capture: true })
 }
@@ -84,6 +86,15 @@ function putBack(of: readonly Hold[], more?: Set<Carry>): void {
     try { c.putBack() } catch (err) { queueMicrotask(() => { throw err }) }
   }
 }
+/* let go on an element that has left the page: whoever follows the finger there drops what it carries in this very turn; what nobody dropped is in no hand (a person
+   held as the Board's day was changed by the keys). A switch meanwhile puts it back at once */
+let owed: Hold[] = []
+function unheard(gone: readonly Hold[]): void {
+  drop(gone)
+  if (!gone.some(h => h.carries.size)) return
+  owed = [...owed, ...gone]
+  window.setTimeout(() => { const all = owed; owed = []; putBack(all) }, 0)
+}
 function change(h: Hold, buttons: number): void {
   if (buttons === h.buttons) return
   const lost = !!(h.buttons & h.first) && !(buttons & h.first)
@@ -99,15 +110,17 @@ function down(e: PointerEvent): void {
   drop(old); putBack(old)
   const first = bit(e.button)
   const own = kind !== 'mouse' && target ? [['pointerup', lifted], ['pointercancel', cancelled], ['touchend', touchGone], ['touchcancel', touchGone]] as [string, EventListener][] : []
+  /* (each hold's are its own: two fingers on one element would share them, and the first to lift take them from the other) */
+  for (const o of own) { const f = o[1]; o[1] = ev => f(ev) }
   for (const [t, f] of own) target!.addEventListener(t, f, { passive: true })
   const h: Hold = {
-    kind, id: e.pointerId, down: e, on: target, first, buttons: (e.buttons || 0) | first, carries: new Set(),
+    kind, id: e.pointerId, down: e, on: target, first, buttons: (e.buttons || 0) | first, says: !!e.buttons, carries: new Set(),
     none: target instanceof Element && /^(SELECT|OPTION|OPTGROUP)$/.test(target.tagName),
     deaf: () => { for (const [t, f] of own) target!.removeEventListener(t, f) },
   }
   holds.push(h)
   landing = heard = { h, e }
-  if (kind !== 'touch') back = false
+  back.delete(kind)
   hears()
 }
 /* the mousedown made of a mouse's or a pen's press just heard is that same press going down */
@@ -117,15 +130,16 @@ function mousedown(e: MouseEvent): void {
 function moved(e: PointerEvent): void {
   if (e.pointerType === 'touch' || typeof e.buttons !== 'number') return
   const h = find(e)
-  back = false
-  if (h) { heard = { h, e }; change(h, e.buttons) }
-  else if (e.buttons) holds.push({ kind: kindOf(e), id: e.pointerId, down: null, on: null, first: 0, buttons: e.buttons, none: false, carries: new Set(), deaf: () => {} })
+  back.delete(kindOf(e))
+  if (h) { heard = { h, e }; if (e.buttons || h.says) change(h, e.buttons) }
+  else if (e.buttons) holds.push({ kind: kindOf(e), id: e.pointerId, down: null, on: null, first: 0, buttons: e.buttons, says: true, none: false, carries: new Set(), deaf: () => {} })
   hears()
 }
 function lifted(ev: Event): void {
   const e = ev as PointerEvent, h = find(e)
   if (!h) return
   if (h.kind !== 'touch' && e.buttons) change(h, e.buttons)
+  else if (h.on instanceof Node && !h.on.isConnected) unheard([h])
   else drop([h])
 }
 function cancelled(ev: Event): void {
@@ -138,13 +152,13 @@ function cancelled(ev: Event): void {
 function touchGone(ev: Event): void {
   const on = ev.currentTarget
   if (!(on instanceof Node) || on.isConnected || (ev as TouchEvent).targetTouches?.length) return
-  drop(holds.filter(h => h.kind === 'touch' && h.on === on))
+  unheard(holds.filter(h => h.kind === 'touch' && h.on === on))
 }
 /** another window has the keys, or the page is out of sight */
 function away(): void {
-  const all = holds
-  back = true; landing = heard = null
-  drop(all); hears()
+  const all = [...holds, ...owed]
+  owed = []; back.add('mouse').add('pen'); landing = heard = null
+  drop(holds); hears()
   putBack(all, loose)
 }
 if (typeof window !== 'undefined') {
@@ -178,4 +192,4 @@ export function clickHeard(is: (down: PointerEvent) => boolean): void {
 /** told of each press whose carry is put back, before it is: its click is to press nothing */
 export const onPutBack = (fn: (down: PointerEvent) => void): void => { tellPresses = fn }
 /** for the tests alone: module state outlives a page */
-export function resetHolds(): void { drop(holds); loose.clear(); landing = heard = null; back = false; hears() }
+export function resetHolds(): void { drop(holds); owed = []; loose.clear(); landing = heard = null; back.clear(); hears() }

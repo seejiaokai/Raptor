@@ -1,4 +1,4 @@
-/* A MADE-UP MOVE SAYS WHICH BUTTON IS DOWN, as a browser's does (his D4980, D4981; 2 Jan 27). Loaded into every test file of both suites
+/* A MADE-UP PRESS AND ITS MOVES SAY WHICH BUTTON IS DOWN, as a browser's do (his D4980, D4981; 2 Jan 27). Loaded into every test file of both suites
    (src/testing/marks-guard.ts). A real mouse that drags reports its button with every move, and the app now reads it (ui/holds.ts: a move with no
    button down says that the let-go was missed, so what is carried is put back). Some 75 test files make their moves by hand and never said it: to the
    app each of them let go at the first move.
@@ -17,7 +17,7 @@ if (typeof window !== 'undefined') {
     if (!Real) continue
     const Said: typeof Real = new Proxy(Real, {
       construct: (T, [type, init]: [string, Record<string, unknown> | undefined], N) =>
-        Reflect.construct(T, type === 'pointermove' && down && init && init.buttons === undefined ? [type, { ...init, buttons: 1 }] : [type, init], N === Said ? T : N) as object,
+        Reflect.construct(T, (type === 'pointerdown' || (type === 'pointermove' && down)) && init && init.buttons === undefined ? [type, { ...init, buttons: 1 }] : [type, init], N === Said ? T : N) as object,
     })
     w[name] = Said
     ;(globalThis as unknown as typeof w)[name] = Said

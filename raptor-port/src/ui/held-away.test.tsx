@@ -58,7 +58,7 @@ describe('in the app', () => {
   it('the same, let go off the month, Keep editing, then another date clicked: the note is not moved', async () => {
     const n = await held()
     await act(async () => { window.dispatchEvent(new Event('blur')) }); await escape()
-    if (!card()) return
+    expect(card(), 'the premise: let go for all the page knows, so it comes').not.toBeNull()
     await send('pointermove', $('#inGear')!, { clientY: 100 }); await send('pointerup', $('#inGear')!, { clientY: 100 }); await send('mouseup', $('#inGear')!, { clientY: 100 })
     await act(async () => { await new Promise(r => setTimeout(r, 600)) })
     await keyPress(tid('discard-stay'), 'keep editing')

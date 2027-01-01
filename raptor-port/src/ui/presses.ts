@@ -67,6 +67,8 @@ export interface Press {
   click: 'waits' | 'none' | 'heard'
   /** refused (`refuse`): is this event of it? */
   refused?: (e: MouseEvent) => boolean
+  /** put back with the mouse still down: where its click falls is not known (the button may come up while another is held, which is no lift here) */
+  anywhere?: boolean
   /** the page never heard it go down: the app ate it as it landed (`ate`), or kept its down from the page (`unheard`) */
   eaten?: boolean
   /** its click was heard and a guard gave it to nothing (`ignore`) */
@@ -155,7 +157,7 @@ function owner(e: MouseEvent): Press | null {
   const named = (p: Press) => names(e, p), byName = ring.some(p => isFinger(p) && named(p))
   /* 1. whose it can be, the oldest first. Each of these is a fact of the click; none is a choice between presses that may both be owed one */
   let of = ring.filter(p => p.click !== 'heard' && t - p.heard <= KEEP_MS && (made === null || made >= p.down)
-    && (byName ? named(p) : p.click === 'waits' && away(p, e) <= CLICK_PX))
+    && (byName ? named(p) : p.click === 'waits' && ((p.anywhere && p.up === null) || away(p, e) <= CLICK_PX)))
   const only = (is: (p: Press) => boolean) => { const yes = of.filter(is); if (yes.length) of = yes }
   only(p => p.click === 'waits')
   only(named)
@@ -248,7 +250,7 @@ export function refuse(p: Press, spare?: (e: MouseEvent) => boolean): void {
   p.refused = e => !!before?.(e) || !spare?.(e)
 }
 /** the thing this press carried was put back (Escape, or ui/holds.ts): its click presses nothing. Its lift and its cancel are heard as ever */
-export const pressesNothing = (down: PointerEvent): void => { const p = whose.get(down); if (p) refuse(p, e => e.type !== 'click') }
+export const pressesNothing = (down: PointerEvent): void => { const p = whose.get(down); if (p) { refuse(p, e => e.type !== 'click'); p.anywhere = p.kind === 'mouse' } }
 onPutBack(pressesNothing)
 /** the app ate it as it landed, and its touch: nothing of it is anybody's. A PEN'S OLDER PRESSES GO WITH IT, refused and owed no click (his Questions 4 and 5,
  *  30 and 31 Dec 26): a pen that hovers keeps one number and, on a computer, clicks though its down was refused, and a greyed control sends no click, so a tap

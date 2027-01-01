@@ -68,9 +68,9 @@ export function heldOn(target: EventTarget | null, on: { move: (e: PointerEvent)
   }
 }
 /** a pointer cancel to set aside: Safari's, for a finger whose landed-on element the turn has drawn away — its touch events
- *  carry the gesture on, and a real cancel still comes as a touchcancel (its twin is never set aside) */
+ *  carry the gesture on, and a real cancel still comes as a touchcancel (its twin is never set aside). A pen has no such events: its cancel is the end */
 export const strayCancel = (e: PointerEvent, landed: Element | null, mouse: boolean): boolean =>
-  !mouse && !(e as any).isTouchTwin && !!landed && !landed.isConnected
+  !mouse && e.pointerType !== 'pen' && !(e as any).isTouchTwin && !!landed && !landed.isConnected
 /** a handler that takes each event once, however many of the places it listens on the event reaches */
 export function once<E extends Event>(fn: (e: E) => void): (e: E) => void {
   let last: E | null = null
