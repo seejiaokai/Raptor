@@ -168,17 +168,24 @@ describe('the same event already on a day of that row', () => {
     expect(row(0)).toEqual(WEEK.map(() => 'PH'))
     expect(row(1)).toEqual(WEEK.map(() => '-'))
   })
-  it('a repeat leaves it as it stands, its own tag and short form with it', () => {
-    setDayEvent(WED, 0, 'PH', 'off', 'ND')
+  it('a repeat leaves it as it stands, its own tag with it', () => {
+    setDayEvent(WED, 0, 'PH', 'off')
     expect(put({ scope: 'repeat', text: 'PH' }).ok).toBe(true)
-    const d = getState().period.days.find(x => x.date === WED)!
-    expect([d.events[0], d.eventKinds?.[0], d.eventShorts?.[0]]).toEqual(['PH', 'off', 'ND'])
+    expect(dayEventKind(getState().period.days.find(x => x.date === WED)!, 0)).toBe('off')
     expect(row(0)).toEqual(WEEK.map(() => 'PH'))
   })
-  it('a bar takes it in, whatever tag or short form each has: one PH, not two', () => {
-    setDayEvent(WED, 0, 'PH', 'off', 'ND')
+  it('a bar takes it in, its own tag or none: one PH, not two', () => {
+    setDayEvent(WED, 0, 'PH', 'off')
     expect(put({ text: 'PH' }).ok).toBe(true)
     expect([row(0), row(1)]).toEqual([WEEK.map(() => 'PH'), WEEK.map(() => '-')])
+  })
+  /* (until his D4971, 1 Jan 27, one with a kind AND letters of its own was "the same event" here: left in a repeat, taken into a bar) */
+  it.each(['merge', 'repeat'] as const)('one with a kind and letters of its own stands alone: another event, kept as it is (%s)', scope => {
+    setDayEvent(WED, 0, 'PH', 'off', 'ND')
+    expect(put({ scope, text: 'PH' }).ok).toBe(true)
+    const d = getState().period.days.find(x => x.date === WED)!
+    expect([d.events[0], d.eventKinds?.[0], d.eventShorts?.[0]]).toEqual(['PH', 'off', 'ND'])
+    expect([row(0), row(1)]).toEqual([['-', '-', 'PH', '-', '-'], WEEK.map(() => 'PH')])
   })
   it.each(['merge', 'repeat'] as const)('a holiday made in the Holidays form, then the PH preset over it (%s), every other row used', scope => {
     expect(holidayAdd({ kind: 'ph', name: '', from: WED, to: WED }).ok).toBe(true)

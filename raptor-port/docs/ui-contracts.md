@@ -9045,7 +9045,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   row on the days asked for is, and then the whole event goes on the first row free on all of them, from the top, leaving its old row on those days. **A repeated event tapped on one day is that day**
   (D4920's reading): its days outside the dates picked stay where they stand, and the line then says "puts", not "moves" (1 Jan 27: they went without a word). An
   amber line over the green words says so before Save: "“Off day” is already on 16 Dec, so Save puts this event on the Event 2 row." ("moves … to" where it leaves
-  a row; two are both named; from three, "Other events are already on 4 of these days, so …"). **The same event already there,** by name and kind, is not in the
+  a row; two are both named; from three, "Other events are already on 4 of these days, so …"). **The same event already there** (`engine/eventlist.ts sameEvent`, next entry) is not in the
   way: a repeat leaves it as it stands; a merged bar takes it in, one event there, and keeps its tag where it has none of its own; only a bar reaching outside the dates is in its way.
   **No row free:** nothing is saved, and the reason is given, in the Holidays form too: with six rows used, D4951's words. Every reason above Save is the Holidays form's red,
   the amber line alone amber; "Edit presets" keeps its amber. **A drag** opens the event it swept exactly, a repeated one whole as the Events list does
@@ -9056,13 +9056,16 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   word and nothing asked. One rule (`engine/presetkeep.ts keepsEvents`), run by the one writer of the presets (`state/store.ts commitEventDefs`) in the same command, so
   one Undo takes back both: each event of the name that went is given the kind the preset had and the letters it printed, where it carries none of its own, **always**,
   though they would come out the same that day (left unwritten, a later preset of the old name changed them). Those events then stand on their own. A preset's kind or
-  letters changed with its name left alone still reach the events that follow it; a note given a preset's name follows that preset. Two next-door days are one event by the
-  name, kind and letters SHOWN (`engine/eventlist.ts sameDay`), so one left behind and one made since stand as one line while they look the same. **A Save never
+  letters changed with its name left alone still reach the events that follow it; a note given a preset's name follows that preset. **One left behind and one made
+  since are two events, though they look the same (his D4971; 1 Jan 27):** the same event is the same name, kind and letters SHOWN, and both stand on their own (a kind AND letters
+  written on them) or neither does (`engine/eventlist.ts sameEvent`). The one meaning for next-door days in the Events list and in the Calendar window's Holidays list, and for an event and
+  one saved over it, which goes on a free Event row, the amber line first. **A Save never
   turns what an event carries into what its name looks up** (`eventPlan`): what he did not change is not handed in (`EventSave.kind`, `short` left out), so each day of a run
-  keeps its own; one merged bar made of several, and a run changed in the Holidays form (`holidayPlan`), keeps what any of them carried, a new bar laid over an old event too.
+  keeps its own; one merged bar made of several, and a run changed in the Holidays form (`holidayPlan`), keeps what any of them carried. What the window opened on goes with the
+  save apart (`wasKind`, `wasShort`), for the days that hold nothing of the event by then; a day an Undo made another event meanwhile is kept, and in the way.
   **The event window open behind it** holds only his own presses and typing and shows the event as it stands now: what is written on it, or taken off again by Undo, shows by
   itself, is no change of his and is not handed in. At his own Undo what he typed stays, until [UNDO-BOXES-FOLLOW] (D4360). Undo and Redo
-  stay on the period in view (`src/state/undo-wire.ts warDestination`). Pins: `eventpreset-keep.test.ts`, `eventpreset-runs.test.ts`, and the same two under `ui/`.
+  stay on the period in view (`src/state/undo-wire.ts warDestination`). Pins: `eventpreset-keep.test.ts`, `eventpreset-runs.test.ts`, `eventpreset-alone.test.ts`, and the same three under `ui/`.
 - **Save, with Move… and Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;
   30 Dec 26).** The green words, then a refusal, then the buttons (`.evfoot`; `eventsheet.css`). The style alone holds it (`position:sticky`): no
   script scrolls the window for them, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the

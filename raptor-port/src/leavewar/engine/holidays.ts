@@ -17,6 +17,7 @@
 // otherwise the removed holiday would come straight back in the list as a bare "PH".
 
 import { classifyEvent, defKey, type EventDef, type EventKind } from './eventdefs'
+import { dayStored, sameEvent } from './eventlist'
 import { normShort } from './eventshort'
 import { writeDayEvent, type Period } from './period'
 
@@ -98,6 +99,9 @@ export function withoutHoliday(p: Period, ref: HolidayRef, defs?: EventDef[]): P
     let hit = false
     /* every day of the run must still be that holiday — one that has changed means the line is no longer what it said */
     if (defs && p.days.some(d => inRun(d.date) && !(d.events[line] && defKey(d.events[line]!) === defKey(ref.name) && kindIs(d.events[line]!, d.eventKinds?.[line])))) return null
+    /* …and the one event the line stood for: a day of it that stands on its own by now is another event (his D4971), and would have gone with it */
+    const first = defs && p.days.find(d => inRun(d.date))
+    if (defs && first && p.days.some(d => inRun(d.date) && !sameEvent(defs, dayStored(first, line), dayStored(d, line)))) return null
     const days = p.days.map(d => {
       const t = d.events[line]
       if (!inRun(d.date) || !t || defKey(t) !== defKey(ref.name)) return d

@@ -17,12 +17,15 @@
 /** the sentence a refused short form is told with */
 export const SHORT_RULE = 'The short form is one to three letters or digits, with no space.'
 
+/** what the grid prints where there is nothing else: a name with no letter or digit, and no letters given for it */
+export const NO_LETTERS = '•'
 /** The short form as it is stored and printed, or null where it is not one. A space typed before or after is forgiven
- *  (nobody can see it in a box); one inside, or any other mark, is not. */
+ *  (nobody can see it in a box); one inside, or any other mark, is not. The dot is one too: an event left by its preset
+ *  keeps what it printed (presetkeep.ts, his D4970), and where that was the dot, a new preset of the name gave it letters. */
 export function normShort(v: unknown): string | null {
   if (typeof v !== 'string') return null
   const up = v.trim().toUpperCase()
-  return /^[A-Z0-9]{1,3}$/.test(up) ? up : null
+  return up === NO_LETTERS || /^[A-Z0-9]{1,3}$/.test(up) ? up : null
 }
 
 /** A short form made from a name, or null where the name holds no letter or digit at all: the initials of its words

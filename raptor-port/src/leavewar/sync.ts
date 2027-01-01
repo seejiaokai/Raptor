@@ -94,7 +94,9 @@ import {
   type RedDay,
   type RedLine,
   classifyEvent,
-  defKey,
+  dayStored,
+  sameEvent,
+  type EventStored,
   shortOf,
   normShort,
   isWeekend,
@@ -5093,7 +5095,7 @@ export function holidaysIn(year: number | string): HolidayLine[] {
       if (k === 'ph') phBands.push(b)
       add('band', b.line, b.from, b.to, k, b.text, b.short)
     }
-    const open = new Map<number, HolidayLine>()      // per Event row, the run still growing
+    const open = new Map<number, { run: HolidayLine; of: EventStored }>()      // per Event row, the run still growing, and the event it is
     let flag: HolidayLine | null = null
     for (const d of p.days) {
       let named = false
@@ -5102,9 +5104,10 @@ export function holidaysIn(year: number | string): HolidayLine[] {
         const k = t ? kindOf(t, d.eventKinds?.[i]) : null
         if (!k) { open.delete(i); continue }
         if (k === 'ph') named = true
-        const run = open.get(i)
-        if (run && run.kind === k && defKey(run.name) === defKey(t!) && addDays(run.to, 1) === d.date) run.to = d.date
-        else open.set(i, add('day', i, d.date, d.date, k, t!, d.eventShorts?.[i]))
+        /* one event, one line, as the Events list has it: an old PH and a new one are two (his D4971) */
+        const was = open.get(i), here = dayStored(d, i)
+        if (was && sameEvent(st.eventDefs, was.of, here) && addDays(was.run.to, 1) === d.date) was.run.to = d.date
+        else open.set(i, { run: add('day', i, d.date, d.date, k, t!, d.eventShorts?.[i]), of: here })
       }
       for (const i of [...open.keys()]) if (i >= d.events.length) open.delete(i)
       if (d.ph && !named && !phBands.some(b => b.from <= d.date && d.date <= b.to)) {

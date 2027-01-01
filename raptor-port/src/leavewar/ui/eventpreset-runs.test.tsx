@@ -34,24 +34,26 @@ const boxes = () => warSheetCounts().map(c => c.boxes)[0] ?? 0
 const shows = () => [val('event-text'), val('event-short'), getState().eventDefs.find((_d, i) => lit(`event-quick-${i}`))?.name ?? (lit('event-other') ? 'Other…' : ''),
   ['off', 'free', 'nolv', 'work', 'note'].find(k => lit(`event-tag-${k}`)) ?? '', boxes()]
 const old = (n: number, name = 'PH', to = 'Holiday') => { setDayEvent(D(n), 0, name); updateEventType(at(name), { name: to }) }
-const three = () => { old(15); addEventType('PH', 'off', 'PH'); setDayEvent(D(14), 0, 'PH'); holidayAdd({ kind: 'ph', name: 'PH', from: D(16), to: D(16) }) }
+/* three ways of one holiday, none standing on its own: from this window, with its letters typed, and from the Holidays form. (An old day and a new one were one run here until his
+   D4971: eventpreset-alone.test.tsx has the two) */
+const three = () => { setDayEvent(D(14), 0, 'PH'); saveEvent({ line: 0, date: D(15), scope: 'day', text: 'PH', kind: null, short: 'PH' }); holidayAdd({ kind: 'ph', name: 'PH', from: D(16), to: D(16) }) }
 const savesNothing = () => { const was = snap(); press('event-apply'); expect(snap()).toBe(was) }
 
-describe('a run of an old day and one made since, opened whole from the Events list', () => {
-  it('Save with nothing changed writes nothing', () => { old(15); setDayEvent(D(14), 0, 'PH', 'off'); open(14, { to: D(15), run: true }); savesNothing() })
+describe('a run of days that store different things, opened whole from the Events list', () => {
+  it('two days left by their preset: Save with nothing changed writes nothing', () => { setDayEvent(D(14), 0, 'PH'); old(15); open(14, { to: D(15), run: true }); savesNothing() })
   it.each([[14], [15]])('three ways of one holiday, opened by day %i: the same', n => { three(); open(n, { to: D(16), run: true }); savesNothing() })
-  it('the new preset’s letters changed in this window, Save: the old day prints what it printed', () => {
-    old(15); addEventType('PH', 'off'); setDayEvent(D(14), 0, 'PH'); open(14, { to: D(15), run: true })
+  it('the preset’s letters changed in this window, Save: the day with its own letters prints what it printed', () => {
+    three(); open(14, { to: D(16), run: true })
     inPresets(() => leaveBox(`evtype-short-${at('PH')}`, 'HOL')); press('event-apply')
-    expect([prints(14), prints(15)]).toEqual(['HOL', 'PH'])
+    expect([prints(14), prints(15), prints(16)]).toEqual(['HOL', 'PH', 'HOL'])
   })
-  it('the new preset’s KIND changed in this window, Save: the old day stays a public holiday', () => {
-    old(15); addEventType('PH', 'off'); setDayEvent(D(14), 0, 'PH'); open(14, { to: D(15), run: true })
+  it('the preset’s KIND changed in this window, Save: the day from the Holidays form stays a public holiday', () => {
+    three(); open(14, { to: D(16), run: true })
     inPresets(() => press(`evtype-kind-${at('PH')}-work`)); press('event-apply')
-    expect([ev(14), ev(15)]).toEqual([['PH', null, null], ['PH', 'off', 'PH']])
+    expect([ev(14), ev(16)]).toEqual([['PH', null, null], ['PH', 'off', null]])
   })
   it('"One merged bar", Save: the bar keeps the old letters', () => {
-    old(15); setDayEvent(D(14), 0, 'PH', 'off'); open(14, { to: D(15), run: true }); press('event-mode-merge'); press('event-apply')
+    setDayEvent(D(14), 0, 'PH'); old(15); open(14, { to: D(15), run: true }); press('event-mode-merge'); press('event-apply')
     act(() => { addEventType('PH', 'off', 'HOL') })
     expect([band(15).kind, shortOf(getState().eventDefs, band(15).text, band(15).short)]).toEqual(['off', 'PH'])
   })

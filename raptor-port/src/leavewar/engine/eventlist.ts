@@ -3,8 +3,8 @@
    (ui/EventsSheet.tsx) draws what this returns.
 
    ONE EVENT, ONE LINE, as the grid shows it: a merged band (`period.bands`) is one line; a word written into each day
-   (`day.events[line]`) is one line for every run of next-door days on one row that carry the same event (`sameDay`: name,
-   kind and letters, as shown) — the drawing read the grid's runs the same way (full-m5b-draw.mjs `readEvents`). A word
+   (`day.events[line]`) is one line for every run of next-door days on one row that carry the same event
+   (`sameEvent`) — the drawing read the grid's runs the same way (full-m5b-draw.mjs `readEvents`). A word
    under a band is not listed (the grid draws the band over it). Only the Event rows in use (`rows`) are read, as the
    grid draws only those.
 
@@ -31,18 +31,23 @@ const nextDay = (iso: string): string => {
 }
 
 type Day = Period['days'][number]
-/* ONE EVENT ON TWO DAYS OF A ROW: the same name as a Save takes it (`defKey`), the same kind and the same letters as the grid shows them. By what is SHOWN,
-   never the tag: a holiday from the Holidays form carries its own tag and one from the event window follows its preset, so "Repeat each day" over the first
-   stood as three lines in the list, each ✕ taking a part of one holiday (the walk of 1 Jan 27); and an event left by its preset carries letters that one beside it,
-   made since, may only look up (presetkeep.ts) */
-const sameDay = (defs: EventDef[], line: number, a: Day, b: Day): boolean => {
-  const x = a.events[line] ?? '', y = b.events[line] ?? ''
-  return !!x && defKey(x) === defKey(y) && shortOf(defs, x, dayEventShort(a, line)) === shortOf(defs, y, dayEventShort(b, line))
-    && (dayEventKind(a, line) ?? classifyEvent(defs, x)) === (dayEventKind(b, line) ?? classifyEvent(defs, y))
-}
+/** what an event stores, a day's word or a merged bar alike: its name, and the kind and letters written on it, if any */
+export interface EventStored { text: string; kind?: EventKind | null; short?: string | null }
+/** IT STANDS ON ITS OWN: a kind AND letters are written on it. Its preset was renamed, deleted or reset away (presetkeep.ts), or he set both by hand. Any other follows its preset */
+export const standsAlone = (e: EventStored): boolean => !!e.kind && !!normShort(e.short)
+/** THE SAME EVENT, the one meaning of it: for two days side by side, and for an event and the one laid over it. The same name as a Save takes it (`defKey`), and the same kind and
+ *  letters AS SHOWN, never as stored: a holiday from the Holidays form carries its own kind and one from the event window follows its preset, and "Repeat each day" over the first
+ *  stood as three lines in the list, each ✕ taking a part of one holiday (the walk of 1 Jan 27). And both stand on their own, or neither does: his D4971. An old public holiday and a
+ *  new PH look alike today; joined, the new preset's next change reached the old one, whatever was mended (D4970). */
+export const sameEvent = (defs: EventDef[], a: EventStored, b: EventStored): boolean =>
+  !!a.text && defKey(a.text) === defKey(b.text) && standsAlone(a) === standsAlone(b) && shortOf(defs, a.text, a.short) === shortOf(defs, b.text, b.short)
+    && (a.kind ?? classifyEvent(defs, a.text)) === (b.kind ?? classifyEvent(defs, b.text))
+/** what a day stores on one Event row */
+export const dayStored = (d: Day, line: number): EventStored => ({ text: d.events[line] ?? '', kind: dayEventKind(d, line), short: dayEventShort(d, line) })
+const sameDay = (defs: EventDef[], line: number, a: Day, b: Day): boolean => sameEvent(defs, dayStored(a, line), dayStored(b, line))
 
 /** THE ONE EVENT ON A CELL, whole: the merged bar over it, else the run of next-door days on that row with the same event
- *  (`sameDay`) — one line of the list below. Null for an empty cell. `text` and `kind` are that day's own, `kind` its tag and not its preset's. */
+ *  (`sameEvent`) — one line of the list below. Null for an empty cell. `text` and `kind` are that day's own, `kind` its tag and not its preset's. */
 export interface EventHere { from: string; to: string; text: string; kind: EventKind | null; short: string | null; band: EventBand | null }
 export function eventAt(period: Period, line: number, date: string, defs: EventDef[]): EventHere | null {
   const band = bandAt(period.bands, line, date)

@@ -157,7 +157,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const isNew = fresh || (dragged && !run && !exact)
   /* THE EVENT IT WAS OPENED ON, its days read this once and told to Save and Delete: worked out again there, by presets changed in this very window, a part of one holiday was
      taken for the whole, and the rest stood in its own way (the re-walk of 1 Jan 27) */
-  const opened = !isNew && met ? { was: met.text, wasFrom: met.from, wasTo: met.to } : { was: null }
+  const opened = !isNew && met ? { was: met.text, wasFrom: met.from, wasTo: met.to, wasKind: met.kind, wasShort: met.short } : { was: null }
   /* a repeated event swept whole is opened whole, as its one line in the Events list opens it: its title names every day, and Delete took the first alone */
   const whole = run || (exact && !met.band)
   const band = isNew ? null : bandAt(period.bands, line, date)
@@ -382,10 +382,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      on the event itself when the name is the event's own ("National Day" under PH) so the name need not match a
      library word; with the preset's own name the event carries no tag and follows its preset, as a typed "PH"
      always has. UNTOUCHED — its name stands, and the window shows for its kind what it shows untouched — it is not
-     handed in, and each day keeps what it stores (`undefined`; the event gone from under the window, what it had). */
+     handed in, and each day keeps what it stores (`undefined`; where the day is gone from under the window, what it had goes with the save: `opened`). */
   const sameText = !!orig && defKey(orig.text) === defKey(textNow)
   const kindAsIs = sameText && pick === openPick && (pick !== 'other' || otherKind === kindOf(orig))
-  const kindSaved: EventKind | null | undefined = kindAsIs ? (stands ? undefined : orig!.kind) : !preset ? otherKind
+  const kindSaved: EventKind | null | undefined = kindAsIs ? undefined : !preset ? otherKind
     : defKey(textNow) !== defKey(preset.name) ? preset.kind : null
   /* A PUBLIC HOLIDAY ON DAYS ALREADY PUBLISHED is said before Save, in the Holidays form's own sentence (his D4740): those
      that went out as a working day or an Off day earn their crews no OIL until they are published again. Read from what Save would
@@ -399,7 +399,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      Untouched while its name stands, or emptied where that changes nothing the box shows, it is not handed in. */
   const own = !orig ? null : sameText ? orig.short : (carry || null)
   const lettersAsIs = !gridTyped || (grid.trim() === '' && (!own || own === hint))
-  const short: string | null | undefined = !lettersAsIs ? grid : sameText && stands ? undefined : own
+  const short: string | null | undefined = !lettersAsIs ? grid : sameText ? undefined : own
   /* ONE DRAFT for what the window says and for Save alike: one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet.
      The row is the writer's to settle (state/store.ts eventPlan): a new event from the list has none, an event that meets another gets a free one */
   const draft = ((): EventSave | null => {

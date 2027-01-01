@@ -157,7 +157,11 @@ import {
   AVAIL_W,
   AVAIL_DELETE_MSG,
   classifyEvent,
+  dayStored,
   eventAt,
+  sameEvent,
+  standsAlone,
+  type EventStored,
   writeDayEvent,
   keepsEvents,
   freeEventLine,
@@ -5064,6 +5068,10 @@ export interface EventSave {
    *  the run standing on the cell now */
   wasFrom?: string
   wasTo?: string
+  /** the kind and letters written on it as the window opened (null, none): what a day takes where the day it was opened on is gone by Save. They are no change of his, so they are
+   *  never handed in as `kind` and `short`: that wrote a new event's nothing over an old public holiday which Undo had put back (his D4970) */
+  wasKind?: EventKind | null
+  wasShort?: string | null
   /** no row was tapped (a new event from the Events list): the first one free across its dates, `line` not read */
   anyRow?: boolean
 }
@@ -5083,8 +5091,8 @@ const rowsFull = () => state.eventRows >= MAX_EVENT_ROWS
  *  put right, is passed over.
  *
  *  A SAVE NEVER DELETES ANOTHER EVENT AND NEVER SKIPS A DAY (his D4950). Its own event is the one the window was opened on, the merged bar or its days (`was`,
- *  `wasFrom`, `wasTo`), and is never in its way. Another event on that row, on the days asked for, is — unless it is the same event already there, by name and kind:
- *  a repeat leaves that as it stands, its own tag and short form with it; a bar takes it in, save a bar that reaches outside the days asked for. With one in the way
+ *  `wasFrom`, `wasTo`), and is never in its way. Another event on that row, on the days asked for, is — unless it is the same event already there (engine/eventlist.ts
+ *  sameEvent: one standing on its own and one that follows a preset never are, his D4971): a repeat leaves that as it stands; a bar takes it in, save a bar that reaches outside the days asked for. With one in the way
  *  the whole event goes on the first row free on all its days, from the top, leaving its old row on those days; with none free nothing is written.
  *
  *  A SAVE NEVER TURNS WHAT AN EVENT CARRIES INTO WHAT ITS NAME LOOKS UP (his D4970; a fresh Fable's redesign, 1 Jan 27: docs/superpowers/briefs/2027-01-01-preset-keep-redesign-fable.md).
@@ -5108,12 +5116,22 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   /* its own event: the bar on the cell, if it is still the one the window was opened on; else the days the window was opened on that still carry its name. Never their extent
      worked out again from the run standing there now: that is read by the presets, which are changed inside the same window (the re-walk of 1 Jan 27) */
   const here = e.anyRow ? null : eventAt(p, e.line, e.date, state.eventDefs)
-  const live = e.was === undefined || e.was === here?.text ? here : null
+  const live = e.was === undefined || (e.was !== null && !!here && defKey(e.was) === defKey(here.text)) ? here : null
   const ownBand = live?.band ?? null, { was, wasFrom, wasTo } = e
-  const ownDays = new Set(p.days.filter(d => (
+  const named = p.days.filter(d => (
     ownBand || !was || !wasFrom || !wasTo || e.anyRow ? !!live && live.from <= d.date && d.date <= live.to
       : wasFrom <= d.date && d.date <= wasTo && !!d.events[e.line] && defKey(d.events[e.line]!) === defKey(was) && !bandAt(p.bands, e.line, d.date)
-  )).map(d => d.date))
+  ))
+  /* WHAT THE EVENT IS, in what it stores: the bar; else the day it was opened on, if that still carries the name; else as the window opened on it */
+  const opened: EventStored | null = was && (e.wasKind !== undefined || e.wasShort !== undefined) ? { text: was, kind: e.wasKind ?? null, short: normShort(e.wasShort) } : null
+  const tapped = named.find(d => d.date === e.date)
+  const event: EventStored | null = ownBand ?? (tapped ? dayStored(tapped, e.line) : opened ?? (named[0] ? dayStored(named[0], e.line) : null))
+  /* …and of the days it was opened on, one that an Undo made another event is not its own: one standing on its own where this one does not, or the other way about (his D4971).
+     For one merged bar, nor is one that by now shows another kind, or other letters, where he changed neither: the bar has one of each, and that day's would go */
+  const shownKind = (s: EventStored) => s.kind ?? classifyEvent(state.eventDefs, s.text), shownShort = (s: EventStored) => shortOf(state.eventDefs, s.text, s.short)
+  const stillIts = (s: EventStored): boolean => !event || !!ownBand || (standsAlone(s) === standsAlone(event) && (e.scope !== 'merge'
+    || ((e.kind !== undefined || shownKind(s) === shownKind(event)) && (e.short !== undefined || shownShort(s) === shownShort(event)))))
+  const ownDays = new Set(named.filter(d => stillIts(dayStored(d, e.line))).map(d => d.date))
   const ownDay = (iso: string) => ownDays.has(iso)
   const oldText = ownDays.size ? (live?.text ?? was ?? '') : ''
   /* A NEW name with no letter or digit in it has nothing the grid could print: one must be typed. An OLD event of
@@ -5121,12 +5139,11 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   if (!placeOnly && text && !typedShort && text !== oldText && shortOf(state.eventDefs, text, null) === '•')
     return fail('noshort', 'Type what the grid should print for this event — its name has no letter or digit.')
   if (e.scope === 'merge' && !text) return fail('label', 'A merged event needs a name.')
-  /* WHAT ITS OWN EVENT CARRIES, where its name stands: a day it did not have takes what the day it was opened on carries. Under another name nothing is left as it was */
-  const sameName = ownDays.size > 0 && defKey(oldText) === defKey(text)
+  /* WHAT ITS OWN EVENT CARRIES, where its name stands: a day it did not have takes what the event does (`event`, above). Under another name nothing is left as it was */
+  const sameName = !!event && defKey(event.text) === defKey(text)
   const mine = (d: Period['days'][number]) => sameName && !ownBand && ownDay(d.date)
   const carried = (d: Period['days'][number]) => ({ kind: dayEventKind(d, e.line), short: dayEventShort(d, e.line) })
-  const anchorDay = p.days.find(d => d.date === e.date && mine(d)) ?? p.days.find(mine)
-  const anchor = sameName && ownBand ? { kind: ownBand.kind ?? null, short: normShort(ownBand.short) } : anchorDay ? carried(anchorDay) : null
+  const anchor = sameName ? { kind: event.kind ?? null, short: normShort(event.short) } : null
   const asSaid = { kind: EVENT_KINDS.find(k => k === e.kind) ?? null, short: typedShort }
   const kindKept = e.kind === undefined && !!anchor, shortKept = e.short === undefined && !!anchor
   const kind = kindKept ? anchor!.kind : asSaid.kind, short = shortKept ? anchor!.short : asSaid.short
@@ -5139,7 +5156,7 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
     if (!x) continue
     /* (to the day before one of its own, where the presets have made the two look one event) */
     const a = range[i]!, next = x.band ? undefined : range.find(iso => iso > a && ownDay(iso)), z = range.filter(iso => iso <= x.to && (!next || iso < next)).pop()!
-    const same = defKey(x.text) === defKey(text) && (x.kind ?? classifyEvent(state.eventDefs, x.text)) === (kind ?? classifyEvent(state.eventDefs, text))
+    const same = sameEvent(state.eventDefs, x, { text, kind, short })
     const whole = !x.band || (from <= x.from && x.to <= to)
     if (same && e.scope !== 'merge') for (const iso of range) { if (iso >= a && iso <= z) stays.add(iso) }
     else if (same && whole) { if (x.band) takenIn.add(x.band) }
