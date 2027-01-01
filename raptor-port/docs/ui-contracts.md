@@ -9057,9 +9057,12 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   one Undo takes back both: each event of the name that went is given the kind the preset had and the letters it printed, where it carries none of its own, **always**,
   though they would come out the same that day (left unwritten, a later preset of the old name changed them). Those events then stand on their own. A preset's kind or
   letters changed with its name left alone still reach the events that follow it; a note given a preset's name follows that preset. Two next-door days are one event by the
-  name, kind and letters SHOWN (`engine/eventlist.ts sameDay`), so one left behind and one made since stand as one line while they look the same. **The event window open
-  behind it** takes up what was written on its event, or taken off again by Undo; what he typed or pressed stands, and none of it counts as a change of his. Undo and Redo
-  stay on the period in view (`src/state/undo-wire.ts warDestination`). Pins: `eventpreset-keep.test.ts`, `ui/eventpreset-keep.test.tsx`.
+  name, kind and letters SHOWN (`engine/eventlist.ts sameDay`), so one left behind and one made since stand as one line while they look the same. **A Save never
+  turns what an event carries into what its name looks up** (`eventPlan`): what he did not change is not handed in (`EventSave.kind`, `short` left out), so each day of a run
+  keeps its own; one merged bar made of several, and a run changed in the Holidays form (`holidayPlan`), keeps what any of them carried, a new bar laid over an old event too.
+  **The event window open behind it** holds only his own presses and typing and shows the event as it stands now: what is written on it, or taken off again by Undo, shows by
+  itself, is no change of his and is not handed in. At his own Undo what he typed stays, until [UNDO-BOXES-FOLLOW] (D4360). Undo and Redo
+  stay on the period in view (`src/state/undo-wire.ts warDestination`). Pins: `eventpreset-keep.test.ts`, `eventpreset-runs.test.ts`, and the same two under `ui/`.
 - **Save, with Move… and Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;
   30 Dec 26).** The green words, then a refusal, then the buttons (`.evfoot`; `eventsheet.css`). The style alone holds it (`position:sticky`): no
   script scrolls the window for them, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the
