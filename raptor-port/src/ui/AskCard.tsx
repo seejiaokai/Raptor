@@ -54,6 +54,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 /* what a control beside the question that stays could act on (useOffCard's shield); and the bars a second finger still moves a window by (his D3288) */
 const ACTS = ['mousedown', 'click', 'auxclick', 'dblclick', 'contextmenu', 'dragstart', 'drop'] as const
 const MOVES = '.win-bar, .bidsheet-hd'
+const LETS_GO = ['pointerup', 'pointercancel'] as const
 /* every question card: this file's, and the input window's own ✕ card */
 const QUESTION_CARD = '.askcard, .inped-xask'
 /* a question that BLOCKS, standing in front of the form and of every card: the OIL question, the upchit summary, the
@@ -585,7 +586,15 @@ function Card({ at, onCancel, portal, stays, out, onCut, testid, label, question
     placeNow.current = place
     window.addEventListener('resize', place)
     document.addEventListener('scroll', place, true)
-    return () => { placeNow.current = null; window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true) }
+    /* (the question that stays, asked from a Leave War window: that window is moved by a transform and takes the card along, and no resize or scroll tells of it. Its
+       title held since before the question, or held by a second finger (his D3288), took both answers off the screen's foot, 1 Jan 27: placed again once it is let go) */
+    let frame = 0
+    const moved = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(place) }
+    if (onCut) for (const type of LETS_GO) window.addEventListener(type, moved, true)
+    return () => {
+      placeNow.current = null; window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true)
+      cancelAnimationFrame(frame); for (const type of LETS_GO) window.removeEventListener(type, moved, true)
+    }
   }, [at, out, onCut])
   /* ITS WORDS CHANGED WHILE IT STANDS: placed again at once (a blind read, 29 Dec 26). "Delete Kestrel?" left open over midnight gained its amber
      line as 149's other admin left, and on a phone on its side its answers went under the sheet's edge until something scrolled */

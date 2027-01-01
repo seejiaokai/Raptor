@@ -50,7 +50,7 @@ import { HolidayForm, HolidaysPanel } from './HolidaysPanel'
 import { MONTHS, SAY, WD, WD_LONG, firstWeekdayFrom, isoToday, sayDate } from './daysfmt'
 import { initSideSwipe, slideIn } from './sideswipe'
 import { formsAtRisk, discardName } from './guard'
-import { askDiscard } from './discard'
+import { askDiscard, discardStanding } from './discard'
 import { bringForward } from './winorder'
 import { useGuardOnClose, watchGrid } from '../leavewar/ui/gridguard'
 
@@ -186,8 +186,9 @@ function DaysBody({ at, ask, unit }: { at: string; ask: number; unit: string }) 
     if (!risk.length) { setSide(to); return }
     const forms = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => (f.row.sel ? document.querySelector<HTMLElement>(f.row.sel) : null) }))
     /* Keep editing brings the side form back in front: the press on the Calendar brought the Calendar forward over it, and
-       the caret given back to its box would be behind (his D3413 142 A — "Keep editing … back into view") */
-    void askDiscard({ forms, at }).then(go => { if (go) setSide(to); else bringForward(rowId === 'holiday' ? 'holiday' : 'everywd') })
+       the caret given back to its box would be behind (his D3413 142 A — "Keep editing … back into view"). Only for his own answer: a question taken away is none */
+    const done = askDiscard({ forms, at }), asked = discardStanding()
+    void done.then(go => { if (go) setSide(to); else if (asked?.his) bringForward(rowId === 'holiday' ? 'holiday' : 'everywd') })
   }
   const openHoliday = (line: HolidayLine | null, at: HTMLElement | null) =>
     swap(s => ({ k: 'hol', line, n: (s && s.k === 'hol' ? s.n : 0) + 1 }), at)

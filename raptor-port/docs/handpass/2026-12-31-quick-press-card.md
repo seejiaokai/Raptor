@@ -309,4 +309,12 @@ The full check of that commit passed whole (run 53119375270). Opus: may go live 
 **R5 to R8 went to a fresh Fable** (D4856: presses beside the question still acted), its design `docs/superpowers/plans/2027-01-01-question-stays-shield-design.md`, built by Opus: beside the question that stays, what a control acts on is refused by where it lands, never by the press it came of. Before it, run 53124855927, nine of its tests red
 for the reason meant (a tenth was the test's own slip). Opus's three weak tests were made whole as well.
 
+### The fix round's reads (1 Jan 27: fresh and blind, of the mends alone, 00a3659636 to 647a82a871)
+| Find | Whose | What | New or live too | What became of it |
+|---|---|---|---|---|
+| S1 | Opus | a Leave War window's title held, the question raised by Escape (or a second finger on the title), the window dragged to the foot: both answers under the screen | live too | mended, `ui/AskCard.tsx`: placed again once the window is let go; `ui/askcard-moved-window.test.tsx` (before: run 53128002531; after: run 53128346836) |
+| S2 | Opus | a Tracker ball held while a key other than Escape raises the question: its place is saved as the press is taken away | live too, no presses known | filed, (47) |
+| S3 | Opus | a finger on Admin → Display's colour slider beside the question may move it; not saved, and dropped | live too, suspected | filed, (47) |
+| S4 | Opus | the Days window's side form brought forward for a question taken away unanswered | no presses known | mended, `ui/DaysWindow.tsx` asks `his` |
+
 ## Not checked

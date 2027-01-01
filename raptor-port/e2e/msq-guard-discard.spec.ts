@@ -1855,3 +1855,31 @@ test.describe('the window made narrow and wide again under the question: both an
     await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
   })
 })
+
+/* A LEAVE WAR WINDOW CARRIED TO THE FOOT WITH THE QUESTION UP (the fixes' read, 1 Jan 27): its title held by the mouse since before Escape raised it */
+test('a Leave War window carried to the foot with the question up: both its answers are still on the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await page.evaluate(() => (window as any).go('leavewar'))
+  await page.locator('[data-testid="settings-open"]').click()
+  await page.locator('[data-testid="counter-add"]').click()
+  await page.locator('[data-testid="cform-name"]').fill('abc')
+  await page.locator('[data-testid="cform-mode-team"]').click()
+  const head = (await page.locator('[data-testid="counter-form"] .bidsheet-hd').boundingBox())!
+  const x = head.x + 25, y = head.y + 12
+  await page.mouse.move(x, y); await page.mouse.down()
+  await page.keyboard.press('Escape')
+  const card = page.locator('[data-testid="discard-card"]')
+  await expect(card).toBeVisible()
+  await page.mouse.move(x, 500, { steps: 5 }); await page.mouse.move(x, 860, { steps: 10 }); await page.mouse.up()
+  await page.waitForTimeout(500)
+  await expect.poll(async () => (await page.locator('[data-testid="counter-form"] .bidsheet-hd').boundingBox())!.y, 'premise: the window is at the foot').toBeGreaterThan(740)
+  for (const answer of ['discard-stay', 'discard-go']) {
+    const met = await page.evaluate(s => {
+      const el = document.querySelector(`[data-testid="${s}"]`)!, r = el.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return { top: Math.round(r.top), foot: innerHeight, itself: !!hit && el.contains(hit) }
+    }, answer)
+    expect(met.itself, `${answer}: ${JSON.stringify(met)}`).toBe(true)
+  }
+})
