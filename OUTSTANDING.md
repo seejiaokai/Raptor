@@ -382,7 +382,6 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [UNDO-REFRESH-ANSWERS] — his ten answers of 19 Dec 26 on the grey Undo, the Refresh card, a waiting posting and an OIL award's blank lines (D4247–D4256), drawn; to build on the multi-squadron batch after [LW-UNDO-LANDING-GAPS].
 - [LAST-ADMIN-GUARD] — his D4280 of 20 Dec 26: any save that would leave a squadron that has an admin of its own (D4720) without one able to sign in asks for a replacement first; drawings first, then a FULL check; after chats 485 and 486 have joined the batch.
 - [G1-OIL-CARD-DRAWING] — the OIL list's input card drops another page's form without asking (G1's roll-call row 24, undrawn): drawn for his approval first (D1625), then built.
-- [G1-CARD-UNDER-POPUP-KEYS] — a door reached by the KEYS while a pop-up is open: "Discard what you typed?" stands behind the pop-up's backdrop (G1 finding 18; an iPad with a keyboard would meet it).
 - [G1-OLDER-DROPS] — three older drops G1's walk met: the narrow Calendar's Month tab drops a sheet read in; the Tracker's Export window's surround and Escape; Keep editing cannot bring Admin → Data's section or a Default window behind a SANS / Medical tab into view.
 - [CARD-OLDER-PLACING] — three older question-card faults the card-placing walk met: the Tracker's corner card stays put when the window narrows; the OIL bar's card 8 not 9 from its edge; "Delete this input?" and the window's other buttons that close something let a fast second tap press what lies under them.
 - [INPUT-WINDOW-READ7-LOW] — three low, older faults of an open input window, from the seventh read of the multi-squadron faults job: an admin's own input on another squadron's days, a shared input gone read only, a window held by the member view.
@@ -1131,17 +1130,6 @@ but goes on showing his unsaved pick as if it were the place. Reproduced by the 
 (3) **A window held by the member view.** A scheduler's pick would be dropped as a member's if the view were switched under an open window. No press reaches it today: the switch
 asks about the window first. `&& !held` in `taken` (`ui/InputWindow.tsx`) would close it.
 **Place:** with [UNDO-BOXES-FOLLOW], which works in the same window; a failing test first for each. **Sources:** `D:/raptor-work/536/reads/fix7-us.md`, `fix7-u2.md`, `repro7.txt`.
-
-### [G1-CARD-UNDER-POPUP-KEYS] "Discard what you typed?" stands behind a pop-up when a door is reached by the keys (filed 9 Dec 26, chat 332 — G1's finding 18, found by chat 325's walkers) — DONE 2 Jan 27: the question stands in front of every pop-up, shown in a real browser (run 53099309995), and no window can be brought in front of it (`raptor-port/docs/ui-contracts.md`, the question that stays; D4942)
-
-**What:** with a modal pop-up open (the Input window, a Calendar sheet), a door reached by the KEYS (a page tab by Tab and
-Enter, a shortcut) raises the card, but it stands behind the pop-up's backdrop, so it cannot be seen or answered until the
-pop-up is closed. Walkers W-C1 (C-A02, phone size) and W-C2 (C-E12, desktop) met it; a finger cannot reach those doors with the
-pop-up open (it covers the top bar), so only a keyboard reaches it — an iPad or a desktop with a keyboard. Not a phone route;
-nothing is lost (the card waits), but the person sees nothing happen. **To do:** the card drawn above any open pop-up, or the
-door's keys ignored while a modal pop-up stands — a design question for him with a picture first (D1625), then built red first.
-**Sources:** the G1 sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 finding 18, §7a (W-C1, W-C2);
-the order's §7.11 lesson 56.
 
 ### [G1-OIL-CARD-DRAWING] The OIL list's input card drops another page's form without asking — a drawing for his approval first (filed 9 Dec 26, chat 325 — Astra's read of G1's fix round 7, finding 1) — OPEN, a drawing first
 
