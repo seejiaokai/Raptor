@@ -25,7 +25,6 @@ import { shiftAircraft, shiftFormation, shiftWave, shiftKeys, keyDay, iuParts } 
 import { ridKey, ensureRowIds } from '../engine/rowids'
 import { applyMove, sortWave, sortInTimes, sortDutyBlock, sortSims, sortGround, sortProg, sortDay } from '../engine/reorder'
 import { HIST } from '../state/history'
-import { remarkDay } from '../state/holderbase'
 import { rlFaultAtt, signoffHTML, cxText, storesView, storesGone, intimesInner, itMarks, goneAttr, areaText, atimeText, dayStatParts, planSelectorHTML, verTagHTML, signedLineHTML, changedInHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
 import { onInputRow, rowMark, UNMARKED } from './reqdoor'
 import { setInpField, howMany, markMoved, rowInputOf } from './inputedit'
@@ -967,7 +966,8 @@ export function fileOnBoard(di: number, inp: any, dest: string) {
     const ok = dest === 'x' ? unacceptInput(di, inp) : acceptInput(di, inp, dest)
     if (!ok) return false
     markMoved(inp) // D1388
-    if (dest === 'g') remarkDay(di)
+    /* (the ending makes the marks of every published day this touched again, the day the row went to or left among them:
+       engine/drafts.ts reconcileIssuedMarks. Until 1 Jan 27 an Accept asked for the rebuild of `di` itself, beside it) */
     view.rawSchedEpilogue() // already inside sched.mutate
     return true
   })

@@ -408,7 +408,7 @@ export function txtSet(path:any,v:any){
   r.o[r.k]=v;
   /* A SIM ROW'S TYPED CREW NAME ([AL-LOOK] step 7, roll-call 25): the day's record files `who` inside the row's label key
      (restore.ts dayKeys, with its CX, flag and CX reason), so its mark is raised there too — a mark under `.who` sat in
-     neither document and reconcileIssuedMarks dropped it as a phantom, leaving the change unmarked. The history line
+     neither document, and the working-out of a published day's marks (drafts.ts) dropped it, leaving the change unmarked. The history line
      keeps its own key. On a PUBLISHED day only: a day never published counts its raw edits, and the label and the crew
      name typed over are two (the fix list's item 2, 1 Dec 26). */
   if(/^sr:.*\.who$/.test(String(path))&&dayApproved(+String(path).slice(3).split('.')[0]!)){noteChange(String(path).replace(/\.who$/,'.label'));logEdit(path,was,v);}

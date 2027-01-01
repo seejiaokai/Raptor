@@ -1986,16 +1986,18 @@ panel.
 **A pending mark means "differs from the issued document", not "was touched".**
 `noteChange` raises the mark on every edit (it runs before the value lands, so
 it cannot tell), and `reconcileIssuedMarks` (`engine/drafts.ts`, called from
-`afterSchedMutate` after the write) drops any pending FIELD key whose live value
-again equals the issued snapshot's, restoring the AL tint that field carried
-when issued. A writer that saves by a command of its own, with no
+`afterSchedMutate` after the write) makes the marks of each published day the
+command touched again from the day and the version that is out (since 1 Jan 27,
+[UNPUBLISH-MARKS]; `docs/engine-rules.md` §Drafts, "The one working-out"): a field
+back at its issued value loses its dots and wears the AL tint it carried when
+issued. A writer that saves by a command of its own, with no
 `afterSchedMutate` in it, runs the sweep itself, AFTER its own mark is on (23 Dec
 26, `[INTIME-PUTBACK-MARK]`): `textedit.ts commitText` and the two store-chip
 presses in `interactions.ts`; `ui/putback-marks.test.tsx` presses every control
 there and back. A box that held nothing, typed in and cleared, is stored
-differently from what went out and still waits (`[PUTBACK-EMPTY-VALUES]`). So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it. It
-only ever REMOVES a stale mark (never adds one, so it cannot hide a real
-change); `del:`/`inp:` marks are left alone by name. Three refinements (16 Aug
+differently from what went out and still waits (`[PUTBACK-EMPTY-VALUES]`). So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it.
+A removal or a move mark stands only while the removal or the new order does; `inp:`
+marks are left alone by name. Three refinements (16 Aug
 26, the owner's "swap the pucks and swap it back… it shouldn't register"):
 a pending field key present in NEITHER the live nor the issued walk is dropped
 too — a drop onto an occupied row parks a man at an overflow/append address

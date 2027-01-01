@@ -1463,13 +1463,13 @@ export function deletionKey(di:any,kind:any){kind=DELETE_LABELS[kind]?String(kin
    31 Aug 26 — a reported bug). Every mover in engine/reorder.ts used to record a
    move by marking the moved row's own head FIELD key (wl:di.to, dr:di.wi.to.role
    …) pending. That works while the swapped rows carry DIFFERENT values there, but
-   reconcileIssuedMarks (engine/drafts.ts) then drops any pending field key whose
-   live value equals the issued value — so reordering two rows that happen to read
-   the SAME at that head (two unnamed waves, two same-role duty rows) had its only
-   mark reconciled away: the day read "no changes" and the move reached no AL, even
-   though the printed order really had changed. A structural mov: key sidesteps the
-   value comparison entirely (reconcile skips it by name, like del:/inp:), so a move
-   of an ISSUED row always counts. It is minted ONLY on a published day and ONLY for
+   a field mark whose live value equals the issued value is dropped (drafts.ts) — so
+   reordering two rows that happen to read the SAME at that head (two unnamed waves,
+   two same-role duty rows) had its only mark taken away: the day read "no changes"
+   and the move reached no AL, even though the printed order really had changed. A
+   structural mov: key stands outside the value comparison. Since 1 Jan 27 a
+   published day's mov: is made by comparing the two orders (drafts.ts
+   rebaseDayPending, one a list), so a list dragged back to its issued order keeps none. It is minted ONLY on a published day and ONLY for
    a row that was actually issued — a still-draft added row reordered then deleted
    before its AL is the same net no-op it always was (reorder.ts's `done` gates on
    SCHED.added, so no mov: is minted there). Rides every day filter, snapshot, AL
@@ -1898,8 +1898,6 @@ export function unpublishDay(di:any,opts:any={}):any{di=+di;
   if(id==null)return null;
   const seq=verSeq(id), top=Math.max(0,...dayALs(di));
   if(seq!==top)return null;                 // only the most recent version comes off
-  const rec=seq===0?null:(SCHED.als||[]).find((a:any)=>String(a&&a.id)===String(id));
-  const added:any[]=(rec&&rec.added)||[];
   retireIssued(di,id,{clearSigns:true,append:opts.append!==false,logged:!!opts.disclosed,by:opts.by});
   /* …and EVERY plan of the day re-signs (AM34, owner 18 Sep 26: unpublish "clears that day's
      sign-offs — re-sign on republish"). Each plan carries its own sign-offs (AM12) and a PARKED
@@ -1912,17 +1910,11 @@ export function unpublishDay(di:any,opts:any={}):any{di=+di;
     delete SCHED.dayOK[di];
     if(SCHED.cur)delete SCHED.cur[di];
   }else{
-    // retract AL n → re-open its marks on the working copy as pending
-    Object.keys(SCHED.changes).forEach((k:any)=>{
-      if(keyDay(k)!==di||+SCHED.changes[k]!==seq)return;
-      delete SCHED.changes[k];
-      // a delete/move/input mark, or a field mark whose row still resolves, re-opens
-      // as pending; a mark whose row no longer exists is dropped (it can't be edited).
-      if(isDeleteKey(k)||isMoveKey(k)||posKey(k,DAYS)!==null)SCHED.pending[k]=1;   // an `inp:` filing mark is never written now (phase 6 (b)) — the filing itself reads pending again
-    });
-    // restore this AL's structural additions so a row added-then-deleted inside the
-    // retracted AL does not mint a spurious del: mark (§6.5).
-    SCHED.added=SCHED.added||{}; added.forEach((k:any)=>{SCHED.added[k]=1;});
+    /* retract AL n → the version under it is the one that is out again. THE DAY'S MARKS ARE NOT MOVED HERE ([UNPUBLISH-MARKS],
+       1 Jan 27): the command makes them again against that version (state/sched-commit.ts commitUnpublish → drafts.ts
+       rebaseDayPending), the one working-out of what a day differs by. Until then this step re-opened AL n's own marks as
+       waiting and put back the adds its record kept (`added`, still written by alIssue, read by nothing now): right only while
+       nothing the amendment had marked had left the day and come back, and it could give no earlier amendment its mark back. */
     SCHED.cur=SCHED.cur||{}; const prior=priorVerId(di,seq);
     if(prior)SCHED.cur[di]=prior; else delete SCHED.cur[di];
   }

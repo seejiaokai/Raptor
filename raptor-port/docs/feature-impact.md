@@ -235,9 +235,9 @@ Deletes renumber the live key space FIRST, then drop an inert `del:` tombstone
 (`markDeletion`) — see `docs/engine-rules.md` §Key renumbering. Reorders
 (`engine/reorder.ts`) remap the key space too, then record the move: on a
 published day a move of an ISSUED row drops an inert `mov:` tombstone
-(`markMove`, gated on `dayApproved` && not `SCHED.added`) that `reconcileIssuedMarks`
-skips by name, so a move of two same-valued rows is no longer value-reconciled
-away; a draft-day move, or a move of a still-draft added row, keeps the ordinary
+(`markMove`, gated on `dayApproved` && not `SCHED.added`), and the command's ending
+makes the day's marks again from the two orders (`drafts.ts rebaseDayPending`, 1 Jan 27):
+one `mov:` a list, none once it is dragged back; a draft-day move, or a move of a still-draft added row, keeps the ordinary
 field mark — see `docs/engine-rules.md` §Publishing.
 
 ### Flow A1 — Insights mission-role annotation (D518, D524, D525, D529–D532)
@@ -391,8 +391,9 @@ sign off a day          → setDayApproved / SCHED
 edit a signed day       → the canonical dayDelta vs the issued snapshot becomes the AL
                            (alIssue stores it as the record's `diff`). CORRECTED 17 Sep 26:
                            NOT "the pending keys become an AL" — pending marks only tint.
-edit back to issued     → reconcileIssuedMarks (afterSchedMutate) drops the now-matching pending key
-                          (skips inert del:/mov:/inp: keys by name — a reorder's mov: tombstone survives)
+any edit of a published day → reconcileIssuedMarks (afterSchedMutate) makes the day's marks again from the day and the
+                          version that is out (drafts.ts rebaseDayPending — the ONE working-out, 1 Jan 27): an edit taken
+                          back keeps none, a move dragged back keeps none. Unpublish, a load, a pick and a filing end there too
 load a version onto WC   → loadVersionToWorkingCopy (16 Aug 26; NOT a rollback — leaves SCHED.cur, so
                             viewers keep the issued AL; rebases pending vs issued, like a draft switch;
                             the filed inputs stay as they are, D4885)
@@ -851,7 +852,7 @@ check the other):
 The Traffic button is marked from the book (`tr:<day>.<wave>`, the whole list one key — `alAttr`); the lines inside the
 window from the day's kept versions (`engine/trafficmarks.ts`). Two sources for one fact, "did this amendment change the
 traffic": they agree because both compare the whole raw list (`restore.ts dayKeys` `tr:`; no trimming) and the edit
-epilogue drops a waiting `tr:` mark whose list equals the issued one (`drafts.ts reconcileIssuedMarks`). A change to
+epilogue marks `tr:` waiting only where the list differs from the issued one (`drafts.ts rebaseDayPending`). A change to
 either — trimming lines, a writer that bypasses `airEdit`, a mark kept per line in the book — must keep the two in step
 (`ui/traffic-marks.test.tsx` M7). The window's version is its own (`AIRVER`), never the page's face (the week's paint
 has put `FACE` back by then).

@@ -23,7 +23,6 @@ import { canEditSched } from '../state/auth'
 import * as view from '../state/view'
 import { notify, loadWeek, commitSetDayApproved, commitPublishALDay, writeInputsAs, setPage } from '../state/store'
 import { schedWrite, schedWriteValue, SCHED_TYPES, commitUnpublish } from '../state/sched-commit'
-import { remarkDay } from '../state/holderbase'
 import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
 import { oilCreditBidAgainst, createOilPeriodFor, createOilPeriodProblem, showPeriodOf, showWarGrid } from '../leavewar/sync'
@@ -1254,8 +1253,9 @@ export function routeClick(e: MouseEvent) {
           markMoved(find())
           /* …and the marks are settled inside the step: an issued row put back as it went out wears no "goes out" mark.
              Every other Accept ends in afterSchedMutate, whose epilogue does this; this one is its own command and
-             has no such ending (the Opus read of the finished code, F1) */
-          reconcileIssuedMarks([di]); if (dest === 'g') remarkDay(di)
+             has no such ending (the Opus read of the finished code, F1). The one working-out of a day's marks
+             ([UNPUBLISH-MARKS], 1 Jan 27): it was asked for twice here, once to take marks off and once to make them */
+          reconcileIssuedMarks([di])
           return true
         }).ok
       : fileOnBoard(di, inp, dest)

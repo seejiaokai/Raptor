@@ -921,8 +921,9 @@ export function commitPublishALDay(di: number): CommitResult {
   /* the issue step freezes EVERY dotted mark on the day as "changed at ALn" (alIssue), while its
      item count comes from the real difference — so a mark left on a detail that is back at the
      issued value went into the published record as a change AL1 never made ([HUMAN-RETEST] walk
-     W1-1, 24 Sep 26; AM20, AM19). Drop such marks first, whatever path left them: the reconcile
-     only ever REMOVES a mark whose detail equals the issued version, so it cannot hide a change. */
+     W1-1, 24 Sep 26; AM20, AM19). So the day's marks are made again first, whatever path left them
+     (engine/drafts.ts: the one working-out, since 1 Jan 27 — before, a sweep that could only take a
+     stale mark off): what the amendment freezes is what the day differs by, no more and no less. */
   return commitPublish(SCHED_TYPES.publishAL, () => { reconcileIssuedMarks([+di]); publishALDay(di) }, di)
 }
 

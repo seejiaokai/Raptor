@@ -1522,8 +1522,9 @@ export function rawSchedEpilogue(){
   if(armStale())disarmSlot();
   /* an edit that restored a field to its issued value must not keep its dotted
      "changed" mark (owner, 16 Aug 26). noteChange raised the mark before the
-     value landed; this drops it now the write is in, BEFORE markEdit's histPush
-     so the reconciled marks are what undo captures. Only removes stale marks. */
+     value landed; now the write is in, the marks of each published day it touched are
+     made again from what the day differs by (engine/drafts.ts — [UNPUBLISH-MARKS],
+     1 Jan 27), BEFORE markEdit's histPush so those marks are what undo captures. */
   reconcileIssuedMarks();
   markEdit();
   /* Delete a puck while its person is selected and the selection goes with it —

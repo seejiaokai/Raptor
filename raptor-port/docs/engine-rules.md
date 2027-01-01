@@ -4132,10 +4132,11 @@ schedule CSV naturally contains only the rows that still exist.
 (owner, 31 Aug 26). A move changes a row's POSITION, not the value at the head
 field the mover would otherwise mark, so on a published day where two swapped
 rows read the same at that head (two blank-label waves, two same-role duty rows)
-`reconcileIssuedMarks` — a value differ — used to reconcile the proxy mark away
+the old value sweep used to take the proxy mark away
 and the move reached no AL. A reorder of an ISSUED row now records an inert
-`mov:di.seq.kind` tombstone instead (the same shape and lifecycle as `del:`),
-which the reconcile sweep skips by name, so a move always counts. It is minted
+`mov:di.seq.kind` tombstone instead (the same shape and lifecycle as `del:`).
+Since 1 Jan 27 ([UNPUBLISH-MARKS]) the marks a published day keeps after a command come
+from comparing the two orders (§Drafts, "The one working-out"): one `mov:` a list, none once the list is dragged back. It is minted
 only on a published day and only for an issued row: `reorder.ts`'s `done` gates
 on `SCHED.added` — the head key it is handed IS that row's structural-add-key
 form — so a still-draft added row reordered before its AL mints no tombstone and
@@ -4277,8 +4278,8 @@ the ⓘ panel keeps the full historical AL list.
 
 The `dayKeys` walker is load-bearing again since 15 Aug 26: the rollback no
 longer diffs, but `rebaseDayPending` (§Drafts below) diffs the live day
-against the issued snapshot with it whenever a draft is switched in on a
-published day. It remains the executable documentation of the slot-key
+against the issued snapshot with it after every command on a published
+day (since 1 Jan 27; before, only when a draft was switched in). It remains the executable documentation of the slot-key
 grammar, its tests pin every prefix, and probe-bridge exports it — a new
 day field now needs a `dayKeys` line or the rebase will be blind to it.
 
@@ -4410,9 +4411,17 @@ left no pending mark and no AL trail. `rebaseDayPending(di)` closes exactly
 that hole, so the refusal is gone: after `draftSelect` installs the new
 blob on a published day, it recomputes the day's whole mark state from
 scratch against the issued snapshot (`daySnapOf(di, dayCurVer(di))`), using
-`dayKeys` (§Version snapshots below — the walker kept as "executable
-documentation" is load-bearing again). The result is indistinguishable from
-hand-editing the live day into the draft's shape:
+`dayKeys` (§Version snapshots below).
+
+**The one working-out (1 Jan 27, [UNPUBLISH-MARKS]).** A published day's marks are a statement about two documents, the
+day as it stands and the version that is out (AM20, D98), and `rebaseDayPending` alone makes it. Every road ends there: each
+command on a published day (`reconcileIssuedMarks`, for the days the command touched), an amendment withdrawn
+(`commitUnpublish` → `remarkDay`), a version loaded, a plan picked, a request filed. A press still writes its own mark, and the
+pass replaces it in the same command. So a press and a rebuild cannot disagree (`ui/marks-rebuilt.test.tsx`). Before, a press
+made its marks and a sweep could only take stale ones off, while the rebuild was a second, coarser working-out. A new
+command that changes a published day must end in `afterSchedMutate` or call `reconcileIssuedMarks` itself. Things are joined by
+their ids: a row by its `rid`, a note by its own id (by place only where one has none), a line's area and area time by the
+line's own value and each jet on both sides. What it says:
 
 - a key whose value differs from the issued one → `SCHED.pending`;
 - a key matching the issued day → wears its issued `changes` mark again
@@ -4424,19 +4433,21 @@ hand-editing the live day into the draft's shape:
   row via `deletionKey`, the same granularity the board's own delete
   buttons mint (never via `markDeletion`/`markEdit`, whose `histPush`
   would shred the one-undo-step contract);
-- a structure beyond the issued count → a draft-add identity key in
+- a row or note the issued day lacks → its NAME box pending and its key in
   `SCHED.added` (the `markStructuralAdd` vocabulary: `wl:`/`ff:`/`fr:`/
   `dn:`/`ap:.prog`/`dl:`/`dr:.role`/`sr:.label`/`gr:.prog`), so
-  `deletionWasIssued` still answers "add-then-delete is a no-op" and
-  `alIssue`/`unpublishAL` carry the adds unchanged;
+  `deletionWasIssued` still answers "add-then-delete is a no-op"; any other
+  box of it is pending only where it holds something (words, a man, a CX, a
+  red box, a Flies tick), never for being empty, and never for the MAIN or
+  SPARE or the shift a standby row is made with;
+- rows or notes on both sides in another order → one inert `mov:` for that
+  list;
 - `inp:` pending keys are PRESERVED — an input filing addresses `INPUTS`,
   not the day blob; `dayKeys` cannot re-derive it and dropping it would
   silently lose a real amendment item.
 
-Positional honesty is accepted: the whole marks machinery is positional,
-so a draft that inserted a row at the front reads as "everything after
-differs plus one row added" — the same thing hand-editing to that result
-reads as. An A→B→A switch round-trip ends clean (zero pending). `Publish
+Only a sheet from before rows and notes had ids is compared place for
+place. An A→B→A switch round-trip ends clean (zero pending). `Publish
 AL<n>` then issues exactly the rebased set with no publish-path change,
 and the issued snapshots never move under any of this — which is the whole
 reason the switch became safe. `draftDup` on a published day needs NO
