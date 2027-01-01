@@ -338,6 +338,10 @@ describe('its own event is the days it was opened on, whatever the presets say b
     expect(eventLanding(week())).toMatchObject({ line: 0, inWay: [], moves: false })
     expect(saveEvent(week()).ok).toBe(true)
     expect([row(0), row(1), lines()]).toEqual([ALL('PH'), EMPTY, [[0, MON, FRI, 'PH']]])
+    /* (the rename itself wrote what the events were, his D4970: a Save with nothing changed has nothing left to write, and is no step) */
+    expect(snap()).toBe(before)
+    expect(saveEvent(week({ to: SAT })).ok).toBe(true)
+    expect([row(0, [...WEEK, SAT]), lines()]).toEqual([[...ALL('PH'), 'PH'], [[0, MON, SAT, 'PH']]])
     lwUndo(); expect(snap()).toBe(before)
   })
   it('its preset given another kind: the same', () => {

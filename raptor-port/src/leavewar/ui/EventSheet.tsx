@@ -164,14 +164,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
   /* THE EVENT AS IT WAS SAVED — its text, its own tag and its own short form — read once, when the sheet opens. Null
      for an empty cell. Everything below starts from it and nothing is worked out again from a preset: opening an
-     event never changes it (rule A at the head of this file). */
-  const [orig] = useState<{ text: string; kind: EventKind | null; short: string | null } | null>(() => {
-    const t = band ? band.text : (day?.events[line] ?? '')
-    if (!t) return null
-    return band
-      ? { text: t, kind: band.kind ?? null, short: normShort(band.short) }
-      : { text: t, kind: day ? dayEventKind(day, line) : null, short: day ? dayEventShort(day, line) : null }
-  })
+     event never changes it (rule A at the head of this file). Read again only where the event itself is written behind the window (`kept`, below). */
+  const now: { text: string; kind: EventKind | null; short: string | null } | null = band
+    ? { text: band.text, kind: band.kind ?? null, short: normShort(band.short) }
+    : day?.events[line] ? { text: day.events[line]!, kind: dayEventKind(day, line), short: dayEventShort(day, line) } : null
+  const [orig, setOrig] = useState(now)
   const [text, setText] = useState(orig ? orig.text : '')
   const [scope, setScope] = useState<'day' | 'range'>(band || dragged || fresh ? 'range' : 'day')
   // A RANGE opens on ONE MERGED BAR (owner, 28 Aug 26 — "can the default
@@ -298,11 +295,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        · else a name that matches a preset lights that preset;
        · else his own choice — and a name typed with nothing chosen is "Other…", a note.
      An existing event starts on the preset it IS (name and kind both), else on "Other…" with its real kind. */
-  const [pressed, setPressed] = useState<number | 'other' | null>(() => {
-    if (!orig) return null
-    return presetOf(defs, orig.text, orig.kind ?? classifyEvent(defs, orig.text)) >= 0 ? null : 'other'
-  })
-  const [otherKind, setOtherKind] = useState<EventKind | null>(() => (orig ? (orig.kind ?? classifyEvent(defs, orig.text)) : null))
+  const kindOf = (e: typeof orig) => (e ? (e.kind ?? classifyEvent(defs, e.text)) : null)
+  const startsOn = (e: typeof orig) => (!e || presetOf(defs, e.text, kindOf(e)) >= 0 ? null : 'other' as const)
+  const [startedOn, setStartedOn] = useState(() => startsOn(orig))
+  const [pressed, setPressed] = useState<number | 'other' | null>(startedOn)
+  const [otherKind, setOtherKind] = useState<EventKind | null>(() => kindOf(orig))
   const named = presetNamed(defs, text)
   const pick: number | 'other' | null =
     pressed === 'other' && otherKind !== null ? 'other'
@@ -340,11 +337,22 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        as it opened, or carried in from the preset lit when "Other…" was pressed (D3613's row, told on his page and not
        contradicted: a box the app fills itself is not counted — applied here to the kind carried in, which is not in
        his words: READING D3613; `kindAt`, below). */
-  const [openPick] = useState(pick)
+  const [openPick, setOpenPick] = useState(pick)
   const [kindAt, setKindAt] = useState(otherKind)
+  /* ITS PRESET RENAMED, DELETED OR RESET AWAY IN THIS VERY WINDOW wrote the event's kind and letters on the event (his D4970: engine/presetkeep.ts), read
+     here as "none" when the window opened: taken up, or Save would wipe them. What he has pressed himself stands; else the window shows the event as it
+     would open on it now, and that counts as no change of his. Its letters are shown and saved from `orig` while his own are not typed */
+  if (orig && now && defKey(now.text) === defKey(orig.text) && (now.kind !== orig.kind || now.short !== orig.short)) {
+    setOrig(now)
+    if (pressed === startedOn && otherKind === kindAt) {
+      const start = startsOn(now), kind = kindOf(now)
+      setStartedOn(start); setPressed(start); setOtherKind(kind); setKindAt(kind)
+      setOpenPick(start ?? presetOf(defs, now.text, kind))
+    }
+  }
   const evBoxes: unknown[] = [
     named >= 0 ? '' : text,
-    pressed !== null || named >= 0 ? pick : openPick,
+    (pressed !== null || named >= 0) && pick !== openPick,
     pick === 'other' && otherKind !== kindAt,
     gridTyped ? grid : '', scope, mode, range,
   ]
@@ -379,7 +387,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const savesHoliday = !!textNow && (kindSaved ?? classifyEvent(defs, textNow)) === 'off'
   /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; untouched, the one it had while its name stands;
      else none — it then prints its preset's or one from its name, and follows them if they change. */
-  const short = gridTyped ? grid : sameText ? orig!.short : null
+  const own = sameText ? orig!.short : null
+  const short = gridTyped ? grid : own
   /* ONE DRAFT for what the window says and for Save alike: one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet.
      The row is the writer's to settle (state/store.ts eventPlan): a new event from the list has none, an event that meets another gets a free one */
   const draft = ((): EventSave | null => {
@@ -638,7 +647,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
           autoCorrect="off"
           spellCheck={false}
           placeholder={suggestion}
-          value={gridTyped ? grid : suggestion}
+          value={gridTyped ? grid : own ?? suggestion}
           onChange={e => { setGrid(e.target.value.toUpperCase()); setGridTyped(true) }}
           onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
         />

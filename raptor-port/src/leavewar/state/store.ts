@@ -159,6 +159,7 @@ import {
   classifyEvent,
   eventAt,
   writeDayEvent,
+  keepsEvents,
   freeEventLine,
   holidayEventKind,
   withHoliday,
@@ -5519,11 +5520,16 @@ export function removeEventRow(): RemoveEventRowResult {
 /* THE EVENT-TYPE LIBRARY writers. Admin-only, squadron-wide, persisted under
    the `eventdefs` key. Each wraps a pure helper from engine/eventdefs.ts and
    returns its error sentence unchanged so the sheet can show it; a successful
-   edit republishes state, saves and notifies like every other write. */
+   edit republishes state, saves and notifies like every other write.
+
+   Every one of them goes through here, and a name that goes leaves its events what they were, in every year of the squadron (his D4970:
+   engine/presetkeep.ts), in the same write: one Undo takes both back. */
 
 function commitEventDefs(result: EventDef[] | string): string | null {
   if (typeof result === 'string') return result
-  state = withCurrent({ ...state, eventDefs: result })
+  const keep = keepsEvents(state.eventDefs, result)
+  const wars = !keep ? state.wars : state.wars.map(w => { const period = keep(w.period); return period === w.period ? w : { ...w, period } })
+  state = withCurrent({ ...state, wars: wars.some((w, i) => w !== state.wars[i]) ? wars : state.wars, eventDefs: result })
   persistNotify()
   return null
 }
@@ -5542,15 +5548,13 @@ export function removeEventType(index: number): boolean {
   if (state.role !== 'admin') return false
   const next = removeEventDef(state.eventDefs, index)
   if (next === state.eventDefs) return false
-  state = withCurrent({ ...state, eventDefs: next })
-  persistNotify()
+  commitEventDefs(next)
   return true
 }
 
 export function resetEventTypes(): void {
   if (state.role !== 'admin') return
-  state = withCurrent({ ...state, eventDefs: seedEventDefs() })
-  persistNotify()
+  commitEventDefs(seedEventDefs())
 }
 
 /* THE OIL TRACKER writers (owner, 2 Sep 26 — "admin can only edit the list,
