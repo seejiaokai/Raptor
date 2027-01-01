@@ -236,13 +236,14 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     document.addEventListener('pointerdown', down, true)
     document.addEventListener('pointerup', up, true)
     document.addEventListener('pointercancel', over, true)
-    document.addEventListener('click', over, true)
+    /* (at the window, before anything acts on it: a tap outside leaves the box itself, inside its own click, where a finger has not — Sheet.tsx blurIn) */
+    window.addEventListener('click', over, true)
     return () => {
       over()
       document.removeEventListener('pointerdown', down, true)
       document.removeEventListener('pointerup', up, true)
       document.removeEventListener('pointercancel', over, true)
-      document.removeEventListener('click', over, true)
+      window.removeEventListener('click', over, true)
     }
   }, [view])
   /* THE BOX LEFT BY THE PRESS THAT ASKS "DISCARD WHAT YOU TYPED?" (23 Dec 26): the sentence waits for his answer. Keep editing
