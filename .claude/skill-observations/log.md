@@ -3653,3 +3653,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A walker met a lost tap in a test browser and tried to rule that browser out by giving each click its own tap's number. The browser gives every tap the number 0, so the stand-in handed 0 to every click, the loss stayed, and the report said the numbers were not the cause. They were: with a different number for each tap nothing was lost.
 **Suggested improvement:** Before a try rules a cause out, print what it really changed (here the numbers themselves) and see that they differ.
 **Principle:** A try that changed nothing proves nothing: look at the changed value before believing the result.
+
+### Observation 1691: "Every related test passes" was said of a list that followed imports, and nine files outside it failed
+
+**Status:** OPEN
+**Date:** 1 Jan 2027
+**Session context:** The Ground Programme's order and loads, pull request 1088 (chat 680)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** choosing the tests that count as evidence before the full suite runs
+
+**Issue:** The related tests were picked by following imports from the changed files (348 files, all green). The full suite then failed in nine more files of the branch's own: lists that count the readers of a shared store, stored pictures, tests of ids and of a start from nothing. A builder's report hours before had named six of them as failing, and the host's notes said, without running them, that they passed after a merge.
+**Suggested improvement:** Say "the files this list names pass", never "every related test"; run the full suite once as soon as a build is joined, before the code reads; and carry a failure a helper reports as open until that very test is seen green.
+**Principle:** A hand-made selection proves only what it selects, and a reported failure closes on a run, not on a sentence.

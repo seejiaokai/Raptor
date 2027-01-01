@@ -209,6 +209,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [LW-GRID-LANDINGS] — the Leave War's grid does not always stay where it lands: DEC slides back on a desktop, today slides off on a phone, a leave of the other period not reached, a man missing for a moment (28 Dec 26, chat 642; job 2 of the night of 29 Dec 26, chat 648).
 - [LW-GUARD-FROM-THE-DRAW] — small, low: on a very slow device a second try at a window's ✕ opens the day behind (28 Dec 26, chat 642).
 - [TRK-SLIDE-ENTER-UNSTEADY] — a Tracker check ("Enter, then Enter about 80ms later while the chart slides") failed once on `main`'s run of pull request 949's merge, a change touching no Tracker code; 0 of 3 rounds on his PC — a test to steady if it comes back (12 Dec 26, chat 349).
+- [TRK-WEDGE-UNSTEADY] — a Tracker check ("the same wedge again … opens the details") failed once on GitHub: it looks a fixed 0.4 seconds after the click (1 Jan 27, chat 680).
 - [BOARD-ROW-DRAG-UNSTEADY] — a browser test ("ONE row dragged down the Common Programme", `e2e/board-undo-land.spec.ts`) failed once on GitHub and passed when run again: the row landed one place down, not two (1 Jan 27, chat 680).
 - [UNIT-TESTS-UNSTEADY-596] — two unit tests failed once on GitHub and passed when run again: one crosses midnight, one is a matter of timing (26 Dec 26, chat 596).
 - [LW-GRID-WINDOW-UNSTEADY] — folded into [LW-TESTS-SETTLE-SWEEP]: a Leave War desktop browser test ("the grid draws a window of months…") fails when many run at once (48 copies: 0 failed at 8, 1 of 96 at 10, 6 of 72 at 12); a chat's run takes 10 for now — a test to steady (12 Dec 26, chat 349).
@@ -2707,6 +2708,11 @@ Seen by job 2's builder: as the Inputs List's did before 6 Nov 26, the Quals tab
 
 ### [LW-FULL-EDITING] Full editing on the Leave War (his D1724, 6 Nov 26)
 **What:** every entry, whatever its kind and whoever filed it, can be moved, deleted and its days and remarks changed on the Leave War; a day of two or more entries opens the window that adds more, each entry on its own line with its own Move and Delete; the Inputs page's own rules hold. Brief: `raptor-port/docs/superpowers/plans/2026-11-06-lw-full-editing.md`. **Place:** after [LW-CELL-COMBOS] or beside it, in a fresh chat of its own; drawings first.
+
+### [TRK-WEDGE-UNSTEADY] One Tracker check fails now and then: the second click on a wedge (found 1 Jan 27, chat 680) — OPEN
+**What:** pull request 1088's second full check (run 53069231302, "tracker (smoke)", first try): `raptor-port/scripts/tracker/smoke.mjs` 2558, "the same wedge again — now the selected crew member's — opens the details"; every other check of the part passed, and this one had passed in the run an hour before. The change touches no Tracker code.
+**Likely, not looked into:** the script clicks, waits a fixed 400 ms and counts the open windows; after a pick 212 balls are drawn again, so a slow machine is late. **Cure to try:** wait for the window to show, up to a few seconds, then count; the click before it must still open nothing.
+**Place:** with [TRK-SLIDE-ENTER-UNSTEADY]; small, a check only.
 
 ### [BOARD-ROW-DRAG-UNSTEADY] One browser test of a dragged row fails now and then (found 1 Jan 27, chat 680) — OPEN
 **What:** pull request 1088's full check (run 53064926931, browser group raptor 5/5): `e2e/board-undo-land.spec.ts` 347, "ONE row dragged down the Common Programme" (his PC, 1229×584), line 363: the carried row stood at place 1, where 2 or more is wanted; passed on the second try. The change touches no drag.
