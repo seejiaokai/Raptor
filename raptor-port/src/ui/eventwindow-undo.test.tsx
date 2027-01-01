@@ -129,7 +129,7 @@ describe('a step that changes no event leaves it alone', () => {
   it('told by what the step changes, never by the record it writes', async () => {
     await start(); await put(a, 'Camp', { kind: 'work' })
     const p = getState().period, war = (after: unknown) => stepChangesEvents([{ collection: 'lw.war', id: p.id, op: 'put', after }])
-    expect(war(JSON.parse(JSON.stringify(p))), 'the record written, its events the same').toBe(false)
+    expect(war(structuredClone(p)), 'the record written, its events the same').toBe(false)
     expect(war({ ...p, open: [] }), 'the dates open for bidding').toBe(false)
     expect(war({ ...p, days: p.days.map(d => (d.date === a ? { ...d, eventKinds: ['off'] } : d)) })).toBe(true)
     expect(stepChangesEvents([{ collection: 'lw.war', id: 'another', op: 'put', after: { ...p, days: [], bands: [] } }]), 'another period').toBe(false)
