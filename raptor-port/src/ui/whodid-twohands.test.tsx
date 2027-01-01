@@ -47,11 +47,11 @@ describe('a person moved by one, the empty row then taken away by another', () =
 })
 
 describe('two swaps among lines that read alike', () => {
-  it.each([['notes', 'ABAB'], ['notes', 'ABBA'], ['In-time lines', 'ABAB'], ['In-time lines', 'ABBA']])('%s, %s: the newest of the two', async (kind, first) => {
+  it.each([['notes', 'ABAB'], ['notes', 'ABBA'], ['In-time lines', 'ABAB'], ['In-time lines', 'ABBA']])('%s, %s: both, the newest last (D4780, D4882)', async (kind, first) => {
     const words = [...first].map(x => x === 'A' ? 'Alpha' : 'Bravo'), key = (i: number) => kind === 'notes' ? `mv:n.0.${i}` : `mv:it.0.0.${i}`
     as('saber', 8); if (kind === 'notes') day().notes = words.map((t, i) => ({ rid: 'n' + i, t })); else day().waves[0].intimes = words
     out(); as('saber', 9); arrow(key(0), key(1)); await tick(); expect(orderBy()).toEqual(['Saber'])
-    as('hunter', 10); arrow(key(2), key(3)); await tick(); expect(orderBy()).toEqual(['Hunter'])
+    as('hunter', 10); arrow(key(2), key(3)); await tick(); expect(orderBy()).toEqual(['Saber, Hunter'])
   })
 })
 
