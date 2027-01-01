@@ -68,10 +68,10 @@ describe('a preset renamed', () => {
     expect(saveEvent({ line: 0, date: MON, scope: 'repeat', from: MON, to: FRI, text: 'PH', kind: 'off', ...own }).ok).toBe(true)
     expect(lines()).toEqual([[0, MON, FRI, 'PH', 'off']])
   })
-  it('an Off day still prints OFF, never OD (57); letters that come out the same are not written', () => {
+  it('an Off day still prints OFF, never OD (57); every one keeps the letters it printed, written on it', () => {
     setDayEvent(MON, 0, 'Off day'); setDayEvent(TUE, 0, 'PH'); setDayEvent(WED, 0, 'No Leave'); setDayEvent(THU, 0, 'SC')
     rename('Off day', 'Stand-down'); rename('PH', 'Holiday'); rename('No Leave', 'Full house'); rename('SC', 'Conf')
-    expect([MON, TUE, WED, THU].map(d => ev(d))).toEqual([['Off day', 'free', 'OFF'], ['PH', 'off', null], ['No Leave', 'nolv', null], ['SC', 'work', null]])
+    expect([MON, TUE, WED, THU].map(d => ev(d))).toEqual([['Off day', 'free', 'OFF'], ['PH', 'off', 'PH'], ['No Leave', 'nolv', 'NL'], ['SC', 'work', 'SC']])
     expect([MON, TUE, WED, THU].map(d => prints(d))).toEqual(['OFF', 'PH', 'NL', 'SC'])
   })
   it('the letters and the kind are the ones it had just before, not the standard ones', () => {
@@ -92,10 +92,10 @@ describe('a preset renamed', () => {
     expect(ev('2029-05-15', 1)).toEqual(['Off day', 'free', 'OFF'])
     expect(holder('2029-06-04').bands.find(b => b.from === '2029-06-04')).toMatchObject({ kind: 'free', short: 'OFF' })
   })
-  it('what an event carries of its own is never written over', () => {
+  it('what an event carries of its own is never written over; the letters it lacks are the ones it printed', () => {
     setDayEvent(MON, 0, 'PH', 'work'); saveEvent({ line: 0, date: WED, scope: 'day', text: 'PH', kind: null, short: 'ND' })
     rename('PH', 'Holiday')
-    expect([ev(MON), ev(WED)]).toEqual([['PH', 'work', null], ['PH', 'off', 'ND']])
+    expect([ev(MON), ev(WED)]).toEqual([['PH', 'work', 'PH'], ['PH', 'off', 'ND']])
   })
   it('a holiday of the Holidays form under the repeat: still one holiday, in both lists', () => {
     updateEventType(at('PH'), { short: 'HOL' })
@@ -162,6 +162,33 @@ describe('those events then stand on their own', () => {
     expect(WEEK.map(holiday)).toEqual(WEEK.map(() => true))
     expect(WEEK.map(d => prints(d))).toEqual(WEEK.map(() => 'PH'))
     expect(lines()).toEqual([[0, MON, FRI, 'PH', 'off']])
+  })
+  /* the plan's second reader, 1 Jan 27: the old days kept PH at the new preset's coming, and followed it at its next change of letters alone */
+  it.each([['added', () => { addEventType('PH', 'off') }], ['put back by a reset', () => resetEventTypes()], ['given by a rename', () => rename('SC', 'PH')]] as [string, () => void][])(
+    'a new preset of the old name, %s, and its letters or kind changed later: the old events print and are what they were', (_how, come) => {
+      phWeek(); addEventBand(1, MON, WED, 'PH'); rename('PH', 'Holiday'); come()
+      updateEventType(at('PH'), { short: 'HOL' }); updateEventType(at('PH'), { kind: 'work' })
+      expect(WEEK.map(d => prints(d))).toEqual(WEEK.map(() => 'PH')); expect(WEEK.map(holiday)).toEqual(WEEK.map(() => true))
+      const b = getState().period.bands.find(x => x.from === MON)!
+      expect([shortOf(getState().eventDefs, b.text, b.short), b.kind]).toEqual(['PH', 'off'])
+    })
+  it('an event of his own name and kind, never one of that preset’s, prints a new preset’s letters, as it always has', () => {
+    saveEvent({ line: 0, date: MON, scope: 'day', text: 'National Day', kind: 'off' }); expect(prints(MON)).toBe('ND')
+    addEventType('National Day', 'off', 'NAT')
+    expect([ev(MON), prints(MON)]).toEqual([['National Day', 'off', null], 'NAT'])
+  })
+  it('an old one and a new one on next-door days that look the same are one line, in both lists; printed otherwise, two', () => {
+    setDayEvent(MON, 0, 'Off day'); rename('Off day', 'Stand-down'); rename('Stand-down', 'Off day'); setDayEvent(TUE, 0, 'Off day')
+    expect(lines()).toEqual([[0, MON, TUE, 'Off day', 'free']])
+    expect(holidaysIn(2026).filter(h => h.from >= MON && h.from <= FRI).map(h => [h.from, h.to])).toEqual([[MON, TUE]])
+    updateEventType(at('Off day'), { short: 'REST'.slice(0, 3) })
+    expect([prints(MON), prints(TUE)]).toEqual(['OFF', 'RES']); expect(lines().map(l => [l[1], l[2]])).toEqual([[MON, MON], [TUE, TUE]])
+  })
+  it('such a run opened whole and saved again: each day keeps what it carries', () => {
+    setDayEvent(TUE, 0, 'Off day'); rename('Off day', 'Stand-down'); rename('Stand-down', 'Off day'); setDayEvent(MON, 0, 'Off day')
+    expect(lines()).toEqual([[0, MON, TUE, 'Off day', 'free']])
+    expect(saveEvent({ line: 0, date: MON, scope: 'repeat', from: MON, to: WED, text: 'Off day', kind: null, was: 'Off day', wasFrom: MON, wasTo: TUE }).ok).toBe(true)
+    expect([ev(MON), ev(TUE), ev(WED)]).toEqual([['Off day', null, null], ['Off day', 'free', 'OFF'], ['Off day', null, null]])
   })
   it('a note has nothing written on it, at a rename beside it or a delete', () => {
     setDayEvent(MON, 0, 'Polling Day'); setDayEvent(TUE, 0, 'PH')

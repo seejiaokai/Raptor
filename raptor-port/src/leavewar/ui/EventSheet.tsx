@@ -312,9 +312,12 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
   /* ON GRID. Until he types in the box it shows the SUGGESTION — the preset's short form, or one from the name's
      initials — and follows the Name; once typed it is his and is no longer re-suggested (an emptied box is "none
-     typed": the suggestion prints anyway). An event's own saved short form counts as typed. */
-  const [grid, setGrid] = useState(orig?.short ?? '')
-  const [gridTyped, setGridTyped] = useState(!!orig?.short)
+     typed": the suggestion prints anyway). An event's own saved short form counts as typed — but not one that is what the
+     app would suggest: an event left by its preset carries those (engine/presetkeep.ts), and another name has its own. */
+  const ownLetters = (e: typeof orig) => (e?.short && e.short !== shortOf(defs, e.text, null) ? e.short : '')
+  const [openGrid, setOpenGrid] = useState(() => ownLetters(orig))
+  const [grid, setGrid] = useState(openGrid)
+  const [gridTyped, setGridTyped] = useState(!!openGrid)
   /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
      docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 8). The event's boxes against how it opened:
      its name, the preset pressed, the kind under "Other…", On grid — only once typed (the app suggests it until then, as
@@ -339,9 +342,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        his words: READING D3613; `kindAt`, below). */
   const [openPick, setOpenPick] = useState(pick)
   const [kindAt, setKindAt] = useState(otherKind)
+  const [openText] = useState(text)
   /* ITS PRESET RENAMED, DELETED OR RESET AWAY IN THIS VERY WINDOW wrote the event's kind and letters on the event (his D4970: engine/presetkeep.ts),
-     where the window had found none as it opened: taken up, or Save would wipe them. What he has pressed himself stands; else the window shows the event as it
-     would open on it now, and that counts as no change of his. Its letters are shown and saved from `orig` while his own are not typed */
+     where the window had found none as it opened: taken up, or Save would wipe them. Undo of that, behind a window opened since, takes them off again. What he has pressed
+     or typed himself stands; else the window shows the event as it would open on it now, and that counts as no change of his */
   if (orig && now && defKey(now.text) === defKey(orig.text) && (now.kind !== orig.kind || now.short !== orig.short)) {
     setOrig(now)
     if (pressed === startedOn && otherKind === kindAt) {
@@ -349,12 +353,18 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
       setStartedOn(start); setPressed(start); setOtherKind(kind); setKindAt(kind)
       setOpenPick(start ?? presetOf(defs, now.text, kind))
     }
+    if ((gridTyped ? grid : '') === openGrid) {
+      const own = defKey(text) === defKey(now.text) ? ownLetters(now) : ''
+      setOpenGrid(own); setGrid(own); setGridTyped(!!own)
+    }
   }
+  /* (the Name and On grid against how they opened, read by the presets of now: one renamed here is no change of the Name) */
+  const nameBox = (t: string) => (presetNamed(defs, t) >= 0 ? '' : t)
   const evBoxes: unknown[] = [
-    named >= 0 ? '' : text,
+    nameBox(text) !== nameBox(openText),
     (pressed !== null || named >= 0) && pick !== openPick,
     pick === 'other' && otherKind !== kindAt,
-    gridTyped ? grid : '', scope, mode, range,
+    (gridTyped ? grid : '') !== openGrid, scope, mode, range,
   ]
   const [evOpened] = useState(() => evBoxes)
   const [addBoxes, setAddBoxes] = useState(0)

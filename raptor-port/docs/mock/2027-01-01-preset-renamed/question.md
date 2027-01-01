@@ -20,7 +20,7 @@ Then, when he makes Monday run to Friday, the app sees two different events and 
 
 ## For whoever builds A (the checker's notes, read in the code)
 1. The letters on the grid are kept too: the Off day preset renamed, its events would print OD, the code for overseas duty ([EVENT-WINDOW-LEADS] 57). PH, NL and SC come out the same either way.
-2. Write no letters where they would come out the same anyway: the Events list treats an event with letters of its own as another one than its neighbour without, so one holiday would show as two lines.
+2. Write no letters where they would come out the same anyway: the Events list treats an event with letters of its own as another one than its neighbour without, so one holiday would show as two lines. (Set aside 1 Jan 27, chat 725: letters left unwritten were changed by a later preset of the same name; the list now goes by the letters shown.)
 3. The event window open during the rename still holds the old "no kind" and "no letters": its next Save must not wipe what was just written on that day.
 4. Merged bars as well as day words, every period, "Reset to standard", one Undo for the lot. A rename that changes only capitals or spaces writes nothing.
 5. The words of that Undo, once it touches the periods: "a Leave War setting" may become "the war's dates or name". Look.

@@ -5,26 +5,21 @@
    "Off day" renamed printed OD, the code for overseas duty. So the change of presets itself writes on those events what they were.
 
    Read by NAME, as the two lookups are, never by which row of the list was touched:
-   - a name that is no longer a preset's (renamed, deleted, reset away): its events take the kind the preset had, where they carry none of their own, and
-     its letters, where they would otherwise print others. Letters that come out the same are not written: the Events list takes an event with letters of
-     its own for another one than its neighbour without.
-   - a name that becomes a preset's (added, given by a rename, put back by a reset): an event that stands on its own, with a kind of its own, keeps printing
-     what it printed. One with no kind of its own is a note, and follows the new preset, as it always has (D4744, D4832).
-   - a name a preset had and has, whatever its kind, letters or capitals: nothing is written, its events follow it. */
+   - a name that is no longer a preset's (renamed, deleted, reset away): its events take the kind it had and the letters they printed, each where they carry none
+     of their own. Always, though the letters would come out the same today: left unwritten, they were looked up by name still, and a new preset of the old name
+     changed them at its next change of letters (the plan's second reader, 1 Jan 27).
+   - any other name, a new preset's or one a preset had and has, whatever its kind, letters or capitals: nothing is written. What was left by an older preset
+     carries both by now; every other event of that name follows the preset, a note too, as it always has (D4744, D4832). */
 import { classifyEvent, defKey, normShort, shortOf, type EventDef, type EventKind } from './eventdefs'
 import { dayEventKind, dayEventShort, writeDayEvent, type Period } from './period'
 
-/** What writes it, one period at a time; null where no name went or came. A period with no such event comes back the very same. */
+/** What writes it, one period at a time; null where no name went. A period with no such event comes back the very same. */
 export function keepsEvents(was: EventDef[], now: EventDef[]): ((p: Period) => Period) | null {
-  const before = new Set(was.map(d => defKey(d.name))), after = new Set(now.map(d => defKey(d.name)))
-  const moved = new Set([...before, ...after].filter(k => before.has(k) !== after.has(k)))
-  if (!moved.size) return null
+  const after = new Set(now.map(d => defKey(d.name))), gone = new Set(was.map(d => defKey(d.name)).filter(k => !after.has(k)))
+  if (!gone.size) return null
   const keep = (text: string, kind: EventKind | null, own: string | null): { kind: EventKind; short: string | null } | null => {
-    if (!text || !moved.has(defKey(text))) return null
-    const is = kind ?? classifyEvent(was, text)
-    if (!is) return null
-    const printed = shortOf(was, text, own)
-    const short = own ?? (shortOf(now, text, null) === printed ? null : normShort(printed))
+    if (!gone.has(defKey(text))) return null
+    const is = kind ?? classifyEvent(was, text)!, short = own ?? normShort(shortOf(was, text))
     return is === kind && short === own ? null : { kind: is, short }
   }
   return p => {

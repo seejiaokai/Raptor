@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* THE EVENT WINDOW STILL OPEN WHEN ITS PRESET IS RENAMED, DELETED OR RESET AWAY (his D4970): the change writes the event's kind and letters on the event
    behind the window, which had read both as "none" when it opened. Its next Save must not wipe them, and it shows the event as a fresh opening would. */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { addEventBand, addEventType, getState, initStore, setDayEvent, setRole, updateEventType } from '../state/store'
 import { memoryBackend } from '../state/storage'
@@ -46,7 +46,7 @@ describe('its preset changed in "Edit presets", then Save with nothing else touc
   it('another kind first, then another name: the kind it had just before the name went', () => {
     setDayEvent(D(14), 0, 'PH'); open(14); inPresets(() => { press(`evtype-kind-${at('PH')}-free`); rename('PH', 'Holiday') })
     expect(lit('event-tag-free')).toBe(true)
-    press('event-apply'); expect(ev(14)).toEqual(['PH', 'free', null])
+    press('event-apply'); expect(ev(14)).toEqual(['PH', 'free', 'PH'])
   })
   it('a repeated event opened whole, and a merged bar: every day, and the bar, keep them', () => {
     for (const n of [14, 15, 16]) setDayEvent(D(n), 0, 'Off day')
@@ -56,9 +56,23 @@ describe('its preset changed in "Edit presets", then Save with nothing else touc
     open(21); inPresets(() => rename('Stand-down', 'Rest')); press('event-apply')
     expect(getState().period.bands.find(b => b.from === D(21))).toMatchObject({ text: 'Stand-down', kind: 'free', short: 'OFF' })
   })
-  it('the window is not counted as changed by it', () => {
-    setDayEvent(D(14), 0, 'Off day'); open(14); inPresets(() => rename('Off day', 'Stand-down'))
-    expect(warSheetCounts().map(c => c.boxes)[0]).toBeLessThan(2)
+  it.each([['Off day'], ['PH']])('the window is not counted as changed by it, and what he then types counts once (%s)', name => {
+    const boxes = () => warSheetCounts().map(c => c.boxes)[0] ?? 0
+    setDayEvent(D(14), 0, name); open(14); expect(boxes()).toBe(0)
+    inPresets(() => rename(name, 'Stand-down')); expect(boxes()).toBe(0)
+    fireEvent.change(screen.getByTestId('event-short'), { target: { value: 'ZZ' } }); expect(boxes()).toBe(1)
+  })
+  it('an event left by its preset, opened later and given another name: a holiday’s letters are suggested anew, as before', () => {
+    setDayEvent(D(14), 0, 'PH'); updateEventType(at('PH'), { name: 'Holiday' }); expect(ev(14)).toEqual(['PH', 'off', 'PH'])
+    open(14); expect(val('event-short')).toBe('PH')
+    fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Founders Day' } })
+    expect(val('event-short')).toBe('FD'); press('event-apply'); expect(ev(14)).toEqual(['Founders Day', 'off', null])
+  })
+  it('opened after the rename, and the rename taken back behind it: it follows, and Save writes nothing of the undone', () => {
+    setDayEvent(D(14), 0, 'Off day'); updateEventType(at('Off day'), { name: 'Stand-down' }); open(14); expect(val('event-short')).toBe('OFF')
+    act(() => { updateEventType(at('Stand-down'), { name: 'Off day' }); setDayEvent(D(14), 0, 'Off day') }); expect(ev(14)).toEqual(['Off day', null, null])
+    expect([val('event-short'), warSheetCounts().map(c => c.boxes)[0] ?? 0]).toEqual(['OFF', 0])
+    press('event-apply'); expect(ev(14)).toEqual(['Off day', null, null])
   })
 })
 

@@ -5144,6 +5144,8 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   /* a day of its own run that carries its own tag keeps it where the event saved has none and is of that kind still: a holiday made in the Holidays form stays one if the preset
      is renamed, its run opened whole and saved again */
   const tagKept = (d: Period['days'][number]) => { const t = ownDay(d.date) && !ownBand && defKey(oldText) === defKey(text) ? dayEventKind(d, e.line) : null; return t === classifyEvent(state.eventDefs, text) ? t : null }
+  /* …and so its own letters, where they are what it would print without: one left by its preset (engine/presetkeep.ts) opened with a neighbour that follows a new one */
+  const shortKept = (d: Period['days'][number]) => { const s = tagKept(d) ? dayEventShort(d, e.line) : null; return s === shortOf(state.eventDefs, text, null) ? s : null }
   /* the note Undo's words are made from (undo/describe.ts eventLabel) and its landing reads (state/undo-wire.ts) */
   const note = JSON.stringify({ text: text || oldText, from, to })
   const gone = (b: EventBand) => b === ownBand || (line === e.line && takenIn.has(b))
@@ -5158,7 +5160,7 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
         const left = line !== e.line && !ownBand && ownDay(d.date) ? writeDayEvent(d, e.line, '', null) : d
         /* the single words under a new bar go, as addEventBand clears them — their short forms with them */
         if (e.scope === 'merge') return left.events[line] ? writeDayEvent(left, line, '', null) : left
-        return writeDayEvent(left, line, text, kind ?? tagKept(d), short)
+        return writeDayEvent(left, line, text, kind ?? tagKept(d), short ?? shortKept(d))
       }),
     },
   })), { note }) }

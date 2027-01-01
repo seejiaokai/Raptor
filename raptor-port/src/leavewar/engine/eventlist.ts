@@ -4,13 +4,13 @@
 
    ONE EVENT, ONE LINE, as the grid shows it: a merged band (`period.bands`) is one line; a word written into each day
    (`day.events[line]`) is one line for every run of next-door days on one row that carry the same event (`sameDay`: name,
-   kind and short form) — the drawing read the grid's runs the same way (full-m5b-draw.mjs `readEvents`). A word
+   kind and letters, as shown) — the drawing read the grid's runs the same way (full-m5b-draw.mjs `readEvents`). A word
    under a band is not listed (the grid draws the band over it). Only the Event rows in use (`rows`) are read, as the
    grid draws only those.
 
    ITS KIND is the event's own tag, else the kind of the preset its word matches (`classifyEvent`) — the fold the grid's
    colour and the event peek already use, so the list never names a kind the grid does not show. */
-import { classifyEvent, defKey, type EventDef, type EventKind } from './eventdefs'
+import { classifyEvent, defKey, shortOf, type EventDef, type EventKind } from './eventdefs'
 import { normShort } from './eventshort'
 import { bandAt, dayEventKind, dayEventShort, type EventBand, type Period } from './period'
 
@@ -31,12 +31,13 @@ const nextDay = (iso: string): string => {
 }
 
 type Day = Period['days'][number]
-/* ONE EVENT ON TWO DAYS OF A ROW: the same name as a Save takes it (`defKey`), the same kind as the grid shows it, the same short form of its own. By the kind SHOWN,
+/* ONE EVENT ON TWO DAYS OF A ROW: the same name as a Save takes it (`defKey`), the same kind and the same letters as the grid shows them. By what is SHOWN,
    never the tag: a holiday from the Holidays form carries its own tag and one from the event window follows its preset, so "Repeat each day" over the first
-   stood as three lines in the list, each ✕ taking a part of one holiday (the walk of 1 Jan 27) */
+   stood as three lines in the list, each ✕ taking a part of one holiday (the walk of 1 Jan 27); and an event left by its preset carries letters that one beside it,
+   made since, may only look up (presetkeep.ts) */
 const sameDay = (defs: EventDef[], line: number, a: Day, b: Day): boolean => {
   const x = a.events[line] ?? '', y = b.events[line] ?? ''
-  return !!x && defKey(x) === defKey(y) && dayEventShort(a, line) === dayEventShort(b, line)
+  return !!x && defKey(x) === defKey(y) && shortOf(defs, x, dayEventShort(a, line)) === shortOf(defs, y, dayEventShort(b, line))
     && (dayEventKind(a, line) ?? classifyEvent(defs, x)) === (dayEventKind(b, line) ?? classifyEvent(defs, y))
 }
 
