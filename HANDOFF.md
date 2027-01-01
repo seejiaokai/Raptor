@@ -41,8 +41,7 @@ the later merge keeps both (D78).
   5. The sheet `raptor-port/docs/handpass/2026-12-28-lookback-published.md` and the ledger row; `main` in; `gh pr ready 1088`; the full check; the four merge steps (`raptor-port/docs/shipping-steps.md`); the live checks.
   6. **The close:** `raptor-port/docs/superpowers/briefs/2027-01-01-lookback-published-close.md`: what he is told, what is archived at the merge, what is cleared away.
 - **Traps:** run single test files by `sh Q/run-many.sh <raptor-port folder> <file>…`; many at GitHub by `node Q/lots.mjs <raptor-port folder> <tag> all` (never edit the tree before its log says SNAPSHOT TAKEN). **That list follows imports from the changed files and misses tests: nine files were missed tonight. Only the full check proves the suite.** Promised to chat 669: `useListPlace` and the `.cw-body` scroll box in `ui/ChangesWindow.tsx` are its.
-- **Open questions for him** (neither stops the work):
-  - **Question 11:** Saturday is published with a meeting Anvil is on. Saber (142's master admin) turns Anvil's OIL off on it, then loads the Original. The meeting stays, and Anvil's OIL is on again; the button had said "Discard 1 edit". Recommended: leave it, as everything but the inputs comes back with the version. Asked 1 Jan, 08:00, not answered: "leave it" or "keep it off".
+- **Open question for him** (it does not stop the work; Question 11 is answered, D4966):
   - **Question 9:** in the pending list, a rejected input reads "taken off"; should it say "rejected"? Recommended: yes. Needs its picture first.
 - **Settled, never asked again:** a new order on its own is not highlighted (D4965).
 - **Running when written:** GitHub's full check, and the three reads of step 1.
