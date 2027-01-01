@@ -17,9 +17,9 @@ remains in `raptor-port/docs/archive/codex-arrangement-2026-10-07.md`.
 - A claim is a finding only with a concrete failure, its cause and its exact fix (D489). A problem that lives only in
   data already stored is not a finding (D56).
 - Give proof and a test that catches the bug before a long fix. List what is only suspected apart from the findings,
-  marked so (D4871).
-- Called to redesign after a Fable's redesign has failed: follow step 3 of
-  `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4871). You alone redesign, a fresh Opus
+  marked so (D4856).
+- Called to redesign after a Fable's redesign has failed: the order says that he said no to a simpler way (D4856), or that you were asked before that rule; if it says neither, stop and ask the chat. Then follow step 3 of
+  `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` from the redesign on (D4856). You alone redesign, a fresh Opus
   checks the design, and you build nothing.
 - Read-only: change no file. Never judge your own work. A separate fresh Astra session may read an Astra build (D4341).
 
@@ -49,7 +49,11 @@ named commits and check its paths against their changes. Never include working e
    `git -C <copy> -c core.longpaths=true add -A`, `git -C <copy> -c core.hooksPath=/dev/null commit -qm copy`, each
    only if the one before succeeded; then `git -C <copy> rev-parse --show-toplevel` must name the copy and
    `git -C <copy> log --oneline -1` print its new commit — Codex refuses a folder that is not a repo, and the `add`
-   failed silently on a long leftover name (19 Nov 26). To run the repo's scripts there, give each reader's copy its own
+   failed silently on a long leftover name (19 Nov 26). Then tell the copy whose it is, so that its tests can go to GitHub
+   (D4851): `git -C <copy> config raptor.host "<this chat's checkout>"` and `git -C <copy> config raptor.commit <the exported
+   commit's whole number, 40 characters>`. That commit must be on GitHub before a test is sent. Every reader's order gives the exact send line, its copy and that commit filled in; for one that cannot push it is marked for the host to run (D4854; shipping steps, §The checks). **Every reader's order says** (D4851): "A new test or code goes under `raptor-port/src/`, is sent, and stays public: no finding,
+   ruling or name in it. A patch or a report may lie at the copy's top as `.diff`, `.md` or `report.txt`; everything else of yours goes in a new folder `probe/` there, output as
+   `.txt`, not `.log`. Any other file of yours, and any git leaves out, stops your tests from going to GitHub, by its name." To run the repo's scripts there, give each reader's copy its own
    `raptor-port/node_modules`, copied in whole with PowerShell, never a link (D4333; the command: `gates-and-deploy.md`,
    the four traps met running the checks by hand). Never install through any link (D4121). Start each independent reader
    as its own copy passes these checks. Keep the time spent preparing the copy.
@@ -114,8 +118,12 @@ named commits and check its paths against their changes. Never include working e
      `npm run pc -- install …` even here. A bare install goes uncounted. Builds and unit tests count themselves.
      `--add-dir` opens only the record. Walks and light jobs need no write access to the old lock.
      If counting fails they warn and run. Heavy checks go to GitHub first, and the PC refuses the ones GitHub can
-     run (D4430). Astra cannot push, so it runs its test files one at a time, each a light job, or names the check
-     in its report. The host then sends it, or runs it from this copy when GitHub cannot (shipping steps, §The checks).
+     run (D4430). Astra cannot push, so it runs a single short unit test file here, a light job; several on one version, a slow
+     one or a heavy check it names in its report. The host then sends them, or runs them from this copy when GitHub cannot (shipping
+     steps, §The checks). That report is unsigned until the same session has read every answer (D4851), woken with the
+     settings it was started with (tried 31 Dec 26; the options before `resume` hold):
+     `codex exec -s <as at its start> -C "<copy>" -o "<new report>" resume -m gpt-6.3-astra -c model_reasoning_effort=<its level> <the session id in its log> - < "<answers>" > "<new log>" 2>&1`
+     A build's also takes the `--add-dir …` and the `-c "shell_environment_policy…"` it was started with, both before `resume`.
      A light job waits up to 5 minutes for the PC. `PC BUSY — NOT RUN` is no result: ask again later, never in a loop.
      Keep the home folder private. A second grant on an existing lock cannot cover its removal and re-creation.
 

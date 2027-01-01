@@ -7,12 +7,12 @@
 // decide what the command is: each runner knows what it is about to run, and git knows whether GitHub can take this folder.
 // On GitHub (CI set) nothing asks it: that check stays the first line of every runner's setup.
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { createHash, randomUUID } from 'node:crypto'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAX_SENDS, minutesFor, readTimes, TEST_FILE, TOO_WIDE } from './ci/tests-form.mjs'
+import { minutesFor, PRIVATE_FILES, readTimes, slowFile, SPLIT_SENDS, TEST_FILE, tooWide } from './ci/tests-form.mjs'
 
 const PORT = fileURLToPath(new URL('../', import.meta.url)).replace(/[\\/]$/, '')
 const slash = p => String(p).replaceAll('\\', '/')
@@ -20,10 +20,10 @@ const slash = p => String(p).replaceAll('\\', '/')
 // ---- who may have the whole PC ---------------------------------------------------------------------------------------
 /* What GitHub can do with each kind: 'send' (the chosen-tests sender), 'run' (the pull request's own run), 'breaks' (its
    break job, breaks.yml), null (no way
-   yet). A kind that is not here has none. WHEN THE REPO GOES PRIVATE (his D3904) the full check returns to his PC: the
-   'run' rows become null, here and nowhere else. */
+   yet). A kind that is not here has none. WHEN THE REPO GOES PRIVATE (his D3904) the full check returns to his PC, and
+   D4851 (public only) ends: the 'run' and 'send' rows become null, here and nowhere else. */
 export const ROUTES = {
-  'unit files': 'send',
+  'unit files': 'send', 'slow unit file': 'send',
   'unit suite': 'run', 'browser suite': 'run', 'the full gate set': 'run', 'Tracker smoke': 'run', 'speed check': 'run',
   'adapted probes': 'run', 'document self-test': 'run',
   'break tests': 'breaks',
@@ -36,6 +36,16 @@ export const REASONS = {
   windows: 'tests how Windows itself behaves',
   timing: 'measures speed',
 }
+/* ONE slow unit test file may still run here, as a SMALL job, with one of those words or `no-result` in PC_ONE_FILE (D4851; D4430's reading:
+   after no result, one file at a time here). `no-result` also stands for a version GitHub cannot be given. It is no reason for the
+   whole PC, so it is not among them: --why, a hold and several files refuse it. */
+const ONE_FILE = ['no-result', ...Object.keys(REASONS)]
+export const oneFileWord = (env = process.env) => ONE_FILE.find(w => w === env.PC_ONE_FILE)
+/** Is this a break list's own run (handpass/breaks.mjs and its kin mark theirs)? Read where the test program itself starts, whoever set it: its
+ *  broken line is in this folder for a moment only, so its test files are never sent, from any folder. */
+export const breakRun = (env = process.env) => !!env.PC_BREAK_RUN
+/** Is this one unit test file known to be slow? A list of times nobody can read: no, so the PC does as it always did. */
+export const isSlow = f => { try { return slowFile(sendName(f)) } catch { return false } }
 export class DoorRefused extends Error {}
 /* A booking that cannot stand: never "run it uncounted". PcBusy is the one that waited its time out (or could not have
    got the PC within it), or met a record it cannot use: the caller stops, with those words. */
@@ -225,35 +235,196 @@ export function noteBroke(root, owner, last) {
   if (pid) note(root, { event: 'broke', pid: Number(pid), last })
 }
 
-/* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself. Its raptor-port, or null. Two
-   git calls, made only when the door is about to refuse. */
-function sendFrom(cwd) {
-  const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8', windowsHide: true, timeout: 10_000 })
-  const top = git('rev-parse', '--show-toplevel')
-  if (top.status !== 0) return null
-  const port = join(top.stdout.trim(), 'raptor-port')
-  return existsSync(join(port, 'scripts/ci/tests-send.mjs')) && git('merge-base', 'HEAD', 'origin/main').status === 0 ? port : null
+/* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself: { port }, its raptor-port. A helper's copy
+   shares none, but its own git settings, written by the guide's recipe (codex-guide.md), say its chat's folder and the commit it was
+   made from: { port: the chat's, copy, commit }. Null: neither, or a chat's folder that is gone or whose sender keeps no copy's private
+   files at home (older code: it says so by COPY_RULES). A few git calls, made only when the door is about to refuse. The folder is always
+   said, never guessed: another folder's code would go public, and its verdict be taken for this one's
+   (docs/superpowers/plans/2026-12-31-tests-to-github-redesign-3.md). */
+export const COPY_RULES = 'COPY RULES 2'
+/* THE ONE ENVIRONMENT every git of the door and of the sender is asked in (round 6). What a shell hands down that points git at another
+   folder, index or history (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, GIT_CEILING_DIRECTORIES and the rest) is left behind: the folder asked
+   is the folder named. Its settings stay (GIT_CONFIG…: they may be what lets git read a folder at all), and so does how a server is
+   reached and signed in to. Whatever git gains later is left behind until it is named here. */
+const GIT_KEPT = /^GIT_(?:CONFIG|ASKPASS$|SSH|TERMINAL_PROMPT$|SSL_|HTTP_|PROXY_)/i
+export const gitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k) || GIT_KEPT.test(k)))
+const plainGit = (cmd, args, opts) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, timeout: 10_000, ...opts })
+// A negative answer is meaningful only when Git actually answered.
+export function gitAnswer(r) {
+  if (r?.error || r?.signal || !Number.isInteger(r?.status) ||
+      r.status < 0 || typeof r.stdout !== 'string') {
+    throw Error('git did not answer' +
+      (r?.error?.code ? ` (${r.error.code})` : ''))
+  }
+  return r
 }
-/* a test file as the sender takes it: src/…, whatever folder or slashes it was named with */
+
+const badGit = (r, what) => {
+  throw Error(`git cannot say ${what}: ` +
+    (String(r.stderr ?? '').trim().split('\n')[0] || 'incomplete answer'))
+}
+
+/** May this folder be put in a line as it stands? Not where a shell reads a letter of it as something else. */
+export const safePlace = p =>
+  typeof p === 'string' && !!p &&
+  (process.platform === 'win32' || !p.includes('\\')) &&
+  safe(slash(p))
+
+/** ONE FOLDER AS ITS GIT HAS IT (round 6): the only reader of these facts, for the door's line (`sendFrom`) and for the sender
+ *  (tests-send.mjs `whose`). `folder`: any folder, or null for the one `run` starts in. { at: its real place (null: not there; undefined: not
+ *  asked), top: its git's top folder by its real place, said: the same in git's own words, inside: where the folder lies in it ('' at the
+ *  top, 'raptor-port/'), home: that git's shared folder (one for all its worktrees), gitDir: its own, check(): `watch`'s, throws where it is another folder by now, host and commit: what that git's OWN settings say (raptor.host as written; raptor.commit only when it is a whole number),
+ *  base(): the commit it shares with origin/main, or null, and sends(): has it one, which a sender needs }. Where git says no (no repository, another user's folder):
+ *  { at, why: git's first line }, with no top. Where git does not answer (it could not start, ran out of time, or its answer is not whole) it throws: nobody
+ *  may take silence for "no git". */
+export function folderOf(folder, run = plainGit, env = gitEnv(), watch) {
+  const at = folder == null ? undefined : realPlace(folder)
+  if (at === null) return { at, why: 'it is not there' }
+
+  const git = (...args) => gitAnswer(
+    run('git', args, { env, ...at && { cwd: at } })
+  )
+
+  const where = git('rev-parse', '--show-toplevel',
+    '--path-format=absolute', '--git-common-dir', '--show-prefix',
+    '--absolute-git-dir')
+
+  if (where.status !== 0) {
+    return { at, why: String(where.stderr ?? '').trim().split('\n')[0] ||
+      'git names no folder for it' }
+  }
+
+  const [said, common, inside, privateDir] =
+    where.stdout.replaceAll('\r\n', '\n').split('\n')
+  const top = said && realPlace(said)
+  const home = common && realPlace(common)
+  const gitDir = privateDir && realPlace(privateDir)
+
+  if (!top || !home || !gitDir || inside == null)
+    badGit(where, 'which checkout this is')
+
+  // Capture the identity before reading the settings that describe it.
+  const check = watch?.(top, home, gitDir)
+
+  const set = git('config', '--local', '-z', '--get-regexp',
+    '^raptor\\.(host|commit)$')
+  if (![0, 1].includes(set.status))
+    badGit(set, 'whose settings these are')
+
+  const its = Object.fromEntries(
+    (set.status === 0 ? set.stdout : '').split('\0').filter(Boolean)
+      .map(w => {
+        const n = w.indexOf('\n')
+        return n < 0 ? [w, ''] : [w.slice(0, n), w.slice(n + 1)]
+      })
+  )
+
+  // A recipe copy normally has no origin/main. Git's merge-base gives
+  // 128 for an absent ref as well as for operational failures.
+  let shared
+  function base() {
+    if (shared !== undefined) return shared
+    const ref = git('rev-parse', '--verify', '--quiet',
+      'refs/remotes/origin/main^{commit}')
+    if (ref.status === 1) return shared = null
+    if (ref.status !== 0 || !/^[0-9a-f]{40}$/.test(ref.stdout.trim()))
+      badGit(ref, 'which commit origin/main names')
+
+    const r = git('merge-base', 'HEAD', ref.stdout.trim())
+    if (r.status === 1) return shared = null
+    if (r.status !== 0 || !/^[0-9a-f]{40}$/.test(r.stdout.trim()))
+      badGit(r, 'whether the histories meet')
+    return shared = r.stdout.trim()
+  }
+
+  check?.()
+  return {
+    at, top, said, home, gitDir, inside, check, base,
+    host: its['raptor.host'] ?? '',
+    commit: /^[0-9a-f]{40}$/.test(its['raptor.commit'] ?? '')
+      ? its['raptor.commit'] : '',
+    sends: () => !!base()
+  }
+}
+
+function sendFrom(cwd) {
+  if (!cwd) return null
+  try {
+    const env = gitEnv()
+    const f = folderOf(cwd, plainGit, env)
+    const sender = 'scripts/ci/tests-send.mjs'
+    if (!f.top) return null
+
+    const own = join(f.top, 'raptor-port')
+    if (f.sends())
+      return existsSync(join(own, sender)) ? { port: own } : null
+
+    if (!f.host || !f.commit) return null
+    const h = folderOf(f.host, plainGit, env)
+    if (!h.top || within(h.top, h.at) !== '' ||
+        within(h.home, f.home) === '' || !h.sends()) return null
+
+    const port = join(h.top, 'raptor-port')
+    return readFileSync(join(port, sender), 'utf8').includes(COPY_RULES)
+      ? { port, copy: f.top, commit: f.commit } : null
+  } catch { return null }
+}
+/* One folder or file by its real place, however it was named: d: or D:, Git Bash's /d/…, a link to it. */
+export const realPlace = p => { try { return realpathSync.native(process.platform === 'win32' ? String(p).replace(/^\/([a-zA-Z])(?=\/|$)/, '$1:') : p) } catch { return null } }
+/** Where a real place lies in a folder's: '' (the folder itself), its path from there, or null (not in it). */
+export function within(root, place) {
+  if (!root || !place) return null
+  const to = relative(root, place)
+  return to === '..' || to.startsWith('..' + sep) || isAbsolute(to) ? null : slash(to)
+}
+/** WHOSE CODE A RUN TESTS ([SMALL-TESTS-TO-GITHUB]): answered by the test program alone, from its own settings and the very files it chose,
+ *  never from words typed. { root, dir, projects: their roots, files, named: the paths typed } to { tested, files: from its folder }. It is a
+ *  checkout's own raptor-port, and every one of them lies in it; else null, and nobody is offered a send. */
+export function unitTarget({ root, dir, projects = [], files = [], named = [] }) {
+  const own = root && realPlace(root)
+  if (!own || !files.length) return null
+  let f
+  try { f = folderOf(own) } catch { return null }
+  if (!f.top || within(join(f.top, 'raptor-port'), own) !== '')
+    return null
+  if (dir && within(own, realPlace(resolve(own, dir))) == null || projects.some(p => within(own, realPlace(p)) !== '')) return null
+  // a path typed that leads elsewhere chose nothing here, and its test would be thought run
+  if (named.some(f => /^(?:[A-Za-z]:)?[\\/]|^\.\.?[\\/]/.test(f) && within(own, realPlace(resolve(own, f.replace(/:\d+$/, '')))) == null)) return null
+  const names = files.map(f => within(own, realPlace(resolve(own, f))))
+  return names.every(Boolean) ? { tested: own, files: names } : null
+}
+/* a test file's name from src/, whatever stood in front of it: for the record and for reading typed words. No send is made from it. */
 export const sendName = f => slash(f).replace(/^.*\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
 
+/* What the record says of a run of unit test files (D4851): the one file, by its path from src/, else by its name alone (a
+   path elsewhere may hold anything), and whether only a part of it ran. Left out where there is nothing to say. */
+export const namesOf = ({ files, filtered } = {}) => {
+  const name = files?.length === 1 ? sendName(files[0]) : null
+  return { file: name ? TEST_FILE.test(name) ? name : basename(name) : undefined, filtered: filtered ? true : undefined }
+}
+
 /** May this check have the whole PC? { run: true, why } or { run: false, code, text, way (GitHub's, when that is the answer) }.
- *  facts: files (unit test files), why (typed), cwd, branch, command (to run it here all the same), filtered (a test-name filter). */
+ *  facts: files (unit test files, from their folder), tested (that folder, by `unitTarget`: without it no send is offered), why (typed), cwd,
+ *  branch, command (to run it here all the same), filtered (a test-name filter). typed: several unit test files read from the words of a command,
+ *  by the guard or the launcher: refused in words alone, for words do not say whose files they are (D4854). */
 export function door(kind, facts = {}) {
-  const { why, cwd = process.cwd() } = facts
+  const { why } = facts
   if (why != null) {
     if (Object.hasOwn(REASONS, why)) return { run: true, why }
     return { run: false, code: 2, text: `PC DOOR — NOT RUN (D4430): --why takes one of ${list(REASONS)}. Anything else the door finds by itself.` }
   }
   let route = ROUTES[kind] ?? null
-  const files = (facts.files ?? []).map(sendName)
+  const files = (facts.files ?? []).map(slash)
+  if (route === 'send' && facts.typed && !process.env.CLAUDE_CODE_REMOTE) return { run: false, code: 2, way: route, text: say.grouped({ ...facts, files }) }
   if (route === 'send' && !files.length) return { run: false, code: 2, text: 'PC DOOR — NOT RUN (D4430): no unit test file matches that name.' }
   if (route === 'send' && !files.every(f => TEST_FILE.test(f))) route = null
   if (!route) return { run: true, why: 'no-route' }
   if (process.env.CLAUDE_CODE_REMOTE) return { run: true, why: 'cloud' }
-  const port = sendFrom(cwd)
-  if (!port) return { run: true, why: 'copy' }
-  return { run: false, code: 2, way: route, text: say.refused(kind, route, { ...facts, files, port }) }
+  if (route === 'send' && breakRun()) return { run: true, why: 'breaks' }
+  const from = sendFrom(route === 'send' ? facts.tested : facts.cwd ?? process.cwd())
+  // a copy's settings send its chosen unit files (tests-send.mjs --copy), and nothing else: its branch is not on GitHub
+  if (!from || from.copy && route !== 'send') return { run: true, why: 'copy' }
+  return { run: false, code: 2, way: route, text: say.refused(kind, route, { ...facts, files, ...from }) }
 }
 /** The same question inside a hold, whose owner file says why it was given. Only a hold given to a command nobody could
  *  read ('no-route') asks again: this is what closes pipes, loops, list files and scripts. */
@@ -262,23 +433,24 @@ export function insideDoor(kind, facts, owner, ask = door) {
   return why === 'no-route' ? ask(kind, { ...facts, inside: true }) : { run: true, why }
 }
 
-/** One send is one machine, at most ten minutes (the sender's own limits): the files as one to three sends, or null. */
-export function splitSends(files, times) {
+/** One send is one machine, at most ten minutes (the sender's own limits): the files as one to three sends, or null; `most`: that many of
+ *  them are allowed. */
+export function splitSends(files, times, most = SPLIT_SENDS) {
   if (!times) try { times = readTimes() } catch { times = {} }
   const groups = [[]]
   for (const f of files) {
     const last = groups.at(-1)
-    if (last.length && minutesFor([...last, f], times) > TOO_WIDE) groups.push([f])
+    if (last.length && tooWide([...last, f], minutesFor([...last, f], times))) groups.push([f])
     else last.push(f)
   }
-  return groups.length <= MAX_SENDS ? groups : null
+  return groups.length <= most ? groups : null
 }
 
 // ---- the words a chat reads --------------------------------------------------------------------------------------------
 const list = reasons => Object.entries(reasons).map(([k, v]) => `${k} (${v})`).join(', ')
 const clock = ms => new Date(ms).toTimeString().slice(0, 5)
 /** Means the same inside "…" in Bash and in PowerShell. */
-export const safe = text => /^[\w .:/@+-]+$/.test(text)
+export const safe = text => /^[\w .:/@+~-]+$/.test(text)
 const TYPED = '<private|windows|timing>'
 /* NOBODY WRITES A CHAT'S COMMAND BACK (docs/superpowers/plans/2026-12-23-pc-door-line.md): a line rebuilt from the words read
    lost a loop, a setting or a quote each time a new shape came. The guard, which has the typed text, gives that text back
@@ -320,7 +492,7 @@ export const say = {
     'on this PC can say what is running now. Ask every running chat: once none has a walk, browser test, build or install on, rename that file. The next ask makes a new one.',
   /** The wait is over with no PC. job: 'heavy', 'walk', 'browser', 'test file' or 'light'; asks: how often this check has asked;
    *  early: it left before its time, because what it waits for cannot end within it. */
-  gaveUp({ job, kind, on, waited, asks = 1, files, early }) {
+  gaveUp({ job, kind, on, waited, asks = 1, files, early, why, filtered, tested }) {
     // One that has waited says how long: "not within 5 minutes" is for an ask that left as it came.
     early &&= waited < 5000
     const n = on.freeIn > 0 ? Math.ceil(on.freeIn / MINUTE) : 5, lines = []
@@ -334,8 +506,9 @@ export const say = {
     else lines.push((job === 'test file' ? 'This test file did not run: node calls it failed; it is not. ' : '') + `Ask again in about ${n} min, in the background.`)
     // A build or an install made for a walk counts towards that walk's five minutes (D4424, D4402).
     if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4424): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
-    const port = files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendFrom(process.cwd())
-    if (port) lines.push('One unit test file can also go to GitHub: ' + say.send(port, files.map(sendName)))
+    // not for one kept here by its chat's word, nor for a part of a file
+    const from = ROUTES['unit files'] === 'send' && !why && !filtered && !breakRun() && files?.length === 1 && TEST_FILE.test(slash(files[0])) && slash(files[0]) !== PRIVATE_FILES && sendFrom(tested)
+    if (from) lines.push('One unit test file can also go to GitHub (this folder\'s code, unsaved work too; what is sent stays public): ' + say.send(from, files.map(slash)))
     if (on.older) lines.push('It runs older code: ask its chat to bring main in.')
     if (on.since && Date.now() - on.since > 30 * MINUTE) lines.push('It may be stuck: tell its chat.')
     return lines.join('\n') + '\nDo not loop or poll: every ask waits by itself.'
@@ -343,26 +516,70 @@ export const say = {
   oneTry: on => `PC BUSY — NOT RUN: ${say.on(on)}. A test cannot wait for the PC inside itself: its own limit would end it first, and the ` +
     'browser would open after it. Set WALK_BROWSERS=1 (or as many browsers as it opens at once) and run the file again: its places are then booked before its first test.',
   tooMany: (booked, wanted) => `This test file opens ${wanted} browsers at once and booked ${booked}. Set WALK_BROWSERS=${wanted} and run the file again.`,
-  // By its full address, so the same line works in either shell and from any folder.
-  send: (port, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${names.join(' ')}"`,
+  // By its full address, so the same line works in either shell and from any folder. A name a shell would read as another folder's gets words.
+  send: ({ port, copy, commit }, names) => [port, copy].every(p => !p || safePlace(p)) ? `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> ` +
+    (copy ? `--copy "${slash(copy)}" --commit ${commit} ` : '') + `--files "${names.join(' ')}"`
+    : 'a folder\'s name holds a character a shell reads, so no line can be given. Quote each folder as your shell needs it: node, the file scripts/ci/tests-send.mjs of the folder ' +
+      `${slash(port)}, then --chat and your chat's number, ${copy ? `--copy and the folder ${slash(copy)}, --commit ${commit}, ` : ''}--files and in one word: ${names.join(' ')}`,
+  /* Into a folder, ending it all where that fails: after a plain `cd "x";` the rest runs in the folder stood in. Only for a name safe() takes. */
+  go: (dir, ps) => ps ? `Set-Location -ErrorAction:Stop -LiteralPath "${slash(dir)}"; ` : `cd "${slash(dir)}" || exit 1; `,
+  /* The way back to this PC for ONE unit test file, whatever its length (D4851): each shell's own form, from the folder the test is in: another
+     folder's file of that name is other code. `cmd /c` keeps the test's
+     own ending, and the setting ends with it. */
+  oneHere: (file, dir, word = 'no-result') => safePlace(dir) ? [`  Bash: ${say.go(dir)}PC_ONE_FILE=${word} npx vitest run ${file}`,
+    `  PowerShell: ${say.go(dir, true)}cmd /c "set PC_ONE_FILE=${word}&& npx vitest run ${file}"`].join('\n')
+    : `  The folder's name holds a character a shell reads, so no line can be given. Go to the folder ${slash(dir)}, set PC_ONE_FILE=${word}, and there: npx vitest run ${file}`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
   uncounted: (held, facts) => (!held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
-    'Run it plainly from raptor-port: it runs, or says how GitHub can.' :
+    'Run it plainly from raptor-port, with CI taken out if the shell has it set: it runs, or says how GitHub can.' :
     `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
     'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.') +
     '\nIf it cannot run plainly, it needs the PC to itself. ' + say.again(facts),
+  /* Several unit test files, known by their typed names alone (D4854). Words, with no folder and no name filled in: a line made here named the wrong
+     folder's code three designs running. The exact line comes from the test program, which has the files. */
+  grouped: facts => [`PC DOOR — NOT RUN HERE (D4430, D4854): several unit test files go to GitHub as one send (or the few the sender says they need), wherever they are typed. Only words were read, so nobody here can say whose code they are, and no line is given.`,
+    'Send them, in the background: node, then raptor-port/scripts/ci/tests-send.mjs of your chat\'s own checkout, by its full address, then --chat <its number> --files "<the names, from src/>". ' +
+      'A helper in a copy of its own uses the line in its order, with --copy "<the copy>" --commit <the commit it was made from>: without them your chat\'s code is tested, not yours, unless the send is typed in the copy, where it is refused. ' +
+      'A helper in a worktree of this git uses that worktree\'s own tests-send.mjs, with neither. The last line of a send says whose code it was.',
+    'Not sure of the line? In the raptor-port the tests are in, by its full address, start them behind the launcher with no reason ' +
+      `(${say.front(facts)} npx vitest run <the files>): the test program knows the files and prints the exact line, or, where GitHub cannot take them, runs them with the PC to itself.`,
+    'What is sent stays public. If anything in it must stay private, run one file at a time here instead, a slow one with PC_ONE_FILE=private set.' + (facts.filtered ? ' A test-name filter is not sent: the whole files run.' : '') +
+      (facts.files?.some(f => /:\d+$/.test(f)) ? ' A line number is not sent: take it out of the name, and the whole files run.' : ''),
+    'Cannot push from here? List them in your report for the host. After NO RESULT, run them one at a time here (each is a small job, a slow one with PC_ONE_FILE=no-result set).',
+    ...facts.warning ? [facts.warning] : [], say.again(facts, TYPED)].join('\n'),
   refused(kind, route, facts) {
-    const { files, filtered, port } = facts, sends = route === 'send' && splitSends(files)
+    const { filtered } = facts; let files = facts.files?.filter(f => f !== PRIVATE_FILES)
+    // no pull request can test a copy's unsaved work, so where it needs more sends than one ask gives, it gets the first of them (round 8),
+    // by name: the test program finds them in another order each time
+    if (route === 'send' && facts.copy) files = [...files].sort()
+    let sends = route === 'send' && splitSends(files, undefined, facts.copy ? Infinity : SPLIT_SENDS)
+    if (sends) sends = sends.slice(0, SPLIT_SENDS)
     const lines = []
+    if (kind === 'slow unit file') {
+      let min = 1
+      try { min = Math.ceil(minutesFor(files, readTimes())) } catch {}
+      lines.push(`PC DOOR — NOT RUN HERE (D4430): GitHub runs this one, a slow test file (D4851): ${files[0]}.`,
+        `Send it, in the background (about ${min} min): ` + say.send(facts, files),
+        `This puts this folder's code, unsaved work too, on a public branch, and what was sent stays public. If anything in it must stay private, run it here with the word private, as below.`,
+        'Cannot push from here? List it in your report for your host.')
+      if (facts.inside) lines.push('This ran inside a command that was given the PC with no reason. Run the file by itself, outside it; or, with a true reason, ' +
+        `start that command again with --why ${TYPED} before its "--".`)
+      lines.push(`Only after NO RESULT, or where GitHub cannot be given this version, it runs here by itself, as a small job (in place of no-result, a true reason: ${list(REASONS)}):`, say.oneHere(files[0], facts.copy ? join(facts.copy, 'raptor-port') : facts.port))
+      return lines.join('\n')
+    }
     if (sends) {
       lines.push(`PC DOOR — NOT RUN HERE (D4430): GitHub can run these ${files.length} unit test files.`)
       let times = {}
       try { times = readTimes() } catch {}
-      for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` + say.send(port, group))
-      lines.push('This puts this folder\'s code, unsaved work too, on a public branch for a few minutes. If anything in it must stay private, run the files one at a time here instead.')
+      for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` + say.send(facts, group))
+      const later = files.length - sends.flat().length
+      if (later) lines.push(`These are the first ${files.length - later}. Once their answers are in, ask again with the other ${later}, every one not named above.`)
+      if (files.length < facts.files.length) lines.push(`Not among them, since it reads this PC's own list of files: run ${PRIVATE_FILES} here by itself.`)
+      lines.push('This puts this folder\'s code, unsaved work too, on a public branch, and what was sent stays public. If anything in it must stay private, run the files one at a time here instead, a slow one with PC_ONE_FILE=private set.')
       if (filtered) lines.push('A test-name filter is not sent: the whole files run.')
-      lines.push('Cannot push from here? Run the files one at a time (each is a small job), or list them in your report for the host.')
+      lines.push('Cannot push from here? List them in your report for the host. After NO RESULT, run them one at a time here (each is a small job, a slow one with PC_ONE_FILE=no-result set).')
+      if (process.env.PC_ONE_FILE) lines.push('PC_ONE_FILE is for one file alone.')
     } else if (route === 'breaks') {
       lines.push('PC DOOR — NOT RUN HERE (D4430): GitHub\'s break job runs this list, on several machines at once.',
         (facts.copyTo ? `First copy the list to ${facts.list} and commit it: GitHub reads it from the branch. ` : '') + `Push the branch with the list on it, then: gh workflow run breaks.yml --ref ${facts.branch ?? '<branch>'} -f list=${facts.list}${facts.only ? ' -f only=' + facts.only : ''}`,
@@ -380,7 +597,7 @@ export const say = {
     return lines.join('\n')
   },
   needsLock: facts => ['LOCK GUARD (D4430): a full check run needs the PC to itself' + ({ 'no-route': ', and GitHub cannot run this one yet',
-    copy: ', and GitHub cannot take this folder (only a checkout that shares a commit with main)' }[facts.found] ?? '') + (facts.step ? ': ' + facts.step : '') + '.',
+    copy: ', and GitHub cannot take this folder (only a checkout that shares a commit with main)', breaks: ', and a break list\'s broken line is in this folder alone' }[facts.found] ?? '') + (facts.step ? ': ' + facts.step : '') + '.',
     ...facts.held ? ['Held now by ' + say.holder(facts.held) + '.'] : [],
     'It waits up to 5 minutes and keeps its place. One test file at a time needs no lock. Cannot take the lock from here? Name it in your report for the host.',
     ...facts.warning ? [facts.warning] : [],
@@ -397,22 +614,71 @@ function plainWords(parts) {
 }
 /* the tool without Windows' own ending */
 const toolOf = w => w && [w[0].replace(/^(np[mx])\.cmd$/i, '$1'), ...w.slice(1)]
-const MOVES = /^(?:--(?:no-config|config|root|dir|prefix|workspaces?|global-?setup)|-c|-C|-r|-w)(?:=|$)/i
+/* a word that can take a run to another folder, or to settings of its own: read by its name alone, so a false hit costs a plainer line */
+export const MOVES = /^(?:--(?:no-config|config|root|dir|chdir|prefix|workspaces?|global-?setup)|-c|-C|-r|-w)(?:=|$)/i
 const same = (a, b) => process.platform === 'win32' ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b)
+/** Does the test program, started in this folder, load the booking? The project's settings there name it, it is there, and no settings stand beside
+ *  them that vitest would read first. */
+export function loadsBooking(dir) {
+  try {
+    return /^\s*globalSetup:.*pc-record\.mjs/m.test(readFileSync(join(dir, 'vite.config.ts'), 'utf8')) && existsSync(join(dir, 'scripts/pc-record.mjs')) &&
+      !readdirSync(dir).some(f => /^vitest\.(?:config|workspace|projects)\.\w+$/i.test(f))
+  } catch { return false }
+}
+/** Of these words, the project's own unit test files named whole: the one count the guard and the launcher go by (D4854). One named twice, by a line
+ *  of it or in another spelling, is one, given back as it was typed; a pattern the shell fills in is none. Named from src/, or from a folder that stands in it (`ui/x.test.ts`, typed in src). A file of
+ *  nobody's project, a reader's own test elsewhere, GitHub cannot take: it is not counted here, and is held to what stood before. */
+export function wholeNames(words) {
+  const own = new Map()
+  for (const f of words) {
+    const n = sendName(String(f).replace(/(?<=[jt]sx?)(?::\d+)+$/, '')), top = /^([\w@-][\w.@-]*)\//.exec(n)?.[1]
+    const name = TEST_FILE.test(n) ? n : top && top !== 'src' && TEST_FILE.test('src/' + n) && existsSync(join(PORT, 'src', top)) ? 'src/' + n : null
+    const key = process.platform === 'win32' ? name?.toLowerCase() : name
+    if (name && !own.has(key)) own.set(key, String(f))
+  }
+  return [...own.values()]
+}
+/** The command npx is given to run by a shell of its own (`npx -c "vitest run a b"`), or null: its -c stands before any program's name, whose own -c is
+ *  another thing (vitest's names its settings). */
+export function npxCall(w, p = commandIndex(w)) {
+  if (!/^npx(?:\.cmd)?$/i.test(basename(slash(w[p] ?? '')))) return null
+  for (let k = p + 1; k < w.length && w[k].startsWith('-'); k++) {
+    if (/^(?:-c|--call)$/.test(w[k])) return w[k + 1] ?? null
+    if (w[k].startsWith('--call=')) return w[k].slice(7)
+    if (/^(?:-p|--package|--prefix|-C|-w|--workspace|--cache|--userconfig)$/.test(w[k])) k++
+  }
+  return null
+}
+/** The unit test files named whole in one step of a command given to exec, where there are several; else null. Read only where the step starts the test
+ *  program, or hands a shell a command that does: a search for such words is a search. */
+export function severalNamed(parts, depth = 0) {
+  const tool = x => basename(slash(x ?? '')).toLowerCase().replace(/\.(?:cmd|exe)$/, '')
+  for (const { w, sub = [] } of parts.length > 1 ? [{ w: parts }] : parse(String(parts[0] ?? ''))) {
+    // a command inside this one: what stands in a $( … ), and what npx is given to run (his answer C, D4854; more ways are not looked for)
+    const p = Math.max(0, commandIndex(w)), starts = tool(w[p]), within = depth < 3 && [...sub, npxCall(w, p)].filter(Boolean).map(x => severalNamed([x], depth + 1)).find(Boolean)
+    if (within) return within
+    if (!/^(?:npx|p?npm|yarn|node|vitest(?:@.*)?|env|timeout|eval|start-job|bash|sh|zsh|cmd|pwsh|powershell)$/.test(starts)) continue
+    const at = w.findIndex((x, i) => i >= p && /^(?:vitest(?:\.mjs)?(?:@.*)?|test|t)$/.test(tool(x))), names = at < 0 || w[at + 1] === 'list' ? [] : wholeNames(files(w, at + 1))   // `vitest list` runs none
+    if (names.length > 1) return names
+    const deeper = depth < 3 && (starts === 'eval' || w.some(x => /^(?:bash|sh|zsh|cmd|pwsh|powershell)$/.test(tool(x)))) && w.slice(p + 1).filter(x => /\s/.test(x)).map(x => severalNamed([x], depth + 1)).find(Boolean)
+    if (deeper) return deeper
+  }
+  return null
+}
 /** Does this command's own process book its place (a small job, or its browsers), or meet the door, by itself? Then exec
  *  runs it with no lock. A runner that sees CI books nothing, so with CI set the answer is no. */
-export function booksItself(parts, { cwd = process.cwd(), env = process.env, oneBrowserFile }) {
-  const w = toolOf(plainWords(parts))
-  if (!w || env.CI !== undefined || !same(cwd, PORT) || w.some(x => MOVES.test(x))) return false
+export function booksItself(parts, { cwd = process.cwd(), env = process.env, oneBrowserFile, home = PORT, loads = loadsBooking }) {
+  const w = toolOf(plainWords(parts)), unit = () => loads(cwd)
+  if (!w || env.CI !== undefined || !same(cwd, home) || w.some(x => MOVES.test(x))) return false
   if (w[0] === 'npm') {
     const script = w[1] === 'run' ? w[2] : w[1] === 'test' ? 'test' : null
     let args = w.slice(w[1] === 'run' ? 3 : 2)
     if (args[0] === '--') args = args.slice(1)
     if (script === 'test:e2e') return oneBrowserFile(args)
-    return ['build', 'build:powerapps', 'pc', 'test', 'e2e:leave'].includes(script)
+    return ['build', 'build:powerapps', 'pc', 'e2e:leave'].includes(script) || script === 'test' && unit()
   }
   const at = w[0] === 'npx' ? 1 : 0
-  if (w[at] === 'vitest') return w[at + 1] === 'run'
+  if (w[at] === 'vitest') return w[at + 1] === 'run' && unit()
   return w[at] === 'playwright' && w[at + 1] === 'test' && oneBrowserFile(w.slice(at + 2))
 }
 const MOVED = /^\s*cd\s+(?:\/d\s+)?(?:"([^"]*)"|([^\s"&|;]+))\s*&&\s*/i
@@ -421,6 +687,17 @@ export function movedTo(parts, cwd = process.cwd()) {
   let text = parts.join(' ')
   for (let m; (m = MOVED.exec(text)); text = text.slice(m[0].length)) cwd = resolve(cwd, m[1] ?? m[2])
   return cwd
+}
+/** Several unit test files given to exec with no reason (D4854): will the test program ask the door for them itself? Only for a command read whole,
+ *  after any `cd … &&` it opens with, with no word that moves it or names other settings, in a folder whose own settings load the booking. A short
+ *  list of what is known to ask: anything else is refused, never guessed at, an option too (npm takes `--prefi=` for its --prefix). exec passes no CI on. */
+const HARMLESS = /^(?:--|-t|--(?:testNamePattern|project|reporter|bail|testTimeout)(?:=.*)?)$/
+export function asksItself(parts, cwd = process.cwd()) {
+  const at = movedTo(parts, cwd)
+  let own = parts.join(' ')
+  while (MOVED.test(own)) own = own.replace(MOVED, '')
+  if ((plainWords(parts.length > 1 ? parts : [own]) ?? []).some(x => x.startsWith('-') && !HARMLESS.test(x))) return false
+  return booksItself(parts.length > 1 ? parts : [own], { cwd: at, home: at, env: {}, oneBrowserFile: () => false })
 }
 /** A command that is, word for word, a check the pull request's run covers meets the door before the PC is closed for it
  *  (after a `cd`, too). The document self-test asks no door of its own, so it is looked for in the whole of the command, and in
@@ -497,7 +774,8 @@ function prepare(cmd, ps) {
  *  `&&`, `||`, `&`, `|`, `;` and new lines separate steps only OUTSIDE quotes and `$( … )`; quotes are removed from a
  *  top-level word; `(`, `)`, `{`, `}` that group steps are dropped; a `#` comment (and PowerShell's `<# … #>`) is skipped;
  *  the escape is `\` in bash and the backtick in PowerShell; the text inside `$( … )` (and bash's backticks) is kept as a
- *  command of its own to be read too — `out=$(npx vitest run)` runs the suite. */
+ *  command of its own to be read too — `out=$(npx vitest run)` runs the suite. `by`: what ended the step (`&&`, `||`, `|`, `&`, `;`, a
+ *  bracket, or `()` after a function's name). */
 export function parse(cmd, tool) {
   const ps = /powershell/i.test(tool || ''); const s = prepare(cmd, ps);
   // `q[n]` says word n BEGAN inside a quote ([PUSH-GUARD-LEFTOVERS] (1)): a quoted ">8h rest" is a word, never a
@@ -517,23 +795,23 @@ export function parse(cmd, tool) {
   const endWord = (end) => {
     if (word || has) {
       if (ps) { if (fresh || !lead && word !== '%' && PS_LOOPS.test(word)) ahead[round] = lead ? '' : word; fresh = false; }
-      else if (head && !lead) { if (OPENS.test(word)) enter({ k: word, loop: LOOPS.test(word) }); else if (CLOSES.test(word)) groups.pop(); }
+      else if (head && !lead) { if (OPENS.test(word)) enter({ k: word, loop: LOOPS.test(word), fn: !words.length && steps.at(-1)?.by === '()' }); else if (CLOSES.test(word)) groups.pop(); }
       head &&= !lead && JOINS.test(word);
       ends.push(end); starts.push(at);
       words.push(word); qs.push(lead);
     }
     word = ''; has = false; lead = false;
   };
-  const endStep = (end, piped, left, joined) => {
+  const endStep = (end, piped, left, joined, by = ';') => {
     endWord(end); head = true; const d = groups.length;
     let lead = 0; while (lead < words.length && !qs[lead] && JOINS.test(words[lead])) lead++;
     const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, by, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
     // `{ …; } &` ends in an empty step: the & is the last one's
     // a } alone closes the step before it: that one ends here, at this depth, joined or not
-    else if (steps.length && d < steps.at(-1).d) Object.assign(steps.at(-1), { d, joined: !!joined });
+    else if (steps.length && d < steps.at(-1).d) Object.assign(steps.at(-1), { d, joined: !!joined, by });
     if (left && steps.length) Object.assign(steps.at(-1), { left: true, leftAt: d });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
@@ -603,14 +881,14 @@ export function parse(cmd, tool) {
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
       // The call sign & outside ( … ) starts a statement with no word of its own: the block behind it (`& { … }`) is nobody's loop.
       // Every other statement puts its own first word in `ahead`'s place.
-      endStep(at, piped, left, !left); newStep(i + 1); ahead[round] = ''; continue;
+      endStep(at, piped, left, !left, piped ? '|' : c === '|' ? '||' : left || s[at + 1] !== '&' ? '&' : '&&'); newStep(i + 1); ahead[round] = ''; continue;
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
-    if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
+    if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false, false, false, '()'); newStep(i + 2); i++; continue; }
     // PowerShell's own rule: a { opens a block wherever it stands, but for @{ (a table) and ${ (a name). `ahead` is the first word of the
     // statement the block belongs to, kept over the ( … ) and the line end between them: `for ($i = 0; …) {`, and a { on a line of its own.
-    if (ps && c === '{') { const block = !/[@$]$/.test(word) && { k: c, loop: psLoop() }; braces.push(block); if (block) { endStep(i, false); enter(block); newStep(i + 1); continue; } }
-    else if (ps && c === '}' && braces.pop()) { endStep(i, false); groups.pop(); newStep(i + 1); continue; }
+    if (ps && c === '{') { const block = !/[@$]$/.test(word) && { k: c, loop: psLoop() }; braces.push(block); if (block) { endStep(i, false, false, false, c); enter(block); newStep(i + 1); continue; } }
+    else if (ps && c === '}' && braces.pop()) { endStep(i, false, false, false, c); groups.pop(); newStep(i + 1); continue; }
     if (c === '(' || c === ')') { const joined = c === '(' && !lead ? word : ''; endWord(i); if (ps) { round = Math.max(0, round + (c === '(' ? 1 : -1)); fresh = c === '('; if (fresh) ahead[round] = joined; } else if (c === '(') enter({ k: c, loop: false }); else if (groups.at(-1)?.k === '(') groups.pop(); continue; }
     if (/\s/.test(c)) { endWord(i); continue; }
     word += c;
@@ -638,7 +916,7 @@ export const redirectAt = (w, q = []) => w.findIndex((x, j) => !q[j] && REDIRECT
 /* Programs that only start the next command: the options of theirs that take a value, and how many words they need first. */
 const LAUNCHERS = {
   timeout: { valued: /^(?:-k|--kill-after|-s|--signal)$/, words: 1 },
-  env: { valued: /^(?:-u|--unset|-C|--chdir)$/ },
+  env: { valued: /^(?:-[0iv]*[uC]|--uns\w*|--ch\w*)$/ },
   nice: { valued: /^(?:-n|--adjustment)$/ },
   stdbuf: { valued: /^(?:-[ioe]|--(?:input|output|error))$/ },
   ionice: { valued: /^(?:-[cnpPu]|--(?:class|classdata|pid|pgid|uid))$/ },

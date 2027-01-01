@@ -72,7 +72,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
 - **Walk first:** 10–16 → fix what the walk found → 17 → 18.
 - **Read first:** press the main route once on the built app (step 13's build), to check it works, a quick look without
   signing off → 17 → fix what the readers found → 10–16 → 18. Include each confirmed fault in the walk.
-- Every fix starts with a failing test and tests of its nearby cases, and gets its fresh read (§5, "Before any fix", D4871). No walk starts before sizing and clearance of its brief.
+- Every fix starts with a failing test and tests of its nearby cases, and gets its fresh read (§5, "Before any fix", D4856). No walk starts before sizing and clearance of its brief.
 
 10. **Size the walk** — open **§7.0**, **§2a** whole (its table: what must be covered for each kind of work this change
     is; the words under it: what the day that has everything on it is for the Tracker and the Leave War, and that a new

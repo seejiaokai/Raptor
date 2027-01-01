@@ -32,6 +32,16 @@ the later merge keeps both (D78).
 - **Rulings:** D4950, D4951 (this branch holds to D4954) · **Limits raised:** the Leave War page to 148464 · **Walk:** none, no app change · **Reads owed:** none · **Work files:** `D:/raptor-work/706/`, `708/`, `711/` · **Running:** nothing · **The branch:** let go by chat 711, everything pushed · **Next chat number:** by the live titles (D1744) · **Model:** Opus 5.6, high
 <!-- /now -->
 
+<!-- now:claude/suspicious-allen-32c8ab -->
+### CHAT 682 — GROUPED AND SLOW TESTS TO GITHUB, [SMALL-TESTS-TO-GITHUB]: built, read and checked; pull request 1114 waits for his "merge live" (31 Dec 26) — verify before use
+- **WHERE IT STANDS.** Everything of his D4851, D4854 and D4855 is built: the names on the PC's record; a slow file sent at once; a helper's copy that sends; ten sends at once; the guard's refusal of several whole names, wherever typed; a send that does not name the copy it is typed in, or is typed through a folder shortcut, refused; the guides and the helpers' orders. Tools and guides only, no screen. The story, round by round: `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-reads.md`; the plans: `raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-*.md`.
+- **PICK UP HERE:** read `gh pr checks 1114` and `gh pr view 1114`. Not merged: the full check on the last pushed commit green and level with `main`, then his "merge live", then the steps in `shipping-steps.md`. Merged: what follows.
+- **ONCE IT IS LIVE:** (1) one line to every running chat: what changed, what to do differently, where it is written (D4401); (2) `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md` marked overtaken; (3) the look before and after at the waiting, which he was promised once the chats have worked so for a few hours (the figures before: `D:/raptor-work/pc-load-31dec/`); after three busy days the 60 seconds are looked at again; (4) this job's copies deleted (D3373), `claude/notes-675` only then (its notes are carried here).
+- **AFTER IT, NOTHING NEW** (his "Yes tell them", 31 Dec 26, passed on by the chat "chats progress", with its D4911): start and recommend no next job until the move to the new repo; put this in the opening line of a handoff. **After the move:** [PC-SHORTEST-FIRST] (his D4852) with [LINK-ADDRESS-LEFTOVERS], then [E2E-SEND] and [BREAKS-BROWSER-ON-GITHUB].
+- **HE ANSWERED the question on failed fixes, 31 Dec, about 21:40: A = D4856** (he is offered a simpler way before Astra redesigns), in this pull request. His "A" was not a "merge live".
+- **Rulings:** D4851, D4852, D4854 (D4853 archived), D4855, D4856 · **Walk:** none, no app change · **Branch:** `claude/suspicious-allen-32c8ab`, held by chat 682 · **Next chat number:** by the live titles (D1744) · **Model:** Opus 5.6, high
+<!-- /now -->
+
 <!-- now:claude/lw-landings-648 -->
 ### CHAT 666 (after 656) — [LW-GRID-LANDINGS], the Leave War's grid job: his look brought one change (D4891), BUILT, being read — written 31 Dec 26, about 09:50 — verify before use
 - **After a compaction: re-read this block and `D:/raptor-work/666/orders/notes-for-block.md` (newer where they differ).** The longer block this one replaces: git, `83ffca281e`.
