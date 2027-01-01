@@ -413,6 +413,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [WAVE-TURN-SMALL-FINDS] — small things met while walking a wave turned into SC or BB: two waves with one name, the day's heading late after Tab, a red ring from the plan in use on a plan only looked at, the BB label cut on a phone — placed by the agent, low.
 - [INTIME-WALK-SMALL-FINDS] — small things met while walking the In-time lines: the History bubble stays after Escape closes its window, a formation renamed leaves its time to the whole wave, a hidden note comes back when its line number changes — placed by the agent, low.
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
+- [POSTING-RUN-LINES] — "All changes" says nothing of a meeting a posting out cut short or deleted on its date; a picture of the nameless lines to him first, then five lines of code.
 - [LOOKBACK-WALK-FINDS] — what the walks of pull request 1088 met that is on the live app too: taking one person off a shared meeting marks the others, two quick Unpublish take back two versions, an OIL decision hidden in "To go out", the blue line drawn above the landing place; the rest small.
 - [INTIME-CLOCK-SPELLING] — a reporting time changed and put back can still read "1 pending", after a callsign that for a moment held the same digits; on the live app too; low.
 - [INTIME-LINE-COLOURS] — a published day's In-time lines: an amendment's colour can land on a line nobody touched; the count is right.
@@ -743,6 +744,11 @@ Older than pull request 1088; the count and the published words are right, the c
 ### [INTIME-LINE-COLOURS] A published day's In-time lines: an amendment's colour can land on a line nobody touched (found 1 Jan 27, chat 726, by two Astras, blind to each other) — OPEN
 The count and "To go out" are right; the colour is not. Older than pull request 1088: two lines reading the same trade a colour when a line beside them is changed or removed; an earlier amendment's colour is lost when another line is retimed after a removal; a callsign holding a clock-like number ("VL 600") renamed colours the whole list. The reports, the proofs and a cure two readers tried: `raptor-port/docs/superpowers/briefs/2027-01-01-unpublish-marks-read-3.md`. His answer, 2 Jan 27: "B", mend it in pull request 1088, by a fresh Astra's redesign (D4856).
 **Place:** now, in pull request 1088. Medium: people read an amendment by its marks.
+
+### [POSTING-RUN-LINES] "All changes" says nothing of what a posting out did to an input as it ran by itself (2 Jan 27, chat 729) — OPEN, a picture to him first
+Saber sets Ranger's posting out with Delete for Friday; the night passes; Ranger's Wednesday to Friday meeting now ends on Thursday. "All changes" has no line for it (the live app too). A posting made today lists each such change, with the presser's name.
+Ruled: the history records every change to an input, and a delete lists everything it took away (D263, D337, D710); with no name where the app did it by itself (D2808).
+The lines are kept since pull request 1088 (`raptor-port/src/engine/editlog.ts`, `ELogRow.po`) and hidden by `unlisted`, for he sees anything new as a picture first (D1625). **To do:** draw the list and the History bubble with such a line, nameless, by Item and by Who; on his yes take `unlisted` away from its five callers and turn round its case in `raptor-port/src/ui/whodid-posting.test.tsx`. About 5 lines, low risk.
 
 ### [LOOKBACK-WALK-FINDS] What the walks of the published-day look-back met on the live app too (2 Jan 27, chat 729) — OPEN
 Every one is older than pull request 1088: pressed in a test on both builds, or read in the code of both. Most harmful first. Sizes are estimates unless "tried".

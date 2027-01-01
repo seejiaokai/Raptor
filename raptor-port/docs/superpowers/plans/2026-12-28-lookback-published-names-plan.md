@@ -362,7 +362,8 @@ handed on, its days put back. Three rounds of reads each broke it anew.
 2. "To go out" reads those lines as any other, at the time the run happened: newer than what was typed before that night, older than what is typed after. Only as a name is given is such a line turned into whoever last set that person's posting
    (`pendlist.ts setOf`; D4780, §2, 7). `cutBy` and `wentWithAll` go. A person's seats stay as §2, 7 has them. An older history without these lines says "earlier".
 3. Two postings of one night: a line about one person is that person's posting's; one about the whole input, the last of them; each input's move is told on its own line.
-4. Those lines stand in no list, dot or bubble (`editlog.ts unlisted`): nothing new is put on his screen unseen (D1625). Whether "All changes" should list them, with no name, is put to him with a picture.
+4. Those lines belong in "All changes", with no name (D263, D337, D2808), as a posting made today already lists them with the presser's. How they look there is drawn and shown to him first (D1625). Until he has seen it they are kept and not shown, in no
+   list, dot or bubble (`editlog.ts unlisted`), and the listing is filed as owed: [POSTING-RUN-LINES].
 5. **Beside it, from the same reads, each one ordinary press or a few:** a meeting over a weekend has its line in one of its two weeks, and every day of the other reads "not on the programme": each of those days that is out now names whoever put the line in the other
    week, or brought it (D4780); the "till" that comes back by itself as one day is made several again names whoever made it several.
 
@@ -373,6 +374,6 @@ handed on, its days put back. Three rounds of reads each broke it anew.
 **Tests, each seen failing on the code before where it was wrong.** `ui/whodid-posting.test.tsx` (25) and `ui/whodid-weeks.test.tsx` (14): the three readers' cases and their neighbours: who is signed in as the day turns (nobody, a member, another admin), the run late, its date
 changed by another, taken back and set again, two postings in one night, the other squadron's man, an older history, Undo and Redo after it. Fifteen breaks in `scripts/handpass/breaks/2027-01-02-row-moved.json`.
 
-**After it.** One round of three blind readers, two Astras and an Opus (D4341), then the cases walked again. If the same fault is still there: stop, offer him the simpler way (such a cut says "earlier"), and wait (D4856).
+**After it.** One round of three blind readers, two Astras and an Opus (D4341), then the cases walked again. If the same fault is still there (a rare one is filed, D4782): stop, offer him the simpler way (such a cut says "earlier"), and wait (D4856).
 
 **Three files outside the app's code, in the line above for the gate's count:** `scripts/find-your-way/routes.mjs` (two routes of the guide: Auto sort on the Ground Programme, and the "Left out" box after a load; D4634), `scripts/docsize.mjs` (the size limits of four rulings pages raised for this job's rulings, D3601) and `vite.config.ts` (the record rule, `src/testing/record-rule.ts`, set beside every scheduler test: a step that changes a published day keeps what it did).

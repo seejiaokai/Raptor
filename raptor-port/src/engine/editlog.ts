@@ -213,8 +213,8 @@ export function elogInputDays(days: string[]): Map<string, string[]> {
   }
   return live
 }
-/** What a posting out did to an INPUT as it ran by itself: kept for "To go out" to read (`po`, above), and listed nowhere else, in no window, dot or bubble
- *  (its seats' lines are, as ever). Whether All changes should list them is his to say: nothing new is put before him unseen (D1625). */
+/** What a posting out did to an INPUT as it ran by itself: kept for "To go out" to read (`po`, above), and not yet listed in any window, dot or bubble
+ *  (its seats' lines are, as ever). They belong in All changes, with no name (D263, D337): owed, for nothing new is put before him unseen (D1625), [POSTING-RUN-LINES]. */
 export const unlisted = (r: ELogRow): boolean => !!(r.po && r.iid)
 export function inputDetail(r: ELogRow): string | undefined {
   return r.iid && r.pl?.startsWith('inp:' + r.iid + ':') ? 'inp:' + r.iid : undefined

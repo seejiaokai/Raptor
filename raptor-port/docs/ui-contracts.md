@@ -1634,7 +1634,7 @@ history).
   - **A posting out with Delete that runs by itself** (2 Jan 27, D4780, D2808) keeps what it did to each input on that input's own history lines, as a person's command does (taken out, cut short, deleted,
     given a part of their own, where its line went), with no name and with whose posting it was (`ELogRow.po`; `state/deletiondid.ts`). "To go out" names whoever last set that posting, and it counts from when
     it ran: newer than what was typed before that night, older than what is typed after (`pendlist.ts setOf`). Never work the cut out from how the meeting looks now: an edit before the night or after it makes
-    that guess wrong. Those lines stand in no list, dot or bubble (`editlog.ts unlisted`) until he says whether All changes should show them. A history kept before this: "earlier".
+    that guess wrong. Those lines belong in All changes, with no name (D263, D337), and are not shown there yet, nor in a dot or a bubble (`editlog.ts unlisted`): he sees a picture first, [POSTING-RUN-LINES]. A history kept before this: "earlier".
   - **"till" comes back by itself** as a meeting of one day is made several again: whoever made it several (2 Jan 27).
   - **A person in a meeting and elsewhere:** they left the meeting by the earliest of three things that still says so (taken out, the meeting moved or rejected), and came by the newest.
   - **A change saved before its line was given** (words typed in the Traffic window, saved by something else before the box is left) waits for
