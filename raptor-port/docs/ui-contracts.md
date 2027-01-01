@@ -958,7 +958,7 @@ time alone; a line that gives no in-time, nothing, so a mistyped name stays plai
 asks the one reader (`readLine`, `engine/intimeread.ts` by way of `engine/reporting.ts`), never a pattern of its own: of two times the one used, its H or L with
 it, and both in a row read as two lines (D4444); a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
 amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
-draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words shown,
+draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words as saved,
 never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
 letters typed straight after a bold time or name look bold until then. The markup holds tags at the start and in the middle of a line: read a box by `boxLines`, never by its first text node. Pins: `ui/intimelook.test.tsx`, `ui/intimesplit.test.tsx`.
 

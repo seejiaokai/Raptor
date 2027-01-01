@@ -4428,7 +4428,10 @@ alone, by the count's own match (`engine/units.ts noteMatch`, D4165, D4964)**, n
 on no note of the version that is out waits; one whose words are there wears no new mark, dragged, typed over another or typed
 afresh, and an earlier amendment's colour stays on its words. Of two notes with exactly the same words the colour, or the
 waiting mark of one copy too many, may land on either: accepted, not a fault (D4964). An in-time line takes its colour from the
-count's match too, followed back issue by issue (`ui/html.ts itMarks` → `units.ts waveMatch`). What it says:
+count's match too (`ui/html.ts itMarks` → `units.ts waveMatch`): of the same wave's saved lines and formations in each
+amendment and in the version just before it, never with the callsigns of a later day, the surviving copies followed back to
+their earlier colours; the working copy is compared with the version that is out for the waiting marks alone; where a removal
+or a new order alone changed the list, every line left is marked ([INTIME-LINE-COLOURS], 2 Jan 27). What it says:
 
 - a key whose value differs from the issued one → `SCHED.pending`;
 - a key matching the issued day → wears its issued `changes` mark again

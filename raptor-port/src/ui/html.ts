@@ -21,7 +21,7 @@ import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, t
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
 import { SCHED, alAttr, alcAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, signWords, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, unavRowWaits, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
-import { verSeq, dayIso, isValidVerId } from '../engine/verid'
+import { verId, verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { dayDrafts, curDraftId, dayFromPlan, isDraftVer, draftVerLabel } from '../engine/drafts'
@@ -1545,39 +1545,35 @@ export function intimeLineHTML(t:any,css:readonly string[]){
 /* [AL-LOOK] THE WALK'S FAULT 3 (1 Dec 26; his D2977, D2618, D2619) — A CHANGED IN-TIME LINE IS MARKED ALONE. A wave's
    lines are filed under ONE key, `it:<day>.<wave>` (ui/textedit.ts), so its mark used to sit on the whole block: the
    unchanged line beside the changed one, the ✕ buttons and the warning under them were all underlined. The mark goes on
-   the words that changed: each line not found among the lines of the version before the amendment — the version before
-   ALn for a published mark (that face's own book, inside a look back too), the issued version on screen for a waiting
-   one — carries the key's mark; a line found there (once each, by its shown form, so a legacy "1200H" matches "12:00H")
-   carries none. Where no line's words differ — a line deleted, or the lines only put in another order — every line left
-   carries it, so the change still shows (a choice put to him with the fix). The block keeps only a mark that is no amendment's. `block` is the block's attributes, `lines` each line's. */
+   the words that changed. A removal or a new order alone marks every line left (D4965). The block keeps only a mark
+   that is no amendment's. */
 export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
-  const lines:any[]=(w&&w.intimes)||[], a=alAttr(`it:${di}.${gi}`), css=callsignsOf(w)
+  const lines:string[]=w?.intimes||[], key=`it:${di}.${gi}`, a=alAttr(key)
   if(!/ data-al[cn]=/.test(a))return {block:a,lines:lines.map(()=>'')}
-  const n=+((a.match(/ data-alc="(\d+)"/)||[])[1]||0)
-  /* the version whose sequence is s, and the lines this wave held in it (by the wave's row id, else its place) */
-  const vers=dayVersions(di)
-  const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
-  const waveIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
-    return ((w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi])||{}}
-  const shown=(wave:any)=>(wave.intimes||[]).map((t:any)=>intimeFold(t,css))
-  const cv=n?null:dayCurVer(di)
-  let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
-  /* The one key can cover several colours (D2618). Follow each surviving line through the count's pairing of
-     the two WHOLE lists at each issue. Taking the first equal word, or pairing only those left to paint, lets a
-     second copy take the first one's mark. A removal or reorder alone still marks the list (al-gaps). */
-  const rk=ridKey(`it:${di}.${gi}`,DAYS), out=lines.map(()=>'')
-  let rest=lines.map((_:any,i:number)=>i), wave=w, attr=a, lim=n||Infinity
+  const rk=ridKey(key,DAYS), iso=dayIso(String(CURWEEK),+di)
+  const snapAt=(n:number)=>daySnapOf(di,verId(iso,n))
+  const waveIn=(snap:any)=>{const ws:any[]=snap?.d?.waves||[]
+    return w.rid?ws.find(x=>x.rid===w.rid):ws[+gi]}
+  /* D98, D2618, D4531. A key can skip issues that left the list alone but changed its formations. Only the
+     waiting step uses the working wave. For ALn take BOTH waves from n-1 and n, including their own callsigns.
+     Match the complete saved lists as the count does: formatting "VL 600" for display can turn it into "VL 06:00".
+     Only the positions of surviving copies carry back to the previous colour. */
+  const out=lines.map(()=>'')
+  let rest=lines.map((_,i)=>i), n=+(SCHED.changes[rk]||0), attr=a
   while(rest.some(i=>i>=0)){
-    const prev=waveIn(snap)
-    const {kept}=waveMatch(true,prev,wave,shown(prev),shown(wave))
-    const list=kept.every(i=>i>=0)
+    const before=n?snapAt(n-1):daySnapOf(di,dayCurVer(di))
+    const prev=waveIn(before), wave=n?waveIn(snapAt(n)):w
+    if(!wave)break
+    if(!prev){rest.forEach((at,i)=>{if(at>=0)out[i]=attr});break}
+    const {kept,reordered}=waveMatch(true,prev,wave,prev.intimes||[],wave.intimes||[])
+    const list=(reordered||kept.length<(prev.intimes||[]).length)&&kept.every(i=>i>=0)
     rest=rest.map((at,i)=>{
       if(at<0)return -1
       if(!list&&kept[at]>=0)return kept[at]
       out[i]=attr;return -1
     })
-    const k=+(snap?.c?.[rk]||0);if(!(k>=1)||k>=lim)break
-    lim=k;wave=prev;snap=snapAt(k-1);attr=alcAttr(di,k)
+    const k=+(before?.c?.[rk]||0);if(!(k>=1)||(n&&k>=n))break
+    n=k;attr=alcAttr(di,k)
   }
   return {block:'',lines:out}
 }

@@ -3,12 +3,15 @@
    formation's callsign later may change it, and a line nobody touched wears none. The colours are written out, line by line:
    no call to the count or the matcher as an oracle. Two readers' proofs, the reverse of the first and the cases beside them. */
 import { describe, expect, it } from 'vitest'
-import { intime, said } from '../test-support/waiting-doors'
-import { press } from '../test-support/waiting-kit'
+import { friday, intime, said } from '../test-support/waiting-doors'
+import { arrow, press } from '../test-support/waiting-kit'
 import { dragT, issue, mark, returnsThrough, times, useMarksWorld, wave } from '../test-support/marks-kit'
-import { FRI, go, load, pend, pub, redo, settle, txt, undo, unpub, ver } from '../test-support/ground-load-kit'
+import { copyPlan, FRI, go, load, pend, plans, pub, redo, settle, txt, undo, unpub, ver } from '../test-support/ground-load-kit'
 import { daySnapOf, SCHED } from '../engine/publish'
-import { itMarks, withDaySnap } from './html'
+import { setPage, VWORK } from '../state/view'
+import { boardHTML, waveMenu } from './board'
+import { routeFocusOut } from './textedit'
+import { dayHTML, dayPreviewHTML, itMarks, viewDayHTML, withDaySnap } from './html'
 
 useMarksWorld(true)
 
@@ -72,6 +75,23 @@ describe('a callsign changed after the amendment', () => {
     expect.soft(times(), 'another week and back').toEqual([3, -6, 1])
   })
 
+  // Each amendment is read with its own day's callsigns, never with those of a later one that left the list alone.
+  it('two formations exchange callsigns, then a third line changes, twice', async () => {
+    await addLine('RU'); await list('IN TIME 06:00', 'VL 07:00', 'RU 08:00', 'TANKER 09:00'); await pub(FRI)
+    await list('IN TIME 06:00 WX', 'VL HOT 07:10', 'IN TIME 06:00', 'RU 08:00', 'TANKER 09:00')
+    expect(wave().intimes).toEqual(['IN TIME 06:00 WX', 'VL HOT 07:10', 'IN TIME 06:00', 'RU 08:00', 'TANKER 09:00'])
+    await issue(1); const was = times(), is = (...c: number[]) => expect.soft(times(), wave().formations.map((f: { cs: string }) => f.cs).join())
+    expect(was).toEqual([1, 1, 0, 0, 0])
+    await name('RU'); is().toEqual([1, 1, 0, 0, 0])
+    await txt('ff:4.0.1.cs', 'VL'); is().toEqual([1, 1, 0, 0, 0])
+    await issue(2); is().toEqual([1, 1, 0, 0, 0])
+    await intime(4, 'TANKER 09:10'); is().toEqual([1, 1, 0, 0, -3])
+    await issue(3); is().toEqual([1, 1, 0, 0, 3])
+    await name('HAWK'); await issue(4); await intime(3, 'RU 08:10'); await issue(5)
+    is().toEqual([1, 1, 0, 5, 3])
+    expect.soft([1, 2, 3, 4, 5].map(n => back(n))).toEqual([[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [1, 1, 0, 0, 3], [1, 1, 0, 0, 3], [1, 1, 0, 5, 3]])
+  }, 60000)
+
   // The earlier colour stays on its own line while a later one is traced past it.
   it('an older colour on a neighbour', async () => {
     await list('IN TIME 06:00', 'VL 07:00', 'TANKER 08:00'); await pub(FRI)
@@ -101,6 +121,16 @@ describe('a callsign changed after the amendment', () => {
 })
 
 describe('a callsign holding figures that could be a clock', () => {
+  it('a line re-timed after its callsign is gone, and its old words typed below it', async () => {
+    await name('VIPER 101'); await list('VIPER 101 06:00', 'HELO 07:00'); await pub(FRI)
+    await name('RU'); await intime(0, 'VIPER 101 06:10'); await intime(2, 'VIPER 101 06:00')
+    expect(wave().intimes).toEqual(['VIPER 01:01 06:10', 'HELO 07:00', 'VIPER 01:01 06:00'])
+    expect(inTimes()).toBe(2)   // the one changed, the other added
+    expect.soft(times()).toEqual([-1, 0, -1])
+    await issue(1); expect.soft(times()).toEqual([1, 0, 1])
+    await name('VIPER 101'); expect.soft(times()).toEqual([1, 0, 1])
+  })
+
   it('VIPER 101 renamed, its line re-timed and typed back: its neighbour is never marked', async () => {
     await name('VIPER 101'); await list('VIPER 101 06:00', 'IN TIME 07:00'); await pub(FRI)
     await name('RU'); await intime(0, 'VIPER 101 06:10'); await intime(0, 'VIPER 101 06:00')
@@ -141,6 +171,22 @@ describe('a callsign holding figures that could be a clock', () => {
     await issue(1); await name('RU')
     expect.soft(times(), 'out, and renamed').toEqual([waits ? 1 : 0, 0])
   })
+
+  it('a four-digit name and a clock look alike after a rename, even beside another copy', async () => {
+    await name('VIPER 1010')
+    await list('VIPER 1010', 'VIPER 10:10', 'HELO 07:00')
+    await pub(FRI)
+    await intime(2, 'HELO 07:10'); await issue(1)
+    await name('RU')
+    await intime(0, 'VIPER 10:20'); await intime(0, 'VIPER 10:10')
+    expect(wave().intimes).toEqual(['VIPER 10:10', 'VIPER 10:10', 'HELO 07:10'])
+    expect(inTimes()).toBe(1)
+    expect.soft(times()).toEqual([-2, 0, 1])
+    await issue(2)
+    expect.soft(times()).toEqual([2, 0, 1])
+    await name('VIPER 1010')
+    expect.soft(times()).toEqual([2, 0, 1])
+  })
 })
 
 // What must stay: a line taken off or moved, and nothing else, marks the whole list; so it does beside a new callsign.
@@ -156,4 +202,157 @@ describe('a line taken off or moved alone still marks the whole list', () => {
     await issue(2); expect.soft(times(), 'that out').toEqual(Array(n).fill(1))
     expect(ver(FRI)).toBe(alId(2))
   })
+})
+
+// D2618, D2970, D2971. Check the underline as well as the number on the actual line, on both kinds of week and the board.
+function colours(html: string) {
+  const root = document.createElement('div')
+  root.innerHTML = html
+  return [...root.querySelectorAll<HTMLElement>('.intimes > span:not(.reporting-feedback), .intimes .itline')].map(e => {
+    const { aln, alc, alo } = e.dataset
+    return aln ? 'waiting ' + aln : alc ? (alo ? 'older ' : 'solid ') + alc : 'plain'
+  })
+}
+
+it('the working copy, newest issue and earlier line colours each have different callsigns', async () => {
+  await list('IN TIME 05:50', 'VL 07:00'); await pub(FRI)
+  const orig = ver(FRI)
+  await intime(0, 'IN TIME 06:00'); await issue(1)
+  await txt('wl:4.0', 'WAVE 2'); await issue(2)
+  await list('IN TIME 06:00 WX', 'VL HOT 07:10', 'IN TIME 06:00'); await issue(3)
+  await name('RU'); await issue(4)
+  await intime(3, 'HELO 08:00'); await issue(5)
+  const b = await copyPlan(FRI), a = plans(FRI).find(id => id !== b)!
+  await name('HOT'); await intime(0, ''); await intime(2, 'HELO 08:10')
+  const live = ['older 3', 'older 1', 'waiting 6']
+  const faces = [
+    ['plain', 'plain'], ['solid 1', 'plain'], ['older 1', 'plain'],
+    ['solid 3', 'solid 3', 'older 1'], ['older 3', 'older 3', 'older 1'],
+    ['older 3', 'older 3', 'older 1', 'solid 5'],
+  ]
+  const frozen = JSON.stringify([SCHED.orig, SCHED.als, SCHED.drafts, SCHED.pending, SCHED.changes])
+  const waiting = said()
+  expect.soft(colours(boardHTML(FRI)), 'board').toEqual(live)
+  expect.soft(colours(dayHTML(FRI, true)), 'edit week').toEqual(live)
+  setPage('viewsched')
+  try {
+    expect.soft(colours(viewDayHTML(FRI)), 'issued week').toEqual(faces[5])
+    VWORK.add(FRI)
+    expect.soft(colours(viewDayHTML(FRI)), 'working copy').toEqual(live)
+  } finally { VWORK.clear(); setPage('editsched') }
+  for (const [n, expected] of faces.entries()) {
+    const id = n ? alId(n) : orig
+    expect.soft(colours(dayPreviewHTML(FRI, id, false)), 'week ' + n).toEqual(expected)
+    expect.soft(colours(withDaySnap(FRI, id, () => boardHTML(FRI, true))), 'board ' + n).toEqual(expected)
+  }
+  const plan = 'd:' + a
+  expect.soft(colours(dayPreviewHTML(FRI, plan, false)), 'saved plan').toEqual(Array(4).fill('plain'))
+  expect.soft(colours(withDaySnap(FRI, plan, () => boardHTML(FRI, true))), 'plan on board').toEqual(Array(4).fill('plain'))
+  expect(said()).toEqual(waiting)
+  expect(JSON.stringify([SCHED.orig, SCHED.als, SCHED.drafts, SCHED.pending, SCHED.changes])).toBe(frozen)
+  expect.soft(times(), 'back to live').toEqual([3, 1, -6])
+}, 60000)
+
+it('a callsign taken from a different formation, shared, then changed again to a word of the line', async () => {
+  await addLine('RU')
+  await list('IN TIME 06:00', 'VL 07:00'); await pub(FRI)
+  await txt('ff:4.0.1.cs', 'ST'); await name('RU')
+  await list('IN TIME 06:00 WX', 'RU HOT 07:10', 'IN TIME 06:00')
+  expect(times()).toEqual([-1, -1, 0])
+  await issue(1)
+  await name('ST')
+  expect(wave().formations.map((f: { cs: string }) => f.cs)).toEqual(['ST', 'ST'])
+  expect.soft(times()).toEqual([1, 1, 0])
+  await issue(2)
+  await name('HOT')
+  expect.soft(times()).toEqual([1, 1, 0])
+  await issue(3)
+  expect.soft(times()).toEqual([1, 1, 0])
+  expect.soft(back(2)).toEqual([1, 1, 0])
+})
+
+it('withdraw and replace an amendment under the same number, then clear and retype the last line', async () => {
+  await list('IN TIME 06:00', 'VL 07:00'); await pub(FRI)
+  await list('IN TIME 06:00 WX', 'VL HOT 07:10', 'IN TIME 06:00'); await issue(1)
+  const first = alId(1)
+  expect(times()).toEqual([1, 1, 0])
+  expect(await unpub(FRI)).toBe(true)
+  expect(times()).toEqual([-1, -1, 0])
+  await name('RU')
+  expect(times()).toEqual([-1, -1, -1])
+  await issue(1)
+  expect(alId(1)).toBe(first)
+  expect(times()).toEqual([1, 1, 1])
+  await name('VL')
+  expect.soft(times()).toEqual([1, 1, 1])
+  await issue(2)
+  for (const i of [2, 1, 0]) await intime(i, '')
+  expect(colours(boardHTML(FRI))).toEqual([])
+  expect(times()).toEqual([])
+  await list('IN TIME 06:00 WX', 'VL HOT 07:10', 'IN TIME 06:00')
+  expect(pend(FRI)).toBe(0)
+  expect.soft(times()).toEqual([1, 1, 1])
+  await intime(2, ''); await intime(1, ''); await intime(0, ''); await issue(3)
+  await intime(0, 'IN TIME 06:00')
+  expect(times()).toEqual([-4])
+  await issue(4)
+  expect(times()).toEqual([4])
+})
+
+it('a new wave at the old position, then moved, removed and brought back', async () => {
+  const each = () => friday().waves.map((w: unknown, i: number) => itMarks(FRI, i, w).lines.map(mark))
+  const move = async () => { arrow('mv:w.4.0', 'mv:w.4.1'); await settle() }
+  await list('IN TIME 06:00', 'VL 07:00'); await pub(FRI)
+  await list('IN TIME 06:00 WX', 'VL HOT 07:10', 'IN TIME 06:00'); await issue(1)
+  const open = document.createElement('button')
+  document.body.append(open); waveMenu(open, FRI)
+  document.querySelector<HTMLElement>('.wavemenu [data-wmkind=""]')!.click()
+  open.remove(); await settle()
+  await move()
+  expect(wave().rid).not.toBe('w1')
+  await list('IN TIME 06:00 WX', 'VL HOT 07:10', 'IN TIME 06:00')
+  expect(each()).toEqual([[-2, -2, -2], [1, 1, 0]])
+  await issue(2)
+  expect(each()).toEqual([[2, 2, 2], [1, 1, 0]])
+  await move()
+  await name('RU'); await issue(3)
+  expect.soft(each()).toEqual([[1, 1, 0], [2, 2, 2]])
+  await intime(0, 'IN TIME 06:10 WX'); await issue(4)
+  expect.soft(each()).toEqual([[4, 1, 0], [2, 2, 2]])
+  press({ gdel: '4.0' }); await settle(); await issue(5)
+  expect(each()).toEqual([[2, 2, 2]])
+  await load(FRI, alId(4))
+  expect(wave().rid).toBe('w1')
+  expect(each()).toEqual([[-6, -6, -6], [2, 2, 2]])
+  await issue(6)
+  expect(each()).toEqual([[6, 6, 6], [2, 2, 2]])
+  expect.soft(back(4)).toEqual([4, 1, 0])
+})
+
+it('D4425, D4461: a standby title hides the list, and flying again restores its earlier colours', async () => {
+  const title = async (v: string) => {
+    const box = document.createElement('span')
+    box.dataset.txt = 'wl:4.0'; box.textContent = v; box.setAttribute('contenteditable', 'true')
+    document.body.append(box)
+    try { routeFocusOut({ target: box } as unknown as FocusEvent) } finally { box.remove() }
+    await settle()
+  }
+  await list('IN TIME 06:00', 'VL 07:00'); await pub(FRI)
+  const kept = ['IN TIME 06:00 WX', 'VL HOT 07:10', 'IN TIME 06:00']
+  await list(...kept); await issue(1)
+  await name('RU')
+  for (const kind of ['SC', 'AVALON', 'BB']) {
+    await title(kind)
+    expect(wave().standalone).toBe(true)
+    expect(wave().intimes).toEqual(kept)
+    expect(colours(boardHTML(FRI))).toEqual([])
+    expect(colours(dayHTML(FRI, true))).toEqual([])
+  }
+  await issue(2)
+  await title('WAVE 1')
+  expect.soft(colours(boardHTML(FRI))).toEqual(['older 1', 'older 1', 'plain'])
+  expect.soft(colours(dayHTML(FRI, true))).toEqual(['older 1', 'older 1', 'plain'])
+  expect(colours(dayPreviewHTML(FRI, alId(2), false))).toEqual([])
+  await issue(3)
+  expect.soft(times()).toEqual([1, 1, 0])
 })
