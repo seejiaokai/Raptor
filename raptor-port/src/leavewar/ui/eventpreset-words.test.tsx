@@ -77,7 +77,7 @@ describe('what counts as changed is what Save would write otherwise', () => {
 
   /* THE TABLE: every order of two acts, from five events */
   const ACTS = { PH, SC, OTHER, '"PH"': name('PH'), '"ph"': name('ph'), '"Visit"': name('Visit'), '"SC"': name('SC'), emptied: name('') }
-  it.each([['PH'], ['ph'], ['Visit'], ['PH', 'free'], ['Visit', 'work']] as const)('%s %s: one act is never two, and no act that Save would write is none', (text, kind) => {
+  it.each<[string, 'free' | 'work' | undefined]>([['PH', undefined], ['ph', undefined], ['Visit', undefined], ['PH', 'free'], ['Visit', 'work']])('%s, kind %s: one act is never two, and no act that Save would write is none', (text, kind) => {
     const wrong: string[] = []
     for (const [a, one] of Object.entries(ACTS)) for (const [b, two] of Object.entries(ACTS)) {
       fresh(); put(text, kind); const was = day(); open(); one(); const first = boxes(); two(); const n = boxes(); press('event-apply')()
