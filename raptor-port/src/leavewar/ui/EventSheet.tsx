@@ -151,7 +151,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const dragged = to !== undefined && to !== date
   /* …AND IS A NEW EVENT, unless it swept exactly the days of one that is there (his D4950: a save never deletes another event): opened as the event on
      its first day, whichever way the finger went, Save wrote over that one. Settled as the window opens; an event it met stays, like any other in the way */
-  const [swept] = useState(() => (fresh || !dragged || run ? null : eventAt(period, line, date)))
+  const [swept] = useState(() => (fresh || !dragged || run ? null : eventAt(period, line, date, defs)))
   const exact = !!swept && swept.from === date && swept.to === to
   const isNew = fresh || (dragged && !run && !exact)
   /* a repeated event swept whole is opened whole, as its one line in the Events list opens it: its title names every day, and Delete took the first alone */
@@ -195,12 +195,15 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     byKeys.current = false
     document.querySelector<HTMLElement>(`[data-testid="${view === 'types' ? 'types-back' : 'event-edit-types'}"]`)?.focus({ preventScroll: true })
   }, [view])
-  const [problem, setProblem] = useState('')
+  /* WHY SOMETHING WAS NOT SAVED, and the view that said it: a refusal of "Edit presets" is about a preset, never said above the event's Save */
+  const [refused, setRefused] = useState<{ why: string; view: 'event' | 'types' }>({ why: '', view })
+  const setProblem = (why: string) => setRefused({ why, view })
+  const problem = refused.view === view ? refused.why : ''
   /* THE PRESETS' WAY BACK — to the event, or, opened from the Events list's "Edit presets", to the list (the code read's
      R3 and its fix read, 29 Oct 26). A name or short form is saved as its box loses focus, and the press that leaves is
      usually what takes the focus; from the list, the window used to close over a refusal and the rename was lost with no
      word. Now:
-     - a refusal caused by the press that leaves (Done, ‹, the backdrop, Escape) holds the window open ONCE, so its
+     - a refusal caused by the press that leaves (Done, ‹, the backdrop, Escape) holds the presets open ONCE, so its
        sentence is read — a refusal met earlier, already on view, never holds a later press;
      - a box still being typed in when the window is left (an iPhone keeps the focus there when Done is tapped) is saved
        — or refused — first, not dropped;
@@ -213,6 +216,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     if (view !== 'types') return
     const down = (e: PointerEvent) => {
       pressing.current = true
+      /* a press of its own: a refusal the last one met is on view by now and holds nothing. By a finger that press's click can fall on the sentence and never
+         reach Done, which then held the next one too (the host's press on a phone, 1 Jan 27) */
+      typesErr.current = ''
       const t = e.target as HTMLElement | null
       // a press on ‹ / Done, or anywhere outside the window (the backdrop), is a press that leaves
       leaving.current = !!t && (!!t.closest('[data-testid="types-done"], [data-testid="types-back"]') || !t.closest('[data-testid="event-types-sheet"]'))
@@ -258,7 +264,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     // a box still holding what is being typed: saved (or refused) first, as a press that leaves
     const a = document.activeElement as HTMLElement | null
     if (a && a.tagName === 'INPUT' && a.closest('[data-testid="event-types-sheet"]')) { leaving.current = true; a.blur() }
-    const hold = presets && !!typesErr.current && !closingForDoor()
+    const hold = !!typesErr.current && !closingForDoor()
     leaving.current = false
     typesErr.current = ''
     if (hold) return
@@ -375,6 +381,15 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const landing = eventLanding(draft), otherRow = landing?.inWay.length ? otherRowSaid(landing) : ''
   const days = savesHoliday && landing ? landing.days : null, written = new Set(days)
   const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => written.has(iso)) }))) : ''
+
+  /* A REFUSAL GOES AT THE NEXT CHANGE, as in the Holidays form ([EVENT-WINDOW-LEADS] 8; the walk of 1 Jan 27): of a box, the dates, or the events, rows and presets
+     behind the window. D4951's words say "pick other dates", and stood on beside an amber line that says Save will work. Never shown again by itself */
+  const asked = [view, JSON.stringify(draft), pick, text, grid, period, eventRows, defs]
+  const [askedAt, setAskedAt] = useState(asked)
+  if (asked.some((v, i) => v !== askedAt[i])) {
+    setAskedAt(asked)
+    if (refused.why && (refused.view === 'event' || view === 'event')) setRefused({ why: '', view })
+  }
 
   /* SAVE IS HELD AT THE WINDOW'S FOOT, and what is said stands just above it, always (his D4747): why, and what is measured for it, is eventfoot.ts and
      eventsheet.css `.evfoot`. `tries`: a Save refused again for the same reason shows its reason again, whatever was swiped */

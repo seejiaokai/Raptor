@@ -94,7 +94,19 @@ The OIL road: Blade on a Ground item 08:00 to 17:00 on Tue 14 Jul, published; PH
 
 ## 7. The walk
 **The host's own look (chat 719, `D:/raptor-work/719/look.mjs`, pictures in `look/`):** beside the drawings a27-window and window-new, the amber line and the red words the same in words, colour, weight and place; amber `rgb(242, 200, 121)`, green `rgb(127, 220, 160)`, red as above, in that order, nothing cut, Save pressable, at the phone (402 x 874), a browser started at 125% (1536 x 864), a low window (1536 x 500) and a narrow one (800 x 864). The phone's six-rows window: `roads/P-six-six-window.png`. Not yet: the keys alone; `e2e/eventfoot-leavewar.spec.ts`.
-**E, F, G in Claude's cloud:** the orders `D:/raptor-work/719/walk/{e,f,g}.md`, made by `make.py` there.
+**The keys alone (chat 722, `D:/raptor-work/722/keys.mjs`, `keys2.mjs`, pictures in `keys/`), a computer:** ⚙, Events…, Camp's pencil, A range, the dates by the arrows, the amber line read, a refused Save, Save, Delete, then Undo twice and Redo by the top bar: all reached by Tab, each in sight with a ring, each did what it says. The app has no Ctrl+Z.
+**`e2e/eventfoot-leavewar.spec.ts`:** passed 1 Jan, 14:17, 29 and 11 skipped (a phone's tests on the computer and the other way round).
+**E, F, G in Claude's cloud, 1 Jan 27, 14:19 to 15:10 (chat 722 collected them):** the orders `D:/raptor-work/719/walk/{e,f,g}.md`; Opus 5.6, `thinking=high` each; 833, 458 and 820 pictures back, each count as reported (E's last 18 came with a late lead); no page or console error in any world. In `D:/raptor-work/722/walks/`. All 21 walked: E1 to E4, E6, F1 to F7, G1, G2, G5, G7 passed; **E did not sign off** (E5, E7); G3 and G6 each failed one line. G4 on a computer cannot be reached (no Ctrl+Z; the mouse on Undo closes the window).
+No Save lost an event, skipped a day or wrote where a line had not said, in any order; leave, OIL and the calendars counted a holiday on two rows once (F1, F2).
+
+| # | Found by | What | So |
+|---|---|---|---|
+| W1 | E5, E7, both sizes | A PH made in the Holidays form on Wed, then PH over Mon to Fri with "Repeat each day": one row, one line in Holidays, THREE in the Events list; a ✕ takes a part of the holiday, a drag over all of it opens a new event. An Off day the same | **mended (chat 722), red first:** one event is the same name, the same kind as shown and the same own short form (`engine/eventlist.ts sameDay`), read by the list and by Save alike. Nearby: one from each door, other letters, ✕ and Undo, opened whole and saved again, another kind or short form still apart |
+| W2 | E7, F4, G2, G6 | The red words stay once the dates, or On grid, are put right ([EVENT-WINDOW-LEADS] 8); a refusal of "Edit presets" stands in red above Save of an event with nothing wrong | **mended, red first:** a refusal goes at the next change, as in the Holidays form; one of "Edit presets" is said there alone, and one made by pressing Done holds it open once, so it is read |
+| W3 | G3 | Undo of a "Move…" says "the war’s dates or name" | older, filed: [EVENT-WINDOW-LEADS] 43 |
+| W4 | F, G, E, leads | the rest | older or ruled, filed there, 44 to 52; the open window after an Undo: D4360, [UNDO-BOXES-FOLLOW] |
+
+**Recorded (§4, 4 to 7):** 4 is W2; 5 is W1; 6, a press on a bar while "Move…" waits does nothing and says nothing (filed, 50); 7, Delete then took Visit, its name in the amber line above the button (D4360).
 
 ## 8. The reads · 9. Not checked · 10. Gates
 To come.

@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   addEventBand, addEventRow, eventLanding, getState, holidayAdd, initStore, lwHistInit, lwRedo, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole, updateEventType,
 } from './state/store'
+import { dayEventKind, eventAt, eventLines } from './engine'
 import { memoryBackend } from './state/storage'
 
 beforeEach(() => { initStore(memoryBackend()); setRole('admin'); lwHistInit() })
@@ -272,5 +273,50 @@ describe('a merged bar moved onto an event of one day', () => {
     addEventBand(0, MON, WED, 'Camp')
     expect(moveEvent(0, MON, WED, 1)).toBe('moved')
     expect(row(0)).toEqual(['-', 'Camp', 'Camp', 'Camp', '-'])
+  })
+})
+
+/* THE SAME EVENT ON NEXT-DOOR DAYS IS ONE EVENT, however each day came by it (the walk of 1 Jan 27): a holiday made in the Holidays form carries its own tag, one
+   from the event window follows its preset, and "Repeat each day" over the first left three lines in the Events list, each ✕ taking a part of the holiday */
+describe('one event, one line: a day saved with its own tag beside days that follow their preset', () => {
+  const lines = () => eventLines(getState().period, getState().eventRows, getState().eventDefs, MON).filter(l => l.from >= MON && l.from <= SAT).map(l => [l.from, l.to, l.text, l.kind])
+  const ph = (over = {}) => put({ scope: 'repeat', text: 'PH', kind: null, ...over })
+  it('a PH made in the Holidays form on Wed, then PH over Mon to Fri as a repeat: one line, one event on every day', () => {
+    holidayAdd({ kind: 'ph', name: '', from: WED, to: WED })
+    expect(ph().ok).toBe(true)
+    expect(row(0)).toEqual(WEEK.map(() => 'PH'))
+    expect(lines()).toEqual([[MON, FRI, 'PH', 'off']])
+    for (const d of WEEK) expect(eventAt(getState().period, 0, d, getState().eventDefs)).toMatchObject({ from: MON, to: FRI })
+  })
+  it('one from the form and one from the grid, both there before: one line', () => {
+    setDayEvent(TUE, 0, 'PH'); holidayAdd({ kind: 'ph', name: '', from: THU, to: THU })
+    ph(); expect(lines()).toEqual([[MON, FRI, 'PH', 'off']])
+  })
+  it('an Off day from the form the same', () => {
+    holidayAdd({ kind: 'off', name: '', from: WED, to: WED })
+    ph({ text: 'Off day' }); expect(lines()).toEqual([[MON, FRI, 'Off day', 'free']])
+  })
+  it('the name in other letters is the same event', () => {
+    setDayEvent(WED, 0, 'PH')
+    ph({ text: 'ph' }); expect(lines()).toHaveLength(1)
+  })
+  it('its ✕ takes every day, and one Undo brings every day back', () => {
+    holidayAdd({ kind: 'ph', name: '', from: WED, to: WED }); ph()
+    const before = snap()
+    expect(saveEvent({ line: 0, date: MON, scope: 'repeat', from: MON, to: FRI, text: '', kind: null }).ok).toBe(true)
+    expect(row(0)).toEqual(WEEK.map(() => '-'))
+    lwUndo(); expect(snap()).toBe(before)
+  })
+  it('opened whole and saved unchanged, the day with its own tag is a holiday still when the preset is renamed', () => {
+    holidayAdd({ kind: 'ph', name: '', from: WED, to: WED }); ph()
+    ph({ was: 'PH' })
+    updateEventType(getState().eventDefs.findIndex(d => d.name === 'PH'), { name: 'Holiday' })
+    expect(dayEventKind(getState().period.days.find(d => d.date === WED)!, 0)).toBe('off')
+  })
+  it('another kind, another short form, or a day left out: events of their own', () => {
+    setDayEvent(MON, 0, 'PH', 'free'); setDayEvent(TUE, 0, 'PH')
+    saveEvent({ line: 0, date: WED, scope: 'day', text: 'PH', kind: null, short: 'ND' })
+    setDayEvent(FRI, 0, 'PH')
+    expect(lines().map(l => l.slice(0, 2))).toEqual([[MON, MON], [TUE, TUE], [WED, WED], [FRI, FRI]])
   })
 })

@@ -133,3 +133,54 @@ describe('no row free', () => {
     expect(readFileSync('src/leavewar/ui/bidpicker.css', 'utf8')).toMatch(/\.bidsheet \.note\.warn \{\s*color: #F2C879/)
   })
 })
+
+/* A REFUSAL GOES WITH WHAT IT REFUSED (the walk of 1 Jan 27; [EVENT-WINDOW-LEADS] 8): the red words say "pick other dates", and stood on beside the amber line
+   that says Save will work; and a refusal of "Edit presets" stood in red above Save of an event with nothing wrong */
+describe('the red words go at the next change', () => {
+  const red = () => screen.queryByTestId('event-problem')?.textContent ?? null
+  const full = () => { for (let l = 0; l < getState().eventRows; l++) setDayEvent(D(16), l, 'X' + l) }
+  it('other dates picked, as they say: gone, and Save saves', () => {
+    full(); open(14, 18); press('event-apply'); expect(red()).toMatch(/^Every Event row/)
+    press('event-day-2026-12-21'); expect(red()).toBeNull()
+    press('event-day-2026-12-22'); press('event-apply')
+    expect([on(21, 0), on(22, 0)]).toEqual(['Exercise', 'Exercise'])
+  })
+  it('a short form put right, a name typed, a shape or a kind pressed: gone', () => {
+    open(14, 18, 'Exercise')
+    const hash = () => { fireEvent.change(screen.getByTestId('event-short'), { target: { value: '#' } }); press('event-apply'); expect(red()).not.toBeNull() }
+    hash(); fireEvent.change(screen.getByTestId('event-short'), { target: { value: 'EX' } }); expect(red()).toBeNull()
+    hash(); fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Exercise 2' } }); expect(red()).toBeNull()
+    hash(); press('event-mode-repeat'); expect(red()).toBeNull()
+    hash(); press('event-tag-off'); expect(red()).toBeNull()
+  })
+  it('a row added behind the window: gone', () => {
+    full(); open(14, 18); press('event-apply'); expect(red()).not.toBeNull()
+    act(() => { addEventRow() }); expect(red()).toBeNull()
+  })
+  it('nothing changed: it stays, and a second refused Save says it still', () => {
+    full(); open(14, 18); press('event-apply'); const said = red(); press('event-apply'); expect([said !== null, red()]).toEqual([true, said])
+  })
+  it('a refusal of "Edit presets" stays there: none of it above Save, none on going back in', () => {
+    open(14, 18); press('event-edit-types'); press('evtype-add-btn'); expect(red()).toMatch(/needs a name/)
+    press('types-done'); expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
+    press('event-edit-types'); expect(red()).toBeNull()
+  })
+  it('a finger on Done whose tap is lost as the sentence comes: the next tap goes back, it is not held a second time', () => {
+    open(14, 18); press('event-edit-types')
+    const box = screen.getByTestId('evtype-name-1'), done = () => screen.getByTestId('types-done')
+    fireEvent.change(box, { target: { value: 'PH' } })
+    fireEvent.pointerDown(done()); fireEvent.pointerUp(done()); fireEvent.blur(box)      // the click falls on the sentence
+    expect(red()).toBe('PH is already an event type')
+    fireEvent.pointerDown(done()); fireEvent.pointerUp(done()); fireEvent.click(done())
+    expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
+  })
+  it('a preset’s name refused as Done is pressed is said in "Edit presets", which waits once; the next Done goes back', async () => {
+    open(14, 18); press('event-edit-types')
+    const box = screen.getByTestId('evtype-name-1'), done = screen.getByTestId('types-done')
+    fireEvent.change(box, { target: { value: 'PH' } })
+    fireEvent.pointerDown(done); fireEvent.blur(box); fireEvent.pointerUp(done); fireEvent.click(done)
+    await act(() => new Promise<void>(r => { setTimeout(r, 30) }))
+    expect([screen.queryByTestId('types-done') !== null, red()]).toEqual([true, 'PH is already an event type'])
+    press('types-done'); expect([screen.queryByTestId('event-apply') !== null, red()]).toEqual([true, null])
+  })
+})

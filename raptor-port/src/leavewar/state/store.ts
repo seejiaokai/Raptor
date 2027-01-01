@@ -5095,7 +5095,7 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   if (to < from) return fail('backwards', 'The end date is before the start date.')
   if (from < p.start || to > p.end) return fail('outside', 'Those dates leave this leave war.')
   /* its own event: the one on the cell, if it is still the one the window was opened on */
-  const here = e.anyRow ? null : eventAt(p, e.line, e.date)
+  const here = e.anyRow ? null : eventAt(p, e.line, e.date, state.eventDefs)
   const own = e.was === undefined || e.was === here?.text ? here : null
   const ownDay = (iso: string) => !!own && own.from <= iso && iso <= own.to
   const oldText = own?.text ?? ''
@@ -5112,7 +5112,7 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   let tag: EventKind | null = null
   if (text && !e.anyRow) for (let i = 0; i < range.length; i++) {
     if (ownDay(range[i]!)) continue
-    const x = eventAt(p, e.line, range[i]!)
+    const x = eventAt(p, e.line, range[i]!, state.eventDefs)
     if (!x) continue
     const a = range[i]!, z = x.to < to ? x.to : to
     const same = defKey(x.text) === defKey(text) && (x.kind ?? classifyEvent(state.eventDefs, x.text)) === (kind ?? classifyEvent(state.eventDefs, text))
@@ -5129,6 +5129,9 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   if (line !== e.line) stays.clear()
   /* an empty word takes its own event's days away and touches nothing else */
   const days = range.filter(iso => (text ? !stays.has(iso) : ownDay(iso))), written = new Set(days)
+  /* a day of its own run that carries its own tag keeps it where the event saved has none and is of that kind still: a holiday made in the Holidays form stays one if the preset
+     is renamed, its run opened whole and saved again */
+  const tagKept = (d: Period['days'][number]) => { const t = ownDay(d.date) && !own?.band && defKey(oldText) === defKey(text) ? dayEventKind(d, e.line) : null; return t === classifyEvent(state.eventDefs, text) ? t : null }
   /* the note Undo's words are made from (undo/describe.ts eventLabel) and its landing reads (state/undo-wire.ts) */
   const note = JSON.stringify({ text: text || oldText, from, to })
   const gone = (b: EventBand) => b === own?.band || (line === e.line && takenIn.has(b))
@@ -5143,7 +5146,7 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
         const left = line !== e.line && !own?.band && ownDay(d.date) ? writeDayEvent(d, e.line, '', null) : d
         /* the single words under a new bar go, as addEventBand clears them — their short forms with them */
         if (e.scope === 'merge') return left.events[line] ? writeDayEvent(left, line, '', null) : left
-        return writeDayEvent(left, line, text, kind, short)
+        return writeDayEvent(left, line, text, kind ?? tagKept(d), short)
       }),
     },
   })), { note }) }

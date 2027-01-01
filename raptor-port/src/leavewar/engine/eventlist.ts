@@ -3,14 +3,14 @@
    (ui/EventsSheet.tsx) draws what this returns.
 
    ONE EVENT, ONE LINE, as the grid shows it: a merged band (`period.bands`) is one line; a word written into each day
-   (`day.events[line]`) is one line for every run of next-door days on one row that carry the same word, the same own
-   tag and the same short form — the drawing read the grid's runs the same way (full-m5b-draw.mjs `readEvents`). A word
+   (`day.events[line]`) is one line for every run of next-door days on one row that carry the same event (`sameDay`: name,
+   kind and short form) — the drawing read the grid's runs the same way (full-m5b-draw.mjs `readEvents`). A word
    under a band is not listed (the grid draws the band over it). Only the Event rows in use (`rows`) are read, as the
    grid draws only those.
 
    ITS KIND is the event's own tag, else the kind of the preset its word matches (`classifyEvent`) — the fold the grid's
    colour and the event peek already use, so the list never names a kind the grid does not show. */
-import { classifyEvent, type EventDef, type EventKind } from './eventdefs'
+import { classifyEvent, defKey, type EventDef, type EventKind } from './eventdefs'
 import { normShort } from './eventshort'
 import { bandAt, dayEventKind, dayEventShort, type EventBand, type Period } from './period'
 
@@ -30,10 +30,20 @@ const nextDay = (iso: string): string => {
   const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10)
 }
 
-/** THE ONE EVENT ON A CELL, whole: the merged bar over it, else the run of next-door days on that row with the same word, tag
- *  and short form — one line of the list below. Null for an empty cell. `kind` is its own tag, not its preset's. */
+type Day = Period['days'][number]
+/* ONE EVENT ON TWO DAYS OF A ROW: the same name as a Save takes it (`defKey`), the same kind as the grid shows it, the same short form of its own. By the kind SHOWN,
+   never the tag: a holiday from the Holidays form carries its own tag and one from the event window follows its preset, so "Repeat each day" over the first
+   stood as three lines in the list, each ✕ taking a part of one holiday (the walk of 1 Jan 27) */
+const sameDay = (defs: EventDef[], line: number, a: Day, b: Day): boolean => {
+  const x = a.events[line] ?? '', y = b.events[line] ?? ''
+  return !!x && defKey(x) === defKey(y) && dayEventShort(a, line) === dayEventShort(b, line)
+    && (dayEventKind(a, line) ?? classifyEvent(defs, x)) === (dayEventKind(b, line) ?? classifyEvent(defs, y))
+}
+
+/** THE ONE EVENT ON A CELL, whole: the merged bar over it, else the run of next-door days on that row with the same event
+ *  (`sameDay`) — one line of the list below. Null for an empty cell. `text` and `kind` are that day's own, `kind` its tag and not its preset's. */
 export interface EventHere { from: string; to: string; text: string; kind: EventKind | null; short: string | null; band: EventBand | null }
-export function eventAt(period: Period, line: number, date: string): EventHere | null {
+export function eventAt(period: Period, line: number, date: string, defs: EventDef[]): EventHere | null {
   const band = bandAt(period.bands, line, date)
   if (band) return { from: band.from, to: band.to, text: band.text, kind: band.kind ?? null, short: normShort(band.short), band }
   const days = period.days, at = days.findIndex(d => d.date === date), text = days[at]?.events[line] ?? ''
@@ -41,7 +51,7 @@ export function eventAt(period: Period, line: number, date: string): EventHere |
   const kind = dayEventKind(days[at]!, line), short = dayEventShort(days[at]!, line)
   const like = (i: number) => {
     const d = days[i]
-    return !!d && d.events[line] === text && dayEventKind(d, line) === kind && dayEventShort(d, line) === short && !bandAt(period.bands, line, d.date)
+    return !!d && sameDay(defs, line, days[at]!, d) && !bandAt(period.bands, line, d.date)
   }
   let a = at, b = at
   while (like(a - 1) && nextDay(days[a - 1]!.date) === days[a]!.date) a--
@@ -55,21 +65,21 @@ export function eventLines(period: Period, rows: number, defs: EventDef[], today
     if (b.line < 0 || b.line >= rows || !b.text) continue
     out.push({ line: b.line, from: b.from, to: b.to, text: b.text, kind: b.kind ?? classifyEvent(defs, b.text), past: b.to < today })
   }
-  /* the day words, row by row, each run of next-door days with one word, tag and short form */
+  /* the day words, row by row, each run of next-door days with one event */
   const days = [...period.days].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
   for (let line = 0; line < rows; line++) {
-    let run: (EventLine & { own: EventKind | null; short: string | null }) | null = null
-    const close = () => { if (run) { const { own: _o, short: _s, ...l } = run; out.push(l) } run = null }
+    let run: EventLine | null = null, last: Day | null = null
+    const close = () => { if (run) out.push(run); run = null }
     for (const d of days) {
       const text = d.events[line] ?? ''
       if (!text || bandAt(period.bands, line, d.date)) { close(); continue }
-      const own = dayEventKind(d, line), short = dayEventShort(d, line)
-      if (run && run.text === text && run.own === own && run.short === short && nextDay(run.to) === d.date) {
+      if (run && last && sameDay(defs, line, last, d) && nextDay(run.to) === d.date) {
         run.to = d.date
         continue
       }
       close()
-      run = { line, from: d.date, to: d.date, text, kind: own ?? classifyEvent(defs, text), past: false, own, short }
+      last = d
+      run = { line, from: d.date, to: d.date, text, kind: dayEventKind(d, line) ?? classifyEvent(defs, text), past: false }
     }
     close()
   }
