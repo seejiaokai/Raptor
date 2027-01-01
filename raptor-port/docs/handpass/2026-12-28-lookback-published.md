@@ -21,7 +21,7 @@ Written as the check goes; a blank cell is a place nobody has looked at yet.
 | D98 | Stores ticked and unticked back to what went out: nothing pending | PASS: W1-11 at both sizes, W2-5, W2-9 to W2-11, RET-1; an order or a time put back too (W1-7, 4-4). Beside it, all older and filed: a person put back on a shared item (3-9, and w5-a's own path: line 5), an overseas duty put back (W2-7: line 6) |
 | D103 | Anything waiting takes the four names down; put back, they return | PASS: W1-7, W1-11, W1-12, 4-11, 3-11 (1) |
 | D186, D4205 | A changed brief setting waits only where the day printed a suggested brief, once a day, naming the flights | PASS: W1-12 at both sizes; one line, Monday only, naming VL BFM and RU BFM |
-| D99, D119, D4585 | "To go out" names whoever made the change that stands | FAIL on the build walked, in four cases: W2-8, 4-20, 4-23 (mended since) and W2-7 (older, line 6). Every other case right. TO FILL: the re-walk |
+| D99, D119, D4585 | "To go out" names whoever made the change that stands | FAIL on the first walk in four cases: W2-8, 4-20, 4-23 (mended, and right on the second walk) and W2-7 (older, line 6). On the second: one rare case, line 29. Every other case right |
 | D4135 | "red box off → on", "information only no → yes", "‹list› · order changed" | PASS: W1-3, W1-5, W1-6, W1-7. In "To go out" the same mark reads "SODB → SODB · flagged" or "not flagged → flagged" (line 16) |
 | D4078 | A section's sort "‹list› · Auto sorted"; Sort all one line for the day | PASS: W1-7, W1-8 |
 | D4572 | A mark stands under its row's own name and a press goes to the row, as a cancel does | PASS for the heading and the press: W1-4, W2-1, W2-12. Not with OIL Earn on (§12, 11), seen again in W1-6 |
@@ -38,8 +38,8 @@ Shows it = the line, name or count is right there. Usable = the press works ther
 | "N pending", View-only Sched's working copy | yes, a member's too: `W2-12-member-09-working-draft-DECIDES` | yes: opens "To go out", nothing to edit | the line "Viewing Working draft" |
 | The four sign-off names, Edit Schedule and the Board | yes, the two pages alike: W1-12 and its walker's own path 1 | yes: W1-7, W1-11, W1-12, 4-11 | nothing named. After an Undo of a publish they come back empty: known, [PUBLISH-UNDO-EMPTIES-SIGNS] |
 | "To go out": who and when, a mark | yes: W2-1, 3-3 | NOT READ here: its presses were read in "All changes" (W2-1, W2-12) | nothing named |
-| "To go out": who and when, a new order | yes: W1-7, W2-2, W2-3, 4-5. Wrong on a plan picked after a copy (4-23), mended. TO FILL: the re-walk | NO: the line is not a button; two unaided tasks pressed it (u, 3 and 4) | nothing named |
-| "To go out": who, a person's own part gone | yes: W2-6, 3-5, W2-9. Wrong on what is left of a leave cut by sick leave (W2-8), mended. TO FILL: the re-walk; a posting out that cuts a meeting | NOT READ here: w2-a pressed lines of this list in two paths of its own only | nothing named |
+| "To go out": who and when, a new order | yes: W1-7, W2-2, W2-3, 4-5. Wrong on a plan picked after a copy (4-23), mended; right in A5, its pick after a copy (A3) waits for Question 15 | NO: the line is not a button; two unaided tasks pressed it (u, 3 and 4) | nothing named |
+| "To go out": who, a person's own part gone | yes: W2-6, 3-5, W2-9. Wrong on what is left of a leave cut by sick leave (W2-8), mended; right on the second walk (B2), a posting out that cuts a meeting too (A6, B3) | NOT READ here: w2-a pressed lines of this list in two paths of its own only | nothing named |
 | "To go out": a store by its name | yes: "Stores · 2 TKS", W1-11, W2-5, 3-5 | NOT READ: no report says this line was pressed | nothing named |
 | "All changes", by Item | yes: W1-1 to W1-10 | yes: W1-3, W1-4 | nothing named |
 | "All changes", by Who | yes: 4-5, W1-11, W2-12 | NOT READ: ordered in W1-4, its report does not say | nothing named |
@@ -104,7 +104,7 @@ Reports: `D:/raptor-work/729/walks/reports/`. D = a desktop, 1536 by 864; P = a 
 | W2-5 | Store names and list order | w2-a | D | PASS | `w5/W2-5c-D-2-H-B-off-out-DECIDES` | — |
 | W2-6 | One person's own part deleted | w2-a | D, P | PASS | `w6/W2-6a-D-5-deleted-out-DECIDES` | — |
 | W2-7 | Reject, restore, delete or move | w2-a | D, P | **FAIL** both: an overseas duty rejected and put back still waits, named for whoever put it back | `own/OWN1c-D-3-H-back-out-DECIDES` | Older, filed: line 6 |
-| W2-8 | Two people, sick leave and a member | w2-a | D, P | **FAIL** both: Thursday's change, Saber's, turns to Hunter, who filed sick leave for Wednesday alone | `own/OWN2d-D-2-H-attc-Thu-out-DECIDES` | Mended, `f5693235f0`; TO FILL: walked again |
+| W2-8 | Two people, sick leave and a member | w2-a | D, P | **FAIL** both: Thursday's change, Saber's, turns to Hunter, who filed sick leave for Wednesday alone | `own/OWN2d-D-2-H-attc-Thu-out-DECIDES` | Mended, `f5693235f0`; walked again, B2: right |
 | 4-18 | Dates: Thursday holds it until Friday alone | w2-b | D | PASS | `4-18-here-H-123-03-state3-day4-DECIDES` | — |
 | 4-15 | The issued day loaded over a drag and a rejection | w2-b | D | PASS | `4-15-11-loaded-note-and-box-DECIDES` | — |
 | 4-21 | One date in two squadrons | w2-b | D | **FAIL**: no question before a template replaces a draft day | `4-21-ask-142-03-one-press-at-once-DECIDES` | **The order was wrong:** a draft day takes a template at one press (D96). All else passed |
@@ -125,14 +125,14 @@ Reports: `D:/raptor-work/729/walks/reports/`. D = a desktop, 1536 by 864; P = a 
 | 3-9 | Lines alike | w3-a | D | **FAIL**: an ALL AVAIL taken off and put back leaves "order changed" | `3-9-avail-again-10-2-H-put-one-back-list-DECIDES` | Older, filed: line 5 |
 | 3-10 | A clash on the issued day; a two-day meeting | w3-a | D | PASS | `3-10-1-12-at-the-end` | A meeting clashing with itself: known, [MIDNIGHT-CLASHES] 1 |
 | Hunt | Does it ever name the wrong person? | w3-a | D | DONE | `hunt6-05-h6-S-puts-Cinder-in-the-jet-list-DECIDES` | No wrong name; one more road to 3-7's fault |
-| 4-20 | Dates: the first date did not change | w3-b | D | **FAIL**: dates put back, both days say "earlier" for whoever did it | `t420-Hh-d2--4-20-H-here-d-cut-ext-Wed` | Mended, `e85818423b`, `b1eb9cc5ef`, `2965fbbb1f`; TO FILL: walked again |
+| 4-20 | Dates: the first date did not change | w3-b | D | **FAIL**: dates put back, both days say "earlier" for whoever did it | `t420-Hh-d2--4-20-H-here-d-cut-ext-Wed` | Mended, `e85818423b`, `b1eb9cc5ef`, `2965fbbb1f`; walked again, A1, A2, B4: right, but for A2's one line, older |
 | 4-1 | A line comes back after another crossed its place | w3-b | D | PASS | `t41-a--4-1a-3-H-accepts-DECIDES` | — |
 | 4-2 | The cross and Reject agree | w3-b | D | PASS | `t42--4-2-7-sort-DECIDES` | — |
 | 4-22 | Saber puts it back on B, Hunter only picks A | w3-b | D | PASS | `t422-a--4-22a-5-H-picks-A-DECIDES-head` | — |
-| 4-23 | A load while REVIEW is away | w3-b | D | **FAIL**: a plan picked after a copy gives the picker's time, and his name | `p7-hcopies--p7-hcopies-3-H-picks-B-DECIDES-head` | Mended, `28341fc9d7`; TO FILL: walked again |
+| 4-23 | A load while REVIEW is away | w3-b | D | **FAIL**: a plan picked after a copy gives the picker's time, and his name | `p7-hcopies--p7-hcopies-3-H-picks-B-DECIDES-head` | Mended, `28341fc9d7`; walked again in part, A5: right; A3 waits for Question 15 |
 | BOX-2 | The long "Left out" list | w3-b | P, D | **FAIL** both, "About five show": three on a phone, one on a desktop | `box-pc--BOX-2-pc-3-at-rest-DECIDES` | New with this job, built to its order; not changed, to tell him (§12, 47) |
 | 3-11 | The missing middle line, two plans and three | w3-b | D | (1) and (2) PASS, (3) **FAIL**: on a plan not picked since, a new time moves REVIEW to the top | `t311-parkedout--3-11-parkedout-02-H-picks-C` | New with this job; mended, `c39d2fba32`; TO FILL: walked again |
-| 4-19 | Dates: next Friday out and back, its week not open | w4-a | D | **FAIL**, the ring alone: none when the week is opened inside the six seconds | `4-19-bar-away-back-ring-DECIDES`, beside `4-19-bar-here-back-ring-DECIDES` | A gap of this job; mended, `7d606e9b71`; TO FILL: walked again |
+| 4-19 | Dates: next Friday out and back, its week not open | w4-a | D | **FAIL**, the ring alone: none when the week is opened inside the six seconds | `4-19-bar-away-back-ring-DECIDES`, beside `4-19-bar-here-back-ring-DECIDES` | A gap of this job; mended, `7d606e9b71`; walked again, B1: right |
 | 4-4 | A time explains somebody else's drag | w4-a | D | PASS | `4-4a-06-togo-DECIDES` | — |
 | 4-5 | Two people turn different pairs | w4-a | P | PASS | `4-5-03-togo-DECIDES` | — |
 | 4-6 | A member's new time on two unlike plans | w4-a | D | PASS | `4-6-07-togo-DECIDES` | — |
@@ -170,12 +170,30 @@ Reports: `D:/raptor-work/729/walks/reports/`. D = a desktop, 1536 by 864; P = a 
 | 3. A spare plan; what waits, who did it; the order put back | P | yes: both people named, 0 at the end | thought "+ Alt Plan" would set the spare aside; pressed the order line, which does not press; could not see who moved which | `t3-c-03-all-changes`, `t3-f-02-friday-ground` |
 | 4. What is the 1 pending, who did it, put it back | D | yes: Hunter; "Auto sort?" put it right | pressed the order line; ↶ is grey for another person's change | `t4-a-03-pending`, `t4-e-03-auto-sorted` |
 
-**TO FILL: the re-walk on the last build:** its commit, its walkers, its cases (4-20, 4-23, 4-19, W2-8, 3-11 (3), a posting out that cuts a meeting, and what the last fixes touch), each with its verdict and picture.
+### The second walk, 2 Jan 27, 06:02 to 06:28, on `08e4c4c91b` (bundle `index-BxQjDJZH.js`)
+Two fresh Opus walkers in Claude's cloud, thinking high, 11 cases, the order `../superpowers/briefs/2027-01-02-lookback-walk-w6.md`, cleared by two checkers before it went out. Pictures 1,431 and 485, in `D:/raptor-work/729/walks/w6-a/` and `w6-b/`, each with its `report.md`. No page error in any world.
+
+| Case | What of the first walk it walks again | Result |
+|---|---|---|
+| A1 | 4-20, dates changed and put back | PASS, six runs, twice; never "earlier" |
+| A2 | 4-20, the first day moved | **FAIL, one line:** the line went back to Wednesday by itself. The live app does the same (pressed by the host on both): line 28 of [LOOKBACK-WALK-FINDS] |
+| A5 | 4-23, a load, the picks and a copy | PASS |
+| A6 | a posting out that cuts a meeting, one person | PASS, P1 to P5: named for whoever set the posting, what was cut by hand before it stays its maker's |
+| A7 | the walker's own five paths | PASS |
+| B1 | 4-19, the ring opened late | PASS, desktop and phone: there at 5 seconds, gone at 7 |
+| B2 | W2-8, sick leave inside a leave | PASS, desktop and phone |
+| B3 | a posting, two people and more | PASS, P6 to P9 |
+| B4 | dates over two weeks, the till tick | PASS |
+| B5 | what must not have moved | PASS, phone, and row 1 on the desktop |
+| B6 | the walker's own three paths | **FAIL, one line:** two people's changes in one line, the last named alone: line 29, a rare wrong name (D4782) |
+
+Filed besides: lines 30 to 33, the Leave War's dates under "reduce motion" first. Pressed by the host the same morning, on this build and on the design's: the two meetings that change places at a pick (Question 15).
+**Not walked: A3 and A4** (another plan picked after a copy, and after a new time: 3-11 (3)): they wait for his answer to Question 15. TO FILL: those two, on the build his answer makes.
 
 ## 6. Cases carried by a test
 | Case | Test, in `raptor-port/src` | What it proves |
 |---|---|---|
-| Dates of a meeting changed and put back, in every week, and a posting that cuts it | `ui/whodid-dates-back.test.tsx` | who is named on each day. TO FILL: the posting's cases after the redesign |
+| Dates of a meeting changed and put back, in every week, and a posting that cuts it | `ui/whodid-dates-back.test.tsx` | who is named on each day; the posting's cases after the redesign: `ui/whodid-posting.test.tsx` (32) |
 | A member's own line let into another squadron | `ui/whodid-dates-foreign.test.tsx` | it is not refused. Nobody can reach it today |
 | What is left of a leave cut by sick leave | `ui/pendpart.test.tsx` | the change stays its maker's; nothing changed, nothing waits |
 | The ring on a week opened late | `ui/ground-ring-late.test.tsx` | it shows for what is left of its six seconds, never longer, not for a new time |
@@ -187,7 +205,7 @@ These read the page drawn in a test, not the app pressed by a person. Each mende
 ## 7. Pictures
 9,094, all in `D:/raptor-work/729/walks/<walker>/`, kept until two weeks after the job is live: u 305, w1-a 627, w1-b 715, w2-a 1,124, w2-b 912, w3-a 706, w3-b 1,176, w4-a 1,054, w4-b 748, w5-a 845, w5-b 882.
 Kept with the project, `kept/2027-01-02-lookback-published/`: `N2-r4-05`, `own-unpublish-fast-01`, `t2-j-04-before-drop`, `t2-j-05-dropped`. TO FILL: those the host adds, one of them the day with most kinds of row.
-TO FILL: which deciding pictures the host opened.
+The host opened, of the second walk: A2's line back on Wednesday, the Leave War's January over July, and Ranger named for "taken off".
 
 ## 8. Break tests
 | List, in `raptor-port/scripts/handpass/breaks/` | Breaks | Result |
@@ -201,7 +219,7 @@ TO FILL: which deciding pictures the host opened.
 **Of the walk, not of the app:** a saved demo day sometimes opened with records missing (u, 2 of 105 openings; w2-b; w3-b): the test kit's putting-back, found by the sorting. Day notes laid by the script lose what is typed over them (w3-a, w5-a). 44 commands were refused by guards on the walkers' machines; only 4 were read to see why.
 
 ## 10. What was not walked, and why
-- **The mends made since** (five cases above) and the posting out being redesigned: TO FILL, the re-walk.
+- **The mends made since** (five cases above) and the posting out redesigned: walked since, §5, but a plan picked after a copy or a new time (A3, A4).
 - **A real iPhone,** its letters, its on-screen keyboard (w4-b, a row typed in) and a finger in Safari's engine: the test browser has none. Finger drags ran in Chrome.
 - **Fit, wrapping and exact looks:** no walker judged them, by their order. They were read from pictures only, never measured. No report shows the host's six cases PC-1 to PC-6 (looks beside the drawings, short screens, the real print); BOX-2 beside its drawing is one of them. TO FILL: done, or named in the report.
 - **The ring fading:** no walker judged how it looks (motion was off in w3-a).
@@ -236,7 +254,7 @@ On his PC, one file a run: the tests of each mend green (chat 729's notes).
 | The unit suite, on `08e4c4c91b` | 9,853 passed, **12 failed, all by one cause:** the first mend of find 46 (`Came.at`), which waits for his A or B ([PLAN-ORDER-THIRD]). TO FILL: again on the last build |
 | The break lists (§8) | all 93 caught on `08e4c4c91b` and the test added after it. TO FILL: what his answer changes |
 | The last reads | Round 7, two Astras and an Opus, on everything since `fc31ad2457`: the posting's redesign is right; its finds mended, filed (lines 23 to 27 of [LOOKBACK-WALK-FINDS]) or stopped for him. Round 8, two Astras, on the two small mends after it: both hold; one older fault, on the live app too, filed: [DELETED-BACK-BY-DATES]. TO FILL: the read of what his answer changes, with an Opus |
-| The re-walk (§5) | TO FILL |
+| The second walk (§5) | 11 cases, 9 right, two with one line wrong, both filed. TO FILL: A3 and A4 |
 | `main` in, pull request 1088 ready, GitHub's full check on the last commit | TO FILL |
 
 ## 12. What the check found, and what became of it
@@ -287,7 +305,7 @@ On his PC, one file a run: the tests of each mend green (chat 729's notes).
 | 43 | Walker w2-a (W2-8) | Sick leave filed by Hunter for Wednesday puts his name on Saber's change of Thursday | Red first; mended (`f5693235f0`) |
 | 44 | Walker w3-b (4-23) | A plan picked after "+ Alt Plan" names its picker for an order another person left | Red first; mended (`28341fc9d7`) |
 | 45 | Walker w4-a (4-19) | No just-added ring on a week opened inside the six seconds | A gap of this job (D4882); red first; mended (`7d606e9b71`) |
-| 46 | Walker w3-b (3-11) | New with this job: a plan not picked since an input came on put it at the time given later | Red first; it keeps the time it came with (`c39d2fba32`). **Two readers of round 7:** with two such inputs, one given a new time between, a pick swapped them and "1 pending" showed; its mirror image is older; a version loaded the same. A mend that failed once: a fresh Fable redesigns it (D4340). TO FILL: the design, the build, its read |
+| 46 | Walker w3-b (3-11) | New with this job: a plan not picked since an input came on put it at the time given later | Red first; it keeps the time it came with (`c39d2fba32`). **Two readers of round 7:** with two such inputs, one given a new time between, a pick swapped them and "1 pending" showed; its mirror image is older; a version loaded the same. A mend that failed once: a fresh Fable redesigns it (D4340). The design is built on `claude/lookback-plan-order`, not read: the older fault come back, so his to choose, Question 15 (D4856). TO FILL: his answer, the read |
 | 47 | Walker w3-b (BOX-2) | New with this job: "Left out" shows few whole lines where titles are long; at its end it loses a line's height; "ALL AVAIL" breaks over two lines | Built to its order (about five lines of text, the agent's reading in D4885). Not changed; to tell him, recommended: taller, one line of styling |
 | 48 | The walkers; each pressed in a test on both builds, or read in both | Seventeen older finds. First for him: taking a person off a shared meeting marks those who stayed (1); two quick Unpublish take back two versions (2); an OIL decision hidden in "To go out" (3) | Filed: [LOOKBACK-WALK-FINDS] 1 to 17; its line 18 is RING-1's slide. Lines added to [UNDO-NAMES-PART], [BOARD-COUNT-HELD], [ASK-TWICE-AMBER], [SCHED-PRESS-ODDITIES], [LOGIN-OPENS-TODAY] and [MIDNIGHT-CLASHES]. Two of them his to decide: 13 and 14 |
 | 49 | Walker w1-b (W1-10), its find 2, both sizes, every time | On Plan A the note still reads "Bravo", but its bubble, and All changes, tell "Bravo → Bravo changed on B", a change made on Plan B alone, no plan named | Pressed on both builds: older. Filed, line 22: the bubble to end with what the box holds now. All changes tells every plan's changes, as he was told (D4780) |
