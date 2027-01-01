@@ -106,6 +106,11 @@ No Save lost an event, skipped a day or wrote where a line had not said, in any 
 | W3 | G3 | Undo of a "Move…" says "the war’s dates or name" | older, filed: [EVENT-WINDOW-LEADS] 43 |
 | W4 | F, G, E, leads | the rest | older or ruled, filed there, 44 to 52; the open window after an Undo: D4360, [UNDO-BOXES-FOLLOW] |
 
+**THE RE-WALK, r, in Claude's cloud, 1 Jan 27, 15:34 to 16:05, on `d77732ee15`:** one fresh Opus 5.6, `thinking=high`, six scenarios, 442 pictures back, count right, no page or console error; order `D:/raptor-work/722/walk/r.md`, report and pictures `D:/raptor-work/722/walks/2027-01-01-event-over-r/`. R1 to R4 and R6 passed, both sizes; **NOT SIGNED OFF**, two finds, each of a mend, so both go to a fresh Fable (D4856):
+- **X1 (R5, a phone):** in "Edit presets" a refusal stands, the name is put right, **Done** (or ‹) pressed once: the words go as the box is left, the window gets 23 px shorter under the finger and the press is lost; a second is needed. WebKit and Chrome by touch; one press on a computer. Older on the road from the Events list; W2's own promise ("met before, one press leaves") fails by it.
+- **X2 (R6, path 2):** PH on Wed by the form, PH over Mon to Fri as a repeat, its pencil, "Edit presets", PH renamed, Done: the days no longer share a kind, so the run splits under the open window, the amber line names its OWN days 19 and 20, and Save leaves PH on two rows (one Undo takes it back). New with W1.
+- Older, filed: [EVENT-WINDOW-LEADS] 53 (the Holidays form's unchanged Save makes one bar of five days and drops a day's own "ND") and 54 (Done pushed down 23 px by its own refusal).
+
 **Recorded (§4, 4 to 7):** 4 is W2; 5 is W1; 6, a press on a bar while "Move…" waits does nothing and says nothing (filed, 50); 7, Delete then took Visit, its name in the amber line above the button (D4360).
 
 ## 8. The reads · 9. Not checked · 10. Gates
