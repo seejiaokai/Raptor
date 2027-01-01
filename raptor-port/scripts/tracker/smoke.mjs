@@ -922,10 +922,10 @@ await pg.setViewportSize({ width: 1440, height: 900 });
 await pg.waitForTimeout(300);
 const headerShape = () => pg.evaluate(() => ({
   ids: [...document.querySelectorAll('header .controls button, header .controls select')]
-    .filter(e => e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden').map(e => e.id).join(','),
+    .filter(e => e.getBoundingClientRect().width > 0 && !e.inert).map(e => e.id).join(','),
   markingTop: Math.round(document.getElementById('activeSel').getBoundingClientRect().top),
   rows: new Set([...document.querySelectorAll('header .controls button, header .controls select')]
-    .filter(e => e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden')
+    .filter(e => e.getBoundingClientRect().width > 0 && !e.inert)
     .map(e => Math.round(e.getBoundingClientRect().top))).size,
 }));
 const headerBefore = await headerShape();
@@ -1058,7 +1058,7 @@ const crewFirst = await pg.evaluate(() => {
      invisible to every assertion below. The File menu's tick-boxes are inputs
      as well, but they measure 0 wide while the menu is shut. */
   const vis = [...document.querySelectorAll('header .controls select, header .controls button, header .controls input')]
-    .filter(e => e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden');
+    .filter(e => e.getBoundingClientRect().width > 0 && !e.inert);
   const ids = vis.map(e => e.id);
   const r = id => document.getElementById(id).getBoundingClientRect();
   return { ids, first: ids[0], crewLeft: Math.round(r('activeSel').left),

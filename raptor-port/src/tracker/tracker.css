@@ -592,17 +592,13 @@ svg.perf .edgehit{pointer-events:none}
 .lullpick:not(.lullall),.pop .t .who{color:var(--ink)}
 .gonenm,.card h3 .who:has(.gonenm){color:var(--muted)}
 .chip.gone .puck{opacity:.55}
-/* …and in the closed crew box, drawn over it (Header.jsx), its own letters clear (their fill, never `color`: Chrome draws
-   the box's arrow in that). The open list's lines say their own colours, or Windows would open them clear too. `sized`,
-   while anyone on the list is gone: the box takes the width of its unseen twin, so no pick moves the bar. `contain`: or
-   Safari makes the box as wide as the list's longest line, "RECON · archived". A name wider than the box is cut before the
-   arrow, as the box itself cuts one. */
-.crewbox{display:contents}
-.crewbox.sized{display:inline-grid;vertical-align:baseline}.crewbox.sized>*{grid-area:1/1}.crewsize{visibility:hidden}
-.controls .crewbox.sized #activeSel{contain:size;width:0;min-width:100%;max-width:none}
-.crewbox.gone #activeSel{-webkit-text-fill-color:transparent}
-.crewbox.gone option{-webkit-text-fill-color:currentcolor;color:var(--ink);background:var(--panel2)}
-.crewnow{align-self:center;margin:0 26px 0 14px;width:0;min-width:calc(100% - 40px);overflow:hidden;font-size:12.5px;white-space:nowrap;color:var(--muted);pointer-events:none}
+/* …and in the closed crew box (Header.jsx): `.crewshow`, a native box of the callsigns alone, lies over the real one and is what
+   is seen; his is grey, by the letters' fill, never `color`: Chrome draws the arrow in that. Its edge is clipped, so the rim,
+   the corners and the focus ring, which Chrome draws inside the edge, are the real box's own. */
+.crewbox{position:relative;display:inline-grid;vertical-align:baseline}
+.controls .crewbox #activeSel{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.crewshow{position:relative;pointer-events:none;clip-path:inset(3px round 6px)}
+.crewbox.gone .crewshow{-webkit-text-fill-color:var(--muted)}
 /* The + Add dialog's roster picker: search box, then a scrolling list of
    plain rows (the base button recipe is reset — these are list entries, not
    buttons). It has no box to type a name in and no OK (D4900, D4901). */
@@ -844,11 +840,10 @@ small.hint{color:var(--muted);font-size:11px}
     every student read "STUDEN…" ([TRK-RETEST-NOTES] C10): it gets the room a callsign
     needs (measured: the bar stays two rows at 390px). The Course box keeps its 88px —
     at 76 a six-letter course read "26ABS…". */
- .controls #activeSel,.controls .crewsize{max-width:124px}
+ .controls .crewshow{max-width:124px}
  /* ...and where the bar has the room (a phone on its side, a tablet), a 14-letter callsign
     (D226) reads whole — at 124px it read 12 of 14 (the leftovers' walk, F4) */
- @media(min-width:600px){ .controls #activeSel,.controls .crewsize{max-width:176px} }
- .crewnow{font-size:12px;margin:0 22px 0 11px;min-width:calc(100% - 33px)}
+ @media(min-width:600px){ .controls .crewshow{max-width:176px} }
  /* A PHONE'S STUDENTS CARD (his D4901): two equal columns, less empty room inside each outline, every puck one width.
     `one`: SidePanel.jsx fitPucks. */
  @media(max-width:600px){

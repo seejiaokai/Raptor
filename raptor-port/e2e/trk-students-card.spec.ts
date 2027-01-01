@@ -59,14 +59,11 @@ const greys = (page: Page) => page.evaluate(() => {
 })
 const same = (l: number[]) => Math.max(...l) - Math.min(...l)
 const shot = async (page: Page, name: string, sel = '.c-students') => { if (SHOTS) await page.locator(sel).first().screenshot({ path: `${SHOTS}/${name}.png` }) }
-/* the closed crew box: its drawn words whole inside it, clear of the arrow, and the bar as tall as before */
+/* the closed crew box as it is seen: the word in it, its letters' colour, its size, and the bar's height */
 const crew = (page: Page) => page.evaluate(() => {
-  const s = document.querySelector('#activeSel')!, w = document.querySelector('.crewnow'), a = s.getBoundingClientRect()
-  const t = document.createRange(); if (w) t.selectNodeContents(w)
-  /* what is seen of his name: its letters, as far as what holds them lets them show */
-  const l = w ? t.getBoundingClientRect() : a, edge = w && getComputedStyle(w).overflowX !== 'visible' ? w.getBoundingClientRect().right : Infinity
-  const b = { left: l.left, right: Math.min(l.right, edge), top: l.top, bottom: l.bottom }
-  return { bar: document.querySelector('#page-tracker header')!.getBoundingClientRect().height, h: a.height, w: a.width, left: b.left - a.left, right: a.right - b.right, mid: (b.top + b.bottom - a.top - a.bottom) / 2, clear: getComputedStyle(s).webkitTextFillColor, arrow: getComputedStyle(s).color }
+  const s = document.querySelector('.crewshow') as HTMLSelectElement, a = s.getBoundingClientRect(), c = getComputedStyle(s), probe = document.createElement('i'); probe.style.color = 'var(--muted)'; document.querySelector('.controls')!.appendChild(probe)
+  const muted = getComputedStyle(probe).color; probe.remove()
+  return { bar: document.querySelector('#page-tracker header')!.getBoundingClientRect().height, h: a.height, w: a.width, name: s.selectedOptions[0]!.textContent, grey: c.webkitTextFillColor === muted, arrow: c.color }
 })
 
 for (const width of [402, 360]) {
@@ -113,14 +110,13 @@ for (const width of [402, 360]) {
       expect(l, 'nothing moves').toMatchObject({ one: false, rows: 3, cut: [], spill: 0, out: 0 }); expect(l.h).toBeCloseTo(full.h, 0); expect(same(l.wide)).toBeLessThan(0.6)
       expect(await greys(page), 'the picked one keeps his blue on the ball').toEqual({ pucks: [1, 0.55, 1, 1, 0.55, 1], rest: 0, ball: ['ANVIL'], said: null })
       for (const cs of ['Recon', 'Talisman', 'Fourteenletter']) {
-        await told(page, [null, cs], [1]); await expect(page.locator('.crewnow')).toHaveText(cs.toUpperCase())
+        await told(page, [null, cs], [1]); await expect(page.locator('.crewbox.gone .crewshow option:checked')).toHaveText(cs.toUpperCase())
         const c = await crew(page); await shot(page, `bar-${width}-${cs}`, '#page-tracker header')
-        expect(c.left, cs).toBeGreaterThan(4); expect(c.right, `${cs}: clear of the arrow`).toBeGreaterThan(14); expect(Math.abs(c.mid), cs).toBeLessThan(1.5)
-        expect(c.clear).toBe('rgba(0, 0, 0, 0)'); expect(c.arrow, 'the arrow keeps its colour').toBe(was.arrow); expect(c.h).toBe(was.h)
+        expect(c, 'his name alone, in grey').toMatchObject({ name: cs.toUpperCase(), grey: true }); expect(c.arrow, 'the arrow keeps its colour').toBe(was.arrow); expect(c.h).toBe(was.h)
         /* the bar is as tall as the same callsign makes it for a man still here: a long one may bring one more row, for both */
         if (cs === 'Recon') expect(c.bar, 'the bar takes no more room').toBe(usual); else expect(c.bar).toBeLessThanOrEqual(was.bar + 33)
       }
-      await told(page, [null, 'Recon'], []); await expect(page.locator('.crewnow')).toHaveCount(0); expect((await greys(page)).pucks).toEqual([1, 1, 1, 1, 1, 1])
+      await told(page, [null, 'Recon'], []); await expect(page.locator('.crewbox.gone')).toHaveCount(0); expect((await crew(page)).grey).toBe(false); expect((await greys(page)).pucks).toEqual([1, 1, 1, 1, 1, 1])
     })
   })
 }
@@ -131,9 +127,9 @@ test.describe('desktop', () => {
     await card(page, 6); const was = await crew(page), l = await look(page); await shot(page, 'card-d')
     expect(l).toMatchObject({ rows: 3, cut: [], spill: 0, out: 0 }); for (const w of l.wide) expect(w).toBeCloseTo(74, 0)
     await page.selectOption('#activeSel', { index: 1 }); await told(page, [null, 'Fourteenletter'], [1])
-    await expect(page.locator('.crewnow')).toHaveText('FOURTEENLETTER')
+    await expect(page.locator('.crewbox.gone .crewshow option:checked')).toHaveText('FOURTEENLETTER')
     const c = await crew(page); await shot(page, 'gone-d'); await shot(page, 'bar-d', '#page-tracker header')
-    expect(c.left).toBeGreaterThan(4); expect(c.right).toBeGreaterThan(14); expect(c.bar).toBe(was.bar)
+    expect(c).toMatchObject({ name: 'FOURTEENLETTER', grey: true, bar: was.bar })
     expect((await look(page)).out).toBe(0)
     expect(await greys(page)).toEqual({ pucks: [1, 0.55, 1, 1, 1, 1], rest: 0, ball: [], said: null })
     const who = page.locator('.card h3 .who').first(), colour = () => who.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e.querySelector('.gonenm') || e).color])
@@ -170,25 +166,6 @@ for (const [size, viewport] of [['a phone', { width: 402, height: 874 }], ['a de
     }
   })
 
-/* THE CREW BOX IN HIS PHONE'S ENGINE (the re-walk's find, 1 Jan 27): Safari made a gone man's closed box as wide as the longest
-   line of its list, "RECON · archived", so on a phone 360 to 390 wide the bar took a third row for him alone. */
-test('Safari: the closed crew box of a gone man shows his name whole where a man still here has his whole, as wide as his, and the bar no taller (D4960)', async ({ baseURL }) => {
-  test.skip(!existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(120_000)
-  const safari = await webkit.launch(), bad: string[] = []
-  try {
-    const ctx = await safari.newContext({ baseURL, viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); await card(page, 3)
-    for (const width of [360, 375, 390, 402]) for (const cs of ['Ace', 'Recon', 'Sidewinder', 'Fourteenletter']) {
-      await page.setViewportSize({ width, height: 874 }); await page.selectOption('#activeSel', { index: 0 }); await told(page, [cs]); const here = await crew(page)
-      await told(page, [cs], [0]); await expect(page.locator('.crewnow')).toHaveText(cs.toUpperCase()); const c = await crew(page), at = `${width} wide, ${cs}`
-      if (width === 360) await shot(page, `safari-bar-${cs}`, '#page-tracker header')
-      if (c.left < 4 || c.right < 14 || Math.abs(c.mid) > 1.5) bad.push(`${at}: his name ${c.left} from the left, ${c.right} from the right, ${c.mid} off the middle`)
-      if (Math.abs(c.w - here.w) > 0.6) bad.push(`${at}: the box ${here.w} wide for a man still here, ${c.w} for him`)
-      if (c.bar > here.bar || c.h !== here.h) bad.push(`${at}: the bar ${here.bar} to ${c.bar}, the box ${here.h} to ${c.h} tall`)
-    }
-  } finally { await safari.close() }
-  expect(bad).toEqual([])
-})
-
 /* THE BAR STANDS STILL (the last re-walk's find, 1 Jan 27): with one man gone the box was as wide as "RECON · archived" for the
    others and as his bare name for him, so picking him threw every control beside it to the left. It is as wide as the longest
    callsign on the list, whoever is picked, as it is with nobody gone. */
@@ -204,16 +181,119 @@ for (const engine of ['Chrome', 'Safari'] as const) test(`${engine}: the crew bo
         for (const gone of [[0], [0, 1], [0, 1, 2]]) {
           await told(page, names, gone); await expect(page.locator('.c-students .chip.gone')).toHaveCount(gone.length)
           for (const index of [0, 1, 2]) {
-            await page.selectOption('#activeSel', { index }); await expect(page.locator('.crewnow')).toHaveCount(gone.includes(index) ? 1 : 0); const now = await bar(page)
+            await page.selectOption('#activeSel', { index }); await expect(page.locator('.crewbox.gone')).toHaveCount(gone.includes(index) ? 1 : 0); const now = await bar(page)
             if (now !== before) bad.push(`${width} wide, ${names.join(' ')}, ${gone.length} gone, no. ${index + 1} picked: ${before} is now ${now}`)
-            /* a name too wide for the box is cut inside it, as the box cuts that of a man still here; never under its arrow or beside it */
-            const c = await crew(page); if (gone.includes(index) && (c.right < 14 || c.left < 4)) bad.push(`${width} wide, ${names[index]}: his name ${c.right} from the right edge`)
-            /* the unseen twin lies over the box: a press must reach the box itself */
+            /* the seen box lies over the real one: a press must reach the real one */
             if (!await page.evaluate(() => { const s = document.querySelector('#activeSel')!, r = s.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === s })) bad.push(`${width} wide, ${names[index]}: a press does not reach the box`)
           }
         }
         if (SHOTS) { await told(page, names, [0]); await page.selectOption('#activeSel', { index: 0 }); await shot(page, `crew-${engine}-${width}-${names[0]}`, '#page-tracker header'); await page.selectOption('#activeSel', { index: 1 }); await shot(page, `crew-${engine}-${width}-${names[0]}-other`, '#page-tracker header') }
       }
+      await ctx.close()
+    }
+  } finally { if (engine === 'Safari') await b.close() }
+  expect(bad).toEqual([])
+})
+
+/* THE ENGINE DRAWS THE CLOSED BOX TOO (a Fable's design, 1 Jan 27, after four faults in a name laid over it by hand:
+   docs/superpowers/briefs/2027-01-01-trk-crew-box-brief.md). His closed box is that of the same man still here but for the grey. */
+/* the seen box's inside, 4 in from its edge (Chrome repaints a rounded corner 1–2 levels apart between paintings), once it stands still */
+const box = async (page: Page) => {
+  const g = await page.evaluate(() => {
+    const r = (q: string) => document.querySelector(q)!.getBoundingClientRect(), s = r('.crewshow'), a = r('#activeSel')
+    return {
+      clip: { x: Math.ceil(s.left) + 4, y: Math.ceil(s.top) + 4, width: Math.floor(s.width) - 9, height: Math.floor(s.height) - 9 },
+      under: [a.left, a.top, a.width, a.height].join() === [s.left, s.top, s.width, s.height].join(),
+      hit: document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2) === document.querySelector('#activeSel'),
+      bar: [s.width, s.height, r('#courseSel').left, r('#courseSel').top, r('#sylSel').left, r('#page-tracker header').height, r('#page-tracker .controls .lbltx').top].map(x => Math.round(x * 10) / 10).join(' '),
+    }
+  })
+  let png = await page.screenshot({ clip: g.clip })
+  for (let i = 0; i < 10; i++) { await page.waitForTimeout(60); const next = await page.screenshot({ clip: g.clip }); if (next.equals(png)) break; png = next }
+  return { ...g, png, arrow: await page.screenshot({ clip: { ...g.clip, x: g.clip.x + g.clip.width - 14, width: 14 } }) }
+}
+const INK = '.crewbox.gone .crewshow{-webkit-text-fill-color:currentcolor!important}'
+
+/* 1 */
+for (const engine of ['Chrome', 'Safari'] as const) test(`${engine}: a gone man's closed crew box is the box of the same man still here, pixel for pixel but for his grey letters, and nothing beside it moves (D4960)`, async ({ browser, baseURL }) => {
+  test.skip(engine === 'Safari' && !existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(220_000)
+  const b = engine === 'Safari' ? await webkit.launch() : browser, bad: string[] = []
+  try {
+    for (const width of [1536, 1050, 700, 402, 360]) {
+      const ctx = await b.newContext({ baseURL, viewport: { width, height: 864 }, hasTouch: width < 600 }), page = await ctx.newPage(); await card(page, 3)
+      for (const cs of ['MM', 'MMMMMMMM', 'I'.repeat(14), 'W'.repeat(14), 'Windstormalpha', 'Recon']) {
+        const names = [cs, 'Recon', 'Zulu'], at = `${width} wide, ${cs}`, his = page.locator('#activeSel option:checked')
+        await told(page, names); await page.selectOption('#activeSel', { index: 0 }); await expect(his).toHaveText(cs.toUpperCase()); await expect(page.locator('.crewshow option:checked')).toHaveText(cs.toUpperCase())
+        const here = await box(page)
+        for (const gone of [[0], [0, 1, 2]]) {
+          await told(page, names, gone); await expect(his).toHaveText(cs.toUpperCase() + ' · archived'); await expect(page.locator('.crewbox.gone .crewshow option:checked')).toHaveText(cs.toUpperCase())
+          const grey = await box(page), off = await page.addStyleTag({ content: INK }), ink = await box(page); await off.evaluate(e => (e as Element).remove())
+          if (!ink.png.equals(here.png)) bad.push(`${at}, ${gone.length} gone: his box, its grey taken off, is not the box of the same man still here`)
+          if (grey.png.equals(here.png)) bad.push(`${at}: his letters are not grey`)
+          if (!grey.arrow.equals(here.arrow)) bad.push(`${at}: the arrow is not as it was`)
+          if (grey.bar !== here.bar) bad.push(`${at}, ${gone.length} gone: ${here.bar} is now ${grey.bar}`)
+          if (!grey.under || !grey.hit) bad.push(`${at}: the real box is not under the seen one, or a press does not reach it`)
+        }
+        await told(page, names, [0]); await page.selectOption('#activeSel', { index: 2 }); await expect(page.locator('.c-students .chip.gone')).toHaveCount(1); await expect(page.locator('.crewbox.gone')).toHaveCount(0); const other = await box(page)
+        await told(page, names); await expect(page.locator('.c-students .chip.gone')).toHaveCount(0); const was = await box(page)
+        if (!other.png.equals(was.png) || other.bar !== was.bar || other.bar !== here.bar) bad.push(`${at}: with him gone, another man's box or the bar is not as it was`)
+      }
+      await ctx.close()
+    }
+  } finally { if (engine === 'Safari') await b.close() }
+  expect(bad).toEqual([])
+})
+
+/* 2 */
+for (const engine of ['Chrome', 'Safari'] as const) test(`${engine}: the crew box is as wide as its longest callsign the moment one changes, gone or not; its list says the word, it says none; Tab reaches it once (D4960)`, async ({ browser, baseURL }) => {
+  test.skip(engine === 'Safari' && !existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(150_000)
+  const b = engine === 'Safari' ? await webkit.launch() : browser, bad: string[] = []
+  /* the seen box, then an ordinary box of the same callsigns put beside it for the measure, and the bar's height before that */
+  const wide = (page: Page) => page.evaluate(() => {
+    const s = document.querySelector('.crewshow')!, fresh = s.cloneNode(true) as HTMLElement, out = [s.getBoundingClientRect().width, 0, document.querySelector('#page-tracker header')!.getBoundingClientRect().height]
+    s.closest('label')!.appendChild(fresh); out[1] = fresh.getBoundingClientRect().width; fresh.remove(); return out
+  })
+  try {
+    for (const width of [1536, 1120, 700, 360]) {
+      const ctx = await b.newContext({ baseURL, viewport: { width, height: 864 }, hasTouch: width < 600 }), page = await ctx.newPage(); await card(page, 3)
+      await told(page, ['Recon', 'Ace', 'Zulu']); await page.selectOption('#activeSel', { index: 0 }); await expect(page.locator('.crewshow option').nth(1)).toHaveText('ACE')
+      const steps: [string, (string | null)[], number[], string][] = [['renamed', [null, 'Windstormalpha'], [], 'WINDSTORMALPHA'], ['archived', [null, null], [1], 'WINDSTORMALPHA'], ['restored', [null, null], [], 'WINDSTORMALPHA'], ['renamed back', [null, 'Ace'], [], 'ACE']]
+      let bar = 0
+      for (const [what, cs, gone, name] of steps) {
+        await told(page, cs, gone); await expect(page.locator('.crewshow option').nth(1)).toHaveText(name); await expect(page.locator('#activeSel option').nth(1)).toHaveText(name + (gone.length ? ' · archived' : ''))
+        const [w, fresh, h] = await wide(page)
+        if (w !== fresh) bad.push(`${width} wide, ${what}: the box is ${w} wide, a box of these callsigns ${fresh}`)
+        if (what === 'archived' || what === 'restored') { if (h !== bar) bad.push(`${width} wide, ${what}: the bar ${bar} is now ${h}`) } else bar = h!
+      }
+      /* the real box and its lines wear what Course's wear: never clear, never blank */
+      await told(page, ['Recon', 'Ace', 'Zulu'], [0])
+      const wear = await page.evaluate(() => {
+        const of = (e: Element) => { const c = getComputedStyle(e); return [c.color, c.webkitTextFillColor, c.backgroundColor, c.opacity, c.visibility].join(' ') }, q = (s: string) => document.querySelector(s)!
+        return { crew: of(q('#activeSel')), course: of(q('#courseSel')), line: of(q('#activeSel option')), courseLine: of(q('#courseSel option')), shown: q('.crewshow').matches('[inert][aria-hidden="true"][tabindex="-1"]') }
+      })
+      if (wear.crew !== wear.course || wear.line !== wear.courseLine || !wear.shown) bad.push(`${width} wide: ${JSON.stringify(wear)}`)
+      await page.focus('#courseSel'); await page.keyboard.press('Shift+Tab'); const on = await page.evaluate(() => document.activeElement!.id); await page.keyboard.press('Shift+Tab')
+      const still = await page.evaluate(() => !!document.activeElement!.closest('.crewbox'))
+      if (on !== 'activeSel' || still) bad.push(`${width} wide: Shift+Tab from Course lands on "${on}"${still ? ', and once more is still in the crew box' : ''}`)
+      await ctx.close()
+    }
+  } finally { if (engine === 'Safari') await b.close() }
+  expect(bad).toEqual([])
+})
+
+/* 3: a straight run of the top edge, 3 above it to 3 inside */
+for (const engine of ['Chrome', 'Safari'] as const) test(`${engine}: the crew box's focus ring is its own, and the seen box covers none of it (D4960)`, async ({ browser, baseURL }) => {
+  test.skip(engine === 'Safari' && !existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(120_000)
+  const b = engine === 'Safari' ? await webkit.launch() : browser, bad: string[] = []
+  try {
+    for (const width of [1536, 700, 360]) {
+      const ctx = await b.newContext({ baseURL, viewport: { width, height: 864 }, hasTouch: width < 600 }), page = await ctx.newPage(); await card(page, 3)
+      await told(page, ['Recon', 'Ace', 'Zulu'], [0]); await page.selectOption('#activeSel', { index: 0 }); await expect(page.locator('.crewbox.gone')).toHaveCount(1)
+      const edge = async () => { const r = (await page.locator('.crewshow').boundingBox())!; return page.screenshot({ clip: { x: Math.round(r.x) + 10, y: Math.round(r.y) - 3, width: Math.round(r.width) - 20, height: 6 } }) }
+      const none = await edge(); await page.focus('#courseSel'); await page.keyboard.press('Shift+Tab')
+      const on = await page.evaluate(() => document.activeElement!.id), ring = await edge(), off = await page.addStyleTag({ content: '.crewshow{visibility:hidden}' }), own = await edge(); await off.evaluate(e => (e as Element).remove())
+      if (on !== 'activeSel' || ring.equals(none)) bad.push(`${width} wide: Shift+Tab from Course lands on "${on}", and no ring is drawn`)
+      if (!ring.equals(own)) bad.push(`${width} wide: the seen box covers part of the ring`)
       await ctx.close()
     }
   } finally { if (engine === 'Safari') await b.close() }
