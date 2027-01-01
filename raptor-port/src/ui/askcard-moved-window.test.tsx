@@ -52,6 +52,7 @@ const inSight = () => { const r = tid('ask').getBoundingClientRect(); return [r.
 const settled = () => act(async () => { await new Promise(r => setTimeout(r, 60)) })
 
 describe('the window the question hangs in, moved while the question stands', () => {
+  /* (drawn here by hand: in the app no question comes up while its title is held, D4980) */
   it('its title held by the mouse since before the question, then dragged to the foot and let go: both answers are still on the screen', async () => {
     await draw(false); Object.defineProperty(tid('sheet'), 'clientHeight', { value: H, configurable: true })
     await send('pointerdown', tid('head'), 100, 210)
@@ -61,14 +62,14 @@ describe('the window the question hangs in, moved while the question stands', ()
     await send('pointerup', tid('head'), 100, 780); await settled()
     expect(inSight(), `the card stands at ${JSON.stringify(tid('ask').getBoundingClientRect())} on a screen 600 by 800`).toEqual([true, true, true, true])
   })
-  it('one finger resting on the question, a second dragging the title to the foot: both answers are still on the screen', async () => {
+  it.each(['pointerup', 'pointercancel'])('one finger resting on the question, a second dragging the title to the foot, ended by a %s: both answers are still on the screen', async ends => {
     await draw(false); Object.defineProperty(tid('sheet'), 'clientHeight', { value: H, configurable: true })
     await draw(true); expect(inSight(), 'premise').toEqual([true, true, true, true])
     const one = { pointerId: 7, pointerType: 'touch' }, two = { pointerId: 8, pointerType: 'touch', isPrimary: false }
     await send('pointerdown', tid('ask').querySelector('.askcard-q')!, 300, 290, one)
     await send('pointerdown', tid('head'), 100, 210, two)
     follow(100, 780); await send('pointermove', tid('head'), 100, 780, two)
-    await send('pointerup', tid('head'), 100, 780, two)
+    await send(ends, tid('head'), 100, 780, two)
     await send('pointerup', tid('ask').querySelector('.askcard-q')!, 300, 290, one); await settled()
     expect(inSight(), `the card stands at ${JSON.stringify(tid('ask').getBoundingClientRect())} on a screen 600 by 800`).toEqual([true, true, true, true])
   })

@@ -39,6 +39,18 @@ describe('Edit chart layout: an event carried on the chart, the Calendar left op
     expect([window, place() === was], '[the Calendar still up, the event back where it was]').toEqual([true, true])
   })
 })
+describe('Edit chart layout: a press the browser takes away (a call, another app on a phone)', () => {
+  it.each(['move', 'select'] as const)('the event carried by the %s tool goes back, nothing of it saved or left for Save changes (his D4981)', async tool => {
+    await app(); await goTracker()
+    await trkDo(() => { if (!C.arrangeMode) C.toggleArrange(); C.setTool(tool) })
+    const id = C.SYL[0].id, ball = () => $(`#flowSvg .ball[data-id="${id}"]`)!, place = () => ball().getAttribute('transform')
+    const now = () => [place(), C.canUndo(), C.sylDirty], was = now(), g = ball()
+    await send(g, at('pointerdown', 300, 300)); await send(g, at('pointermove', 420, 420))
+    expect(place(), 'the premise: it is carried').not.toBe(was[0])
+    await send(g, at('pointercancel', 420, 420, true))
+    expect(now(), '[its place, a step to undo, unsaved edits]').toEqual(was)
+  })
+})
 describe('the Inputs calendar: a run of dates drawn with the mouse, the Calendar window open', () => {
   it.each(WAYS)('%s lets the run go, and letting go opens nothing', async (_, give) => {
     await app(); await goInputsCal('member'); await calendar()

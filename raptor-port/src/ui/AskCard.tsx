@@ -589,7 +589,7 @@ function Card({ at, onCancel, portal, stays, out, onCut, testid, label, question
     window.addEventListener('resize', place)
     document.addEventListener('scroll', place, true)
     /* (the question that stays, asked from a Leave War window: that window is moved by a transform and takes the card along, and no resize or scroll tells of it. Its
-       title held since before the question, or held by a second finger (his D3288), took both answers off the screen's foot, 1 Jan 27: placed again once it is let go) */
+       title held by a second finger (his D3288) took both answers off the screen's foot, 1 Jan 27: placed again once it is let go) */
     let frame = 0
     const moved = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(place) }
     if (onCut) for (const type of LETS_GO) window.addEventListener(type, moved, true)

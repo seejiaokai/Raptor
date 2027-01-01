@@ -334,18 +334,20 @@ test "a Leave War window carried to the foot with the question up" (Escape now r
 ### The reads of D4980's build (1 Jan 27, fresh and blind: 647a82a871 to 855f7385bf; every row repeated by the host on GitHub with the reader's own test, made-up presses: runs 53147295436, 53148622566, 53148848438)
 | Find | Whose | What | New or live too | What became of it |
 |---|---|---|---|---|
-| T1 | Opus, Astra 1 | a calendar note held, Alt+Tab away and back with the button down, Escape: the question comes and the note moves and saves behind it | NEW: our own rule that a change of window ends a hold | STOPPED, his choice asked (D4856, the order's step 4) |
+| T1 | Opus, Astra 1 | a calendar note held, Alt+Tab away and back with the button down, Escape: the question comes and the note moves and saves behind it | NEW: our own rule that a change of window ends a hold | HIS "A" (D4981): made anew, `ui/holds.ts`; a switch puts back what is carried |
 | T2 | all three | both mouse buttons down, the left let go (its click counts as the end), the right still down, Escape: the note moves behind the question, or a person leaves a note | NEW | the same |
 | T3 | both Astras | a finger or the mouse held, sixteen other taps, Escape: the hold has left the record of 16 presses | live too | the same |
 | T4 | both Astras | a busy page: ✕ tapped and at once held again: the late first click raises the question under the newer finger | live too | the same |
 | T5 | Astra 1 | a note carried by a finger over the month's edge, the month turned, let go: the let-go is heard by the calendar, never by the record, so a KEY brings no question until the next touch | NEW | the same |
-| T6 | both Astras | a let-go never reported (another window): the calendar, or a person's puck, still follows the free mouse, and the press on Keep editing drops it | live too | open: `ui/caldrag.ts`, `ui/InputsCal.tsx startPkDrag` |
-| T7 | both Astras | Tracker, All events: a half-typed row scrolled away, something held, Escape: no question, but the list scrolls to the row | NEW with the refusal | open: `ShowAllPanel.jsx SaEdit` |
-| T8 | Astra 2 | the ☰ menu closed after a refused Logout, switch or squadron: the keys are left nowhere | NEW | open: `ui/Drawer.tsx` |
-| T9 | Opus | no test holds `DaysWindow` `his`, nor `LETS_GO` `pointercancel`; a stale comment in `place`; the same-button let-go on a tick and "Save" no longer asked | | open |
+| T6 | both Astras | a let-go never reported (another window): the calendar, or a person's puck, still follows the free mouse, and the press on Keep editing drops it | live too | MENDED with it, for every drag |
+| T7 | both Astras | Tracker, All events: a half-typed row scrolled away, something held, Escape: no question, but the list scrolls to the row | NEW with the refusal | MENDED |
+| T8 | Astra 2 | the ☰ menu closed after a refused Logout, switch or squadron: the keys are left nowhere | NEW | MENDED |
+| T9 | Opus | no test holds `DaysWindow` `his`, nor `LETS_GO` `pointercancel`; a stale comment in `place`; the same-button let-go on a tick and "Save" no longer asked | | tests added, the comment put right |
 | T10 | Astra 1 | an Undo that waited, a second press down by then | its control failed as well ("Ordinary Undo"), so the test shows nothing | suspected only |
 
 **What keeps defeating us:** what is held is worked out from the record of clicks, which was made for another question (whose click is this?) and forgets, guesses and ends presses by rules of its own. The cure to weigh: a list of its own of what is down, filled and emptied by nothing but what the browser says of the buttons and the fingers.
 **Verdicts:** Opus yes once T1 is mended and T2 settled; both Astras hold.
+**His answer, 1 Jan 27, late evening: "A" (D4981).** Designed by a fresh Astra alone (`docs/superpowers/plans/2027-01-01-held-list-design.md`), judged twice by a fresh Opus that had first written 20 ways any cure could fail, built 2 Jan 27 to `2027-01-02-held-list-build-plan.md` (V-952150c5). Red first: 32 tests (runs 53162240771, 53162240468, 53162241164); then all green.
+No test expects anything new: made-up moves that never said a button was down now say so (`src/testing/held-moves.ts`). Left, to be told him: a window, an edge or the Tracker's chart may follow a free mouse after a switch until the next click; a finger taken for a scroll no longer counts as held; a second finger's lift may end another's drag (live too).
 
 ## Not checked

@@ -69,7 +69,8 @@ const hears = (): void => {
 }
 const drop = (gone: readonly Hold[]): void => {
   if (!gone.length) return
-  holds = holds.filter(h => !gone.includes(h))
+  const out = new Set(gone)
+  holds = holds.filter(h => !out.has(h))
   for (const h of gone) h.deaf()
   hears()
 }
