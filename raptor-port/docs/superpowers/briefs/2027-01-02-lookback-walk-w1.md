@@ -242,7 +242,7 @@ On another issued jet carrying **2 TKS and TPOD**, add an independent note chang
 **EXPECTED** A return to the issued load removes its pending difference. A return to the signed content restores the four names. All stores removed from an issued load leave the short mark where they stood (D98, D103, D3015).  
 **RECORD** “2 TKS” versus an internal label, independent count, visible mark after full restoration.  
 **Picture** C, chip, bombs, Out and names at each boundary, both pages.
-**THE HOST ADDS (it wins where it differs):** Also: a store named BOMBS (C → the pen → add it), ticked on a jet whose bombs box holds words: each has its own line and name.
+**THE HOST ADDS (it wins where it differs):** Also: a store named BOMBS (C → the pen → add it), ticked on a jet whose bombs box holds words, one by S and one by H: in **All changes** each has its own line with its maker; in **To go out** the jet's stores stand on one line, counted once (D4165).
 
 **W1-12. Which brief was actually printed?** — Both, S. A25–27, O20–21. F3.
 
