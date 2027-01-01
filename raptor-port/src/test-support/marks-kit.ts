@@ -37,7 +37,7 @@ export const issue = async (n: number) => {
   expect(await amend(FRI)).toBe(true)
   expect(ver(FRI)).toMatch(new RegExp('#' + n + '$'))
 }
-export const mark = (a: string) => a.includes('data-aln=') ? -Number(a.match(/data-aln="(\d+)"/)![1]) : Number(a.match(/data-alc="(\d+)"/)?.[1] ?? 0)
+export const mark = (a: string) => a.includes('data-aln=') ? -Number(a.match(/data-aln="(\d+)"/)?.[1]) : Number(a.match(/data-alc="(\d+)"/)?.[1] ?? 0)
 export const at = (k: string) => mark(alAttr(k))
 export const notes = () => friday().notes.map((_: unknown, i: number) => at('dn:4.' + i))
 export const times = () => itMarks(FRI, 0, wave()).lines.map(mark)

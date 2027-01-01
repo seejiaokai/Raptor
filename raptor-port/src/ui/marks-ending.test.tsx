@@ -152,7 +152,7 @@ it('12 a read-only week: other commands leave it as it was', async () => {
 
 it('13 an id on two days: every mark names a live row', async () => {
   await pub(THU); await pub(FRI)
-  commitSchedVoid(SCHED_TYPES.mutate, () => { friday().ground.push(JSON.parse(JSON.stringify(sheet(THU).ground.find((g: any) => g.rid)))); logEdit('gr:4.' + (friday().ground.length - 1) + '.prog', '', 'X') })
+  commitSchedVoid(SCHED_TYPES.mutate, () => { friday().ground.push(structuredClone(sheet(THU).ground.find((g: any) => g.rid))); logEdit('gr:4.' + (friday().ground.length - 1) + '.prog', '', 'X') })
   await settle()
   const keys = Object.keys(SCHED.pending).filter(k => !/^(del|mov|inp):/.test(k))
   expect(keys.length).toBeGreaterThan(0)
