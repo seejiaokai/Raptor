@@ -20,6 +20,8 @@ import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trac
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 /* the app's one Escape list: what of this page is hidden, and an event's details he opened */
+import { holdNow } from '../../ui/holds';
+import { pressNow, pressOf } from '../../ui/presses';
 import { escCloses, escHeld, hidesPart } from '../../ui/sheetfocus';
 import { getPeople, personFor, puckFor, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
 import { setTrackerUndo, pingTrackerUndo } from '../undo-bridge.js';
@@ -3878,8 +3880,13 @@ function step(from, to, dir) {
 /* …AND SO DOES WHATEVER ELSE IS DONE WHILE A PRESS IS HELD: a key (Delete, a step of Font), a button pressed by the keys or by another finger. It ends the
    press before its own work begins, so nothing it saves is a half-done drag (D4981; the reads of 2 Jan 27). Heard only while one is held. Escape puts back
    by itself (escHeld), and the keys that change nothing leave it in the hand */
-const IDLE_KEYS = ['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'];
-function meanwhile(e) { if (e.type !== 'keydown' || !IDLE_KEYS.includes(e.key)) endPressForStep(); }
+const IDLE_KEYS = ['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'NumLock', 'ScrollLock', 'Fn'];
+function meanwhile(e) { if (e.type === 'keydown' ? !IDLE_KEYS.includes(e.key) : !tapBefore(e)) endPressForStep(); }
+/* the click of a tap on the chart that was over before this press began, heard late on a busy page: no new act, and the drag goes on. (A tap on a line picks it, and on a button outside the chart does its work: those put it back) */
+const tapBefore = e => {
+  const p = e.type === 'click' ? pressOf(e) : null;
+  return !!p && !!heldBy && p.n < heldBy.n && p.up !== null && p.up <= heldBy.down && !!e.target.closest?.('#board') && !e.target.closest('.edgehit, .linehit');
+};
 const endPressForStep = () => { if (cancelGestures()) { renderBoard(); notify(); } };
 export async function doUndo() { endPressForStep(); return step(undoStack, redoStack, 'undo'); }
 export async function doRedo() { endPressForStep(); return step(redoStack, undoStack, 'redo'); }
@@ -4439,11 +4446,14 @@ let firstFinger = null, fingerStop = null;
    AND ESCAPE GIVES IT UP (his D1581, D2112): while any press is held it is what is in the hand in the app's one Escape list, so it goes
    back before any window closes, and letting go does nothing. */
 const liveGestures = new Map();
-let pressSnap = null, inHand = null;
+/* (a double tap too: it bends a line, or opens an event's window) */
+const MEANWHILE = ['click', 'dblclick', 'input'];
+let pressSnap = null, inHand = null, heldBy = null;
 function gestureBegan(stop, el = null) {
   if (!liveGestures.size) {
     inHand?.(); inHand = escHeld(pressTaken);
-    window.addEventListener('keydown', meanwhile, true); window.addEventListener('click', meanwhile, true); window.addEventListener('input', meanwhile, true);
+    const down = holdNow()?.down; heldBy = down ? pressOf(down) : pressNow();   /* (a second finger's own press too) */
+    window.addEventListener('keydown', meanwhile, true); for (const t of MEANWHILE) window.addEventListener(t, meanwhile, true);
   }
   liveGestures.set(stop, el);
 }
@@ -4453,7 +4463,7 @@ function pressTaken() { if (cancelGestures()) { renderBoard(); notify(); } }
 const handEmpty = () => {
   if (liveGestures.size || !inHand) return;
   const off = inHand; inHand = null; off();
-  for (const t of ['keydown', 'click', 'input']) window.removeEventListener(t, meanwhile, true);
+  window.removeEventListener('keydown', meanwhile, true); for (const t of MEANWHILE) window.removeEventListener(t, meanwhile, true);
 };
 function gestureEnded(stop) { liveGestures.delete(stop); handEmpty(); }
 function notePress() {
@@ -4702,7 +4712,7 @@ function enablePinchZoom(el) {
   /* A key, or a press anywhere off the chart (or by a mouse), while the first
      finger is held is somebody doing something else — it ends the take-back
      window before it runs (walked: E20 Ctrl+Z, E20b a click on ↶). */
-  window.addEventListener('keydown', () => { if (firstFinger) releaseFirstFinger(); }, true);
+  window.addEventListener('keydown', e => { if (firstFinger && !IDLE_KEYS.includes(e.key)) releaseFirstFinger(); }, true);   /* (a key that does nothing ends nothing: a pinch after it still puts the ball back) */
   window.addEventListener('pointerdown', e => { if (firstFinger && (e.pointerType === 'mouse' || !el.contains(e.target))) releaseFirstFinger(); }, true);
 }
 /* Left/right scrolling for the flow board. */

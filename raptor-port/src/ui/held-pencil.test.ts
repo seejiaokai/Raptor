@@ -19,16 +19,16 @@ it.each(['touch', 'pen'])('%s: cancelled with its first date gone, then lifted b
   const send = (type: string, x: number) => first.dispatchEvent(new PointerEvent(type, {
     bubbles: true, cancelable: type !== 'pointercancel', isPrimary: true, pointerType: kind, pointerId: 6,
     button: type === 'pointerdown' ? 0 : -1, buttons: type === 'pointercancel' ? 0 : 1, clientX: x, clientY: 220 }))
+  const touch = (type: string, x: number) => first.dispatchEvent(Object.assign(new Event(type, { bubbles: true }),
+    { touches: [], targetTouches: [], changedTouches: [{ identifier: 6, target: first, clientX: x, clientY: 220 }] }))
   try {
-    send('pointerdown', 340)
+    send('pointerdown', 340); touch('touchstart', 340)
     vi.advanceTimersByTime(PICK_HOLD + 1)
     send('pointermove', 698)
     vi.advanceTimersByTime(TURN_HOLD + TURN_SETTLE + 1)
     expect(first.isConnected, 'the premise: the month turned').toBe(false)
     send('pointercancel', 698)
-    const end = new Event('touchend', { bubbles: true })
-    Object.assign(end, { touches: [], targetTouches: [], changedTouches: [{ identifier: 6, target: first, clientX: 698, clientY: 220 }] })
-    first.dispatchEvent(end)
+    touch('touchend', 698)
     expect(pick).toHaveBeenCalledWith('2027-01-15', '2027-02-12')
   } finally {
     off(); grid.remove()

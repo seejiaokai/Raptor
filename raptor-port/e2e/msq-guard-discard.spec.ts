@@ -1741,8 +1741,8 @@ test.describe('on his iPhone (402 × 874, touch), the question asked from a Leav
   for (const answer of ['discard-stay', 'discard-go']) test(`both answers are in reach, and ${answer} is heard`, async ({ page }) => {
     await login(page)
     await page.evaluate(() => (window as any).go('leavewar'))
-    await page.locator('[data-testid="settings-open"]').tap()
-    await page.locator('[data-testid="counter-add"]').tap()
+    await page.locator('[data-testid="settings-open"]').tap(); await page.waitForTimeout(700)   // (a window takes no finger's tap in its first half second)
+    await page.locator('[data-testid="counter-add"]').tap(); await page.waitForTimeout(700)
     await page.locator('[data-testid="cform-name"]').fill('abc')
     await page.locator('[data-testid="cform-mode-team"]').tap()
     const win = page.locator('[data-testid="counter-form"]'), head = (await win.locator('.bidsheet-hd').boundingBox())!

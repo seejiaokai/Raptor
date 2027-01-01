@@ -350,7 +350,7 @@ test "a Leave War window carried to the foot with the question up" (Escape now r
 **His answer, 1 Jan 27, late evening: "A" (D4981).** Designed by a fresh Astra alone (`docs/superpowers/plans/2027-01-01-held-list-design.md`), judged twice by a fresh Opus that had first written 20 ways any cure could fail, built 2 Jan 27 to `2027-01-02-held-list-build-plan.md` (V-952150c5). Red first: 32 tests (runs 53162240771, 53162240468, 53162241164); then all green.
 No test expects anything new: made-up moves that never said a button was down now say so (`src/testing/held-moves.ts`). Left, to be told him: a window, an edge or the Tracker's chart may follow a free mouse after a switch until the next click; a finger taken for a scroll no longer counts as held; a second finger's lift may end another's drag (live too).
 
-### The reads of D4981's build (2 Jan 27, on bb3041248a; the quick check of it passed whole, run 53165075618)
+### The reads of D4981's build (2 Jan 27, on bb3041248a; its quick check passed, run 53165075618: that runs only the tests that read the project's files, never the whole set)
 Three fresh, blind readers. Each claim was run on GitHub first: Opus 53166870321, Astra 1 53167848327, Astra 2 53168010936. **The question never came up over something carried, but in U5; none says the design is wrong.** The Opus: may go live once its tests are in; the Astras: once their finds are mended.
 
 | | Who | What | How often, by the reader | Now |
@@ -396,6 +396,34 @@ Their tests are `ui/held-*.test.*`, `tracker/held-chart.test.tsx` and `leavewar/
 | W4 | the browser's own Back with the question up leaves the app and what was typed is gone | filed at (47); nothing of this change |
 
 So no second walk is due: no mend followed this one.
+
+### The last read, and the first full check since D4980 (2 Jan 27: three fresh, blind, on db5dbea745 against f02a23bc96; their tests on GitHub: Opus 53183051327, Astra 1 53184018154, Astra 2 53184018972; the full check 53182425655)
+
+**The full check failed: 46 tests in eight files and a browser test.** It was the first whole run since D4980 was built; every run between had been a quick one or a chosen list. The walks had passed.
+
+| | Who | What | Now |
+|---|---|---|---|
+| X1 | the full check, 38 tests (`doubletap`, `-more`, `-windows`) | NEW: where the page hears no let-go of a press (a browser that reports none; a made-up tap), the click that follows was refused although nothing had been picked up: a day of the Leave War did not open. An ordinary browser always reports it, so no walk could meet it; the secured browser at work is not known | MENDED, `holds.ts clickHeard`: with nothing lifted it is a plain click. No test was changed for it |
+| X2 | the full check, 6 tests | the door register's three lines named code as it stood (`Drawer.tsx`, `trackerdiscard.ts`); a note's test and an Escape test pressed without ever letting go, or clicked without saying it was a mouse | the tests brought up to date; what they expect is as it was |
+| X3 | the full check, a browser test of this job's (two answers) | it tapped a window in its first half second, when a finger's tap is ignored on purpose (D4790) | the test waits |
+| X4 | Opus | NEW, by V1's guard: a tap's click heard late on a busy phone took the next drag of the chart out of the hand | MENDED (`core.js tapBefore`): the click of a tap on the chart that was over before is no new act |
+| X5 | Astra 1 | NEW, by V6's mend: a pen without touch events (Windows) cancelled after the month turned stayed held, and no question came | MENDED: `holds.ts touches`; an Apple Pencil goes on as it did |
+| X6 | Astra 2 | NEW, by V1's guard: Num Lock or AltGr put a ball back | MENDED: the keys the app calls idle elsewhere |
+| X7 | Opus | V5's mend had no test | `ui/held-months-other-finger.test.tsx`, seen failing without the mend (53183848457) |
+| X8 | Astra 2 | older, no press of this job: one Undo does not put back a drawn line's end or bend after a drag (Tracker) | filed, [TRK-LINE-DRAG-UNDO] |
+| X9 | Astras 1, 2 | older or only on purpose: a mouse and a finger dragging two balls at once; a Find result pressed by the mouse during a finger's drag; Shift, then a pinch, in the middle of a drag (mended since, Y3); two fingers resting on two faces pick both; Space let go within a moment of a sweep is lost; a click beside a held middle button after a switch is refused once | LEFT, filed at (47) |
+
+### The read of those mends (2 Jan 27: the same three seats, fresh, blind, on 26c2881c55 against db5dbea745; Opus 53186970436, Astra 1 53187971584, Astra 2 53187970398), and the second full check (53185749870: every unit and browser test passed; its build part failed on "F H1 concurrent driver ticks", a speed test of the PC's bookings, filed before)
+
+| | Who | What | Now |
+|---|---|---|---|
+| Y1 | Opus | NEW, by X4: a double tap heard late with another thing of the chart in the hand did its work beside it (a bend added under a held corner) | MENDED: a double tap puts it back first, and so does a late tap on a drawn line |
+| Y2 | Opus, Astra 1 | NEW, by X1, only where no let-go is told: a face picked by a small drag was unpicked by its own click | MENDED, `PeoplePick.tsx over` |
+| Y3 | Astra 2 | NEW for Num Lock by X6, older for Shift: a ball in the hand, the key, then a pinch: the half-made move was saved | MENDED for every idle key; X9's Shift with it |
+| Y4 | Astra 2 | X4's mend missed a drag begun while a thumb rests beside the chart | MENDED |
+| Y5 | Astra 1 | older, only where the page is never told of a let-go: a date of the Inputs or SANS calendar does not open; the next hold on the Leave War's grid is refused once; months swept with a pen, nine seconds away, then the click alone | LEFT, filed at (47). It says of the secured browser at work: if it told no let-go, no date of the calendar would open there today |
+
+Seen failing by the readers' own tests before, green after (53187280618, 53187781952, 53188422491).
 
 ## Not checked
 

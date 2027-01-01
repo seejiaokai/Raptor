@@ -991,14 +991,14 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'ui/Shell.tsx', fn: 'switchRoleView', line: "onClick={() => { void switchRoleView({ from: 'bar' }) }}>{mineCs ? `${mineCs} · ` : ''}{roleWord}</button>", why: 'the role badge (row 3) — the same caller; its words read from roleWord since step BL3 ("View only" where he only views, D2628 C7, D2655 D10)' },
   /* (re-pointed at G1-2b — his D3349, card 154's 02: the door is pressed before the menu closes, so "Discard what you typed?"
      hangs from the line inside the open menu; the Fable check F7) */
-  { file: 'ui/Drawer.tsx', fn: 'switchRoleView', line: "const switchLine = () => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) { setDrawer(false); notify() } }); notify(); return } setDrawer(false); notify() }", why: 'the ☰ menu\'s switch (row 4) — its line\'s press, switchLine' },
+  { file: 'ui/Drawer.tsx', fn: 'switchRoleView', line: "const switchLine = () => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) closeToOpener() }); notify(); return } closeToOpener() }", why: 'the ☰ menu\'s switch (row 4) — its line\'s press, switchLine' },
   { file: 'ui/InputWindow.tsx', fn: 'switchRoleView', line: 'onClick={() => { void switchRoleView(CHIP_SWITCH) }}>{chipAt.text}</button>', why: 'the Input window\'s own chip (row 5)' },
   { file: 'ui/SquadronMenu.tsx', fn: 'pickSquadron', line: "void pickSquadron(u, { from: 'bar' })", why: 'the bar\'s Schedules list (row 1) — the door first, the keys back after (KR-3, the brief\'s F2); since G1-2a the list stays open under "Discard what you typed?" until it is answered' },
   /* (its answer kept since KR's FULL check, FX4: a pick refused late closes the menu — the same door, the same call) */
   { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "const r = pickSquadron(u, { from: 'drawer' })", why: 'the ☰ menu\'s list (row 2)' },
   /* (G1-2b — his D3349, card 154's 01; the Fable check F6: the door is pressed before the list is tidied, so a pick refused for
      "Not saved" — which closes the menu first, as before, D2627 A16 — is its own call of the same door) */
-  { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }", why: 'the ☰ menu\'s list (row 2), refused for "Not saved": the menu closed first' },
+  { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "if (pickRefused(u)) { setOpen(null); closeMenu(); void pickSquadron(u, { from: 'drawer' }); return }", why: 'the ☰ menu\'s list (row 2), refused for "Not saved": the menu closed first' },
   /* (re-pointed at G1-fix8 item 1 — Astra's read of fix round 7, finding 2: the press hands the pick its own `still`, the man
      still that squadron's and the admin still its admin; PICK_STANDS, below) */
   { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: EDIT_ON_PICK, why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },
@@ -1019,7 +1019,7 @@ const PICK_ONLY = 'a pick from the list of squadrons: it opens the squadron itse
 const PICK_STANDS: Record<string, { stands: 'hands' | 'must not'; why: string }> = {
   "void pickSquadron(u, { from: 'bar' })": { stands: 'must not', why: PICK_ONLY },
   "const r = pickSquadron(u, { from: 'drawer' })": { stands: 'must not', why: PICK_ONLY },
-  "if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }": { stands: 'must not', why: PICK_ONLY },
+  "if (pickRefused(u)) { setOpen(null); closeMenu(); void pickSquadron(u, { from: 'drawer' }); return }": { stands: 'must not', why: PICK_ONLY },
   [EDIT_ON_PICK]: { stands: 'hands', why: '"Edit on 142 →" goes on to open the man\'s whole row on 142: the same person signed in, the man still 142\'s own, the admin still its admin (mayEditOn)' },
   [MAKE_ADMIN_PICK]: { stands: 'hands', why: '"Make an admin on 150 →" goes on to open 150\'s Admin → Users: the same person signed in, still a master admin with the role in force, the squadron still there (mayMakeOn — D4720)' },
 }
@@ -1607,7 +1607,7 @@ const STILL_ROLL: StillCell[] = [
   { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscard', at: 'return askDiscard({ forms, at }).then(', cell: 'hands on', holds: 'if (!go || !stands(still)) return false', why: 'askOtherSheets\' own ask: its caller\'s `still` judged after his answer, before the windows close (its caller above)' },
   { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscard', at: 'return askDiscard({ forms, at })', whole: true, cell: 'must not', why: 'askSheet\'s own body: it only asks and closes nothing — each of its callers is on this roll' },
   { file: 'ui/guard.ts', helper: 'askDiscard', at: 'go: askDiscard({ forms, at: where })', cell: 'must not', why: 'the guard\'s askDiscardAt\'s own body: it only asks and closes nothing — each caller of askDiscardAt is on this roll' },
-  { file: 'ui/trackerdiscard.ts', helper: 'askDiscard', at: 'const p = askDiscard({ forms, at })', cell: 'must not', why: 'the Tracker\'s own windows (Edit details, Edit poke-ball — his D3436 152 A): Escape or a press outside is the window\'s own close, the closing is the press itself, whatever changes under the card' },
+  { file: 'ui/trackerdiscard.ts', helper: 'askDiscard', at: 'const p = askDiscard({ forms, at: ready })', cell: 'must not', why: 'the Tracker\'s own windows (Edit details, Edit poke-ball — his D3436 152 A): Escape or a press outside is the window\'s own close, the closing is the press itself, whatever changes under the card' },
   { file: 'leavewar/ui/Matrix.tsx', helper: 'askSheet', at: 'askSheet(panel, at, count)', cell: 'in its then', holds: 'if (!panel.isConnected || !at.isConnected) return', why: 'Fold Manning only if the Required panel and the button that asked are both still on the page after Discard.' },
   { file: 'leavewar/ui/EventSheet.tsx', helper: 'askSheet', at: 'typesBack()', cell: 'must not', why: 'the presets window\'s "‹" — its ✕ (G1-fix2 item 8): the step back is the press itself; no right or record of the war can stop it' },
   { file: 'leavewar/ui/Sheet.tsx', helper: 'askSheet', at: 'if (go) close()', cell: 'must not', why: 'a Leave War window\'s ✕, Escape or a tap outside (his D3413 140 A, D3613 121 A): the window\'s own close is the press itself' },

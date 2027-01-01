@@ -295,11 +295,11 @@ describe('D4761 — the note after "Keep them" stays till he next presses or typ
     vi.spyOn(window, 'addEventListener').mockImplementation((t: string, f: any, o?: any) => { on.add(id(t, f)); add(t, f, o) })
     vi.spyOn(window, 'removeEventListener').mockImplementation((t: string, f: any, o?: any) => { on.delete(id(t, f)); rem(t, f, o) })
     vi.useFakeTimers()
-    for (const [name, end] of [['a press', press], ['its time', () => { vi.advanceTimersByTime(20_000) }], ['another note', () => toast('Another note', 'ok')], ['a sign-out', clearToast], ['a hush', hushToast]] as const) {
+    for (const [name, end] of [['a press', () => { press(); pointer('pointerup', 'mouse') }], ['its time', () => { vi.advanceTimersByTime(20_000) }], ['another note', () => toast('Another note', 'ok')], ['a sign-out', clearToast], ['a hush', hushToast]] as const) {
       raise(); expect(on.size, name + ': the premise, it listens').toBeGreaterThan(0)
       end(); expect([...on], name).toEqual([])
       clearToast()
     }
-    raise(); raise(); press(); expect([...on], 'raised twice').toEqual([])
+    raise(); raise(); press(); pointer('pointerup', 'mouse'); expect([...on], 'raised twice').toEqual([])
   })
 })

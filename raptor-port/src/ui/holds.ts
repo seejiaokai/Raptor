@@ -39,6 +39,8 @@ export interface Hold {
   readonly says: boolean
   /** on a list of choices: no hold */
   readonly none: boolean
+  /** the browser makes touch events of it too: every finger, and an Apple Pencil; not a pen on Windows */
+  touches: boolean
   readonly carries: Set<Carry>
   /** the ears on its own element go */
   readonly deaf: () => void
@@ -77,9 +79,9 @@ const drop = (gone: readonly Hold[]): void => {
   hears()
 }
 /* what is lifted first, then what was only waiting: a lifted thing's own way back ends its waiting too */
-function putBack(of: readonly Hold[], more?: Set<Carry>): void {
+function putBack(of: readonly Hold[], more?: Set<Carry>, plain = false): void {
   const sets = [...of.map(h => h.carries), ...(more ? [more] : [])]
-  for (const h of of) if (h.down && h.carries.size) tellPresses(h.down)
+  if (!plain) for (const h of of) if (h.down && h.carries.size) tellPresses(h.down)
   for (const lifted of [true, false]) for (const set of sets) for (const c of [...set]) {
     if (c.lifted !== lifted || !set.delete(c)) continue
     /* (one that fails keeps no other in the hand) */
@@ -95,12 +97,12 @@ function unheard(gone: readonly Hold[]): void {
   owed = [...owed, ...gone]
   window.setTimeout(() => { const all = owed; owed = []; putBack(all) }, 0)
 }
-function change(h: Hold, buttons: number): void {
+function change(h: Hold, buttons: number, plain = false): void {
   if (buttons === h.buttons) return
   const lost = !!(h.buttons & h.first) && !(buttons & h.first)
   h.buttons = buttons
   if (!buttons) drop([h])
-  if (lost || !buttons) putBack([h])
+  if (lost || !buttons) putBack([h], undefined, plain)
 }
 
 function down(e: PointerEvent): void {
@@ -114,7 +116,7 @@ function down(e: PointerEvent): void {
   for (const o of own) { const f = o[1]; o[1] = ev => f(ev) }
   for (const [t, f] of own) target!.addEventListener(t, f, { passive: true })
   const h: Hold = {
-    kind, id: e.pointerId, down: e, on: target, first, buttons: (e.buttons || 0) | first, says: !!e.buttons, carries: new Set(),
+    kind, id: e.pointerId, down: e, on: target, first, buttons: (e.buttons || 0) | first, says: !!e.buttons, carries: new Set(), touches: kind === 'touch',
     none: target instanceof Element && /^(SELECT|OPTION|OPTGROUP)$/.test(target.tagName),
     deaf: () => { for (const [t, f] of own) target!.removeEventListener(t, f) },
   }
@@ -123,6 +125,7 @@ function down(e: PointerEvent): void {
   back.delete(kind)
   hears()
 }
+const touched = (e: Event): void => { for (const h of holds) if (h.kind === 'pen' && h.on === e.target) h.touches = true }
 /* the mousedown made of a mouse's or a pen's press just heard is that same press going down */
 function mousedown(e: MouseEvent): void {
   if (landing && landing.h.kind !== 'touch' && holds.includes(landing.h) && bit(e.button) === landing.h.first) landing = { h: landing.h, e }
@@ -132,7 +135,7 @@ function moved(e: PointerEvent): void {
   const h = find(e)
   back.delete(kindOf(e))
   if (h) { heard = { h, e }; if (e.buttons || h.says) change(h, e.buttons) }
-  else if (e.buttons) holds.push({ kind: kindOf(e), id: e.pointerId, down: null, on: null, first: 0, buttons: e.buttons, says: true, none: false, carries: new Set(), deaf: () => {} })
+  else if (e.buttons) holds.push({ kind: kindOf(e), id: e.pointerId, down: null, on: null, first: 0, buttons: e.buttons, says: true, none: false, touches: false, carries: new Set(), deaf: () => {} })
   hears()
 }
 function lifted(ev: Event): void {
@@ -145,8 +148,8 @@ function lifted(ev: Event): void {
 function cancelled(ev: Event): void {
   const e = ev as PointerEvent, h = find(e)
   if (!h) return
-  /* (an Apple Pencil has touch events too; a pen without them ends at its next move, or at a switch) */
-  if (h.kind !== 'mouse' && h.on instanceof Node && !h.on.isConnected) return
+  /* (its touch events say when it is up. A pen that has none is up now) */
+  if (h.touches && h.on instanceof Node && !h.on.isConnected) return
   /* (a press taken away is heard by whoever carries it, but for one who listens on a part of the page the pointer has left: the note, or the months, then
      stayed in the hand) */
   unheard([h])
@@ -167,6 +170,7 @@ function away(): void {
 if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('mousedown', mousedown, true)
+  window.addEventListener('touchstart', touched, { capture: true, passive: true })
   window.addEventListener('pointerup', lifted, true)
   window.addEventListener('pointercancel', cancelled, true)
   /* (the window's own: a box losing the keys does not come up to here) */
@@ -187,10 +191,11 @@ export function carried(by: Hold | null, back: () => void, lifted = false): () =
   set.add(c)
   return () => { set.delete(c) }
 }
-/** a click of a press still on the list: its let-go was never reported. `is`: was it this press's going down? */
+/** a click of a press still on the list: its let-go was never reported. `is`: was it this press's going down? With nothing lifted it is a plain click, and his: what only waited
+ *  for the hand to move is over, and the click presses as ever (a browser that reports no let-go lost every press on the Leave War's days) */
 export function clickHeard(is: (down: PointerEvent) => boolean): void {
   const h = holds.find(x => x.down && is(x.down))
-  if (h) change(h, h.kind === 'touch' ? 0 : h.buttons & ~1)
+  if (h) change(h, h.kind === 'touch' ? 0 : h.buttons & ~1, ![...h.carries].some(c => c.lifted))
 }
 /** told of each press whose carry is put back, before it is: its click is to press nothing */
 export const onPutBack = (fn: (down: PointerEvent) => void): void => { tellPresses = fn }

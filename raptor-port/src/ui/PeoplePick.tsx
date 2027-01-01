@@ -141,7 +141,8 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
   useEffect(() => () => { drag.current?.auto?.stop(); drag.current?.done() }, [])
   /* THE DRAG IS OVER, by its let-go, or given up (another window, a let-go missed: his D4981, ui/holds.ts): the faces passed stay picked, and a free mouse
      picks no more */
-  const over = () => { const d = drag.current; drag.current = null; d?.auto?.stop(); d?.done() }
+  /* (ended by its own click, where no let-go was told: that click is the drag's) */
+  const over = () => { const d = drag.current; drag.current = null; if (d?.active) swallow.current = Date.now(); d?.auto?.stop(); d?.done() }
   const pass = (id: string) => {
     const d = drag.current
     if (!d || d.seen.has(id)) return
