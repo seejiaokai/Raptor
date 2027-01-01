@@ -39,7 +39,7 @@ it('none once the six seconds are over', async () => {
 })
 it('none for a new time, nor on a line taken back by Undo or deleted', async () => {
   await act(async () => { await file(['pike'], NEXT_FRI) }); await wait(6100)
-  const r = inp(); await act(async () => { commitInput(r, { ...draftOf(r), s: 600, e: 660 } as any, ['pike']); await settle() })
+  const r = inp(); await act(async () => { commitInput(r, { ...draftOf(r), sTime: '10:00', eTime: '11:00' } as any, ['pike']); await settle() }); expect([inp().s, inp().e]).toEqual([600, 660])
   await page(NEXT, 4); expect(rings()).toEqual([]); await page(HERE, FRI)
   await act(async () => { await span(NEXT_THU); await undo() }); await page(NEXT, 4); expect(rings()).toEqual([]); await page(HERE, FRI)
   await act(async () => { await span(NEXT_THU); await del() }); await page(NEXT, 3); expect(rings()).toEqual([])

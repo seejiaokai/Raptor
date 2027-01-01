@@ -38,9 +38,9 @@ it('rejected on the day it stood and accepted in the next week: the days between
   await file([PID.ranger], THU, MON2); await out(THU, FRI, MON2); await card('x', THU); on(15, 9, 6); await card('g', MON2)
   expect(await said(FRI)).toEqual([H('09:0')]); expect(await said(THU)).toEqual([H('09:0')]); expect(await said(MON2)).toEqual([H('09:06')])
 })
-it.each([[[THU, FRI, MON2]], [[FRI]]])('moved by its dates alone to the next week and back in days, out: %j', async days => {
+it.each([[[THU, FRI, MON2]], [[FRI]]])('moved by its dates alone to the next week, then back by another: nothing waits on any day, out: %j', async days => {
   await file([PID.ranger], THU, MON2); await out(...days); expect(await span(MON2, MON2)).toBe(true); signOut(); as('saber', 10); expect(await span(THU, MON2)).toBe(true)
-  for (const n of days) for (const x of await said(n)) { expect(x).not.toContain('earlier'); expect(x).toMatch(/Hunter15\/7 09:05|Saber15\/7 10:00/) }
+  for (const n of days) expect(await said(n)).toEqual([])
 })
 it('brought by its dates into the week from next Monday, Thursday out and its line on Wednesday: whoever moved it', async () => {
   await file([PID.ranger], WED, TUE2, 'Review', 9, { till: false }); await card('x', WED); await card('g', TUE2); await out(THU, TUE2); expect(await span(WED, MON2)).toBe(true)
@@ -48,7 +48,7 @@ it('brought by its dates into the week from next Monday, Thursday out and its li
 })
 it('accepted by one, then moved to the other week by another\'s dates: whoever moved it', async () => {
   await file([PID.ranger], THU, MON2); await card('x', THU); await out(THU, FRI, MON2); await card('g', FRI); signOut(); as('saber', 10); expect(await span(MON2, MON2)).toBe(true); on(15, 10, 5); expect(await span(THU, MON2)).toBe(true)
-  for (const n of [THU, FRI]) for (const x of await said(n)) expect(x).toContain('Saber15/7 10:0')
+  for (const n of [THU, FRI]) { const its = await said(n); expect(its.length, String(n)).toBeGreaterThan(0); for (const x of its) expect(x).toContain('Saber15/7 10:0') }
 })
 it('a remark changed since by another takes that part alone; rejected only, its days name the rejecter', async () => {
   await file([PID.ranger], FRI, MON2); await out(FRI, MON2); await card('x', FRI)

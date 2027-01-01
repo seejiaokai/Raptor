@@ -52,7 +52,7 @@ it.each([['to somebody else, Friday put back, in one save', { start: iso(WED), e
   'its line gone to Wednesday as the posting cut it, then handed on (%s): where the line went is still the posting\'s', async (_, patch, who) => {
     await file([PID.ranger], WED, FRI); await card('x', WED); await card('g', FRI); await published(WED, THU, FRI)
     posting(PID.ranger, THU); await nights(1); expect([last(), K.where()]).toEqual([iso(WED), expect.anything()])
-    signOut(); as('hunter', 10, 0, 16); if (!await save(patch, 'Review', who && [...who])) return
+    signOut(); as('hunter', 10, 0, 16); expect(await save(patch, 'Review', who && [...who])).toBe(true)
     const moved = [...await said(WED), ...await said(FRI)].filter(x => /on the programme/.test(x))
     expect(moved).toHaveLength(2); for (const x of moved) expect(x).toContain(SABER)
     expect((await said(THU)).join(' ')).not.toContain('earlier')
@@ -162,7 +162,7 @@ it('the other squadron\'s man goes while this one is on screen: its own list nam
   on(15, 8); await pub(WED); on(15, 10); expect(postOut('osp9', iso(FRI), 'delete')).toBe(true); await settle(); signOut(); as('hunter', 11); await nights(2)
   signOut(); on(17, 9); signInAs('kestrel'); await settle(); expect((PEOPLE as any).osp9.deleted).toBe(true)
   expect(await said(WED)).toEqual([expect.stringMatching(/Kestrel15\/7 10:00.*till 16 Jul/)])
-  for (const x of await said(WED, /Sync/)) expect(x).toMatch(/Kestrel15\/7 10:00|earlier/)
+  const sync = await said(WED, /Sync/); expect(sync).toHaveLength(1); expect(sync[0]).toMatch(/Kestrel15\/7 10:00/)
 })
 it('…and Tuesday, which it never covered, tells nothing', async () => {
   await file([PID.ranger], WED, FRI); await published(TUE, WED); posting(PID.ranger, FRI); await nights(2); expect(await said(TUE)).toEqual([])
