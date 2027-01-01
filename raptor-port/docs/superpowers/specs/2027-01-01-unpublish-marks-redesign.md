@@ -524,3 +524,36 @@ In both, the box reads exactly as published, stays dotted, and goes out in the a
 
 FIND 1 | TODAY | Saber (142's master admin) ; Edit Schedule, a published day with two or more notes ; press the ✕ of the first note, click into the next note, type other words and click away, click into it again, type its old words back and click away, then publish the amendment | D98: breaks it
 FIND 2 | TODAY | Saber (142's master admin) ; Edit Schedule, a published day, a flying line with an area typed ; press the line's add-a-jet button, click its AREA box, type another area and click away, click it again, type the old area back and click away, then publish the amendment | D98: breaks it
+
+## The design to build (1 Jan 27, evening; his D4964)
+
+Astra's redesign, second design, **without the lines of `engine/units.ts withColours` that tell a typed note from a dragged one by its hidden
+id**. Whole, as tried: `2027-01-01-unpublish-marks-by-words.patch` beside this page (`git apply` from the repo root; made on `e67a3b47b1`).
+It holds the app's change (nine files) and `marks-words.test.tsx`. The checkers' tests, all in `src/zz-reader`, are a second one,
+`2027-01-01-unpublish-marks-checks.patch`.
+
+**What it is.** Notes and in-times take the count's own match (`units.ts noteMatch`, `listmatch.ts`), so a mark and the count can no longer
+join lines differently. One ending settles every command (`state/sched-commit.ts applyEnd`, `touchedDays`); the derived day settles in
+`state/holderbase.ts rederive`; the calls by hand go. Nothing new is stored.
+
+**What was run on it (by the host, in a copy):** `unpublish-marks` 19 of 19; `check2` 13 of 13; `host-astra2` 6 of 6; `marks-words` 189 of 192;
+`check` 18 of 20; `host-astra1` 5 of 6; `proof` 6 of 7; `check2-pure` 1 of 2.
+**Each failure, and what to do with it:**
+- `marks-words` "swap", "remove and overwrite", "a deleted note typed afresh across another note differs by its order", and `check` 2 and 2b:
+  they expect the dots he gave up. Turn them round by D4964 and say so in the closing report (D4503).
+- `check2-pure`, the second: two notes of the very same words only (20 of 20 listed cases), accepted by D4964. Leave such notes out of it.
+- `host-astra1` "same reason": it expects an Undo step after an unchanged Save reason, which no longer makes one. To be told to him.
+- `proof`, the speed: it asks for a time below zero, so as to print it; about 1 to 3 ms a rebuild.
+
+**To do in the build:** the patch; the tests in `src/zz-reader` turned into kept tests beside `src/ui/marks-words.test.tsx` (`check`, `check2` and
+`opinion` write what they see to the file named in `CHECK_LOG`: make each a real expectation, and name D4964); `marks-words` takes 11 minutes by
+itself on his PC, so split it or send it to GitHub; the comments and documents that name the old calls and joins (`engine-rules.md` "The one
+working-out", `ui-contracts.md`, `feature-impact.md`, `file-map.md`); then types, build, lint, and three fresh blind reads (high risk: two Astras
+and an Opus). **Put in each reader's brief:** D4964, and that two notes of the very same words trading a colour is accepted, not a finding.
+**If the same kind of fault comes back: stop and tell him** (D4856).
+
+**What a person sees differently from the live app, beyond the cure:** the extra dots of D4963; notes as D4964 says; a deleted or posted-out
+person's emptied places show as waiting; Save reason with nothing changed leaves no mark and no Undo step, so Undo takes back the action before
+it; a seat put back by a drag between days has its colour again at once; of two in-times, the changed line is marked and not its twin.
+
+**The reports behind it:** the two refusals, [first](../briefs/2027-01-01-unpublish-marks-check-1.md) and [second](../briefs/2027-01-01-unpublish-marks-check-2.md).

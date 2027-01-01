@@ -3731,3 +3731,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The related tests were picked by following imports from the changed files (348 files, all green). The full suite then failed in nine more files of the branch's own: lists that count the readers of a shared store, stored pictures, tests of ids and of a start from nothing. A builder's report hours before had named six of them as failing, and the host's notes said, without running them, that they passed after a merge.
 **Suggested improvement:** Say "the files this list names pass", never "every related test"; run the full suite once as soon as a build is joined, before the code reads; and carry a failure a helper reports as open until that very test is seen green.
 **Principle:** A hand-made selection proves only what it selects, and a reported failure closes on a run, not on a sentence.
+
+### Observation 1692: a cure three readers agreed on, and two redesigns after it, each failed on a case nobody had listed
+
+**Status:** OPEN
+**Date:** 1 Jan 2027
+**Session context:** [UNPUBLISH-MARKS], chat 717: marks on a published day after an Unpublish
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** before the first fix, and when a fix has failed
+
+**Issue:** A one-line cure named by three readers was built without testing its nearby cases, and failed its read. Two redesigns by stronger models, with hundreds of passing tests of their own, failed too, each on a press their author had not listed. All the failures sat on one distinction the data cannot answer (was this line moved, or typed over?). Only the fourth step asked the owner whether that distinction was worth keeping, and it was not.
+**Suggested improvement:** When a fix fails, write down in one sentence the distinction the code is trying to make, and ask first whether the stored data can answer it at all. If it cannot, put dropping the distinction to the owner then, before a redesign. Have the nearby cases written by someone who has not seen the cure.
+**Principle:** Repeated failures on one distinction usually mean the distinction should go, not that the next design must be cleverer.

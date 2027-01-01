@@ -41,3 +41,8 @@ the error. Be concise"; "So what is go by the words"; "Fable and Astra what do u
 Astra's point that order can matter where notes sit under "morning" and "afternoon" headings); then **"A but do in new chat"**.
 
 **The reading:** A, built by a fresh chat on this branch, in pull request 1088.
+
+**After his A**, he asked "What's the cost of A?", "Dot means history right?" and "Why would there be no colour as well?", and was told: "dots" meant the
+dotted line under waiting words, not the small round dot an older amendment leaves on a puck; the line and the colour are one mark at two
+stages, so a note with no line takes no colour; notes that changed places could be marked, dragged and typed alike, as a separate job, if he
+wants it (not asked as a question; not answered).

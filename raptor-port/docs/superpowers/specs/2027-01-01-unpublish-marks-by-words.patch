@@ -1,0 +1,1093 @@
+diff --git a/raptor-port/src/engine/drafts.ts b/raptor-port/src/engine/drafts.ts
+index d0ae18b5..97e55083 100644
+--- a/raptor-port/src/engine/drafts.ts
++++ b/raptor-port/src/engine/drafts.ts
+@@ -1,4 +1,5 @@
+ import { DAYS } from './data'
++import { noteMatch } from './units'
+ import { SCHED, dayApproved, approvedDays, verLabel, dayCurVer, daySnapOf, deletionKey, moveKey, trackStructuralAdd, protectedWeek, rowsLeftOut, dayPendingItems } from './publish'
+ import { inputProtected } from './quarantine'
+ import { isOD, INPUTS, inputsOnDay, inputCoversDate, inpId, inpLabel, goneRequestName, idsOf } from './inputs'
+@@ -471,16 +472,16 @@ function requestAddMarks(di: number): void {
+    about two documents, the day as it stands and the version that is out, and about nothing else: not which key a press
+    touched, nor in what order. So it is worked out HERE, from those two, and everywhere else asks here:
+      · every command's ending on a published day (reconcileIssuedMarks, below — a press's own mark is replaced by this);
+-     · an amendment withdrawn (state/sched-commit.ts commitUnpublish): the version under it is the one to compare with;
++     · an amendment withdrawn: the same ending compares with the version under it;
+      · a version loaded, a plan picked (loadVersionToWorkingCopy, draftSelect);
+-     · a request's row come, gone or changed by the pass that keeps rows in step with inputs (state/holderbase.ts rederive).
++     · the view of a day changed by requests or people taken off (state/holderbase.ts rederive).
+    Until 1 Jan 27 a press made its own marks (and a sweep took stale ones off), and this rebuild was a second working-out for
+    the swaps only, coarser than the press: it compared by the walker's keys alone, so a note by its place, a line's area by
+    the number of its jets, and every empty box of a new row as a change. Unpublish, moved from the first to the second, then
+    marked what nobody touched. The walker (restore.ts dayKeys) still gives every box its address and value; what it cannot
+-   say is WHICH thing on the other side is the same thing, and that is settled here, by ids:
++   say is WHICH thing on the other side is the same thing:
+      · a row by its id, wherever it stands in either document (a row with none, and a sheet from before ids: by its place);
+-     · a note by its own id too, though its key is its place (`noteAt`);
++     · a note by its words, as counted (units.ts noteMatch, D4165);
+      · a line's area and area time by the line's own value and each jet's that is on both sides (`sameArea`).
+    And what follows:
+      · a box whose value differs from the same thing's issued one → waiting;
+@@ -529,17 +530,8 @@ export function rebaseDayPending(di: any) {
+      Only reinstall a mark whose ROW is present in the incoming draft: a mark on
+      a row the draft DELETED must not be resurrected into the live changes map, or
+      unpublishAL would return a field key no live row holds to pending — a
+-     dangling amendment (Astra RID-IR-04). A NONROW key (dn:/del:) resolves via
+-     posKey to itself (non-null) and is kept; the frozen AL record is untouched. */
+-  /* A NOTE IS THE SAME NOTE WHEREVER IT NOW STANDS ([UNPUBLISH-MARKS], 1 Jan 27): its key is its place in the list (dn:di.i), but it
+-     carries an id of its own (engine/note.ts), so its place in the other document is found by that id, as a row's is. Compared place
+-     for place, a note taken off or moved made every note after it read as changed, and lost an earlier amendment's mark. Where a note
+-     on either side has no id (a sheet saved before notes had them) the two lists are compared place for place, as before. */
+-  const nNow: any[] = nowD.notes || [], nWas: any[] = wasD.notes || []
+-  const noteIds = nNow.concat(nWas).every((n: any) => n && typeof n === 'object' && n.rid)
+-  const isNote = (k: any) => noteIds && /^dn:/.test(String(k))
+-  const noteAt = (k: any, from: any[], to: any[]) => { const s = String(k), n = from[+s.slice(s.indexOf('.') + 1)], j = n ? to.findIndex((x: any) => x.rid === n.rid) : -1; return j < 0 ? null : `dn:${di}.${j}` }
+-  Object.keys(snap.c || {}).forEach((k: any) => { const lk = isNote(k) ? noteAt(k, nWas, nNow) : posKey(k, DAYS) != null ? k : null; if (lk != null) SCHED.changes[lk] = snap.c[k] })
++     dangling amendment (Astra RID-IR-04). Notes follow with their matching below. */
++  Object.keys(snap.c || {}).forEach((k: any) => { if (!/^dn:/.test(k) && posKey(k, DAYS) != null) SCHED.changes[k] = snap.c[k] })
+   /* markEdit's invariant: a pending key never also wears a changes-mark —
+      only the preserved inp: keys can collide here */
+   Object.keys(SCHED.pending).forEach((k: any) => { if (keyDay(k) === di) delete SCHED.changes[k] })
+@@ -585,9 +577,10 @@ export function rebaseDayPending(di: any) {
+      null (honour null-as-absent) instead of a positional coincidence — Astra
+      RID-IR-01, the same rule reconcile applies. */
+   const snapHasRids = rowsOf(wasD).some((r: any) => r && r.rid)
+-  const snapPos = (k: any) => { if (isNote(k)) return noteAt(k, nNow, nWas); const p = posKey(ridKey(k, DAYS), snapArr); if (p != null) return p; return snapHasRids ? null : String(k) }
+-  const livePos = (k: any) => { if (isNote(k)) return noteAt(k, nWas, nNow); const p = posKey(ridKey(k, snapArr), DAYS); if (p != null) return p; return snapHasRids ? null : String(k) }
++  const snapPos = (k: any) => { const p = posKey(ridKey(k, DAYS), snapArr); if (p != null) return p; return snapHasRids ? null : String(k) }
++  const livePos = (k: any) => { const p = posKey(ridKey(k, snapArr), DAYS); if (p != null) return p; return snapHasRids ? null : String(k) }
+   now.forEach((v: any, k: any) => {
++    if (/^dn:/.test(k)) return
+     const sp = snapPos(k)
+     /* sp null = absent from a rid-bearing snapshot = a box of a row that came; not in `was` = a place a list on a row that stays has
+        grown by. Either way there is nothing to compare it with: it is marked where it holds something */
+@@ -595,6 +588,7 @@ export function rebaseDayPending(di: any) {
+     if (isArea(k) ? !sameArea(k, sp) : was.get(sp) !== v) pend(ridKey(k, DAYS))
+   })
+   was.forEach((v: any, k: any) => {
++    if (/^dn:/.test(k)) return
+     const lk = livePos(k)
+     if (lk == null || now.has(lk)) return         // lk null = the snap row is gone from live → structural (tombstone owns it); has = survives with a value (handled above)
+     const rowK = rowKeyOf(String(k))              // only a variable-length sub-list key can outlive its row
+@@ -613,7 +607,7 @@ export function rebaseDayPending(di: any) {
+      tombstone, not one per aircraft); the per-kind expansion keeps the exact
+      keys/counts the board's own +/✕ buttons mint. A row with no rid falls back
+      to its positional path, reducing this to the old length diff for a
+-     legacy/pristine day. The notes follow, by their own ids. */
++     legacy/pristine day. The notes follow, by their words. */
+   const enumRows = (d: any): any[] => {
+     const out: any[] = []
+     ;(d.waves || []).forEach((w: any, gi: number) => {
+@@ -661,18 +655,18 @@ export function rebaseDayPending(di: any) {
+     else if (r.kind === 'aircraft') tomb('line', 1)
+     else tomb(r.kind, 1)                                          // wave/programme/sim/dutyblock/duty/ground
+   })
+-  /* the notes, by their ids as the rows above: one that came, one that went, and (with the orders below) those that stay in a new
+-     order; place for place only where one has no id */
+-  if (noteIds) {
+-    const wasN = new Set(nWas.map((n: any) => n.rid)), nowN = new Set(nNow.map((n: any) => n.rid))
+-    nNow.forEach((n: any, i: number) => { if (!wasN.has(n.rid)) came(`dn:${di}.${i}`) })
+-    tomb('note', nWas.filter((n: any) => !nowN.has(n.rid)).length)
+-    const order = (list: any[], other: Set<any>) => list.map((n: any) => n.rid).filter((id: any) => other.has(id)).join(' ')
+-    if (order(nNow, wasN) !== order(nWas, nowN)) pend(moveKey(di, 'note'))
+-  } else {
+-    if (nWas.length > nNow.length) tomb('note', nWas.length - nNow.length)
+-    for (let i = nWas.length; i < nNow.length; i++) came(`dn:${di}.${i}`)
++  /* D4165: the count's own pairs. A retyped word can be the one that stood, and a note with the very same id
++     can be a removal and an addition. Carry the colour to the surviving copy, even across a move. */
++  const { kept, lines, reordered } = noteMatch(wasD, nowD)
++  kept.forEach((i, j) => {
++    if (i < 0) pend(`dn:${di}.${j}`)
++    else if (snap.c?.[`dn:${di}.${i}`]) SCHED.changes[`dn:${di}.${j}`] = snap.c[`dn:${di}.${i}`]
++  })
++  for (const [i, j] of lines) {
++    if (j === undefined) tomb('note', 1)
++    else if (i === undefined) trackStructuralAdd(`dn:${di}.${j}`)
+   }
++  if (reordered) pend(moveKey(di, 'note'))
+ 
+   /* ---- mov: on a reorder that changed nothing else -------------------------
+      An order-only change leaves equal values and empty set-differences, so
+@@ -820,7 +814,7 @@ export function loadVersionToWorkingCopy(di: any, ver: any) {
+    A mark means "different from the issued document", NOT "this field was touched" (AM20, D98), and there is ONE body that says
+    what differs: rebaseDayPending, above. A press still raises its own mark (noteChange, markEdit, markStructuralAdd, markDeletion,
+    markMove — they run before or beside the write, write the edit's line of the history, and are all a day never published has);
+-   on a published day this pass, run after the write by every command's ending (afterSchedMutate), replaces them with what the
++   on a published day this pass, run after the write by every command's ending (state/sched-commit.ts applyEnd), replaces them with what the
+    day now differs by from the version that is out. So a press and a rebuild cannot disagree: they are the same working-out.
+    Until 1 Jan 27 this pass only took a stale mark off, key by key, with the walker's value for that key: it could not add a mark
+    a press had missed, it judged a note by its place and a line's area by the number of its jets (a note typed back after the one
+@@ -830,13 +824,9 @@ export function loadVersionToWorkingCopy(di: any, ver: any) {
+    A day whose current version cannot be read is left as it is (nothing to compare with), and so is a week kept read-only.
+    ONLY THE DAYS THE COMMAND TOUCHED ([DB-READINESS] group A, phase 1.3 — plan §3, R2-07): a day is one saved row, and
+    an ordinary edit must write only the day(s) it changed (under the day lock, only the day its scheduler holds). `only`
+-   names the days; with none given, the command layer's resolver answers (state/sched-commit.ts — the days whose content
+-   differs from the command's before-image); outside any command, every published day, as before. */
+-let TOUCHED: (() => number[] | null) | null = null
+-export function setTouchedDaysResolver(fn: (() => number[] | null) | null) { TOUCHED = fn }
+-export function reconcileIssuedMarks(only?: number[]) {
++   names the days. Only the raw, outside-command epilogue and headless callers ask for all of them. */
++export function reconcileIssuedMarks(days?: number[]) {
+   if (protectedWeek()) return
+-  const days = only ?? (TOUCHED ? TOUCHED() : null)
+   approvedDays().forEach((di: any) => {
+     if (days && !days.includes(+di)) return
+     const ver = dayCurVer(di)
+diff --git a/raptor-port/src/engine/units.ts b/raptor-port/src/engine/units.ts
+index b8a47f5a..c98c4d1e 100644
+--- a/raptor-port/src/engine/units.ts
++++ b/raptor-port/src/engine/units.ts
+@@ -4,7 +4,7 @@ import {
+   canonicalContent, canonicalDiff, entryJump, inputRowIds, isList, peopleOf, placeJump,
+   type DeltaEntry,
+ } from './canonical'
+-import { match, matchLines, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
++import { match, matchLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
+ import { noteText } from './note'
+ import { drawnGround as drawnRows, ruleOrder } from './order'
+ import { ROW_LISTS } from './orderplaces'
+@@ -158,17 +158,54 @@ export function waveMatch(intime: boolean, was: Wave, is: Wave, from: string[],
+   const like = remembered()
+   const { places, whole } = sameLines(from, to, [worded, worded],
+     intime ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times, [apart, apart])
+-  return { a, b, ...matchLines(a, b, places, like, whole) }
++  return withColours(a, b, matchLines(a, b, places, like, whole))
+ }
+ 
+ // D4165. Matched by their words, as a wave's lines are. Hidden ids and words
+ // disagree as soon as a note is retyped, and nobody can see an id, so it never
+ // moves the number: it only says which note a changed one was.
+-function writtenNotes(base: Day, now: Day, di: number): Unit[] {
+-  const prefix = 'dn:' + di
++export function noteMatch(base: Day, now: Day) {
+   const list = (d: Day): Entry[] => (d.notes || []).map((n, at) => ({ word: noteText(n), at, id: n?.rid }))
+   const a = list(base), b = list(now)
+-  const { reordered, lines } = pairLines(a, b)
++  return withColours(a, b, matchLines(a, b))
++}
++// Only a painter asks for kept. The count and history take lines and stood unchanged.
++// D98, D2618: take the issued copies from the count's ordered pairs, and leave its changed
++// and added cells on the live side alone. Pair the rest of each word in order. The count
++// can trade two equal partners to name a cell, but that must never exchange their colours.
++function withColours(a: Entry[], b: Entry[], match: ReturnType<typeof matchLines>) {
++  return { a, b, ...match, get kept() {
++    const { stood, lines, reordered } = match
++    const changed = new Set(lines.map(([, j]) => j))
++    const sources = new Set(stood.filter(([i, j]) => a[i].word === b[j].word).map(([i]) => i))
++    const live = new Map(b.map((x, j) => [x.id, { word: x.word, changed: changed.has(j) }]))
++    // Notes alone can settle which copy was deleted. A missing note, or one now keeping
++    // a different issued word, yields to an identical survivor. Leave actual edits to the
++    // count's pairs. Never follow a mere exchange of identities between equal words.
++    a.forEach(({ id, word }, i) => {
++      if (!id || sources.has(i) || live.get(id)?.word !== word) return
++      const gone = [...sources].find(k => {
++        const now = live.get(a[k].id)
++        return a[k].word === word && !now?.changed && now?.word !== word
++      })
++      if (gone !== undefined) { sources.delete(gone); sources.add(i) }
++    })
++    const copies = new Map<string, number[]>()
++    a.forEach(({ word }, i) => {
++      if (!sources.has(i)) return
++      if (!copies.has(word)) copies.set(word, [])
++      copies.get(word)!.push(i)
++    })
++    return b.map(({ id, word }, j) => {
++      if (changed.has(j)) return -1
++      const i = copies.get(word)!.shift()!
++      return i
++    })
++  } }
++}
++function writtenNotes(base: Day, now: Day, di: number): Unit[] {
++  const prefix = 'dn:' + di
++  const { a, b, reordered, lines } = noteMatch(base, now)
+   const result: Unit[] = lines.map(([i, j]) => {
+     const old = i === undefined ? undefined : a[i], live = j === undefined ? undefined : b[j]
+     // editlog's stable place (pl) and its positional key are distinct.
+diff --git a/raptor-port/src/state/holderbase.ts b/raptor-port/src/state/holderbase.ts
+index f17f1b3a..f1a81d43 100644
+--- a/raptor-port/src/state/holderbase.ts
++++ b/raptor-port/src/state/holderbase.ts
+@@ -46,7 +46,7 @@ let LAST: string[] = []
+ // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the day's image as it is saved, the yardstick a later pass is measured against: JSON drops keys set to undefined, as saving does, which structuredClone would keep
+ const clone = (o: any) => (o == null ? o : JSON.parse(JSON.stringify(o)))
+ const MARKS: Array<[keyof Marks, 'pending' | 'changes' | 'added']> = [['p', 'pending'], ['c', 'changes'], ['ad', 'added']]
+-function marksOf(di: number): Marks {
++export function marksOf(di: number): Marks {
+   const m: Marks = { p: {}, c: {}, ad: {} }
+   for (const [f, s] of MARKS) { const src = (SCHED as any)[s] || {}; for (const k of Object.keys(src)) if (keyDay(k) === di) m[f][k] = src[k] }
+   return m
+@@ -181,14 +181,13 @@ export function rederive(opts: { absorb?: Iterable<number>; live?: boolean; step
+      position is not the row the scheduler armed — a row landed or went above it — so the place is put down, rather
+      than let his next tap on a name plant into another row */
+   if (armWas && armedRowKey() !== armWas) { disarmSlot(); changed = true }
+-  /* the marks, per day (Astra 2): the request rows unchanged from the base → the base's marks, exactly; changed on a
+-     PUBLISHED day → rebuilt from the view against its current issued version (a target state — A → B → A, an Undo, a
+-     delete → Undo all come back to the base's marks); changed on a day NOT published → the base's marks less any whose
+-     row is not in the view (a derived change there makes no mark — a never-published day's landings are its zero state) */
++  /* Compare the final view with the base, not just the request rows or the previous screen. A deleted
++     or posted-out person can leave an ordinary seat with no request involved. An unchanged view gets
++     the base marks exactly, including on Undo. A draft still only drops marks whose rows went. */
+   for (let di = 0; di < DAYS.length; di++) {
+     const before = JSON.stringify(marksOf(di))
+-    if (!info[di].reqChanged) setMarks(di, base[di].m)
+-    else if (dayApproved(di)) remarkDay(di)
++    if (dayApproved(di) && JSON.stringify(days[di]) !== JSON.stringify(base[di].d)) remarkDay(di)
++    else if (!info[di].reqChanged || dayApproved(di)) setMarks(di, base[di].m)
+     else {
+       const m = clone(base[di].m) as Marks
+       for (const [f] of MARKS) for (const k of Object.keys(m[f])) if (posKey(k, DAYS) == null) delete m[f][k]
+diff --git a/raptor-port/src/state/sched-commit.ts b/raptor-port/src/state/sched-commit.ts
+index ef70f54b..aa46c67a 100644
+--- a/raptor-port/src/state/sched-commit.ts
++++ b/raptor-port/src/state/sched-commit.ts
+@@ -48,7 +48,7 @@ import { refuseForTime } from './timeguard'
+ import { dayIso, parseVerId } from '../engine/verid'
+ import { splitParts, canonicalBook, issuedBook, parseVerN, dayIndexOf, BOOK_BY_KEY, BOOK_BY_DAY, type WeekParts } from './weekrows'
+ import { mintOrd, sortByOrd } from '../command/ord'
+-import { reconcileIssuedMarks, setTouchedDaysResolver } from '../engine/drafts'
++import { reconcileIssuedMarks } from '../engine/drafts'
+ import { keyDay } from '../engine/keys'
+ import { CURWEEK } from '../engine/waves'
+ import { isPreservedWeek, lineSavedIn } from '../engine/weekstash'
+@@ -66,7 +66,7 @@ import { schedulersAsSaved } from './acctlines'
+ import { WARNOFF, DPREV, prunePreviews } from './view'
+ import { canEditSched } from './auth'
+ import { deriveActor, isCommitting, isEnlisted, activeEnvelope } from '../command'
+-import { rederive, daysNamed, baseGroundDay, remarkDay } from './holderbase'
++import { rederive, daysNamed, baseGroundDay, marksOf } from './holderbase'
+ import { commitAs } from '../command/commit'
+ import { systemActor } from '../command/actor'
+ 
+@@ -473,6 +473,8 @@ function applyEnd(): void {
+      §2.3): only a row with none, or one a writer moved, takes a new one */
+   mintOrd(PLANPUCKS, puckIdOf)
+   tellPass()
++  // After the last write and id mint, while this command still owns both images and its one Undo step.
++  if (isCommitting() && !protectedWeek()) reconcileIssuedMarks(touchedDays())
+   SCHED_BASELINE = histSnap()
+   afterCommandPass()
+ }
+@@ -657,7 +659,7 @@ function afterCommandPass(): void {
+      Monday of a row that stands on Thursday re-keyed Thursday's. The day that already held the id (the command's
+      before-image) keeps it; the copy on the other day is cleared here and minted fresh by ensureRowIds. No production
+      path is known to copy an id across days (a copy strips ids — engine/rowids.ts stripRowIds); this keeps it so.
+-   - reconcileIssuedMarks swept every published day; it now takes the days the command touched (below). */
++   - applyEnd rebuilds marks only on the published days this command touched (touchedDays below). */
+ const idsOf = (d: any): string[] => {
+   const out: string[] = []
+   for (const r of rowsOf(d || {})) if (r && typeof r === 'object' && typeof r.rid === 'string' && r.rid) out.push(r.rid)
+@@ -682,15 +684,18 @@ function keepIdsOnTheirDays(): void {
+     }
+   }
+ }
+-/* the days whose content this command changed so far — the loaded week's live days against the command's before-image
+-   (the baseline, not yet advanced). null outside a command: every published day, as before. */
+-function touchedDays(): number[] | null {
+-  if (!isCommitting()) return null
+-  const before = schedRecords()
++/* The command can change the day, its marks alone (Save reason without changing it), or the version
++   it stands against (Unpublish). Never repair a neighbour's book as a side effect of this write. */
++function touchedDays(): number[] {
++  const before = schedRecords(), wk = inView(CURWEEK)
+   const out: number[] = []
+   for (let di = 0; di < DAYS.length; di++) {
+-    const was = before.get(`days/${inView(CURWEEK)}#${di}`)?.value
+-    if (was === undefined || JSON.stringify(was) !== JSON.stringify(DAYS[di])) out.push(di)
++    if (!dayApproved(di)) continue
++    const id = `${wk}#${di}`, was = before.get(`days/${id}`)?.value, book = before.get(`sched.book/${id}`)?.value as any
++    if (was === undefined || !book) continue
++    const marks = marksOf(di)
++    if (book.cv !== SCHED.cur?.[di] || JSON.stringify(was) !== JSON.stringify(DAYS[di])
++      || BOOK_BY_KEY.some(f => JSON.stringify(book[f] || {}) !== JSON.stringify(marks[f]))) out.push(di)
+   }
+   return out
+ }
+@@ -943,12 +948,7 @@ export function commitUnpublish(di: number): CommitResult {
+       const actor = deriveActor()
+       const id = unpublishDay(di, { by: actor.personId ?? actor.id, disclosed })
+       if (!id) throw new CmdRefused(`unpublish: day ${di} has no retractable latest version`)
+-      /* a mark means "differs from what was issued" (AM20), and the version that is current has just changed: the day's
+-         marks are made again against the one under it, inside this one command, so they undo with it. Taking stale ones
+-         off alone ([HUMAN-RETEST] walk S1, 24 Sep 26) left a meeting the withdrawn amendment had taken off, and back since
+-         at a new time, with no mark on the time and one on its unchanged name, and lost the earlier amendment's own marks
+-         ([UNPUBLISH-MARKS], 1 Jan 27). The Original withdrawn leaves a draft: nothing to compare with, nothing done. */
+-      remarkDay(+di)
++      // applyEnd sees the change of current version even if the working day itself did not move.
+       txn.boundary({ kind: 'unpublish', ids: [id], crossable: !disclosed })
+       applyEnd()
+       cmdDeferEffect(() => { prunePreviews(); HOOKS.reflow(); HOOKS.histPush() })
+@@ -978,8 +978,6 @@ export function registerSchedCommandLayer(): void {
+   // nothing). No current caller reaches those cases, but the safe form costs
+   // nothing and removes the trap.
+   setSchedEpilogueHook((raw) => { toastFail(commitSchedVoid(SCHED_TYPES.mutate, raw)) })
+-  /* an edit's sweep of stale "changed" marks reaches only the days the command changed ([DB-READINESS] group A, 1.3) */
+-  setTouchedDaysResolver(touchedDays)
+   // permissive gate at Step 2 (see the file header) — the real gate is unchanged
+   for (const t of Object.values(SCHED_TYPES)) definePermission(t, anyone)
+   registerGuardedStore(schedStore)
+diff --git a/raptor-port/src/state/view.ts b/raptor-port/src/state/view.ts
+index d767a10e..595c5811 100644
+--- a/raptor-port/src/state/view.ts
++++ b/raptor-port/src/state/view.ts
+@@ -11,6 +11,7 @@ import { slotBar, personCount, rowTwice } from '../engine/avail'
+ import { validate, WARN, officialWarn, versionFaceWarn, workingWarn, clashItem } from '../engine/validate'
+ import { markEdit, daySnapOf, dayApproved, dayCurVer } from '../engine/publish'
+ import { curDraftId, reconcileIssuedMarks, isDraftVer } from '../engine/drafts'
++import { isCommitting } from '../command'
+ import { isLead, isInstr, isOcu, isSpecial } from '../engine/people'
+ import { HOOKS, runSchedEpilogue } from '../engine/hooks'
+ import { hideKey } from '../engine/warnhide'
+@@ -1520,12 +1521,8 @@ export function afterSchedMutate(){ runSchedEpilogue(rawSchedEpilogue); }
+ export function rawSchedEpilogue(){
+   /* an armed place whose row is no longer the row that was armed is put down (armStale, above) */
+   if(armStale())disarmSlot();
+-  /* an edit that restored a field to its issued value must not keep its dotted
+-     "changed" mark (owner, 16 Aug 26). noteChange raised the mark before the
+-     value landed; now the write is in, the marks of each published day it touched are
+-     made again from what the day differs by (engine/drafts.ts — [UNPUBLISH-MARKS],
+-     1 Jan 27), BEFORE markEdit's histPush so those marks are what undo captures. */
+-  reconcileIssuedMarks();
++  /* Commands settle marks at applyEnd. The raw, pre-boot/probe path has no command. */
++  if(!isCommitting())reconcileIssuedMarks();
+   markEdit();
+   /* Delete a puck while its person is selected and the selection goes with it —
+      for every day, not just the one you deleted from. Counting rather than
+diff --git a/raptor-port/src/ui/board.ts b/raptor-port/src/ui/board.ts
+index 974a4bc8..15329b68 100644
+--- a/raptor-port/src/ui/board.ts
++++ b/raptor-port/src/ui/board.ts
+@@ -33,7 +33,6 @@ import { STORE_CFG, DUTYTPL_CFG, blockFromTpl, DAYTPL_CFG, applyDayTpl, addDayTp
+ import { DAYTPL_PUBLISHED_MSG } from '../engine/daytpl'
+ import { commit, isOk } from '../command'
+ import { schedStore, SCHED_TYPES, schedWrite, schedWriteValue } from '../state/sched-commit'
+-import { reconcileIssuedMarks } from '../engine/drafts'
+ import { withFreshMissionRoles } from '../state/mission-roles'
+ import { missionTracking } from '../engine/insights-config'
+ import { resolveMissionRole } from '../engine/mission-role'
+@@ -966,8 +965,6 @@ export function fileOnBoard(di: number, inp: any, dest: string) {
+     const ok = dest === 'x' ? unacceptInput(di, inp) : acceptInput(di, inp, dest)
+     if (!ok) return false
+     markMoved(inp) // D1388
+-    /* (the ending makes the marks of every published day this touched again, the day the row went to or left among them:
+-       engine/drafts.ts reconcileIssuedMarks. Until 1 Jan 27 an Accept asked for the rebuild of `di` itself, beside it) */
+     view.rawSchedEpilogue() // already inside sched.mutate
+     return true
+   })
+@@ -1503,7 +1500,7 @@ export function boardChange(e: Event) {
+     /* the write recorded as a text command NAMING its box, as the week's does (textedit.ts commitText), so Undo says what it
+        took back — "a brief time", an SC line's B "an in-time" — not "a change to the schedule" (walker C, the batch's
+        walk, 19 Oct 26 — [SC-B-CHANGE-SAYS-BRIEF]); the epilogue after it then finds nothing left to record */
+-    schedWrite(SCHED_TYPES.text, () => { reconcileIssuedMarks(); markEdit() }, { key: p })
++    schedWrite(SCHED_TYPES.text, () => markEdit(), { key: p })
+     afterSchedMutate()
+     notify()
+     /* THE BOX LEFT SHOWS THE TIME AS SAVED ([BOARD-TAB-FOLD], 20 Oct 26): a time typed "1000" is saved 10:00, but the box
+diff --git a/raptor-port/src/ui/html.ts b/raptor-port/src/ui/html.ts
+index 13b21935..f4dc0102 100644
+--- a/raptor-port/src/ui/html.ts
++++ b/raptor-port/src/ui/html.ts
+@@ -3,6 +3,7 @@ import { rowPeopleDrawn, inputRowSeveral, onCommon } from '../engine/grouprows'
+ import { DAYS } from '../engine/data'
+ import { ridKey, posKey } from '../engine/rowids'
+ import { noteText } from '../engine/note'
++import { waveMatch } from '../engine/units'
+ import { PEOPLE, isSpecial, whoId, QCHIP, QCLASS, LEVELNAME, byCrew, sansOn } from '../engine/people'
+ import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engine/faceattrs'
+ import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
+@@ -1556,29 +1557,27 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
+   /* the version whose sequence is s, and the lines this wave held in it (by the wave's row id, else its place) */
+   const vers=dayVersions(di)
+   const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
+-  const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
+-    const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
+-    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t,css))}   // the words shown, not the bold
++  const waveIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
++    return ((w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi])||{}}
++  const shown=(wave:any)=>(wave.intimes||[]).map((t:any)=>intimeFold(t,css))
+   const cv=n?null:dayCurVer(di)
+   let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
+-  const shown=lines.map((t:any)=>intimeFold(t,css))
+-  let base=linesIn(snap), rest:number[]=[]
+-  const out=shown.map((t:string,i:number)=>{const j=base.indexOf(t);if(j<0)return a;base.splice(j,1);rest.push(i);return ''})
+-  if(!out.some(Boolean))return {block:'',lines:lines.map(()=>a)}
+-  /* [AL-LOOK] THE FIX READS' CASE A (1 Dec 26; docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md, Fable's finding
+-     1 and Opus's 2; the step-2 table's older mark, D2618): the book keeps ONE number per key, so once a later amendment
+-     (or a waiting change) touches another line of the wave, a line changed at an earlier one is found unchanged in the
+-     version before the key's mark and lost every mark. Each such line walks back: the version it was found in carries,
+-     frozen at its issue, the key's mark as it stood then (k); the line is compared with the version before ALk, and the
+-     first amendment it is not found before is its own — older or newest by the version on screen (publish.ts alcAttr).
+-     Bounded by the day's versions (k falls at each step), and only reached when the wave's key is marked. */
+-  const rk=ridKey(`it:${di}.${gi}`,DAYS)
+-  let lim=n||Infinity   // each step's k must fall, so a malformed frozen book can never loop
+-  while(rest.length&&snap){
+-    const k=+((snap.c||{})[rk]||0);if(!(k>=1)||k>=lim)break;lim=k
+-    const prev=snapAt(k-1);base=linesIn(prev)
+-    rest=rest.filter((i:number)=>{const j=base.indexOf(shown[i]!);if(j<0){out[i]=alcAttr(di,k);return false}base.splice(j,1);return true})
+-    snap=prev
++  /* The one key can cover several colours (D2618). Follow each surviving line through the count's pairing of
++     the two WHOLE lists at each issue. Taking the first equal word, or pairing only those left to paint, lets a
++     second copy take the first one's mark. A removal or reorder alone still marks the list (al-gaps). */
++  const rk=ridKey(`it:${di}.${gi}`,DAYS), out=lines.map(()=>'')
++  let rest=lines.map((_:any,i:number)=>i), wave=w, attr=a, lim=n||Infinity
++  while(rest.some(i=>i>=0)){
++    const prev=waveIn(snap)
++    const {kept}=waveMatch(true,prev,wave,shown(prev),shown(wave))
++    const list=kept.every(i=>i>=0)
++    rest=rest.map((at,i)=>{
++      if(at<0)return -1
++      if(!list&&kept[at]>=0)return kept[at]
++      out[i]=attr;return -1
++    })
++    const k=+(snap?.c?.[rk]||0);if(!(k>=1)||k>=lim)break
++    lim=k;wave=prev;snap=snapAt(k-1);attr=alcAttr(di,k)
+   }
+   return {block:'',lines:out}
+ }
+diff --git a/raptor-port/src/ui/interactions.ts b/raptor-port/src/ui/interactions.ts
+index 50861efe..23f5d9d6 100644
+--- a/raptor-port/src/ui/interactions.ts
++++ b/raptor-port/src/ui/interactions.ts
+@@ -17,7 +17,7 @@ import { posKey } from '../engine/rowids'
+ import { closePendList } from './pendlist'
+ import { openChanges, doorTab } from './changesopen'
+ import { weekDates } from '../engine/editlog'
+-import { dayDrafts, loadVersionToWorkingCopy, ROWSLEFT, rowsLeftSentences, inputsLeftSaid, inputStands, inputsSince, versionInputs, reconcileIssuedMarks } from '../engine/drafts'
++import { dayDrafts, loadVersionToWorkingCopy, ROWSLEFT, rowsLeftSentences, inputsLeftSaid, inputStands, inputsSince, versionInputs } from '../engine/drafts'
+ import { HOOKS } from '../engine/hooks'
+ import { canEditSched } from '../state/auth'
+ import * as view from '../state/view'
+@@ -613,7 +613,6 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
+       const stWas = storesText(a.opts), svWas = storesValue(a.opts)
+       a.opts[key2] = !a.opts[key2]
+       markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts), { pl: 'stores', pv: [svWas, storesValue(a.opts)] })
+-      reconcileIssuedMarks()   // a chip put back as it went out keeps no waiting mark (D98; no epilogue follows to do it)
+     })
+     paint()
+     keepOn(`[data-cfg="${key2}"]`)
+@@ -1251,11 +1250,6 @@ export function routeClick(e: MouseEvent) {
+           if (!acceptInput(di, find(), dest)) { HOOKS.toast(refusalWords(find() || x), 'warn'); throw new CmdRefused('the put-back was refused') }
+           /* a scheduler's move, marked in the same step (his D1388 — ui/inputedit.tsx markMoved) */
+           markMoved(find())
+-          /* …and the marks are settled inside the step: an issued row put back as it went out wears no "goes out" mark.
+-             Every other Accept ends in afterSchedMutate, whose epilogue does this; this one is its own command and
+-             has no such ending (the Opus read of the finished code, F1). The one working-out of a day's marks
+-             ([UNPUBLISH-MARKS], 1 Jan 27): it was asked for twice here, once to take marks off and once to make them */
+-          reconcileIssuedMarks([di])
+           return true
+         }).ok
+       : fileOnBoard(di, inp, dest)
+@@ -2113,9 +2107,7 @@ export function routeClick(e: MouseEvent) {
+        from it (state/changelines.ts) — the press wrote none, only its Undo and Redo did — and Undo's words read it */
+     const detail = JSON.stringify({ note: k, public: !view.notePub(k) })
+     const ndi = +k.slice(k.lastIndexOf(':') + 1)
+-    /* …and the sweep every schedule edit runs, which drops the note's pending mark once it stands as it went out (the code
+-       read of 3 Nov 26: pressed twice, or an empty note made public, it kept "Edited — goes out as AL1" with nothing waiting) */
+-    const on = schedWriteValue(SCHED_TYPES.notePub, () => { const v = view.toggleNotePub(k); noteChange(k); reconcileIssuedMarks([ndi]); return v }, { key: detail })
++    const on = schedWriteValue(SCHED_TYPES.notePub, () => { const v = view.toggleNotePub(k); noteChange(k); return v }, { key: detail })
+     HOOKS.histPush()
+     /* ON A PUBLISHED DAY THE CHOICE WAITS (D1592; the bug check of 3 Nov 26): "Note now shows on the view-only schedule" was
+        untrue there — the view-only schedule keeps the day as it went out until the amendment. While it waits, the note
+@@ -2329,7 +2321,6 @@ export function routeClick(e: MouseEvent) {
+       a.opts = a.opts || {}
+       const stWas = storesText(a.opts), svWas = storesValue(a.opts)   // before the toggle — see the popup's own branch
+       a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts), { pl: 'stores', pv: [svWas, storesValue(a.opts)] })
+-      reconcileIssuedMarks()   // as the popup's own branch
+     })
+     notify()
+   }
+diff --git a/raptor-port/src/ui/marks-words.test.tsx b/raptor-port/src/ui/marks-words.test.tsx
+new file mode 100644
+index 00000000..2413062b
+--- /dev/null
++++ b/raptor-port/src/ui/marks-words.test.tsx
+@@ -0,0 +1,552 @@
++// @vitest-environment jsdom
++/* [UNPUBLISH-MARKS] D98, AM20, AM37c. The same edits through all three editors, checked against literal
++   positions and colours, including a real amendment beside a put-back. No call to the rebuild as an oracle. */
++import { beforeEach, describe, expect, it } from 'vitest'
++import { pastMidnight, useMsqWorld } from '../test-support/msq-world'
++import { as, friday, FRONT, intime, note, plainDay, said, seat, traffic, useFriday } from '../test-support/waiting-doors'
++import { arrow, press } from '../test-support/waiting-kit'
++import { amend, copyPlan, file, FRI, go, inp, load, pend, plan, plans, pub, redo, settle, sheet, THU, txt, undo, unpub, ver } from '../test-support/ground-load-kit'
++import { alAttr, daySnapOf, SCHED } from '../engine/publish'
++import { trafficRows } from '../engine/trafficmarks'
++import { noteText } from '../engine/note'
++import { logEdit } from '../engine/editlog'
++import { idsOf } from '../engine/inputs'
++import { slotVal } from '../engine/slots'
++import { clearPreservedBlob, preservedBlob, setPreservedBlob, stashPut } from '../engine/weekstash'
++import { joinWeek, stashRows } from '../state/weekrows'
++import { CURWEEK } from '../engine/waves'
++import { commandStream } from '../command'
++import { postOut } from '../leavewar/sync'
++import { deletePerson } from '../state/person-delete'
++import { schedBaselineClean, schedWrite, SCHED_TYPES } from '../state/sched-commit'
++import { setBoardDay, setPage } from '../state/view'
++import { _timelineEntries } from '../undo/timeline'
++import { cxCommit } from './board'
++import { dayHTML, itMarks } from './html'
++import { applyDrop, dragFrom, setDrag } from './drag'
++
++useMsqWorld()
++useFriday()
++beforeEach(async () => {
++  plainDay()
++  const d = friday()
++  d.dutywaves = [{ rid: 'dw', label: 'DUTY', rows: [{ rid: 'desk', role: 'SXO', str: '11:00', end: '13:00', id: '' }] }]
++  d.sims = { amt: [{ rid: 'sim', label: 'AMT', str: '13:00', end: '14:00', p: '', w: '' }], oft: [] }
++  d.ground = [{ rid: 'g1', prog: 'STORES', str: '15:00', end: '16:00', who: '' }]
++  as('saber', 7)
++  await settle()
++})
++
++const wave = () => friday().waves[0]
++const issue = async (n: number) => {
++  expect(await amend(FRI)).toBe(true)
++  expect(ver(FRI)).toMatch(new RegExp('#' + n + '$'))
++}
++const mark = (a: string) => a.includes('data-aln=') ? -Number(a.match(/data-aln="(\d+)"/)![1]) : Number(a.match(/data-alc="(\d+)"/)?.[1] ?? 0)
++const at = (k: string) => mark(alAttr(k))
++const notes = () => friday().notes.map((_: unknown, i: number) => at('dn:4.' + i))
++const times = () => itMarks(FRI, 0, wave()).lines.map(mark)
++const air = () => {
++  const w = wave(), rows = trafficRows(FRI, null, w.rid, 0, w.traffic)
++  return rows ? rows.map(r => {
++    const n = r.mark ? r.mark.seq * (r.mark.kind === 'waiting' ? -1 : 1) : 0
++    return 'gone' in r ? 'gap' + n : n
++  }) : w.traffic.map(() => 0)
++}
++const words = () => [friday().notes.map(noteText), wave().intimes, wave().traffic]
++const edit = async (i: number, v: string | null) => { await note(i, v); await intime(i, v); await traffic(i, v) }
++const swap = async (i: number) => {
++  const [x, y] = wave().traffic.slice(i)
++  for (const p of ['mv:n.4.', 'mv:it.4.0.']) { arrow(p + i, p + (i + 1)); await settle() }
++  // Traffic has no grip. Type the opposite words on its two lines.
++  await traffic(i, y); await traffic(i + 1, x)
++}
++const A = 'FIRST', B = 'SECOND', C = 'THIRD'
++type Case = {
++  run: () => Promise<void>, text: string[], colours: string, count: number, add?: number, gone?: number,
++  move?: boolean, reporting?: string, traffic?: string
++}
++// b = the second line's issued colour, * = the amendment, . = plain, - = a removed Traffic line.
++// An order or removal alone still marks the in-time list (al-gaps), and a Traffic swap keeps the
++// first line and shows the second as added and removed (D3283). A note move has no word mark.
++const cases: Record<string, Case> = {
++  'delete then type again': { run: async () => { await edit(1, null); await edit(1, B) }, text: [A, B], colours: '.b', count: 0 },
++  'swap then type back': { run: async () => { await swap(0); await edit(0, A); await edit(1, B) }, text: [A, B], colours: '.b', count: 0 },
++  'first typed over with second': { run: () => edit(0, B), text: [B, B], colours: '*b', count: 3 },
++  'second typed over with first': { run: () => edit(1, A), text: [A, A], colours: '.*', count: 3 },
++  'two equal words pass each other': { run: async () => { await edit(0, B); await swap(0) }, text: [B, B], colours: '*b', count: 3 },
++  'insert above': { run: async () => { await edit(2, C); await swap(1); await swap(0) }, text: [C, A, B], colours: '*.b', count: 3, add: 0 },
++  'remove above': { run: () => edit(0, null), text: [B], colours: 'b', count: 3, gone: 1, reporting: '*', traffic: '-b' },
++  'move then change': { run: async () => { await swap(0); await edit(1, C) }, text: [B, C], colours: 'b*', count: 6, add: 1, gone: 1, traffic: '-b*' },
++  'swap': { run: () => swap(0), text: [B, A], colours: 'b.', count: 3, move: true, reporting: '**', traffic: '*.-' },
++  'empty one box': { run: () => edit(0, ''), text: ['', B], colours: '*b', count: 3, reporting: '*' },
++  'remove both': { run: async () => { await edit(1, null); await edit(0, null) }, text: [], colours: '', count: 6, gone: 2, traffic: '--' },
++}
++async function prepare(n: number) {
++  await edit(0, A); await edit(1, n > 1 ? 'OLD' : B); await pub(FRI)
++  if (n > 1) { await edit(1, B); await issue(1) }
++  if (n > 2) { await txt('wl:4.0', 'EARLY'); await issue(2) }
++  expect(pend(FRI)).toBe(0)
++  expect(words()).toEqual(Array(3).fill([A, B]))
++}
++function check(c: Case, n: number, out: boolean, stage: string) {
++  const seq = out ? n : -n, old = n > 1 ? 1 : 0
++  const read = (s: string) => [...s].map(x => x === 'b' ? old : x === '*' ? seq : x === '-' ? 'gap' + seq : 0)
++  expect(words(), stage).toEqual([c.text, c.text.filter(Boolean), c.text])
++  expect.soft(notes(), stage + ' notes').toEqual(read(c.colours))
++  expect.soft(times(), stage + ' in-times').toEqual(read(c.reporting ?? c.colours))
++  expect.soft(air(), stage + ' traffic').toEqual(read(c.traffic ?? c.colours))
++  expect.soft([at('it:4.0'), at('tr:4.0')], stage + ' lists').toEqual(Array(2).fill(c.count ? seq : old))
++  const which = (book: object, re: RegExp) => Object.keys(book).filter(k => re.test(k)).sort()
++  expect.soft(which(SCHED.added, /^dn:4\./), stage + ' additions').toEqual(out || c.add == null ? [] : ['dn:4.' + c.add])
++  expect.soft(which(SCHED.pending, /^del:4\.\d+\.note$/), stage + ' removals').toHaveLength(out ? 0 : c.gone ?? 0)
++  expect.soft(which(SCHED.pending, /^mov:4\.\d+\.note$/), stage + ' moves').toHaveLength(!out && c.move ? 1 : 0)
++}
++for (const n of [1, 2, 3]) describe('AL' + n, () => {
++  for (const [name, c] of Object.entries(cases)) it(name, async () => {
++    await prepare(n)
++    const frozen = JSON.stringify([SCHED.orig, SCHED.als])
++    await c.run()
++    expect.soft(pend(FRI), 'the three lists').toBe(c.count)
++    check(c, n, false, 'before')
++    await txt('wl:4.0', 'LATE')
++    const list = said()
++    expect(list).toHaveLength(1 + c.count)
++    await issue(n)
++    check(c, n, true, 'issued')
++    const rec = JSON.stringify(SCHED.als.at(-1))
++    expect(await unpub(FRI)).toBe(true)
++    check(c, n, false, 'withdrawn')
++    expect(JSON.stringify([SCHED.orig, SCHED.als])).toBe(frozen)
++    expect(Object.values<any>(SCHED.retired).map(x => JSON.stringify(x.rec))).toContain(rec)
++    expect(Object.values(SCHED.sign[FRI])).toEqual(['', '', '', ''])
++    expect([pend(FRI), said()]).toEqual([c.count + 1, list])
++    await undo(); check(c, n, true, 'Undo')
++    await redo(); check(c, n, false, 'Redo')
++    await issue(n); check(c, n, true, 'again')
++    expect(Object.values<any>(SCHED.retired).map(x => JSON.stringify(x.rec))).toContain(rec)
++    // Now actually make those edits after a withdrawal. Load the version that is out to start from
++    // its words, then repeat the presses. The old published marks should come back with that load.
++    expect(await unpub(FRI)).toBe(true)
++    await load(FRI, ver(FRI))
++    check(cases['delete then type again']!, n, false, 'load after withdrawal')
++    await c.run()
++    expect(pend(FRI)).toBe(c.count)
++    check(c, n, false, 'edited after withdrawal')
++  }, 60000)
++})
++
++it('twins with different colours, then change the first and then delete it', async () => {
++  await edit(0, B); await pub(FRI); await edit(1, B); await issue(1)
++  expect([notes(), times(), air()]).toEqual(Array(3).fill([0, 1]))
++  await swap(0)
++  expect(pend(FRI)).toBe(0)
++  expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([0, 1]))
++  await edit(0, A)
++  expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([-2, 1]))
++  await edit(0, null)
++  expect.soft(notes()).toEqual([0])
++  expect.soft(times()).toEqual([-2])
++  expect.soft(air()).toEqual([0, 'gap-2'])
++})
++
++it('a third copy leaves the second in place and the first moves', async () => {
++  await prepare(2)
++  await note(2, A); await note(0, B)
++  expect(pend(FRI)).toBe(2)
++  expect.soft(notes()).toEqual([-2, 1, 0])
++  expect.soft(SCHED.added['dn:4.0']).toBeTruthy()
++  await issue(2)
++  expect.soft(notes()).toEqual([2, 1, 0])
++  expect(await unpub(FRI)).toBe(true)
++  expect.soft(notes()).toEqual([-2, 1, 0])
++})
++
++it('an older colour on the second of two equal lines survives another edit of the first', async () => {
++  await prepare(2)
++  await edit(0, B); await issue(2)
++  expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([2, 1]))
++  await edit(0, C)
++  expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([-3, 1]))
++  await issue(3); expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([3, 1]))
++  expect(await unpub(FRI)).toBe(true)
++  expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([-3, 1]))
++})
++
++it('D4531 2A, words added above and the original typed again past another line', async () => {
++  await intime(0, 'TANKER 09:00'); await intime(1, 'HELO 10:00')
++  await pub(FRI)
++  await intime(0, 'TANKER 09:00 WX'); await intime(2, 'TANKER 09:00')
++  expect(pend(FRI)).toBe(2)
++  expect(times()).toEqual([-1, 0, -1])
++  await issue(1); expect(times()).toEqual([1, 0, 1])
++  await unpub(FRI); expect(times()).toEqual([-1, 0, -1])
++})
++
++it('an in-time removal colour survives a later edit of a different remaining line', async () => {
++  await intime(0, A); await intime(1, B); await intime(2, C); await pub(FRI)
++  await intime(2, null); await issue(1)
++  expect(times()).toEqual([1, 1])
++  await intime(0, C); expect(times()).toEqual([-2, 1])
++  await issue(2); expect(times()).toEqual([2, 1])
++  await unpub(FRI); expect(times()).toEqual([-2, 1])
++})
++
++it('a new plan, a load of the current version and of an older one, Undo and Redo', async () => {
++  await prepare(2)
++  const latest = ver(FRI), b = await copyPlan(FRI), a = plans(FRI).find(x => x !== b)!
++  await cases['swap then type back']!.run()
++  await plan(FRI, a); await plan(FRI, b)
++  const same = () => expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([0, 1]))
++  same()
++  await edit(0, C)
++  const different = () => expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([-2, 1]))
++  different()
++  await load(FRI, latest); same()
++  await undo(); different()
++  await redo(); same()
++  await load(FRI, latest.replace(/#1$/, '#0'))
++  expect(words()).toEqual(Array(3).fill([A, 'OLD']))
++  expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([0, -2]))
++  await undo(); same()
++  await redo(); expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([0, -2]))
++}, 60000)
++
++it('edit while AL3 is out, withdraw it, type the issued words again after withdrawal', async () => {
++  await prepare(3)
++  await edit(0, C); await issue(3)
++  await edit(0, A)
++  expect([notes(), times(), air()]).toEqual(Array(3).fill([-4, 1]))
++  expect(await unpub(FRI)).toBe(true)
++  expect(pend(FRI)).toBe(0)
++  expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([0, 1]))
++  await cases['delete then type again']!.run()
++  check(cases['delete then type again']!, 3, false, 'after withdrawal')
++  await txt('wl:4.0', 'LATE'); await issue(3)
++  expect.soft([notes(), times(), air()]).toEqual(Array(3).fill([0, 1]))
++})
++
++const written = (from: number) => commandStream().slice(from).flatMap(e => e.changes)
++  .filter(c => ['days', 'sched.book', 'sched.mutes'].includes(c.collection)).map(c => c.id)
++const steps = () => _timelineEntries().length
++const all = () => JSON.stringify([sheet(THU), friday(), SCHED.pending, SCHED.changes, SCHED.added, SCHED.als, idsOf(inp())])
++const chairs = (i: number) => [i + '.0.0.0.p', 'd:' + i + '.0.0', 's:' + i + '.amt.0.p', 'a:' + i + '.0.1', 'g:' + i + '.0']
++for (const post of [false, true]) for (const away of [false, true]) it((post ? 'posting on its date' : 'Delete') + ', two published days, away ' + away, async () => {
++  const thu = sheet(THU)
++  for (const field of ['waves', 'dutywaves', 'sims', 'allhands', 'ground']) {
++    thu[field] = JSON.parse(JSON.stringify(friday()[field]), (k, v) => k === 'rid' ? 'thu' + v : v)
++  }
++  await settle()
++  for (const i of [THU, FRI]) {
++    for (const k of chairs(i)) await seat(k, 'pike')
++    if (i === FRI) await pub(i)
++    for (const k of chairs(i)) await seat(k, 'rocky')
++    if (i === FRI) await issue(1)
++    else await pub(i)
++    expect(chairs(i).map(slotVal)).toEqual(Array(5).fill('rocky'))
++  }
++  const frozen = JSON.stringify([SCHED.orig, SCHED.als])
++  if (away) await go(7)
++  setPage('admin')
++  const start = commandStream().length
++  if (post) { expect(postOut('rocky', '2026-07-16', 'delete')).toBe(true); await settle(); pastMidnight() }
++  else expect(deletePerson('rocky')).toBeNull()
++  await settle()
++  expect(written(start)).toEqual([])
++  const read = async () => {
++    await go(FRI)
++    for (const i of [THU, FRI]) {
++      expect(chairs(i).map(slotVal)).toEqual(Array(5).fill(''))
++      expect(pend(i)).toBeGreaterThan(0)
++      expect.soft(chairs(i).map(at), 'day ' + i).toEqual(Array(5).fill(i === FRI ? -2 : -1))
++    }
++    expect(JSON.stringify([SCHED.orig, SCHED.als])).toBe(frozen)
++  }
++  await read(); await go(7); await read()
++  const next = commandStream().length
++  await txt('wl:4.0', 'LATE')
++  expect([...new Set(written(next))]).toEqual([expect.stringMatching(/#4$/)])
++  await undo(); await read()
++  await redo(); await read()
++}, 60000)
++
++const boxes: [string, string, string][] = [
++  ['lcx', '4.0.0.0', 'fr:4.0.0.0'], ['pcx', '4.1', 'ap:4.1.prog'], ['drcx', '4.0.0', 'dr:4.0.0.role'],
++  ['srcx', '4.amt.0', 'sr:4.amt.0.label'], ['grcx', '4.0', 'gr:4.0.prog'],
++]
++for (const [button, id, k] of boxes) it('Save reason unchanged, then changed, ' + button, async () => {
++  const save = async (why: string) => { press({ [button]: id }); cxCommit(true, why); await settle() }
++  await pub(FRI); await save('WX'); expect(at(k)).toBe(-1); await issue(1)
++  expect(at(k)).toBe(1)
++  const start = commandStream().length, old = steps()
++  await save('WX')
++  expect.soft([at(k), pend(FRI), written(start), steps()]).toEqual([1, 0, [], old])
++  await save('NEW'); expect([at(k), pend(FRI)]).toEqual([-2, 1])
++  expect(steps()).toBe(old + 1)
++  await undo(); expect.soft([at(k), pend(FRI)]).toEqual([1, 0])
++  await redo(); expect([at(k), pend(FRI)]).toEqual([-2, 1])
++})
++
++it('which press is undone after Save reason with the same words and a week round trip', async () => {
++  const save = async () => { press({ pcx: '4.0' }); cxCommit(true, 'WX'); await settle() }
++  await pub(FRI)
++  const original = ver(FRI)
++  await save(); await issue(1)
++  const al = ver(FRI), old = steps(), start = commandStream().length
++  const state = () => [ver(FRI), pend(FRI), at('ap:4.0.prog')]
++  await save()
++  expect([steps(), commandStream().length, state()]).toEqual([old, start, [al, 0, 1]])
++  await go(7); await go(FRI)
++  expect(state()).toEqual([al, 0, 1])
++  await undo(); expect(state()).toEqual([original, 1, -1])
++  await redo(); expect(state()).toEqual([al, 0, 1])
++})
++
++for (const swapSeat of [false, true]) for (const refuse of [false, true]) it('cross-day drag, seat first ' + swapSeat + ', refused ' + refuse, async () => {
++  // A second place on the desk is already his. In one direction this fails before the drop,
++  // in the other it is the hand-back to the seat inside the swap that refuses it.
++  const key = refuse ? 'd:4.0.0' : FRONT
++  if (refuse) await seat(key + '.x0', 'pike')
++  await file(swapSeat ? ['pike'] : ['pike', 'shaft'], THU)
++  await pub(THU); await pub(FRI)
++  await seat(key, refuse ? 'shaft' : 'pike'); await issue(1)
++  await seat(key, 'rocky')
++  setBoardDay(null)
++  const h = document.createElement('div')
++  h.innerHTML = dayHTML(THU, true) + dayHTML(FRI, true)
++  const place = h.querySelector('[data-slot="' + key + '"]')!, person = h.querySelector('[data-slot^="g:3."] [data-person="pike"]')!
++  expect(place && person).toBeTruthy()
++  const before = all(), old = steps(), start = commandStream().length
++  setDrag(dragFrom(swapSeat ? place : person))
++  expect(applyDrop(swapSeat ? person : place, 0, 0)).toBe(!refuse)
++  await settle()
++  if (refuse) {
++    expect([all(), steps(), written(start)]).toEqual([before, old, []])
++    return
++  }
++  expect(steps()).toBe(old + 1)
++  expect([...new Set(written(start))]).toEqual([expect.stringMatching(/#4$/)])
++  const changed = () => {
++    expect(idsOf(inp())).toEqual(swapSeat ? ['rocky'] : ['shaft'])
++    expect([slotVal(key), pend(FRI)]).toEqual(['pike', 0])
++    expect(pend(THU)).toBeGreaterThan(0)
++    expect.soft(at(key)).toBe(1)
++  }
++  changed()
++  await undo(); expect([slotVal(key), at(key), pend(THU)]).toEqual(['rocky', -2, 0])
++  expect(idsOf(inp())).toEqual(swapSeat ? ['pike'] : ['pike', 'shaft'])
++  await redo(); changed()
++  await go(7); await go(FRI); changed()
++})
++
++it('a command with no mark call, followed by one with a mark alone and no edit', async () => {
++  await pub(FRI)
++  const old = steps(), start = commandStream().length
++  schedWrite(SCHED_TYPES.text, () => { const old = wave().label; wave().label = 'EARLY'; logEdit('wl:4.0', old, wave().label) })
++  await settle()
++  expect.soft([at('wl:4.0'), steps()]).toEqual([-1, old + 1])
++  expect([...new Set(written(start))]).toEqual([expect.stringMatching(/#4$/)])
++  await undo(); expect([wave().label, at('wl:4.0')]).toEqual(['WAVE 1', 0])
++  await redo(); expect.soft([wave().label, at('wl:4.0')]).toEqual(['EARLY', -1])
++  const s = commandStream().length
++  schedWrite(SCHED_TYPES.text, () => { SCHED.added['dn:4.0'] = 1 })
++  await settle()
++  expect.soft([SCHED.added['dn:4.0'], written(s), schedBaselineClean()]).toEqual([undefined, [], true])
++})
++
++it('a read-only week refuses Delete and stays byte for byte', async () => {
++  await pub(FRI)
++  const snap = () => JSON.stringify([friday(), SCHED, daySnapOf(FRI, ver(FRI))])
++  const original = snap(), start = commandStream().length
++  setPreservedBlob(CURWEEK, original)
++  try {
++    setPage('admin')
++    expect(deletePerson('rocky')).toContain("can't be changed")
++    await settle()
++    expect([snap(), preservedBlob(CURWEEK), written(start)]).toEqual([original, original, []])
++  } finally { clearPreservedBlob(CURWEEK) }
++})
++
++// D98, D2618, D4165, D4309. The old line number is no evidence of which of several copies
++// survived. Check the colours themselves at each return, including through the saved week rows.
++async function reloadFriday() {
++  const wk = CURWEEK
++  await go(7)
++  const rows = stashRows(wk)
++  expect(rows?.['#4']).toBeTruthy()
++  stashPut(wk, JSON.stringify(joinWeek(rows!, wk)))
++  await go(FRI)
++}
++async function returnsThrough(n: number, change: () => Promise<void>, original: () => void,
++  changed: (seq: number, stage: string) => void) {
++  const v = ver(FRI), b = await copyPlan(FRI), a = plans(FRI).find(id => id !== b)!
++  original()
++  await change()
++  const list = said(), seq = n + 1
++  changed(-seq, 'waiting')
++  await issue(seq)
++  changed(seq, 'issued')
++  const record = JSON.stringify(SCHED.als.at(-1))
++  expect(await unpub(FRI)).toBe(true)
++  changed(-seq, 'withdrawn')
++  expect(Object.values<any>(SCHED.retired).map(x => JSON.stringify(x.rec))).toContain(record)
++  expect([pend(FRI), said()]).toEqual([list.length, list])
++  await undo(); changed(seq, 'Undo')
++  await redo(); changed(-seq, 'Redo')
++  await reloadFriday(); changed(-seq, 'saved rows')
++  await plan(FRI, a); original()
++  await plan(FRI, b); changed(-seq, 'plan')
++  await load(FRI, v); original()
++  await undo(); changed(-seq, 'Undo load')
++  await redo(); original()
++}
++
++describe('equal copies', () => {
++  const vl = '06:00 VL', gym = '05:00 GYM', ru = '07:00 RU', later = '07:10 RU'
++  const both = async (i: number, val: string | null) => { await note(i, val); await intime(i, val) }
++  const move = async (i: number, j: number) => {
++    for (const prefix of ['mv:n.4.', 'mv:it.4.0.']) { arrow(prefix + i, prefix + j); await settle() }
++  }
++  const read = (text: string[], colours: number[], stage: string) => {
++    expect([friday().notes.map(noteText), wave().intimes], stage).toEqual([text, text])
++    expect.soft(notes(), stage + ' notes').toEqual(colours)
++    expect.soft(times(), stage + ' in-times').toEqual(colours)
++  }
++  for (const copies of [2, 3]) for (let tint = 0; tint < copies; tint++) for (const n of [1, 2, 3])
++    for (const at of [0, 1]) for (const act of ['add', 'remove', 'move', 'retype']) {
++      it(`${copies} copies, colour ${tint + 1}, AL${n}, ${act} ${at ? 'between' : 'above'}`, async () => {
++        const text: string[] = Array(copies).fill(vl), colours: number[] = Array(copies).fill(0)
++        colours[tint] = 1
++        text.push(ru); colours.push(0)
++        if (act !== 'add') { text.splice(at, 0, gym); colours.splice(at, 0, 0) }
++        const old = text.map((s, i) => colours[i] ? '06:10 VL' : s)
++        friday().notes = old.map((t, i) => ({ rid: 'n' + i, t }))
++        wave().intimes = old.slice()
++        await settle(); await pub(FRI)
++        read(old, old.map(() => 0), 'Original')
++        await both(colours.indexOf(1), vl); await issue(1)
++        for (let k = 2; k <= n; k++) { await txt('wl:4.0', 'WAVE ' + k); await issue(k) }
++        const next = text.slice(), paint = colours.slice()
++        const change = async () => {
++          if (act === 'add') {
++            await both(text.length, gym); await move(text.length, at)
++            next.splice(at, 0, gym); paint.splice(at, 0, -1)
++          } else if (act === 'retype') {
++            await both(at, '05:10 GYM'); next[at] = '05:10 GYM'; paint[at] = -1
++          } else {
++            next.splice(at, 1); paint.splice(at, 1)
++            if (act === 'remove') await both(at, null)
++            else { await move(at, copies); next.splice(copies, 0, gym); paint.splice(copies, 0, 0) }
++            // A deletion or move alone marks the entire in-time list. A retime exposes the old colours again.
++            expect.soft(notes(), 'alone').toEqual(paint)
++            expect.soft(times(), 'alone').toEqual(next.map(() => -n - 1))
++            expect(pend(FRI)).toBe(2)
++            await both(next.length - 1, later)
++            next[next.length - 1] = later; paint[paint.length - 1] = -1
++          }
++          expect(pend(FRI)).toBe(act === 'remove' || act === 'move' ? 4 : 2)
++        }
++        await returnsThrough(n, change, () => {
++          expect(pend(FRI)).toBe(0); read(text, colours, 'back to issue')
++        }, (seq, stage) => read(next, paint.map(x => x < 0 ? seq : x), stage))
++      }, 60000)
++    }
++
++  for (const i of [0, 1, 2]) it('remove copy ' + (i + 1) + ' from three different colours', async () => {
++    await note(0, A); await note(1, B); await pub(FRI)
++    await note(2, B); await issue(1); await note(0, B); await issue(2)
++    const ids = friday().notes.map((x: { rid: string }) => x.rid)
++    expect(new Set(ids).size).toBe(3)
++    const keep = (_: unknown, j: number) => j !== i
++    await returnsThrough(2, async () => { await note(i, null); expect(pend(FRI)).toBe(1) },
++      () => expect(notes()).toEqual([2, 0, 1]), (_, stage) => {
++        expect(friday().notes.map((x: { rid: string }) => x.rid)).toEqual(ids.filter(keep))
++        expect.soft(notes(), stage).toEqual([2, 0, 1].filter(keep))
++      })
++  })
++  for (const first of [true, false]) it('drop the line above and one twin, first ' + first, async () => {
++    await note(0, A); await note(1, B); await note(2, C); await pub(FRI)
++    await note(3, B); await issue(1)
++    await note(0, null)
++    expect.soft(notes()).toEqual([0, 0, 1])
++    await note(first ? 0 : 2, null)
++    expect(pend(FRI)).toBe(2)
++    expect.soft(notes()).toEqual(first ? [0, 1] : [0, 0])
++  })
++  for (const remove of [0, 1]) it('in-times without a distinguishing line, remove ' + remove, async () => {
++    await intime(0, '06:10 VL'); await intime(1, vl); await intime(2, ru); await pub(FRI)
++    await intime(0, vl); await issue(1)
++    expect(times()).toEqual([1, 0, 0])
++    await intime(remove, null)
++    expect(times()).toEqual([-2, -2])
++    await intime(1, later)
++    // Both removals give precisely the same documents. The first equal line wins the tie.
++    expect(times()).toEqual([1, -2])
++  })
++  it('an added second copy remains the last through two shifts and another issue', async () => {
++    await note(0, A); await note(1, B); await pub(FRI)
++    await note(2, B); await issue(1)
++    expect(notes()).toEqual([0, 0, 1])
++    await note(0, null); expect.soft(notes()).toEqual([0, 1])
++    await issue(2); expect.soft(notes()).toEqual([0, 1])
++    await note(2, C); arrow('mv:n.4.2', 'mv:n.4.0'); await settle()
++    expect.soft(notes()).toEqual([-3, 0, 1])
++    await issue(3); expect.soft(notes()).toEqual([3, 0, 1])
++    await unpub(FRI); expect.soft(notes()).toEqual([-3, 0, 1])
++  })
++})
++
++describe('typed order', () => {
++  for (const action of ['swap', 'drag', 'remove and overwrite', 'remove and drag']) it(action, async () => {
++    const remove = action.startsWith('remove'), drag = action.endsWith('drag')
++    await note(0, 'OLD'); await note(1, B); if (remove) await note(2, C)
++    await pub(FRI); await note(0, A); await issue(1)
++    const original = () => expect(notes()).toEqual(remove ? [1, 0, 0] : [1, 0])
++    await returnsThrough(1, async () => {
++      if (remove) await note(drag ? 2 : 0, null)
++      if (drag) { arrow('mv:n.4.0', 'mv:n.4.1'); await settle() }
++      else { if (!remove) await note(0, B); await note(1, A) }
++      expect(pend(FRI)).toBe(remove ? 2 : 1)
++      expect(said().filter(l => l.where === 'Day note · order changed')).toHaveLength(1)
++      expect(Object.keys(SCHED.added)).toEqual([])
++    }, original, (seq, stage) => {
++      expect(friday().notes.map(noteText)).toEqual([B, A])
++      expect.soft(notes(), stage).toEqual(drag ? [0, 1] : [remove ? 0 : seq, seq])
++    })
++  })
++  it('typing the words back after a drag stays clean beside an unrelated swap', async () => {
++    for (const [i, s] of [A, B, C, 'FOURTH'].entries()) await note(i, s)
++    await pub(FRI)
++    arrow('mv:n.4.0', 'mv:n.4.1'); await settle()
++    await note(0, A); await note(1, B)
++    expect(pend(FRI)).toBe(0)
++    arrow('mv:n.4.2', 'mv:n.4.3'); await settle()
++    expect(pend(FRI)).toBe(1)
++    expect(notes()).toEqual([0, 0, 0, 0])
++  })
++  it('a deletion with the surviving words back in their issued order marks no word', async () => {
++    await note(0, A); await note(1, C); await pub(FRI)
++    await note(0, null); await note(0, A)
++    expect([pend(FRI), notes()]).toEqual([1, [0]])
++    expect(said().map(l => l.where)).toEqual(['Day note removed'])
++  })
++  it('a deleted note typed afresh across another note differs by its order', async () => {
++    await note(0, A); await note(1, B); await pub(FRI)
++    await note(0, null); await note(1, A)
++    expect(pend(FRI)).toBe(1)
++    expect.soft(notes()).toEqual([0, -1])
++    arrow('mv:n.4.1', 'mv:n.4.0'); await settle()
++    expect([pend(FRI), notes()]).toEqual([0, [0, 0]])
++  })
++  it('one twin now reads as the deleted note, the untouched twin keeps its colour', async () => {
++    await note(0, A); await note(1, B); await pub(FRI)
++    await note(2, B); await issue(1)
++    await returnsThrough(1, async () => {
++      await note(0, null); await note(0, A)
++      expect(said().map(l => l.where)).toEqual(['Day note removed'])
++    }, () => expect(notes()).toEqual([0, 0, 1]), (_, stage) => {
++      expect(friday().notes.map(noteText)).toEqual([A, B])
++      expect.soft(notes(), stage).toEqual([0, 1])
++    })
++  })
++})
+diff --git a/raptor-port/src/ui/textedit.ts b/raptor-port/src/ui/textedit.ts
+index fb15975e..8c49f9fc 100644
+--- a/raptor-port/src/ui/textedit.ts
++++ b/raptor-port/src/ui/textedit.ts
+@@ -16,7 +16,6 @@ import { setInpField, rowInputOf } from './inputedit'
+ import { reqRowText } from './reqrow'
+ import { turnWave, typedTitle } from './turnwave'
+ import { markEdit, markInTimes } from '../engine/publish'
+-import { reconcileIssuedMarks } from '../engine/drafts'
+ import { intimeFold } from '../engine/events'
+ import { callsignsOf, reportingLinesTyped } from '../engine/reporting'
+ import { storesText } from '../engine/stores'
+@@ -159,20 +158,8 @@ export function noteWhileTyping(line:HTMLElement|null){
+   feedback.textContent=typingNote(w,gi!,di!,ix!,itLines(line,w,(w.intimes||[])[ix]));
+ }
+ 
+-/* [ARCH-STACK] f/u#1 (F-05): a text mutation records SYNCHRONOUSLY through a
+-   sched.text command, reconciling issued marks INSIDE the command — so an edit
+-   that restores a published day's issued value drops its stale "changed" mark in
+-   the SAME envelope, and the deferred txtCommit backstop is then the true no-op
+-   the plan claims (it would otherwise emit a second envelope just to drop the
+-   mark). THE MARK GOES ON FIRST, then the stale ones come off (23 Dec 26): the
+-   boxes that mark themselves here (in-time, stores, area, area time) had theirs
+-   put back on after the sweep, and the backstop, finding no day changed since,
+-   swept none — "0 pending" with the line still underlined. Nothing reads the
+-   state between the two: markEdit's history push is held to the command's end. The
+-   preceding model mutation is captured by the lagging baseline. The caret-safe
+-   repaint stays deferred in txtCommit. */
+-/* `key` — the box it wrote, carried as a fact for Undo's words (the change-recording plan B8) */
+-const commitText = (key: string, mark: () => void) => schedWrite(SCHED_TYPES.text, () => { mark(); reconcileIssuedMarks() }, { key })
++/* The press records the box for Undo. applyEnd settles its marks before the deferred caret-safe repaint. */
++const commitText = (key: string, mark: () => void) => schedWrite(SCHED_TYPES.text, mark, { key })
+ 
+ /* THE BOX A CLICK IS TAKING THE CARET TO ([EDIT-SECOND-CLICK], the Codex stack check, 5 Oct 26). A changed box left by a
+    click commits here, and the day redraws before the focus has arrived anywhere — between the two the page itself has it.
