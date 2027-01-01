@@ -351,6 +351,7 @@ Each test is seen failing first. All 1,503 tests of the 39 files run before stay
 change, or alters the count or the published day, is always mended (D4782). The read is done, and its mends (§12, 8) are read by themselves, fresh and blind, by two Astras and an Opus (D4341). Then the walk (planned by Astra, D4690).
 
 ## 13. A posting out that runs by itself (chat 729, 2 Jan 27; a fresh Fable's redesign, D4856)
+Where this part and an earlier one differ, this part holds: §12, 8 still tells of `wentWithAll`, which goes here.
 
 **Why.** A posting out with Delete runs by itself on its date (D2808) and cuts short, or deletes, the inputs of the person posted out. Nothing kept what it did, so the list worked it out from how the meeting looked afterwards ("its last day
 is the day before the deletion and everyone in it is deleted": `pendlist.ts cutBy`, `wentWithAll`). Any ordinary edit before the night or after it made that guess name the wrong person, or nobody: a meeting made longer first, somebody put in after, the meeting
