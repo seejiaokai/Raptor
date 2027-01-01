@@ -48,7 +48,8 @@ import { DAYS } from '../engine/data'
 import { CURWEEK } from '../engine/waves'
 import { PEOPLE, sansAheadDate } from '../engine/people'
 import { homeChangesOf, homeUnitOf, rosterToday } from '../engine/roster'
-import { UNIT, inView } from '../engine/unitview'
+import { UNIT } from '../engine/unitview'
+import { weekDates } from '../engine/editlog'
 import { isOD, inputHere, inputSpanIso, inputSquadrons, inputTouches, inputUnitOf, stayedIn, INPUTS, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, peopleOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
 import { parseVerId, dayIso, verId, verSeq } from '../engine/verid'
 import { dayApproved, dayCurVer, daySnapOf } from '../engine/publish'
@@ -1309,29 +1310,30 @@ export function elogStepNow(): number | null {
    (state/holderbase.ts), so a version loaded with a meeting's older row never stood as its command left it. What it worked out so is
    told by the same step's next line (`rest`, the step), the one given once the day is drawn again: "Friday is now Plan B". ({}: a step that
    changed the day and changed nothing, for the app put it all back.) */
+/** an input whose line a command moved: from and to, each `<squadron>|<date>`, undefined where it was on no day, or is on none now */
+export type LineMove = { input: string; from?: string; to?: string }
 type Untold = { pid: string; was: any; now: any; rest?: number | null }
 const ownRows = (d: any) => d && { ...d, ground: (Array.isArray(d.ground) ? d.ground : []).filter((g: any) => !(g?.src && !g.kept)) }
 const asLeft = (left: any, now: any): boolean => same(left, now) || same(ownRows(left), ownRows(now))
 /* what a step did with a day's plans, worked out as it was done (plansIn): told with its maker's next line */
 type Plans = { pid: string; put?: NonNullable<DayDid['put']>; park?: NonNullable<DayDid['park']> }
-/* THE ROWS A STEP'S INPUTS MOVED (D4780, D4782; 2 Jan 27). A meeting's row stays on its day while its dates hold that day, else it goes to its
-   first. No command records that: the app works the row out after it. So dates cut short and put back left the row on another day, and no line said
-   who had moved it. Told with the same step's next line, or never: the row is worked out before that step's lines are kept. */
-type Moved = { pid: string; step: number; at: NonNullable<DayDid['at']> }
-const UNTOLD = { days: new Map<string, Untold>(), off: new Map<string, Untold>(), plan: new Map<string, Plans>(), rows: new Map<string, Moved>() }     // each by the day's own record
-const inputsOn = (d: any): Set<string> => new Set((Array.isArray(d?.ground) ? d.ground : []).filter((g: any) => g?.src && !g.kept).map((g: any) => String(g.src)))
-/** the inputs with a row on each day of the week in view, for rowsMoved after the rows are worked out again */
-export const rowsStand = (): Set<string>[] => DAYS.map(inputsOn)
-/** which of them the working-out of this command put on a day that is out, or took off one */
-export function rowsMoved(env: CommitEnvelope, was: readonly Set<string>[]): void {
+/* THE LINES A STEP'S INPUTS MOVED (D4780, D4782; 2 Jan 27). A meeting's line goes to another day by the meeting's dates, and no command records that:
+   the app works the line out after it. So dates cut short and put back left it on another day, and no history line said who had moved it. The step now
+   says so (state/sched-commit.ts linesMoved), for the days of every week, open or not: a later move of another's with that week closed has to end the earlier
+   one's. Told with the same step's next line, or never: it is known before that step's lines are kept. */
+const UNTOLD = { days: new Map<string, Untold>(), off: new Map<string, Untold>(), plan: new Map<string, Plans>() }     // each by the day's own record
+let MOVED: { pid: string; step: number; days: Map<string, NonNullable<DayDid['at']>> } | null = null
+export function rowsMoved(env: CommitEnvelope, moves: readonly LineMove[]): void {
   const pid = env.origin === 'user' ? env.actor?.personId : null
-  UNTOLD.rows.clear()
-  if (pid == null) return
-  rowsStand().forEach((now, di) => {
-    const had = was[di] ?? new Set<string>(), went = [...had].filter(k => !now.has(k)), came = [...now].filter(k => !had.has(k))
-    if (!dayApproved(di) || !(went.length + came.length)) return
-    UNTOLD.rows.set(inView(`${CURWEEK}#${di}`), { pid: String(pid), step: env.seq, at: Object.fromEntries([...went.map(k => ['m|' + k, ['1', '']]), ...came.map(k => ['m|' + k, ['', '1']])]) })
-  })
+  MOVED = null
+  if (pid == null || !moves.length) return
+  const days = new Map<string, NonNullable<DayDid['at']>>()
+  const tell = (day: string | undefined, input: string, it: [string, string]) => {
+    const [unit, iso] = (day ?? '').split('|'), di = weekDates(CURWEEK).indexOf(iso!)
+    if (unit === UNIT && iso && (di < 0 || dayApproved(di))) days.set(iso, { ...days.get(iso), ['m|' + input]: it })
+  }
+  for (const m of moves) { tell(m.from, m.input, ['1', '']); tell(m.to, m.input, ['', '1']) }
+  if (days.size) MOVED = { pid: String(pid), step: env.seq, days }
 }
 const TAKEN = new WeakSet<CommitEnvelope>()
 function takeIn(env: CommitEnvelope): void {
@@ -1454,8 +1456,11 @@ export function elogDidNow(pid: string | null): Record<string, DayDid> | null {
     const [a, b]: Set<string>[] = [new Set(t.was), new Set(t.now)], moved = [...new Set([...a, ...b])].filter(k => a.has(k) !== b.has(k))
     return moved.length ? { at: Object.fromEntries(moved.map(k => ['h|' + k, a.has(k) ? ['h', ''] : ['', 'h']])) } : null
   })
-  told(UNTOLD.rows, t => (t.step === step ? { at: t.at } : null))
   told(UNTOLD.plan, t => ({ ...(t.put && { put: t.put }), ...(t.park && { park: t.park }) }))
+  if (MOVED && MOVED.step === step && MOVED.pid === String(pid)) {
+    for (const [iso, at] of MOVED.days) out[iso] = { ...out[iso], at: { ...out[iso]?.at, ...at } }
+    MOVED = null
+  }
   return Object.keys(out).length ? out : null
 }
 

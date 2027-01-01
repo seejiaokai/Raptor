@@ -67,7 +67,7 @@ import { WARNOFF, DPREV, prunePreviews } from './view'
 import { canEditSched } from './auth'
 import { deriveActor, isCommitting, isEnlisted, activeEnvelope } from '../command'
 import { rederive, daysNamed, baseGroundDay, marksOf } from './holderbase'
-import { rowsMoved, rowsStand } from './changelines'
+import { rowsMoved, type LineMove } from './changelines'
 import { commitAs } from '../command/commit'
 import { systemActor } from '../command/actor'
 
@@ -557,7 +557,21 @@ const lineDay = (img: any, t: string | undefined): string => savedLine(img, t) ?
 export function seedGroundPlaces(): void { keepCame(new Map(), new Map(), true) }
 
 const NUMBERED = new WeakMap<object, Map<string, string>>()
-function keepCame(before: Map<string, any>, made: Map<string, string>, seeding = false): void {
+/* WHERE EACH INPUT'S LINE WENT IN A COMMAND (D4780; changelines.ts rowsMoved), by the rule just above: an input that came to the programme, or to the other
+   of the two, is on the day it was accepted on, else the day it starts; one that stayed there is on the day lineDay reads, before and after */
+const MOVES = new WeakMap<object, LineMove[]>()
+function linesMoved(before: Map<string, any>, put: Map<string, any>): LineMove[] {
+  const now = new Map<string, any>((INPUTS as any[]).filter(r => r?.iid).map(r => [String(r.iid), r])), out: LineMove[] = []
+  for (const id of new Set([...before.keys(), ...now.keys()])) {
+    const was = before.get(id), r = now.get(id), a = programmeOf(was), b = programmeOf(r), on = put.get(id)
+    if (!on && a === b && spanOf(was) === spanOf(r)) continue
+    const t0 = was?.came?.t, unit = r && (inputUnitOf(r) || UNIT)
+    const from = a && lineDay(was, t0), to = !b ? undefined : on ? `${unit}|${on.iso}` : a?.[0] === b[0] ? lineDay(r, t0) : `${unit}|${inputAtIso(r.date, r.yr)}`
+    if (from !== to) out.push({ input: id, from, to })
+  }
+  return out
+}
+function keepCame(before: Map<string, any>, made: Map<string, string>, seeding = false): LineMove[] {
   const list = (INPUTS as any[]).filter(r => r?.iid).reverse(), put = new Map<string, any>()
   // An Accept supplies its row. It can be on any covered day, including on a later week.
   DAYS.forEach((d: any, di: number) => {
@@ -565,6 +579,7 @@ function keepCame(before: Map<string, any>, made: Map<string, string>, seeding =
       put.set(String(g.src), { row: g, iso: dayIso(String(CURWEEK), di) })
     }
   })
+  const moves = seeding ? [] : linesMoved(before, put)
   const comes = new Set(list.filter(r => {
     const id = String(r.iid), was = before.get(id), on = programmeOf(r)
     if (!on || (seeding && savedLine(r, undefined))) { delete r.came; return false }
@@ -591,6 +606,7 @@ function keepCame(before: Map<string, any>, made: Map<string, string>, seeding =
     if (at && !days.has(at.of)) { const d = dayNow(at.day()); days.set(at.of, d && { ground: d.ground.filter((g: any) => !g.src || !comes.has(String(g.src)) || g.arr === NEW || g.arr === made.get(String(g.src))) }) }
     r.came = arrives(r, at && days.get(at.of), t)
   }
+  return moves
 }
 function tellPass(): void {
   const env = activeEnvelope()
@@ -598,7 +614,7 @@ function tellPass(): void {
   tellBegin()                                          // a command that reached this end by a door of its own
   const t = TOLD.get(env)!
   if (!NUMBERED.has(env)) NUMBERED.set(env, new Map())
-  keepCame(t.before, NUMBERED.get(env)!)
+  MOVES.set(env, keepCame(t.before, NUMBERED.get(env)!))
   if (t.made.size) {
     for (let i = NOTICES.length - 1; i >= 0; i--) if (t.made.has(NOTICES[i]!.id)) NOTICES.splice(i, 1)
     t.made.clear()
@@ -640,9 +656,8 @@ function afterCommandPass(): void {
     if (PASS_FOR === env) PASS_FOR = null
     const back = env.type === 'undo.restore', undoes = back ? UNDOES : undefined
     UNDOES = undefined
-    const stood = rowsStand()
     const changed = rederive({ absorb: daysNamed(env.changes), live: true, step: back ? undefined : env.seq, undoes })
-    rowsMoved(env, stood)
+    rowsMoved(env, MOVES.get(env) ?? [])
     /* the baseline ALWAYS follows the pass — it may have changed the book (a deleted man's sign-off, his seat in a parked
        plan) with no day moving, and a stale baseline would charge that change to whoever's command came next, whose
        Undo would then be refused (the FULL check, Fable's final read F2; the delete's own effect resynced unconditionally

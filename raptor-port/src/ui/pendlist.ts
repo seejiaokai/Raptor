@@ -403,6 +403,8 @@ function historyFor(di: number) {
       if (postedOut(r)) postings.set(r.sub, r)
     }
     if (r.iid) input(r)
+    /* …and whose step brought an input's line to this day by its dates: that, and no line that only made this day one of its days again, is its coming here */
+    for (const [k, v] of Object.entries(r.did?.[iso]?.at ?? {})) if (k.startsWith('m|') && v[1] === '1') gave.set(k.slice(2), [...(gave.get(k.slice(2)) || []), r])
   }
 
   /* the acts that built the live day, in the order they built it: with several plans that is not the order they were pressed in,
@@ -442,10 +444,17 @@ function inputEdit(
   if (whole && (was?.acc || '') !== (now.acc || '')) {
     found.push(h.get(placeKey('input', id, 'filed'), now.acc || ''))
   }
-  /* (accepted then and now, but its row came to this day or left it: theirs whose act moved the row, by a filing or by its dates. Its last
-     filing cannot say: rejected and put back where it stood, it moved nothing) */
-  /* (moved by no act of anyone's: a posting out that deleted everyone in it cut its days short, and the row went to an earlier one) */
-  else if (was && (it.kind === 'add' || it.kind === 'delete')) found.push(h.hands.moved(u, id) ?? (it.kind === 'add' ? wentWithAll(h, was, id, true, inputSpanIso(now)?.[1]) : null))
+  /* …and its line came to this day or left it: theirs whose act moved the line, by a filing or by its dates, whoever filed it. (Its last filing alone cannot
+     say: rejected and put back where it stood, it moved nothing.) Moved by no act of anyone's: by the posting out that cut it short */
+  let cut: Part<ELogRow> | null = null
+  if (it.kind === 'add' || it.kind === 'delete') {
+    const moved = h.hands.moved(u, id, it.kind === 'add')
+    found.push(moved)
+    if (!moved && it.kind === 'add' && lineHere(h.di, id)) cut = cutBy(h, now)
+  }
+  if (own) cut ??= cutBy(h, now, was)
+  /* (a posting counts from the day it runs, not from when it was set: what was typed between came before it) */
+  const latest = () => (cut ? newestPart([...found.flatMap(by => (by ? [{ by, t: by.t }] : [])), cut]) : newest(found))
 
   /* A new record can supply the new side of a matched change. The
      disappearance of its predecessor cannot supply the new words. */
@@ -458,7 +467,7 @@ function inputEdit(
     const put = idsOf(now).map(x => h.get(placeKey('member', 'iu:' + id, personValue(x)), '1'))
     if (put.every(Boolean)) found.push(...put)
   }
-  if (!was || before) return newest(found)
+  if (!was || before) return latest()
 
   if (whole || u.aspect === 'when') {
     const a = inputClock(was), b = inputClock(now)
@@ -467,6 +476,7 @@ function inputEdit(
     })
 
     if (remarkParts(was).till !== remarkParts(now).till) {
+      cut ??= cutBy(h, now, was)
       const x = inputSpanIso(was), y = inputSpanIso(now)
       if (x && y && x[1] !== y[1]) {
         found.push(h.get(placeKey('input', id, 'endDate'), y[1]))
@@ -496,7 +506,7 @@ function inputEdit(
       found.push(h.get(placeKey('input', id, f), b[f]!))
     }
   }
-  return newest(found)
+  return latest()
 }
 
 /* WHO TOOK A PERSON'S OWN PART OFF THE DAY (R2-5b, 28 Dec 26; D99, D119, D4585). Taking someone out of a shared input can give them
@@ -529,12 +539,13 @@ function partGone(h: PendingHistory, by: ELogRow, person: string, seen: Set<stri
 
 /* A PERSON DELETED is off each day from their last by the deletion, on every week, open or not, and no act on a day says so (state/person-delete.ts):
    whoever deleted them, or set the posting out that did, before the day went out or since. A posting takes them off on its date, not as
-   it is set: what was done to the day in between came first (`t`). `upTo`: the last day of an input still standing, which the deletion cut short only
-   where it ends the day before (an earlier day then tells of it too). */
-const nextDay = (iso: string): string => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10) }
-function deletedBy(h: PendingHistory, person: string, upTo?: string): Part<ELogRow> | null {
-  const p: any = (PEOPLE as any)[person], from = String(p?.deletedFrom || '')
-  if (!p?.deleted || !h.iso || (upTo ? !from || nextDay(upTo) !== from : h.iso < from)) return null
+   it is set: what was done to the day in between came first (`t`). */
+const deletedFrom = (person: string): string => { const p: any = (PEOPLE as any)[person]; return p?.deleted ? String(p.deletedFrom || '') : '' }
+function deletedBy(h: PendingHistory, person: string): Part<ELogRow> | null {
+  return !(PEOPLE as any)[person]?.deleted || !h.iso || h.iso < deletedFrom(person) ? null : deletion(h, person)
+}
+function deletion(h: PendingHistory, person: string): Part<ELogRow> | null {
+  const from = deletedFrom(person)
   const hand = h.marks.get(placeKey(person, 'deleted'))
   if (hand) return { by: hand, t: hand.t }
   const set = h.postings.get(person) || ELOG.rows.filter(r => r.sub === person && postedOut(r)).at(-1)
@@ -543,7 +554,7 @@ function deletedBy(h: PendingHistory, person: string, upTo?: string): Part<ELogR
 
 /* everyone who was in an input that is gone deleted by postings of their own: whoever set the last of those that ran. Who was in it as they ran,
    not as the day went out: people put in and taken out since are its own lines (29 Dec 26) */
-function wentWithAll(h: PendingHistory, was: any, id: string, stands = false, upTo?: string): ELogRow | null {
+function wentWithAll(h: PendingHistory, was: any, id: string, stands = false): ELogRow | null {
   if (!was || (!stands && INPUTS.some((r: any) => String(r?.iid || '') === id))) return null
   const inIt = new Set<string>(idsOf(was).map(personValue)), head = placeKey('member', 'iu:' + id, '').slice(0, -2)
   for (const [k, e] of h.facts) {
@@ -551,9 +562,20 @@ function wentWithAll(h: PendingHistory, was: any, id: string, stands = false, up
     const person = k.slice(head.length, -2)
     if (e.value === '1') inIt.add(person); else inIt.delete(person)
   }
-  const by = (inIt.size ? [...inIt] : idsOf(was).map(personValue)).map(x => deletedBy(h, x, upTo))
+  const by = (inIt.size ? [...inIt] : idsOf(was).map(personValue)).map(x => deletedBy(h, x))
   return by.length && by.every(Boolean) ? newestPart(by as Part<ELogRow>[]) : null
 }
+/* AN INPUT CUT SHORT BY A DELETION (D2808: the cut itself is nobody's line): everyone left in it is deleted from the day after the last one it has now, and nobody
+   set that day by hand. `was`, where there is one to hold against: it ran on past that day then. It tells of the days before the deletion, where deletedBy is silent */
+const nextDay = (iso: string): string => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10) }
+function cutBy(h: PendingHistory, now: any, was?: any): Part<ELogRow> | null {
+  const last = inputSpanIso(now)?.[1], then = was && inputSpanIso(was)?.[1], people = idsOf(now).map(personValue)
+  if (!last || (was && !(then && then > last)) || h.get(placeKey('input', String(now.iid || ''), 'endDate'), last)) return null
+  const by = people.map(x => (deletedFrom(x) === nextDay(last) ? deletion(h, x) : null))
+  if (!by.length || !by.every(Boolean)) return null
+  return (by as Part<ELogRow>[]).reduce((a, b) => (b.t > a.t || (b.t === a.t && b.by.seq > a.by.seq) ? b : a))
+}
+const lineHere = (di: number, id: string): boolean => ((DAYS[di]?.ground || []) as any[]).some(g => g?.src && !g.kept && String(g.src) === id)
 /* A MEETING THE APP PUT ON THE PROGRAMME BY ITSELF, as a version went out or was taken back: nobody did it, so nobody is named. Its filing alone
    differs, no line since the day went out tells of its filing or its days, and those lines are all there */
 function byItself(h: PendingHistory, it: PendItem): boolean {
@@ -659,7 +681,10 @@ function editRowOf(
      input deleted since. Gone again as another plan was picked, it is nobody's here */
   if (u.aspect === 'add' || u.aspect === 'remove') {
     const rid = rowIdsOfKey(u.item).at(-1), row = ((u.aspect === 'add' ? DAYS : h.issued)[di]?.ground || []).find((g: any) => g?.src && String(g.rid || '') === rid)
-    if (row) return INPUTS.some((r: any) => String(r?.iid || '') === String(row.src)) ? h.hands.moved(u, String(row.src)) : h.hands.loaded(u)
+    if (row) {
+      const now = INPUTS.find((r: any) => String(r?.iid || '') === String(row.src)), came = u.aspect === 'add'
+      return !now ? h.hands.loaded(u) : h.hands.moved(u, String(row.src), came) ?? (came ? cutBy(h, now)?.by ?? null : null)
+    }
   }
 
   /* The red box of an input row may be its own input detail. */

@@ -9,7 +9,8 @@ import { as, plainDay, useFriday } from '../test-support/waiting-doors'
 import * as K from '../test-support/ground-load-kit'
 import { DAYS } from '../engine/data'
 import { HOOKS } from '../engine/hooks'
-import { INPUTS } from '../engine/inputs'
+import { INPUTS, inputSpanIso } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
 import { elogLoad } from '../engine/editlog'
 import { postOut } from '../leavewar/sync'
 import { pendListHTML } from './pendlist'
@@ -79,7 +80,7 @@ it('moved by Hunter, then rejected and accepted on Wednesday by Saber: each day,
 it('its remark changed by Saber since: that is the newest part, and no day says "earlier"', async () => {
   on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
   as('saber', 10); on(15, 10, 5); await save({ remarks: 'BRING NOTES' })
-  expect(said(WED)[0]).toContain('15/7 10:05'); expect(said(FRI)[0]).not.toContain('earlier')
+  expect(said(WED)[0]).toContain('Saber15/7 10:05'); expect(said(FRI)[0]).toContain('Saber15/7 10:05')   // (the remark is a part of both lines)
 })
 it('the history read back from what was saved: the same', async () => {
   on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI); elogLoad()
@@ -93,8 +94,58 @@ it('cut short by a posting out that deletes its one person: whoever set the post
   const lines = (di: number) => said(di).filter(x => /on the programme|no longer on this day/.test(x) && !/Conflict/.test(x))
   expect(lines(WED)).toEqual([expect.stringContaining('Saber')]); expect(lines(FRI)).toEqual([expect.stringContaining('Saber')])
 })
-it('moved by Hunter first, then cut by the posting: on Wednesday still Hunter', async () => {
+/** the days on one night, and one more: `night` begins at the 15th */
+const again = async () => { pastMidnight(); await K.settle() }
+it.each([[true, 'Saber15/7 10:00'], [false, 'Hunter15/7 09:05']])('moved by Hunter first, then cut by a posting: its "till", where shown (%s), is the newest part; the line is where Hunter put it', async (till, who) => {
+  if (!till) { for (const n of [WED, THU, FRI]) await unpub(n); await save({ till: false }); for (const n of [WED, THU, FRI]) await pub(n); as('hunter', 9) }
   on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
-  as('saber', 10); await post(17); await night()
-  expect(said(WED)[0]).toContain('Hunter')
+  signOut(); as('saber', 10); await post(17); await night(); await again()
+  expect(PEOPLE[PID.ranger].deleted).toBe(true); expect(inputSpanIso(K.inp())?.[1]).toBe('2026-07-16')
+  expect(said(WED)[0]).toContain(who)
+})
+/* THE TWO ASTRAS' FINDS OF THE READ, 2 Jan 27 */
+it('moved by Hunter, then away and back by Saber with the next week open: Saber, who moved it last', async () => {
+  on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
+  signOut(); as('saber', 10); await go(7); on(15, 10, 5); await span(1, THU); on(15, 10, 6); await span(WED, FRI); await go(FRI)
+  expect(said(WED)).toEqual([expect.stringContaining('Saber15/7 10:06')]); expect(said(FRI)).toEqual([expect.stringContaining('Hunter15/7 09:05')])
+})
+it('cut and put back with another week open: whoever did', async () => {
+  await go(7); on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI); await go(FRI)
+  both('Hunter', '09:05')
+})
+it.each(['rejected as the days went out', 'filed since'])('accepted on Friday by Hunter, its line then moved by Saber (%s): on Wednesday Saber', async how => {
+  for (const n of [WED, THU, FRI]) await unpub(n)
+  if (how === 'filed since') await K.del(); else await card('x', FRI)
+  for (const n of [WED, THU, FRI]) await pub(n)
+  as('hunter', 9); if (how === 'filed since') { await file([PID.ranger], WED, FRI); await card('x', WED) }
+  on(15, 9, 15); await card('g', FRI)
+  signOut(); as('saber', 10); await span(WED, THU)
+  expect(said(WED)[0]).toContain('Saber15/7 10:00'); on(15, 10, 5); await span(WED, FRI); expect(said(WED)[0]).toContain('Saber15/7 10:00')
+})
+it('back on Friday by Saber, below where it went out: the new order is theirs, not of whoever put the dates back', async () => {
+  for (const n of [WED, THU, FRI]) await unpub(n)
+  await K.drag(FRI, 'REVIEW', 'EARLY'); for (const n of [WED, THU, FRI]) await pub(n)
+  as('hunter', 9); on(15, 9, 5); await span(WED, THU); on(15, 9, 10); await span(WED, FRI)
+  signOut(); as('saber', 10); await span(FRI)
+  const order = said(FRI).filter(x => /order/i.test(x)); expect(order.length, JSON.stringify(said(FRI))).toBe(1); expect(order[0]).toContain('Saber15/7 10:00')
+})
+const review = (di: number) => said(di).filter(x => /Review/.test(x) && !/Conflict/.test(x))
+it.each([['time', { sTime: '08:45' }], ['remark', { remarks: 'OLD ROOM' }]])('its %s changed by Saber between the setting of a posting and its night: the posting moved it last', async (_, patch) => {
+  on(15, 9, 0); await post(16); signOut(); as('saber', 10); await save(patch); await again()
+  expect(PEOPLE[PID.ranger].deleted).toBe(true)
+  expect(review(FRI)).toEqual([expect.stringContaining('Hunter15/7 09:00')]); expect(review(WED)).toEqual([expect.stringContaining('Hunter15/7 09:00')])
+})
+it('…changed after that night: whoever changed it', async () => {
+  on(15, 9, 0); await post(16); await night(); as('saber', 10, 0, 16); await save({ sTime: '08:45' })
+  expect(review(WED)).toEqual([expect.stringContaining('Saber16/7 10:00')])
+})
+it('"till" not shown: a posting that cut it is named on both days', async () => {
+  for (const n of [WED, THU, FRI]) await unpub(n)
+  await save({ till: false }); for (const n of [WED, THU, FRI]) await pub(n)
+  as('hunter', 9); await post(16); await night()
+  expect(review(WED)).toEqual([expect.stringContaining('Hunter15/7 09:00')]); expect(review(FRI)).toEqual([expect.stringContaining('Hunter15/7 09:00')])
+})
+it('"till 17 Jul" made "till 16 Jul" by a posting, its line elsewhere: whoever set the posting', async () => {
+  on(15, 9, 0); await post(17); await night(); await again()
+  expect(review(THU)).toEqual([expect.stringContaining('Hunter15/7 09:00')]); expect(review(FRI)).toEqual([expect.stringContaining('Hunter15/7 09:00')])
 })
