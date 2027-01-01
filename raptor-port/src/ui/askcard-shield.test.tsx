@@ -123,7 +123,7 @@ describe('in the app', () => {
   })
   it('the list shut by another road: the question goes with it, his search and the page left as they are; "Keep editing" itself brings his row back', async () => {
     await inBell(); await doing(() => closeBellList()); await settle(); expect(seen()).toEqual([false, false, false, 'zzz'])
-    await keyPress($('#topnav [data-page="quals"]')); await press(tid('discard-stay')); await settle()
+    await keyPress($('#topnav [data-page="quals"]'), 'the Quals tab'); await press(tid('discard-stay')); await settle()
     expect([card(), ($('#accFind') as HTMLInputElement).value, ($('#accEdName') as HTMLInputElement | null)?.value]).toEqual([null, '', 'updated@mail'])
   })
   it('one finger on the question, a second dragging a person out of a note on the day beside: the note keeps them', async () => {

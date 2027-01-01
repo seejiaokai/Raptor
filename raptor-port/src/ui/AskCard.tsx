@@ -452,7 +452,7 @@ export function AskCard(props: AskCardProps) {
 
 /* drawn into the window, or else the page, the control sits in — never loose on the document — so a press on it is a
    press there, and the window keeps its place in front (on a phone the opened day stands over the asking window) */
-const hangsIn = (at: HTMLElement | null, out: boolean): HTMLElement =>
+const hangsIn = (at: HTMLElement | null | undefined, out: boolean): HTMLElement =>
   ((at && ((!out && at.closest(FRAME)) || at.closest('[id^="page-"]'))) as HTMLElement | null) || document.body
 /* would the window it is drawn in, which cuts off what reaches past it, cut it? `tall`: taller than what that window shows */
 const cutOff = (by: DOMRect, left: number, wide: number, tall: boolean): boolean =>
