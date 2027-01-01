@@ -16,6 +16,8 @@ Then, when he makes Monday run to Friday, the app sees two different events and 
 
 **What he has settled already:** the app will ask first when a preset's change *makes* a public holiday of a published day (not built yet). When he agreed to the "Reset to standard" question he was told a reset can also take a holiday away; that was left open, and this answers it. Changing a preset's *kind* on purpose still changes the events that follow it, as today, whichever he picks. If he wants none of the three, a fresh helper designs another cure.
 
+**HE ANSWERED A, 1 Jan 27 (D4970).**
+
 ## For whoever builds A (the checker's notes, read in the code)
 1. The letters on the grid are kept too: the Off day preset renamed, its events would print OD, the code for overseas duty ([EVENT-WINDOW-LEADS] 57). PH, NL and SC come out the same either way.
 2. Write no letters where they would come out the same anyway: the Events list treats an event with letters of its own as another one than its neighbour without, so one holiday would show as two lines.
