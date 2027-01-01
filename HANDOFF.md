@@ -120,6 +120,7 @@ the later merge keeps both (D78).
 - **What it does:** a press beside that question does nothing (D4942); while a button or a finger is held down it does not come up (D4980); a switch to another program in the middle of a drag puts back what was carried, in the whole app (D4981; `ui/holds.ts`, the one list of what is held).
 - **Everything found, mended or left, with its runs, is on the evidence sheet**, `raptor-port/docs/handpass/2026-12-31-quick-press-card.md` (S, T, U, V, W, X, Y, Z). The night of 2 Jan 27 (`/overnight 6`, this job alone): walks i, j, k (20 scenarios, no fault of the change), four rounds of reads of ever smaller mends, and the first whole run of the tests since D4980, which FAILED and was right (a click whose let-go the page never hears was lost; mended). The last full check passed whole on dfec47d13b (53191250792); notes alone since.
 - **The quick check of a draft runs only the tests that read the project's files:** never take it for the whole set again.
+- **Compacted** 2 Jan 27 at about 02:33, 03:46 and 04:42; after one, re-read this block and the files of the step in hand before the next change.
 - **Pick up here, in order:**
   1. He looks and answers, or says "merge live". A change he asks for: `gh pr ready 1117 --undo` before the fix is pushed, its tests, a read, `gh pr ready 1117`.
   2. "merge live": the four merge steps (`raptor-port/docs/shipping-steps.md`), then live on the GitHub link, Vercel, one notification, `main`'s own run green.
