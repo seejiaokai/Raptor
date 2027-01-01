@@ -48,10 +48,10 @@ import { refuseForTime } from './timeguard'
 import { dayIso, parseVerId } from '../engine/verid'
 import { splitParts, canonicalBook, issuedBook, parseVerN, dayIndexOf, BOOK_BY_KEY, BOOK_BY_DAY, type WeekParts } from './weekrows'
 import { mintOrd, sortByOrd } from '../command/ord'
-import { reconcileIssuedMarks } from '../engine/drafts'
+import { reconcileIssuedMarks, parkedAsNow, dayDrafts, curDraftId } from '../engine/drafts'
 import { keyDay } from '../engine/keys'
 import { CURWEEK } from '../engine/waves'
-import { isPreservedWeek, lineSavedIn } from '../engine/weekstash'
+import { isPreservedWeek, lineSavedIn, stashPlans } from '../engine/weekstash'
 import { UNIT, inView } from '../engine/unitview'
 import type { OilWorld } from '../engine/oilev'
 import { qualify, split } from '../storage/unitid'
@@ -537,7 +537,7 @@ function sheetAt(r: any, iso = inputAtIso(r.date, r.yr)) {
   if (!week) return undefined
   const di = [0, 1, 2, 3, 4, 5, 6].find(i => dayIso(week, i) === iso)!
   const here = unit === UNIT && week === CURWEEK, key = unit === UNIT ? week : qualify(unit, week)
-  return { of: `${key}#${di}`, day: () => (here ? DAYS : workedDays(key))[di] }
+  return { of: `${key}#${di}`, day: () => (here ? DAYS : workedDays(key))[di], plans: () => (here ? { list: dayDrafts(di), cur: curDraftId(di) } : stashPlans(key, di)) }
 }
 /* THE DAY AN INPUT'S LINE STANDS ON, READ OFF THE SAVED ROWS BY ITS NUMBER (D4882; engine/overlay.ts wearsNumber), never worked out from its dates. `img`
    is the input as it is asked about, before a change or after it; `t` the number its line wears. The saved row that wears `t` on a day `img` covers, in
@@ -606,7 +606,7 @@ function keepCame(before: Map<string, any>, made: Map<string, string>, seeding =
     }
     return false
   }).map(r => String(r.iid)))
-  const days = new Map<string, any>()
+  const days = new Map<string, any>(), sheets = new Map<string, Record<string, any>>()
   for (const r of list) {
     const id = String(r.iid)
     if (!comes.has(id)) continue
@@ -614,8 +614,16 @@ function keepCame(before: Map<string, any>, made: Map<string, string>, seeding =
     made.set(id, t)
     if (placement) placement.row.arr = t
     /* (the day as this one finds it: less the rows a week not on screen already shows of those still to come) */
-    if (at && !days.has(at.of)) { const d = dayNow(at.day()); days.set(at.of, d && { ground: d.ground.filter((g: any) => !g.src || !comes.has(String(g.src)) || g.arr === NEW || g.arr === made.get(String(g.src))) }) }
-    r.came = arrives(r, at && days.get(at.of), t)
+    /* …AND EVERY PLAN OF THAT DAY THAT IS PARKED, AS IT WOULD READ WERE IT PICKED AT THIS MOMENT (engine/drafts.ts parkedAsNow): the input comes to every
+       plan of its day (D4882, D4785), and only now is all its place hangs on known: each sheet's own lines, and the time every line has at this moment.
+       Read, never written: the place goes on the input (Came.plans), for a member's command may write no day (D1751); the sheet is written when the
+       live day is left (drafts.ts levelPlans). */
+    if (at && !days.has(at.of)) {
+      const d = dayNow(at.day()), now = d && { ground: d.ground.filter((g: any) => !g.src || !comes.has(String(g.src)) || g.arr === NEW || g.arr === made.get(String(g.src))) }
+      days.set(at.of, now)
+      if (now) { const p = at.plans(); sheets.set(at.of, parkedAsNow(p.list, p.cur, now)) }
+    }
+    r.came = arrives(r, at && days.get(at.of), t, at ? sheets.get(at.of) : undefined)
   }
   return moves
 }

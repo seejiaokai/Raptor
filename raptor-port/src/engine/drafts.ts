@@ -144,7 +144,7 @@ const inputOf = (id: any): any => (INPUTS as any[]).find((i: any) => i && String
    before its input left and came back (the numbers differ: schema.ts Came), comes in at its time, the one it came with. Nothing is asked of another plan's order.
    `asOut`: a published version's sheet, loaded. Its order is a record of the day, and the load brings it back whole (D4885, D98): an input that is on
    goes where the version has it, though it left and came back since; only one the version has not goes to its time. */
-function levelGround(on: Map<string, any>, plan: any, asOut = false): any {
+function levelGround(on: Map<string, any>, plan: any, asOut = false, id = ''): any {
   const had = new Set<string>(), come: any[] = [], day = { ...plan, ground: [] as any[] }
   for (const g of plan.ground || []) {
     const id = g.src && String(g.src)
@@ -154,12 +154,25 @@ function levelGround(on: Map<string, any>, plan: any, asOut = false): any {
     if ((sentAnew(g, row) || (!asOut && g.arr !== row.arr)) && !onCommon(row)) come.push(row)
     else day.ground.push(row)
   }
-  /* (by the time it came with, as the live day placed it: one it was given since moves no line, here as there) */
-  const comes = [...come, ...[...on.values()].filter((x: any) => !had.has(String(x.src))).map(clone)], now = new Map(comes.map(x => [x, x.str]))
-  for (const x of comes) { const came = inputOf(x.src)?.came; if (came?.at != null && came.t === x.arr) x.str = came.at }
-  placeRows(day, [], comes)
-  now.forEach((str, x) => { x.str = str })
+  /* WHERE ONE THAT COMES GOES. ON A PLAN (`id`): where it was given its place on this very sheet the moment it came (Came.plans, kept on the input:
+     overlay.ts arrives), for the input came to the day, so to every plan of it, then; only the writing waited till the live day was left (D4785). So
+     a time given since, to it or to another, moves no line here, as it moved none on the live day (D4882). Where no place was kept (an older save):
+     by the times of today. A VERSION LOADED (`asOut`): it is a record, no sheet of the day, and the input never came to it. It comes onto that list
+     at the load, so by the times of today, its own and the other inputs' (D4885). */
+  placeRows(day, [], [...come, ...[...on.values()].filter((x: any) => !had.has(String(x.src))).map(clone)], !asOut && !!id && id)
   return day
+}
+/** the id of the plan whose sheet this is: its record itself, as the look and the pick hand it in */
+const planOf = (di: number, sheet: any): string => { const p = dayDrafts(di).find((x: any) => x && x.d === sheet); return p ? String(p.id) : '' }
+/** EVERY PARKED PLAN OF A DAY AS IT WOULD READ WERE IT PICKED NOW, by its id, for an arrival to take its place on (overlay.ts arrives; state/sched-commit.ts
+ *  keepCame). `now`: the live day as the arrival finds it (overlay.ts dayNow). Copies: nothing is written on a plan here, for the arrival may be a
+ *  member's, who writes no day (D1751). */
+export function parkedAsNow(plans: any[], cur: any, now: any): Record<string, any> {
+  const on = new Map<string, any>()
+  for (const g of (now && now.ground) || []) if (g && g.src && !g.kept && !on.has(String(g.src))) on.set(String(g.src), g)
+  const out: Record<string, any> = {}
+  for (const p of plans || []) if (p && p.d && String(p.id) !== String(cur ?? '')) out[String(p.id)] = { ground: levelGround(on, p.d, false, String(p.id)).ground }
+  return out
 }
 /* THE LIVE DAY IS LEFT: every plan parked is brought level with it, and it is parked itself. One body for the switch and the copy, the two
    places where a plan is parked. `picked`: the plan going in, brought level by dayFromPlan. `away`: the rows a plan lost to another day this
@@ -169,7 +182,7 @@ function levelPlans(di: number, cur: any, picked?: any): void {
   for (const p of dayDrafts(di)) {
     if (p === cur || p === picked || !p.d) continue
     const lost = [...(p.away || []), ...(p.d.ground || []).filter((g: any) => g.src && !on.has(String(g.src)) && inputOf(g.src))]
-    p.d = levelGround(on, p.d)
+    p.d = levelGround(on, p.d, false, String(p.id))
     if (lost.length) p.away = [...new Map(lost.map((g: any) => [String(g.src), g])).values()]
   }
   if (cur) Object.assign(cur, { d: clone(DAYS[di]), ...signSnap(di), parked: parkedNow(di) })
@@ -182,7 +195,7 @@ function levelPlans(di: number, cur: any, picked?: any): void {
 export function dayFromPlan(di: any, planDay: any, away: any[] = [], asOut = false): { day: any; left: typeof ROWSLEFT } {
   const live = DAYS[+di], sheet = liveDay(planDay), on = inputRows(live)
   const moved = rowsLeftOut(+di, { ...sheet, ground: [...(sheet.ground || []), ...away] }).filter(x => { const r = inputOf(x.id); return !on.has(x.id) && r && r.acc !== 'r' && r.acc !== 'u' })
-  const left = [...moved.map(leftWords), ...deletedLeft(+di, sheet)], day = levelGround(on, sheet, asOut)
+  const left = [...moved.map(leftWords), ...deletedLeft(+di, sheet)], day = levelGround(on, sheet, asOut, asOut ? '' : planOf(+di, planDay))
   day.today = !!(live && live.today)
   return { day, left }
 }

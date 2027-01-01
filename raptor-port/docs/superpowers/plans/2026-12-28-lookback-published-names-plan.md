@@ -378,3 +378,28 @@ changed by another, taken back and set again, two postings in one night, the oth
 **After it.** One round of three blind readers, two Astras and an Opus (D4341), then the cases walked again. If the same fault is still there (a rare one is filed, D4782): stop, offer him the simpler way (such a cut says "earlier"), and wait (D4856).
 
 **Three files outside the app's code, in the line above for the gate's count:** `scripts/find-your-way/routes.mjs` (two routes of the guide: Auto sort on the Ground Programme, and the "Left out" box after a load; D4634), `scripts/docsize.mjs` (the size limits of four rulings pages raised for this job's rulings, D3601) and `vite.config.ts` (the record rule, `src/testing/record-rule.ts`, set beside every scheduler test: a step that changes a published day keeps what it did).
+
+## 14. Where an input's line stands on a plan that was parked as it came on (chat 729, 2 Jan 27; a fresh Fable's design, D4340)
+
+**NOT AGREED YET, AND ON NO BRANCH THAT GOES LIVE: HIS TO CHOOSE (D4856).** What a person sees is the older fault of §12, 8 (iv) and [PLAN-ORDER-THIRD] come back, in the same piece (`levelGround`): another plan's lines turned round and "1 pending" nobody made. Its cause is another (a time given
+after the input came on), but the rule goes by the fault. Built and tried here, recommended to him, with a simpler way beside it. Where this part and an earlier one differ, this part holds once he has said yes.
+
+**Why.** An input that comes on goes to its time on every plan of the day (D4882), and is written on a parked plan only as the live plan is left (D4785). A new time given in between moves no line on the live day, so it must move none there. The first mend, of the walk's case 3-11 (3), kept the start the
+input came with (`Came.at`) and worked its place out at the pick. But its place also hung on the times the OTHER lines had as it came. Two meetings that came on while a plan was parked, one given a new time between, changed places at a pick, and "1 pending" showed on a day nobody had changed; with the
+earlier of them on both plans it was so before that mend too. A version loaded took the start of the coming as well, though it is no plan of the day.
+
+**What is built.**
+1. The place is worked out at the one moment when all it hangs on is known: as the input comes on. For each plan of that day that is parked, the app reads the plan as a pick would show it at that moment (`engine/drafts.ts parkedAsNow`), lets the input come to it at its time, and keeps on the input the
+   lines it came between there (`engine/schema.ts Came.plans`, by the plan; `engine/overlay.ts arrives`, called by `state/sched-commit.ts keepCame`). Read only: no day and no plan is written, for a member's command may write none (D1751). A week not on screen gives its plans from its saved copy
+   (`engine/weekstash.ts stashPlans`).
+2. As the live plan is left, or another plan looked at or picked, an input it has not goes between those lines; where none of them is left, or an older save kept none, at its time (`levelGround`, `overlay.ts placeRows`). The plan's own lines and its dragged order stay.
+3. A version loaded is a record of the day, no plan of it: an input it never had comes onto that list by the times of today (D4885's reading, D4882).
+4. `Came.at` goes: nothing asks it any more.
+
+**What does not change.** Which inputs are on (D4781, D4783), what "N pending" counts, the names, a drag, a sort, the live day's own order, the published record. What is saved gains `Came.plans`, on the input, and loses `Came.at`.
+
+**What he sees.** Nothing new on screen. A plan picked no longer swaps two meetings nobody moved.
+
+**Tests.** `ui/ground-load.test.tsx`: the two readers' three cases, each failing before. `ui/plan-place-random.test.tsx` asks the same rule of random days. Breaks: `scripts/handpass/breaks/2027-01-02-row-moved.json`.
+
+**After it.** Two fresh Astras and an Opus read the mend alone (D4341), then the walk. If a line still changes places at a pick or a load with nobody having moved it, rare or not: stop, offer him a simpler way, and wait (D4856).
