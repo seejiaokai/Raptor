@@ -47,6 +47,9 @@ Blank = not yet walked. W = the scenario that must show it.
 | 2 | O, find 2 | A drag over exactly a repeated event's days: the title names all five, Delete and "Move…" took Monday alone, Save made a bar of it | **real (Delete and Move… older): mended,** red first: opened whole, as from the Events list (`ui/eventover.test.tsx`) |
 | 3 | O, find 3 | A repeated event opened whole and made shorter keeps the days left out | older; filed under [LW-WINDOWS-ABOVE-KEYS], with D4920's line |
 | 4 | O, find 4 | The red words stay once the dates picked are free again | known, filed: [EVENT-WINDOW-LEADS] 8. RECORD it in G2: D4951's words now ask for exactly this press |
+| 5 | the walk orders' checkers, in the code, not pressed (chat 719) | PH made in the Holidays form on a Wed, then the PH preset over Mon to Fri as "Repeat each day": the Events list may show three PH lines, the Holidays list one (the form saves its own kind, the preset none; `eventLines`) | E5 (a) presses it; real if seen (D1500) |
+| 6 | the same | While "Move…" waits, a press on a merged bar does nothing and says nothing (`eventMoveDateAt`) | older, on purpose by its comment; E6 RECORDS it |
+| 7 | the same | On a phone: the event window open on Camp, Undo twice (Camp goes, an older Visit is back), then Delete: Visit goes | the window following an Undo is ruled, not built (D4360); G4 RECORDS what Delete did; put to the fixes if seen |
 
 ## 5. The size of the walk (D607, D4059)
 1. **Type:** G (what is saved, Undo, a reload), C (a drag that opens something else), D (the amber line, and the row said in two windows).
@@ -87,5 +90,11 @@ Blank = not yet walked. W = the scenario that must show it.
 Publish a day (four boxes, **Publish day**); LL on Cinder, 14 Jul, then PH on that day: his line on Balances gives the leave day back; the drag over 13 to 16 Jul with PH on the 14th: a new window, no Move, no Delete, the amber line as drawn, both kept; ＋ / － Event row; the Events list; the Holidays form.
 The OIL road: Blade on a Ground item 08:00 to 17:00 on Tue 14 Jul, published; PH; signed again and **Publish AL1**: his tracker 3 to 4, "+1 14 Jul". **A trap:** on a day that became a holiday each signature first opens the OIL question; **Later** lets the name stand.
 
-## 7. The walk · 8. The reads · 9. Not checked · 10. Gates
+**The build with the two mends (`9812c79a68`; chat 719, `D:/raptor-work/719/roads.mjs`, pictures in `roads/`), phone and computer:** Camp repeated 14 to 18 Nov, tapped on the 16th and ranged to the 19th over an Off day: 14 and 15 stay, the line says "puts", the bar on Event 2, Undo gives all back. A drag over exactly the run: its name there, Delete, no Move; Delete takes every day. SIX rows full: D4951's words in both windows, the red `rgb(255, 122, 132)` 12.5px 700; they stay once free dates are picked (known, 8). Move… onto an event refused in its words. The holiday sheet out, 149's grid, the OIL question raised by a PH. **A trap:** on a phone a date slid under the names' column takes no drag. **14 to 19 Sep** is the demo's "Exercise week", a reason and not an event.
+
+## 7. The walk
+**The host's own look (chat 719, `D:/raptor-work/719/look.mjs`, pictures in `look/`):** beside the drawings a27-window and window-new, the amber line and the red words the same in words, colour, weight and place; amber `rgb(242, 200, 121)`, green `rgb(127, 220, 160)`, red as above, in that order, nothing cut, Save pressable, at the phone (402 x 874), a browser started at 125% (1536 x 864), a low window (1536 x 500) and a narrow one (800 x 864). The phone's six-rows window: `roads/P-six-six-window.png`. Not yet: the keys alone; `e2e/eventfoot-leavewar.spec.ts`.
+**E, F, G in Claude's cloud:** the orders `D:/raptor-work/719/walk/{e,f,g}.md`, made by `make.py` there.
+
+## 8. The reads · 9. Not checked · 10. Gates
 To come.
