@@ -23,3 +23,9 @@ Then, when he makes Monday run to Friday, the app sees two different events and 
 4. Merged bars as well as day words, every period, "Reset to standard", one Undo for the lot. A rename that changes only capitals or spaces writes nothing.
 5. The words of that Undo, once it touches the periods: "a Leave War setting" may become "the war's dates or name". Look.
 6. It does not cure [EVENT-PICKED-PRESET].
+
+## Astra's view, asked for by him (1 Jan 27, "astra what do u think")
+Whole: `astra-view.md`. Astra was not told what the chat recommends. It picks A too. It would go further: a preset's changed kind or letters would not reach the events already made either. Not put to him as a choice: it would leave nothing for the questions he agreed (D4744, D4831, D4832) to ask, and he is told so. Its traps worth a test beside the list above: Undo then Redo; a published holiday with OIL earned; PH on Wednesday from the Holidays form under a repeat; a note whose name the preset is given; custom letters. Two of its points are known: [EVENT-PICKED-PRESET], and the letters that split one holiday into two lines (2 above).
+
+## The step-by-step page, asked for by him (1 Jan 27)
+`index.html` with `img/`, taken by `steps.mjs` and cut by `crops.py`. "With the fix" shows the same presses on a holiday made by "Other…" with the kind Public holiday, so each day carries its own kind. The page he has: https://claude.ai/artifact/EDFqPeuB3YoCudQbY1Xh7z, held once by its checker (six points, all taken), then cleared. Pressed on a build of `main` too: the lost holiday and the 4 days of leave (Reaper 22, then 18) are in the app he has now; the two rows are not, since there the repeat writes over the single days. So the two rows come only with this job's own build.
