@@ -63,6 +63,17 @@ const steps = fix => async ({ p, T, hit, say, txt, save, wait, tag }) => {
   await shot('5', 'event-apply'); await save(); await wait(700); say('leave after', await bal()); { const b = await left(); await white([E(0, 17), E(0, 20)], [b, b]) } await shot('6'); await clear()
   await hit(T(M), 900); await hit(T('event-peek-edit'), 900); await hit(T('event-scope-range')); await hit(T('event-day-' + S(16))); await hit(T('event-day-' + S(20))); await hit(T('event-mode-repeat'))
   say('amber', await txt('event-otherrow')); await shot('7', 'event-scope-range', 'event-day-' + S(16), 'event-day-' + S(20), 'event-mode-repeat', 'event-apply')
+  /* the foot of that window with its body at the end: the dates, the place above Save, the buttons; that place marked in both */
+  await p.evaluate(() => { for (const e of [document.querySelector('.bidsheet'), ...document.querySelectorAll('.bidsheet *')]) if (e.scrollHeight > e.clientHeight + 4) e.scrollTop = e.scrollHeight }); await wait(500)
+  say('foot', await p.evaluate(fix => {
+    const R = e => e.getBoundingClientRect(), line = document.querySelector('[data-testid="event-otherrow"]'), sv = R(document.querySelector('[data-testid="event-apply"]')), sheet = R(document.querySelector('.bidsheet'))
+    if (!!line === fix) throw new Error('the amber line is not as it should be')
+    const d = document.createElement('div'); d.className = 'q722mark'
+    const base = 'position:fixed;z-index:99999;pointer-events:none;box-sizing:border-box;border-radius:6px;'
+    if (line) { const r = R(line); d.style.cssText = base + `border:2px solid #fff;left:${sheet.left + 8}px;top:${r.top - 5}px;width:${sheet.width - 16}px;height:${r.height + 10}px` }
+    else { d.textContent = 'Empty: no amber line here'; d.style.cssText = base + `border:2px dashed #fff;color:#fff;font:italic 14px/34px Arial;text-align:center;left:${sheet.left + 8}px;top:${sv.top - 56}px;width:${sheet.width - 16}px;height:38px` }
+    document.body.append(d); return [line ? R(line).top : null, sv.top, sheet.bottom]
+  }, fix)); await p.screenshot({ path: `${OUT}${tag}-7b.png` }); await clear()
   await save(); await wait(700); say('leave at the end', await bal()); await white(...(fix ? [[E(0, 16), E(0, 20)]] : [[E(0, 17), E(1, 20)], [E(1, 16), E(1, 20)]].slice(1).concat([[E(0, 17), E(0, 20)]]))); await shot('8'); await clear()
 }
 await Promise.all([world(true, 'today', steps(false)), world(true, 'fix', steps(true))])

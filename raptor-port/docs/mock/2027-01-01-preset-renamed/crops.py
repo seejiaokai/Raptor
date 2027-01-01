@@ -8,7 +8,7 @@ G=(0,225,402,354)
 c('P-today-1','1-tap-monday',G); c('P-today-2','2-edit',(0,225,402,415))
 c('P-today-3','3-edit-presets',(6,551,396,866)); c('P-today-4','4-rename',(6,361,396,866)); c('P-today-5','5-save',(6,454,396,866))
 for w in ('today','fix'):
-    c('P-'+w+'-6','6-'+w,G); c('P-'+w+'-7','7-'+w+'-foot',(6,735,396,866)); c('P-'+w+'-8','8-'+w,G)
+    c('P-'+w+'-6','6-'+w,G); c('P-'+w+'-7b','7-'+w+'-foot',(6,582,396,866)); c('P-'+w+'-8','8-'+w,G)
 c('P-today-7','7-today-window',(6,52,396,866)); c('P-today-B','b-refused',(6,361,396,866))
 # Reaper's leave left, boxed in white on the two pictures after the first Save
 from PIL import ImageDraw
