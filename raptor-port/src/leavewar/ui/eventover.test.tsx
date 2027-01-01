@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+/* THE EVENT WINDOW SAYS WHICH ROW THE EVENT GOES ON BEFORE SAVE (his D4950, D4951; [EVENT-WINDOW-LEADS] 27, 28, 42): an
+   amber line above Save, over the green words, whenever another event stands in the way; red words when nothing can be
+   saved. The words are the drawings' of record: docs/mock/2026-12-31-event-over-event, 2026-12-31-event-six-rows. */
+import { readFileSync } from 'node:fs'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { addEventBand, addEventRow, getState, holidayAdd, initStore, MAX_EVENT_ROWS, setDayEvent, setRole } from '../state/store'
+import { memoryBackend } from '../state/storage'
+import { EventSheet } from './EventSheet'
+
+beforeEach(() => { initStore(memoryBackend()); setRole('admin') })
+afterEach(cleanup)
+
+const D = (n: number) => `2026-12-${n}`
+const press = (id: string) => fireEvent.click(screen.getByTestId(id))
+const line = () => screen.queryByTestId('event-otherrow')?.textContent ?? null
+const open = (from: number, to: number, name = 'Exercise', extra = {}) => {
+  render(<EventSheet line={0} date={D(from)} to={to > from ? D(to) : undefined} onClose={() => {}} {...extra} />)
+  if (name) fireEvent.change(screen.getByTestId('event-text'), { target: { value: name } })
+}
+const on = (n: number, l: number) => {
+  const p = getState().period
+  return p.bands.find(b => b.line === l && b.from <= D(n) && D(n) <= b.to)?.text ?? p.days.find(d => d.date === D(n))!.events[l] ?? ''
+}
+
+describe('the amber line, before Save', () => {
+  it('names a one-day event in the way, and the row; Save does what it says', () => {
+    setDayEvent(D(16), 0, 'Off day', 'free')
+    open(14, 18)
+    expect(line()).toBe('“Off day” is already on 16 Dec, so Save puts this event on the Event 2 row.')
+    press('event-apply')
+    expect([on(16, 0), on(14, 1), on(16, 1), on(18, 1)]).toEqual(['Off day', 'Exercise', 'Exercise', 'Exercise'])
+  })
+  it('names a merged bar by its days, under "Repeat each day" and "One merged bar" alike', () => {
+    addEventBand(0, D(16), D(17), 'Camp')
+    open(14, 18)
+    const says = '“Camp” is already on 16–17 Dec, so Save puts this event on the Event 2 row.'
+    expect(line()).toBe(says)
+    press('event-mode-repeat')
+    expect(line()).toBe(says)
+  })
+  it('names two', () => {
+    setDayEvent(D(15), 0, 'Off day', 'free'); setDayEvent(D(17), 0, 'PH')
+    open(14, 18)
+    expect(line()).toBe('“Off day” is already on 15 Dec and “PH” on 17 Dec, so Save puts this event on the Event 2 row.')
+  })
+  it('counts the days from three events on', () => {
+    setDayEvent(D(14), 0, 'Off day', 'free'); setDayEvent(D(15), 0, 'PH'); addEventBand(0, D(16), D(17), 'Camp')
+    open(14, 18)
+    expect(line()).toBe('Other events are already on 4 of these days, so Save puts this event on the Event 2 row.')
+  })
+  it('says "moves" for an event made longer', () => {
+    addEventBand(0, D(7), D(8), 'Camp'); setDayEvent(D(10), 0, 'Off day', 'free')
+    render(<EventSheet line={0} date="2026-12-07" onClose={() => {}} />)
+    expect(line(), 'its own days are not in its way').toBeNull()
+    press('event-day-2026-12-07'); press('event-day-2026-12-11')
+    expect(line()).toBe('“Off day” is already on 10 Dec, so Save moves this event to the Event 2 row.')
+  })
+  it('nothing in the way, or the same event there: no line', () => {
+    setDayEvent(D(16), 0, 'PH')
+    open(14, 18, 'PH')
+    press('event-mode-repeat')
+    expect(line()).toBeNull()
+  })
+  it('stands over the green words', () => {
+    const src = readFileSync('src/leavewar/ui/EventSheet.tsx', 'utf8')
+    expect(src.indexOf('data-testid="event-otherrow"')).toBeGreaterThan(0)
+    expect(src.indexOf('data-testid="event-otherrow"')).toBeLessThan(src.indexOf('data-testid="event-outofdate"'))
+  })
+})
+
+describe('no row free', () => {
+  const SIX = 'All six Event rows on the Leave War are already used on those dates. Delete an event there, or pick other dates.'
+  it('fewer than six rows: today’s words, no amber line, nothing saved, what he typed kept', () => {
+    setDayEvent(D(16), 0, 'X0'); setDayEvent(D(16), 1, 'X1')
+    open(14, 18)
+    expect(line()).toBeNull()
+    press('event-apply')
+    expect(screen.getByTestId('event-problem').textContent).toBe('Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.')
+    expect((screen.getByTestId('event-text') as HTMLInputElement).value).toBe('Exercise')
+    expect(getState().period.bands.some(b => b.text === 'Exercise')).toBe(false)
+  })
+  it('all six used: the new words, in the event window and for the Holidays form', () => {
+    act(() => { while (getState().eventRows < MAX_EVENT_ROWS) addEventRow() })
+    for (let l = 0; l < MAX_EVENT_ROWS; l++) setDayEvent(D(16), l, 'X' + l)
+    open(14, 18)
+    press('event-apply')
+    expect(screen.getByTestId('event-problem').textContent).toBe(SIX)
+    expect(holidayAdd({ kind: 'ph', name: 'PH', from: D(16), to: D(16) })).toMatchObject({ ok: false, reason: 'full', message: SIX })
+  })
+  it('the refusals above Save wear the Holidays form’s red, "Edit presets" keeps its amber', () => {
+    const css = readFileSync('src/leavewar/ui/eventsheet.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const rule = css.match(/\.evsaid > \.note\.warn \{[^}]*color:\s*#FF7A84[^}]*\}/)
+    expect(rule?.[0]).toMatch(/font-size:\s*12\.5px/)
+    expect(rule?.[0]).toMatch(/font-weight:\s*700/)
+    expect(readFileSync('src/leavewar/ui/bidpicker.css', 'utf8')).toMatch(/\.bidsheet \.note\.warn \{\s*color: #F2C879/)
+  })
+})
