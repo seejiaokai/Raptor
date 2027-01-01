@@ -9062,10 +9062,19 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   one saved over it, which goes on a free Event row, the amber line first. **A Save never
   turns what an event carries into what its name looks up** (`eventPlan`): what he did not change is not handed in (`EventSave.kind`, `short` left out), so each day of a run
   keeps its own; one merged bar made of several, and a run changed in the Holidays form (`holidayPlan`), keeps what any of them carried. What the window opened on goes with the
-  save apart (`wasKind`, `wasShort`), for the days that hold nothing of the event by then; another day of a run that an Undo made another event meanwhile is kept, and in the way (the very day it was opened on is taken for its own, until [UNDO-BOXES-FOLLOW]: D4360).
+  save apart (`wasKind`, `wasShort`), for the days that hold nothing of the event by then; another day of a run that an Undo made another event meanwhile is kept, and in the way (the very day it was opened on is taken for its own; at his own Undo or Redo the window closes: D4990).
   **The event window open behind it** holds only his own presses and typing and shows the event as it stands now: what is written on it, or taken off again by Undo, shows by
-  itself, is no change of his and is not handed in. At his own Undo what he typed stays, until [UNDO-BOXES-FOLLOW] (D4360). Undo and Redo
+  itself, is no change of his and is not handed in. At his own Undo or Redo of events it closes (next entry). Undo and Redo
   stay on the period in view (`src/state/undo-wire.ts warDestination`). Pins: `eventpreset-keep.test.ts`, `eventpreset-runs.test.ts`, `eventpreset-alone.test.ts`, and the same three under `ui/`.
+- **His own Undo or Redo of events closes the open event window (his D4990; 2 Jan 27),** until [UNDO-BOXES-FOLLOW] has it follow (D4360): a phone or a tablet, where the top bar is in reach over it. What
+  counts is what the step CHANGES of the period on screen: the day words with their kinds and letters, the bars, the number of Event rows, and the presets (`state/store.ts eventsSig`), never that the war's
+  record was written (a leave bid writes it too and leaves the window alone). The window hands that test over on its own count (`closesAt`, `src/state/guard.ts FormCount`), so "Discard what you typed?" comes
+  before the step at two boxes or more (`src/ui/guard.ts stepAtRisk`); it closes once the step has gone through (`eventsEpoch`), before the screen is drawn. "Edit presets" opened from an event closes too;
+  opened by itself it stays. Its boxes save themselves as they are left, on an iPhone too (`data-saves-itself`, `src/ui/topstate.ts offCaret`). A refusal of its boxes is said once the press is over, never under
+  a held mouse, and holds that press alone; Undo or Redo over a refused box only says why (the window's own hold, `FormCount.holds`, asked by `offCaret`); Escape puts the box's old words back first (`data-stands`). Pins: `src/ui/eventwindow-presses.test.tsx`, `src/ui/eventwindow-undo.test.tsx`, `ui/eventover.test.tsx`, `e2e/eventfoot-leavewar.spec.ts`.
+- **A Save with nothing changed writes nothing and gives no Undo step,** in the event window and, for one day or one bar, in the Holidays form (`holidayPlan`); a bar saved again keeps its place in the list
+  (the calendars name the first of two holidays). The green words name the days by the kind written on each (`EventLanding.holidays`). The dot is what the grid prints for want of letters: refused where typed
+  (`engine/eventshort.ts typedShort`), taken by the Holidays form and its sheet for a name with no letter or digit alone. Pins: `eventpreset-runs.test.ts`, `eventpreset-alone.test.ts`.
 - **Save, with Move… and Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;
   30 Dec 26).** The green words, then a refusal, then the buttons (`.evfoot`; `eventsheet.css`). The style alone holds it (`position:sticky`): no
   script scrolls the window for them, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the
