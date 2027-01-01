@@ -10,6 +10,7 @@ Written 01 Jan 2027, 10:00 by chat 680 from its handoff block, the older lines m
 - **From 1 January 2027 seven test files failed on every branch by the date alone:** mended here, commits `3590ada209` and `37bf64768a`; chats 713 and 710 were told.
 - **Found by the last readers, older than this job:** [UNPUBLISH-MARKS], [GROUND-LOAD-SMALL-FINDS] (ten), [BOARD-ROW-DRAG-UNSTEADY].
 - **HIS ANSWER TO QUESTION 11, word for word (1 Jan 2027, late evening, to chat 726): "Leave it".** Recorded as D4966. Asked: "Saturday is published with a meeting Anvil is on. Saber (142's master admin) turns Anvil's OIL off for it, then loads the Original. The meeting stays, but Anvil's OIL comes back on. I recommend leaving it, because everything except the inputs comes back with the version you load. Should I leave it, or keep Anvil's OIL off?" Not said in that question: no passing note and no box names the OIL that came back. **To tell him in the closing report:** an item put on the day since that version, which stays on, loses any OIL switch set on it (D4966, reading 3).
+- **Filed by chat 726:** [INTIME-LINE-COLOURS], [SAVE-REASON-UNCHANGED]. He was told on 1 Jan that an unchanged Save reason is no Undo step any more: true but for a meeting from Inputs.
 - **Limits raised:** scheduler 181,656, OIL 24,889, Leave War 147,493, design 28,575; the guide's §Order of work 17,440, §Walks and his PC 7,100. Lesson 184.
 - `Guide:` two routes added, "Auto sort" and the "Left out" box. The PC's report: `node raptor-port/scripts/gatelock.mjs report --morning --chat <n>`.
 
