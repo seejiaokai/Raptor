@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+/* [TRK-EVENTS-LIST-UNCHECKED] THE THREE DOORS A CHART COMES IN BY, on the real engine: Edit events refuses a list that is
+   no sound chart before anything changes; Import refuses what cannot be filed and takes the rest; a stored chart
+   always opens, draws and can be mended in Edit events. The rule itself: trk-chart-sound.test.ts. The whole app
+   (Find, the ball editor, the page opened again): trk-events-list-app.test.tsx. */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import * as core from './app/core.js'
+import * as FMT from './app/fileFormat.js'
+import { setStorageImpl, setSaveHealth } from './storage.js'
+import { setPeople } from './people.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+import { wireRows } from '../state/persist'
+import { rng } from '../test-support/undo-rng'
+import { randomList } from '../test-support/trk-chart-random'
+const C: any = core, F: any = FMT
+let board: HTMLDivElement
+const everyone = () => Array.from({ length: 90 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })) as any
+const tick = () => new Promise(r => setTimeout(r, 0))
+const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
+const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
+const raw = (k: string) => C.storedRecordForTests(k)
+const SYLS = 'v3:master:syls'
+const storedChart = async (s: string) => JSON.parse((await raw(SYLS)) || '{}')[s]
+async function addMember(pid: string) { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose({ pick: pid }); await p; await settle() }
+async function newCourse(name: string) { const p = C.addCourse(); await until(() => C.dlg); C.dlgClose(name); await p; await settle(); return C.course as string }
+const idOf = (pid: string) => C.roster.find((r: any) => r.pid === pid).id
+const restart = async () => { C.resetInitForTests(); await C.init(); await settle() }
+async function yes(go: () => Promise<any>, answer: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(answer); await p; await settle() }
+async function blank(name: string) { await yes(() => C.addSyl(), name); expect(C.SYL.length, 'the premise: no events').toBe(0); return C.curSylId() as string }
+/* Import a file by the app's own button, answering its questions; what it said, in order */
+async function imp(file: any) {
+  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(file) })
+  const said: string[] = []
+  try {
+    let over = false; const p = C.importClick().then(() => { over = true })
+    while (!over) { await until(() => C.dlg || over); if (over) break
+      said.push(String(C.dlg.msg)); C.dlgClose(true); await tick() }
+    await p
+  } finally { delete (window as any).__pickOpenForTests }
+  await settle(); return said
+}
+/* Export the charts (and, when asked, the people) by the app's own button; the file it wrote */
+async function out(full = false) {
+  await C.openCopy()
+  if (full) C.setCopyOpt('students', true)
+  let wrote = ''
+  ;(window as any).__pickSaveForTests = async (name: string) => ({ name, createWritable: async () => ({ write: async (s: string) => { wrote += s }, close: async () => {} }) })
+  try { await yes(() => C.saveCopyClick()) } finally { delete (window as any).__pickSaveForTests }
+  expect(wrote).toBeTruthy()
+  return JSON.parse(wrote)
+}
+beforeAll(async () => {
+  const wb = new Whiteboard(); wireRows(wb); setStorageImpl(trackerTarget(wb))
+  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  setPeople(everyone())
+  await C.init(); await settle()
+})
+afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
+
+/* a course of its own, an empty chart of its own, one student picked — so the drawing reads marks and prerequisites */
+async function make(n: number) {
+  /* an unsaved chart edit left by the test before would be asked about first */
+  C.closeModal(); if (C.sylDirty) { await C.saveChangesClick(); await settle() }
+  const c = await newCourse('COURSE' + n), s = await blank('CHART' + n), p = 'p' + n
+  await addMember(p)
+  const id = idOf(p)
+  C.setActive(id)
+  return { c, s, id, marks: async () => JSON.parse((await raw('v3:' + c + ':' + s + ':m:' + id)) || '{}') }
+}
+/* Edit events → Save, then ✓ Save changes */
+async function edit(text: string) {
+  C.openModal()
+  expect(await C.saveSylText(text)).toBeNull()
+  await C.saveChangesClick(); await settle()
+  expect(C.sylDirty).toBe(false)
+}
+async function mark(ev: string, grade = 'dco') { C.openPop(ev, { clientX: 1, clientY: 1 }); await C.popGrade(grade); await settle() }
+const balls = () => [...board.querySelectorAll('.ball')] as HTMLElement[]
+/* a chart without the working number the drawing writes on each event (_b), which is never part of what he typed */
+const bare = (l: any[]) => l.map((e: any) => { const c = { ...e }; delete c._b; return c })
+/* the chart is drawn, every event a ball, and what reads the prerequisites for the picked student runs */
+function drawn(why: string) {
+  C.renderBoard()
+  expect(balls().length, why + ': every event has its ball').toBe(C.SYL.length)
+  for (const e of C.SYL) C.isAvail(C.active, e)
+  C.availableNow(C.active); C.stats(C.active); C.nextOfCat(C.active, () => true)
+}
+/* all a refusal must leave alone */
+const stacks = () => { const u = (window as any).__undoForTests(); return [u.undo, u.redo] }
+const state = async () => ({ chart: JSON.stringify(C.SYL), store: await raw(SYLS), unsaved: C.sylDirty, stacks: stacks(), window: C.sylModalOpen })
+async function refused(text: string, words: string, why: string) {
+  C.openModal(); const before = await state()
+  expect(await C.saveSylText(text), why).toBe(words)
+  await settle()
+  expect(await state(), why + ': the chart, the store, ✓ Save changes, both Undo lists and the open window as they were').toEqual(before)
+  drawn(why)
+}
+
+import { groupByCategory } from './app/eventOrder.js'
+const say = (k: string, v: any) => console.log('CLAIM ' + k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)))
+const tryIt = async (f: () => any) => { try { const v = await f(); return v === undefined ? 'fine' : v } catch (e: any) { return 'THROWS ' + String(e.message).slice(0, 110) } }
+const ev = (id: any, more: any = {}) => ({ id, type: 'sim', seq: 1, prereqs: [], ...more })
+const put = async (l: any) => { C.openModal(); return tryIt(() => C.saveSylText(typeof l === 'string' ? l : JSON.stringify(l))) }
+const fileOf = (id: string, name: string, events: any) => ({ format: 'ocu-tracker', version: 2, contains: { charts: true }, charts: { order: [name], syllabi: { [name]: events } } })
+
+it('1 the six layout words as an event, by Edit events, with a drawn chart', async () => {
+  for (const w of ['__lines', '__edgeMeta', '__merges', '__unmerges', '__font', '__derived']) {
+    const m = await make(40 + ['__lines', '__edgeMeta', '__merges', '__unmerges', '__font', '__derived'].indexOf(w))
+    await edit(JSON.stringify([ev('A')])); await mark('A')
+    if (C.arrangeMode === false) await tryIt(() => C.toggleArrange())
+    await tryIt(() => C.setTool && C.setTool('line'))
+    const r = await put([ev(w)])
+    say('1 ' + w, { answer: r, dirty: C.sylDirty, chart: C.SYL.map((e: any) => e.id), draw: await tryIt(() => { C.renderBoard(); return balls().length }), save: await tryIt(async () => { await C.saveChangesClick(); await settle(); return 'ok' }), marks: await m.marks(), restart: await tryIt(async () => { await restart(); C.renderBoard(); return balls().length }) })
+    if (C.sylDirty) await tryIt(async () => { await C.persistSyl(); await settle() })
+    if (C.arrangeMode) await tryIt(() => C.toggleArrange())
+  }
+}, 60000)
+it('2 Show All groups with a reserved first part', async () => {
+  for (const w of Object.getOwnPropertyNames(Object.prototype)) say('2 ' + w + '-1', await tryIt(() => { const g: any = groupByCategory([ev(w + '-1')]); return g.map((x: any) => [x.cat, x.events.length]) }))
+})
+it('3 a label and a num typed as a record, brought in, then exported', async () => {
+  const said = await imp(fileOf('X1', 'OBJ', [ev('A', { label: { en: 'Alpha' }, num: [3] }), ev('B', { prereqs: ['A'] })])); say('3 said', said)
+  const f = await out(), k = Object.keys(f.charts.syllabi).find(x => f.charts.syllabi[x].some((e: any) => e.id === 'A' && f.charts.syllabi[x].length === 2)); say('3 out', k ? f.charts.syllabi[k][0] : 'not found')
+})
+it('4 the circle told at the wrong event', () => { say('4', F.chartFault([ev('A'), ev('A → B', { prereqs: ['C'] }), ev('C', { prereqs: ['A → B'] })])) })
+it('5 a prerequisite repeated', async () => { await make(60); for (const n of [1000, 150000]) say('5 ' + n, { answer: await put([ev('A'), ev('B', { prereqs: Array(n).fill('A') })]), dirty: C.sylDirty, chart: C.SYL.length }); await tryIt(() => C.revertDraft && C.revertDraft()) }, 60000)
+it('6 Last Flown from a type not saved', async () => {
+  const m = await make(61), day = await tryIt(async () => { await edit(JSON.stringify([ev('S1')])); const before = JSON.stringify(C.dates[m.id] || null); await put([ev('S1', { type: 'flight' })]); await mark('S1'); return { before, during: C.dates[m.id] || null } }); say('6 draft', day)
+  const p = C.switchSyllabus('2026'); await tick(); await tick(); say('6 asked', C.dlg ? String(C.dlg.msg).slice(0, 120) : 'nothing'); if (C.dlg) C.dlgClose(true); await tryIt(() => p); await settle(); await yesNone(); const q = C.switchSyllabus(m.s); await tryIt(() => q); await settle(); C.setActive(m.id); await settle()
+  say('6 back', { type: C.SYL.map((e: any) => [e.id, e.type]), dates: C.dates[m.id] || null })
+  await tryIt(async () => { await restart(); }); say('6 after a restart', { dates: C.dates[m.id] || null, syl: C.curSylId() === m.s })
+}, 60000)
+it('7 codes with a comma or an arrow in them', async () => {
+  await make(62); await edit(JSON.stringify([ev('A'), ev('B'), ev('A,B'), ev('C', { prereqs: ['A,B'] })])); C.openEdit('C')
+  say('7 comma', { r: await tryIt(() => C.saveEdit({ text: 'C', type: 'sim', num: '', links: 'A,B', crew: '', preNote: '', prereq: '' })), c: C.byid.C.prereqs }); await tryIt(async () => { await C.persistSyl(); await settle() })
+  C.openEdit('A'); for (const w of ['constructor', '__proto__']) say('7 link ' + w, await tryIt(() => C.saveEdit({ text: 'A', type: 'sim', num: '', links: w, crew: '', preNote: '', prereq: '' }))); C.closeEdit()
+})
+it('8 a type the app does not count', async () => { const m = await make(63); await edit(JSON.stringify([ev('A'), ev('B', { type: 'Flight' })])); await mark('A'); const s = C.stats(m.id); say('8', { pct: s.totPct, remaining: s.remaining, open: C.availableNow(m.id).map((e: any) => e.id) }) })
+it('9 Import asks to discard before it reads the file', async () => { await make(64); await edit(JSON.stringify([ev('A')])); await put([ev('A'), ev('B')]); const said = await imp(fileOf('X9', 'BAD', [ev('A', { prereqs: ['constructor'] })])); say('9', { said, dirty: C.sylDirty, chart: C.SYL.map((e: any) => e.id) }) })
+it('10 an exported __merges chart, brought back and opened again', async () => {
+  await make(65); const r = await put([ev('__merges')]); await tryIt(async () => { await C.saveChangesClick(); await settle() }); const f = await tryIt(() => out()); say('10 made', { r, f: typeof f === 'string' ? f : 'exported' }); if (typeof f === 'string') return
+  say('10 in', await tryIt(() => imp(f))); say('10 restart', await tryIt(async () => { await restart(); C.renderBoard(); return balls().length }))
+}, 60000)
+async function yesNone() { if (C.dlg) { C.dlgClose(true); await settle() } }

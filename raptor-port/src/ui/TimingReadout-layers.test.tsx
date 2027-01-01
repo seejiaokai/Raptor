@@ -6,7 +6,7 @@
 import * as React from 'react'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, afterAll, beforeAll } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { initStore as initWar, setRole } from '../leavewar/state/store'
 import { memoryBackend } from '../leavewar/state/storage'
@@ -18,6 +18,10 @@ import type { TimingView } from './timingtext'
 import { BellButton, BellList } from './topbits'
 import { BELLLIST, setBellList } from './pops'
 import { initStore } from '../state/store'
+
+/* read on a day of the app's own weeks, not on today's: left to the clock, it failed from 1 January 2027 on */
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 6, 13, 9)) })
+afterAll(() => { vi.useRealTimers() })
 
 const TimingReadout = makeTimingReadout({ React, FloatWin }, registerTimingFold)
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true

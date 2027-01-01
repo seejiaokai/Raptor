@@ -21,6 +21,7 @@ import { trackerUndoEngine } from '../ui/topstate'
 import { UndoPair } from '../ui/topbits'
 import { wireTrackerPeople } from './peoplewire'
 import { trackerWaitsOn } from './undo-bridge.js'
+import { addFromRoster } from '../test-support/trk-pick-student'
 
 const C: any = core
 const S: any = st
@@ -31,7 +32,7 @@ let clock = 0
 /* every press a minute after the last (the world's clock stands still) */
 const later = () => on(15, 10, ++clock)
 const pick = async (u: string) => { later(); await act(async () => { await pickSquadron(u); await settle() }); expect(S.storageUnit(), 'the Tracker follows the pick').toBe(u) }
-const student = async () => { const p = C.addStudent(); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); C.dlgClose('GREY STU'); await p; await C.whenLoaded() }
+const student = async () => { await addFromRoster(C, 'GREY STU') }
 const gone = async (id: string) => { const p = C.removeStudent(id); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); if (C.dlg) C.dlgClose(true); await p; await C.whenLoaded() }
 /* a squadron newly made has a course and no students: one is added */
 const grade = async (n: number) => {

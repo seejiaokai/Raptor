@@ -155,12 +155,13 @@ describe('D1003, D1018 — the course start, set in "+ Add"', () => {
     expect(C.paceOf(s).epw, 'the pace keeps its default').toBe(2)
   })
 
-  it('a student typed with no roster gets the same box, today by default', async () => {
+  /* D4900, D4901 (31 Dec 26). It was: a student typed with no roster gets the same box, today by default */
+  it('with nobody on the roster there is no window, so no date box: the plain message alone', async () => {
     setPeople([])
     await act(async () => { C.addStudent(); await tick() })
     await until(() => $('#dlgModal'))
-    expect($('#dlgModal #dlgDate')!.getAttribute('data-value')).toBe(T())
-    await act(async () => { C.dlgClose(null); await tick() })
+    expect($('#dlgMsg')!.textContent).toBe(C.NO_AIRCREW); expect($('#dlgModal #dlgDate')).toBeNull()
+    await act(async () => { C.dlgClose(true); await tick() })
     setPeople([{ id: PID, cs: 'ZEN', seat: 'FCP', q: 'OCU', sxo: false }])
   })
 })

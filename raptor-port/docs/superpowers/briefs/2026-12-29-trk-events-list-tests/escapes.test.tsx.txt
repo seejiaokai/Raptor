@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest'
+import { act, cleanup, render } from '@testing-library/react'
+import { createElement } from 'react'
+import { withThird } from '@R/test-support/msq-world'
+import { $, app, settle, goTracker, trkDo, C } from '@R/test-support/msq-guard-testkit'
+import { App } from '@R/ui/App'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+withThird()
+afterEach(() => { vi.restoreAllMocks(); if (C.arrangeMode) C.toggleArrange(); cleanup(); document.body.innerHTML = '' })
+const page = () => ({ bar: !!$('#hSearch'), board: !!$('#page-tracker #flowSvg'), balls: document.querySelectorAll('#flowSvg .ball').length, panel: !!$('#page-tracker .sidecol .card') })
+async function again() {
+  cleanup(); document.body.innerHTML = ''; C.resetInitForTests(); await C.rehydrateForTests()
+  render(createElement(App)); await settle(); await act(async () => { await new Promise(x => setTimeout(x, 200)) }); await goTracker()
+}
+const said: string[] = []
+async function run(go: () => Promise<any>, answers: any[]) {
+  said.length = 0; let over = false; const p = go().then(() => { over = true })
+  await act(async () => { for (let i = 0; i < 2000 && !over; i++) { if (C.dlg) { said.push(String(C.dlg.msg).slice(0, 160)); C.dlgClose(answers.length ? answers.shift() : true) } await new Promise(r => setTimeout(r, 5)) } })
+  await p; await settle()
+}
+const file = (name: string, events: any[]) => ({ format: 'ocu-tracker', version: 2, contains: { charts: true }, charts: { order: [name], syllabi: { [name]: events } } })
+async function imp(f: any, answers: any[] = []) { ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(f) }); try { await run(() => C.importClick(), answers) } finally { delete (window as any).__pickOpenForTests } }
+const heavy = (first: string) => [{ id: first, type: 'sim', seq: 1, prereqs: [] }, { id: 'LAST', type: 'sim', seq: 2, prereqs: Array(150_000).fill(first) }]
+const good = (first: string) => [{ id: first, type: 'sim', seq: 1, prereqs: [] }, { id: 'LAST', type: 'sim', seq: 2, prereqs: [first] }]
+const errs = () => [...new Set((console.error as any).mock.calls.map((c: any[]) => String(c[0]).slice(0, 90)))]
+
+it.each(['ST-01', 'ZZ-9'])('own chart, first %s', async first => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await app('hunter'); await goTracker()
+  const start = C.curSylId(), n0 = C.SYL.length, name = 'HV-' + first
+  await imp(file(name, heavy(first))); const s = C.SYLS.find((e: any) => e.name === name).id
+  await act(async () => { await C.switchSyllabus(s) }); await settle(); await again()
+  expect(C.curSylId()).toBe(s); expect(page()).toMatchObject({ bar: true, board: true, balls: 0, panel: true })
+  await act(async () => { await C.switchSyllabus(start) }); await settle(); expect(page().balls, 'another chart').toBe(n0)
+  await act(async () => { await C.switchSyllabus(s) }); await settle(); expect(page().balls).toBe(0)
+  await trkDo(() => C.toggleArrange()); await trkDo(() => C.fitViewClick()); await trkDo(() => C.selectAllClick()); await run(() => C.resetLayoutClick(), [true]); console.log('reset said', said.slice(), page())
+  await trkDo(() => C.toggleArrange()); if (C.sylDirty) { await act(async () => { await C.saveChangesClick() }); await settle() }
+  console.log('after the layout tools', page(), 'dirty', C.sylDirty)
+  await imp(file(name, good(first)), [true]); console.log('over said', said.slice()); expect(C.curSylId()).toBe(s); expect(page().balls, 'import over').toBe(2)
+  expect(new Set([...document.querySelectorAll('#flowSvg .ball')].map(b => b.getAttribute('transform'))).size).toBe(2)
+  await again(); expect(page().balls).toBe(2)
+  await imp(file(name, heavy(first)), [true]); expect(page().balls).toBe(0); await again(); expect(page().balls).toBe(0)
+  await run(() => C.delSyl(), [true]); console.log('delete said', said.slice()); expect(C.sylIdOf(name)).toBeFalsy(); expect(page().balls, 'deleted').toBeGreaterThan(5); await again(); expect(page().balls).toBeGreaterThan(5)
+  console.log(errs())
+}, 170_000)
+
+it('a shipped chart replaced by a heavy one: Revert, delete and restore', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await app('hunter'); await goTracker()
+  const s = C.curSylId(), n0 = C.SYL.length
+  const f: any = structuredClone(await C.collectCharts([s])); const evs = f.syllabi[s]; evs[1].prereqs = Array(150_000).fill(evs[0].id); evs.push({ id: 'EXTRA', type: 'sim', seq: 999, prereqs: [] })
+  const v3 = { format: 'ocu-tracker', version: 3, contains: { charts: true }, charts: f }
+  await imp(v3, [true]); expect(page().balls).toBe(0); await again(); expect(page()).toMatchObject({ bar: true, board: true, balls: 0, panel: true })
+  await run(() => C.delSyl(), ['__alt__']); console.log('revert said', said.slice()); expect(C.curSylId()).toBe(s); expect(page().balls, 'reverted').toBe(n0); await again(); expect(page().balls).toBe(n0)
+  await imp(v3, [true]); expect(page().balls).toBe(0)
+  await run(() => C.delSyl(), [true]); expect(C.curSylId()).not.toBe(s); expect(page().balls).toBeGreaterThan(5)
+  await act(async () => { await C.restoreHiddenSyl(s) }); await act(async () => { await C.switchSyllabus(s) }); await settle(); expect(page().balls, 'restored').toBe(n0)
+  console.log(errs())
+}, 170_000)
+
+/* a long line of events, each needing the one before: passes the circle check, may stop the drawing */
+it.each([1500, 3000, 6000, 12000])('a chain of %i events by Import', async n => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await app('hunter'); await goTracker()
+  const name = 'CHAIN-' + n, start = C.curSylId(), evs = Array.from({ length: n }, (_, i) => ({ id: 'Q' + i, type: 'sim', seq: i, prereqs: i ? ['Q' + (i - 1)] : [] })).reverse()
+  await imp(file(name, evs)); console.log(n, said.slice())
+  const e = C.SYLS.find((x: any) => x.name === name); if (e) { await act(async () => { await C.switchSyllabus(e.id) }); await settle(); console.log(n, page()); await again(); console.log(n, 'again', page()); await run(() => C.delSyl(), [true]) }
+  expect(C.curSylId()).toBeTruthy(); expect(page().board).toBe(true); console.log(start === C.curSylId(), errs())
+}, 170_000)

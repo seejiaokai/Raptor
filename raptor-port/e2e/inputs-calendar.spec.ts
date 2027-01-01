@@ -39,8 +39,9 @@ async function file(p: Page, rows: Array<{ who: number; also?: number[]; type: s
   }, rows)
 }
 const editorOpen = (p: Page) => p.evaluate(() => { const e = document.getElementById('inpEditPop'); return !!e && !e.hidden })
-async function phone(browser: any, baseURL: string | undefined, height = 844, width = 390) {
+async function phone(browser: any, baseURL: string | undefined, height = 844, width = 390, today?: string) {
   const context = await browser.newContext({ baseURL, viewport: { width, height }, isMobile: true, hasTouch: true })
+  if (today) await context.clock.setFixedTime(new Date(today))
   const page: Page = await context.newPage()
   await login(page); await go(page, 'inputs'); await month(page, 2026, 10)
   return { context, page }
@@ -1453,7 +1454,8 @@ for (const [w, h] of [[390, 844], [375, 667]] as const) {
    and is how four older tests pressed this picker on a phone and saw nothing wrong. */
 for (const height of [844, 667, 568]) {
   test(`a phone ${height} tall, the List: the dates button opens its calendar on screen, under its row; a finger picks two dates and "All dates" on it`, async ({ browser, baseURL }) => {
-    const { context, page } = await phone(browser, baseURL, height)
+    /* (the calendar opens on today's month, and the dates button says a window of another year in other words: so on a fixed day of the demo's year) */
+    const { context, page } = await phone(browser, baseURL, height, 390, '2026-07-06T09:00:00+08:00')
     try {
       await page.locator('#inListBtn').tap()
       await page.locator('#inRangeBtn').tap()

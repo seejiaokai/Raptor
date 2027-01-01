@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowHeadGlyph, ConnectGlyph, EditLinesGlyph, FitGlyph, HandGlyph, LineGlyph, ListGlyph, PenGlyph, ResetGlyph, SelectAllGlyph, SelectGlyph, TrashGlyph } from './Glyphs.jsx';
+import { ArrowHeadGlyph, ConnectGlyph, EditLinesGlyph, FitGlyph, HandGlyph, LineGlyph, PenGlyph, ResetGlyph, SelectAllGlyph, SelectGlyph, TrashGlyph } from './Glyphs.jsx';
 
 /* EACH TOOL A DRAWN MARK (owner D1705, 5 Nov 26 — round 4 of the consistency look, "all as recommended"): the typed ✋ ▣ → 🗑
    ╱ ❐ ➤ ⤢ ↺ 📋 (an iPhone drew some as coloured emoji) are marks in the app's line style (Glyphs.jsx); Merge and Unmerge are
@@ -108,8 +108,6 @@ export default function ArrangeTools() {
           Marking as onto another row and slid the buttons under the pointer.
           The header's #fitViewBtn was a duplicate of #fitBtn and is gone. */}
       <button id="resetLayout" title="Put every event back where the chart says it goes" onClick={then(core.resetLayoutClick)}><ResetGlyph /> Reset layout</button>
-      <span className="sep"></span>
-      <button id="editSyl" title="Open the full event list to edit names, types, crew and prerequisites" onClick={then(core.openModal)}><ListGlyph /> Edit events</button>
       <div className="arrnote">Double-click any pokéball on the chart to edit that event directly.</div>
     </div>
     </div>

@@ -8,12 +8,16 @@
    Each case seen failing first, on the build before ui/AskCard.tsx's useOffCard. */
 import { useRef, useState } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, afterAll, beforeAll, vi } from 'vitest'
 import { AskCard } from './AskCard'
 import { getState, initStore, setPostOut, setRole } from '../leavewar/state/store'
 import { memoryBackend } from '../leavewar/state/storage'
 import { Matrix } from '../leavewar/ui/Matrix'
 import { hasStood } from '../leavewar/testkit'
+
+/* read on a day of the app's own weeks, not on today's: left to the clock, it failed from 1 January 2027 on */
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 6, 13, 9)) })
+afterAll(() => { vi.useRealTimers() })
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 afterEach(() => cleanup())

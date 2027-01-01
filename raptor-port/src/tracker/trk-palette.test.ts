@@ -101,7 +101,7 @@ describe("the Tracker's page colours are Raptor's (tracker.css)", () => {
        renamed token still drew; with the fallbacks gone (D1538) a missing name draws nothing (a transparent row, a
        border in the text colour), and this is the guard that took their place (chat 20's fresh Opus read, L1). */
     const declared = new Set(Object.keys(vars(trkCss)))     // every --x: the sheet declares (its palette block, its sizes)
-    const runtime = new Set(['tr-top', 'sideW'])             // set on the page by TrackerPage.tsx and App.jsx
+    const runtime = new Set(['tr-top', 'sideW', 'puck-one']) // set on the page by TrackerPage.tsx, App.jsx and SidePanel.jsx (fitPucks)
     const used = [...new Set([...strip(trkCss).matchAll(/var\(--([\w-]+)/g)].map(m => m[1]!))]
     expect(used.length).toBeGreaterThan(20)
     expect(used).toContain('raised')

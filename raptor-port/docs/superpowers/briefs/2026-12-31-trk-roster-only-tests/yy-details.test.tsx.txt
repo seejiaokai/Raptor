@@ -1,0 +1,29 @@
+// @vitest-environment jsdom
+/* the second reader's own trial: his typed details unread (forced), then a chart opened that has one ball without a place */
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import * as core from './app/core.js'
+import { setStorageImpl } from './storage.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+const trap = vi.hoisted(() => ({ on: false }))
+vi.mock('./app/eventDetails.js', async real => { const r: any = await real(); return { ...r, isDetailsTable: (v: any) => { if (trap.on) throw new Error('a reason nobody thought of'); return r.isDetailsTable(v) } } })
+const C: any = core
+let board: HTMLDivElement
+const tick = () => new Promise(r => setTimeout(r, 0))
+const settle = async () => { await C.whenLoaded(); for (let i = 0; i < 4; i++) await tick() }
+const restart = async () => { C.resetInitForTests(); await C.rehydrateForTests(); await C.init(); await settle() }
+async function job(go: () => any, ans: (m: string) => any = () => true) {
+  const said: string[] = []; let over = false
+  const p = (async () => go())().then(() => { over = true })
+  for (let i = 0; i < 4000 && !over; i++) { if (C.dlg) { const m = String(C.dlg.msg); said.push(m); C.dlgClose(ans(m)) } await tick() }
+  await p; await settle(); while (C.dlg) { said.push(String(C.dlg.msg)); C.dlgClose(true); await tick() }
+  return said
+}
+beforeEach(async () => { vi.spyOn(console, 'error').mockImplementation(() => {}); setStorageImpl(trackerTarget(new Whiteboard())); board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board); await restart() })
+afterEach(() => { trap.on = false; board.remove() })
+it('Y5 the details unread: a sound chart with one ball without a place still opens to look at', async () => {
+  const first = C.curSylId(); await job(() => C.dupSyl(), m => (/name/i.test(m) ? 'COPY' : true)); const copy = C.curSylId(), n = C.SYL.length, k = 'v3:master:lay:' + copy
+  await job(() => C.switchSyllabus(first)); const l = JSON.parse(await C.storedRecordForTests(k)); delete l[Object.keys(l).find(x => !x.startsWith('__'))!]; await C.storeRecordForTests(k, JSON.stringify(l)); await C.storeRecordForTests('v3:master:eventinfo', JSON.stringify({ [copy]: { [C.SYL[0].id]: { note: 'x' } } }))
+  trap.on = true; await restart(); if (C.curSylId() !== first) await job(() => C.switchSyllabus(first))
+  const said = await job(() => C.switchSyllabus(copy)); console.log('Y5', C.curSylId() === copy, C.SYL.length, 'of', n, JSON.stringify(said)); expect(C.SYL.length).toBe(n)
+}, 60_000)

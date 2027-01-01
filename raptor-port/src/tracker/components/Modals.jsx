@@ -3,6 +3,7 @@ import * as core from '../app/core.js';
 import { useTrkWindow } from './useTrkWindow.js';
 import { isComposing } from './keys.js';
 import { DateBox } from './DateBox.jsx';
+import Who from './Who.jsx';
 import { useTrkFormCount } from './formcount.js';
 /* Restore wears the app's drawn Reset arrow in place of its typed one, as Reset layout does (owner D1792 (c), 8 Nov 26 — "put back") */
 import { ResetGlyph, SrchGlyph } from './Glyphs.jsx';
@@ -15,9 +16,8 @@ import { markLand, paintLand } from '../../ui/lift';
    complexity check, 31 Oct 26). Each does exactly what the same lines did inside it. */
 
 /* A list (9 Sep 26, the + Add roster picker): the search box and the list
-   sit ABOVE the text box, so the roster is the first thing offered and the
-   free-text box the fallback. An empty list draws nothing — the dialog is
-   then the old prompt to the byte. */
+   are the whole box: + Add takes a name from the roster and nothing typed
+   (D4900, D4901). A box with no list draws none. */
 /* a list may be given as a function, read on every render — the + Add roster, so a
    person added or taken off while the box is open shows at once ([TRK-RETEST-NOTES] C11) */
 function dlgListOf(d) {
@@ -71,7 +71,7 @@ function DlgDate({ date }) {
 }
 
 /* The roster picker: its title, the search box and the list of entries (see dlgListOf above). */
-function DlgPick({ d, q, setQ, filterRef, shown, searchAsNew, pick, ok }) {
+function DlgPick({ d, q, setQ, filterRef, any, shown, pick }) {
   return (
     <>
       {d.listTitle && <div className="mini dlg-listtitle">{d.listTitle}</div>}
@@ -80,12 +80,11 @@ function DlgPick({ d, q, setQ, filterRef, shown, searchAsNew, pick, ok }) {
         <input id="dlgFilter" ref={filterRef} type="search" placeholder="Search by callsign" aria-label="Search by callsign" value={q}
           onChange={e => setQ(e.target.value)}
           /* Enter on the search box picks the one entry left — the keyboard
-             route through a long roster — and, with nobody left, does what
-             OK does: adds the name typed (D191) */
+             route through a long roster. With nobody left it does nothing: a
+             student is picked, never typed (D4900; D191's typed add is gone) */
           onKeyDown={e => {
             if (e.key !== 'Enter' || isComposing(e)) return;
             if (shown.length === 1) { e.preventDefault(); pick(shown[0].key); }
-            else if (searchAsNew) { e.preventDefault(); ok(); }
           }} /></span>
       )}
       <div id="dlgList" role="listbox">
@@ -96,19 +95,19 @@ function DlgPick({ d, q, setQ, filterRef, shown, searchAsNew, pick, ok }) {
             {it.sub ? <span className="dlg-sub">{it.sub}</span> : null}
           </button>
         ))}
-        {!shown.length && <div className="mini dlg-none">Nobody on the roster matches “{q.trim()}”.{searchAsNew ? ' OK adds them as a new crew member.' : ''}</div>}
+        {!shown.length && <div className="mini dlg-none">{any ? `No aircrew on the roster match “${q.trim()}”.` : core.NO_AIRCREW}</div>}
       </div>
     </>
   );
 }
 
-/* Cancel, the alternative answer and OK, at the box's foot */
+/* Cancel, the alternative answer and OK, at the box's foot. No OK on a list to pick from: a press on a name is the answer (D4901) */
 function DlgButtons({ d, cancel, ok }) {
   return (
     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
       {d.cancel && <button id="dlgCancel" onClick={cancel}>{d.cancelLabel || 'Cancel'}</button>}
       {d.alt && <button id="dlgAlt" onClick={() => core.dlgClose('__alt__')}>{d.alt}</button>}
-      <button className="primary" id="dlgOk" onClick={ok}>{d.ok}</button>
+      {!d.list && <button className="primary" id="dlgOk" onClick={ok}>{d.ok}</button>}
     </div>
   );
 }
@@ -149,8 +148,8 @@ export function DlgModal() {
      and Ctrl+Z, until the user clicked into the box (TRK-SMOKE review).
      IT NEVER TAKES A CURSOR THE BOX ALREADY HAS. The 30ms is a minimum, not a
      promise: on a busy machine the timer fires late — after the user (or the
-     smoke suite, typing at machine speed) has already clicked into "Or type a
-     callsign" and started typing. Moving the cursor then sent the rest of the
+     smoke suite, typing at machine speed) has already clicked into the text box
+     (+ Add's "Or type a callsign" then, gone since D4901) and started typing. Moving the cursor then sent the rest of the
      name into the SEARCH box, left the callsign blank, and OK added nobody,
      silently; on the plain prompt, the select() alone made the next key wipe
      what was typed. Three stops on GitHub's checks on 25 Sep 26, after "+ Add"
@@ -182,15 +181,7 @@ export function DlgModal() {
   if (!d) return null;
   const needle = q.trim().toLowerCase();
   const shown = dlgShown(list, needle);
-  /* A callsign typed into the SEARCH that matches nobody on the roster, with
-     "Or type a callsign" left empty, IS the name to add (D191, 25 Sep 26 — his
-     "A"). + Add opens with the cursor in the search, so this is where a new
-     name is most often typed; OK used to close the box having added nobody,
-     silently ([TRK-SMOKE-ADD-RACE]'s sibling, Fable F1). A name in the box
-     below still wins, and a search that matches someone adds nothing by
-     itself — pick them. The line under the search says so while it is true. */
-  const searchAsNew = (list && d.input && needle && !shown.length && !val.trim()) ? q.trim() : '';
-  const ok = () => core.dlgClose(d.input ? (searchAsNew || val) : true);
+  const ok = () => core.dlgClose(d.input ? val : true);
   const cancel = () => core.dlgClose(d.input ? null : false);
   const pick = key => core.dlgClose({ pick: key });
   return (
@@ -207,7 +198,7 @@ export function DlgModal() {
       <div className="modal" id="dlgModal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="dlgMsg" onKeyDown={trapTab} style={{ zIndex: 101, width: 'min(420px, 92vw)', display: 'block' }}>
         <div id="dlgMsg" style={{ fontSize: 13.5, whiteSpace: 'pre-wrap', marginBottom: 12 }}>{d.msg}</div>
         {d.date && <DlgDate date={d.date} />}
-        {list && <DlgPick d={d} q={q} setQ={setQ} filterRef={filterRef} shown={shown} searchAsNew={searchAsNew} pick={pick} ok={ok} />}
+        {d.list && <DlgPick d={d} q={q} setQ={setQ} filterRef={filterRef} any={!!list} shown={shown} pick={pick} />}
         {d.input && (
           <input id="dlgInput" ref={inputRef} style={{ width: '100%', marginBottom: 12 }} value={val}
             placeholder={d.placeholder || undefined}
@@ -217,7 +208,8 @@ export function DlgModal() {
                press carry on to the document and shut the editor underneath. */
             onKeyDown={e => { if (e.key === 'Enter' && !isComposing(e)) ok(); }} />
         )}
-        <DlgButtons d={d} cancel={cancel} ok={ok} />
+        {/* keyed by the question: a button held as it is cancelled is not the next question's */}
+        <DlgButtons key={core.dlgSerial} d={d} cancel={cancel} ok={ok} />
       </div>
     </>
   );
@@ -272,11 +264,11 @@ export function EditModal() {
   const id = core.editId;
   return (
     <>
-      {(id != null || core.sylModalOpen) && (
+      {id != null && (
         /* role="presentation": the shade, not a control — a tap on it closes the editor, as Escape does; with two of the
-           poke-ball editor's boxes changed it asks "Discard what you typed?" first, Discard running both closes as today
-           (his D3413 140 A, D3613 121 A — G1-6b, core.js closeAsking; the syllabus editor alone asks nothing) */
-        <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => core.closeAsking('editId', null, () => { core.closeModal(); core.closeEdit(); })}></div>
+           poke-ball editor's boxes changed it asks "Discard what you typed?" first, Discard closing it
+           (his D3413 140 A, D3613 121 A — G1-6b, core.js closeAsking) */
+        <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => core.closeAsking('editId', null, () => core.closeEdit())}></div>
       )}
       {id != null && core.byid[id] && <EditModalInner key={id} id={id} />}
     </>
@@ -335,30 +327,6 @@ export function InfoModal() {
   return <InfoModalInner key={id} id={id} />;
 }
 
-/* ---------- syllabus editor (raw JSON) ---------- */
-function SylModalInner() {
-  useTrkWindow('sylModal');
-  const [text, setText] = useState(() => JSON.stringify(core.SYL, null, 1));
-  const [err, setErr] = useState('');
-  const save = async () => { const e = await core.saveSylText(text); if (e) setErr(e); };
-  return (
-    <div className="modal" id="sylModal" style={{ display: 'block' }}>
-      <h2>Edit events / flow</h2>
-      <small className="hint">Each event: {'{'}"id","type","phase","seq","prereqs":[...]{'}'}. type = flight | acad | test | sim | device. Two events sharing the same prereqs run in parallel (branch). Edit and Save to regenerate the board — then hit “Save changes” in the header to keep it.</small>
-      <textarea id="sylText" aria-label="Edit events / flow" spellCheck={false} value={text} onChange={e => setText(e.target.value)} />
-      <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'flex-end' }}>
-        <button id="sylCancel" onClick={core.closeModal}>Cancel</button>
-        <button className="primary" id="sylSave" onClick={save}>Save</button>
-      </div>
-      <div id="sylErr" style={{ color: 'var(--red)', marginTop: 8, fontSize: 12 }}>{err}</div>
-    </div>
-  );
-}
-export function SylModal() {
-  if (!core.sylModalOpen) return null;
-  return <SylModalInner />;
-}
-
 /* ---------- reorder syllabi, courses or crew ----------
    One component, three modes. The rows, the drag handling and the ▲/▼ buttons
    are identical; only the list, the row tag and where it saves differ. Three
@@ -392,7 +360,11 @@ const ORD_MODES = {
   crew: {
     title: 'Crew order',
     note: 'This also sets which slice of every ball belongs to whom — first in the list is the first slice.',
-    read: () => core.roster.map(r => r.name),
+    /* each row is the man's own number, shown by his name of now: two men of one callsign are two rows (D4900) */
+    read: () => core.roster.map(r => r.id),
+    here: id => core.roster.some(r => r.id === id),
+    label: id => <Who id={id} />,
+    sortBy: id => core.nameOf(id),   /* the callsign alone, never the word "archived" beside it */
     tag: (n, i) => '#' + (i + 1),
     save: l => core.saveCrewOrder(l),
   },
@@ -401,6 +373,9 @@ function OrdModalInner({ mode }) {
   useTrkWindow('ordModal');
   const cfg = ORD_MODES[mode] || ORD_MODES.syllabus;
   const [list, setList] = useState(() => cfg.read());
+  /* a man who has left the chart while the window stood (deleted, on its day or by an admin) leaves the list too: out of the
+     list itself, as a row is moved by its place in it */
+  if (cfg.here && !list.every(cfg.here)) setList(list.filter(cfg.here));
   /* THE DRAG (D922, D924). One pointer machine for a finger and a mouse, the shape of a day's notes on the Inputs
      calendar (ui/InputsCal.tsx startSecDrag): window listeners for the life of one drag, the row under the pointer
      read at a point, the row-half rule, one line a gap. The looks ride classes React writes from state (`dragging`,
@@ -413,6 +388,8 @@ function OrdModalInner({ mode }) {
   const dragEnd = useRef(null);                // ends the drag in flight (a cancel), or null
   const pressEnd = useRef(null);               // ends a mouse press still under its 4px (not yet a drag), or null
   useEffect(() => () => { if (dragEnd.current) dragEnd.current(false); if (pressEnd.current) pressEnd.current(); }, []);
+  /* the list changed under a row in the hand (he left, A–Z, an arrow): it is moved by its place, so it is let go where it was */
+  useLayoutEffect(() => { if (dragEnd.current) dragEnd.current(false); if (pressEnd.current) pressEnd.current(); }, [list]);
   /* the moved row flashes where it landed (lift.ts — the mark is taken at the drop, painted once React has redrawn) */
   useLayoutEffect(() => { paintLand(); });
   /* ONE POINTER A DRAG (the code read of 15 Oct 26, F1): every listener answers only the pointer that took the row —
@@ -548,7 +525,7 @@ function OrdModalInner({ mode }) {
               <div key={n} className={'ordrow' + (drag === i ? ' dragging' : '') + (over && over.i === i ? (over.after ? ' dragover after' : ' dragover') : '')}
                 onPointerDown={e => rowDown(e, i)}>
                 <span className="grip" onPointerDown={e => gripDown(e, i)}>⠿</span>
-                <span className="onm">{n}</span>
+                <span className="onm">{cfg.label ? cfg.label(n) : n}</span>
                 <span className="otag">{tag}</span>
                 <button title="Move up" disabled={i === 0} onClick={e => { e.stopPropagation(); move(i, i - 1); }}>▲</button>
                 <button title="Move down" disabled={i === list.length - 1} onClick={e => { e.stopPropagation(); move(i, i + 1); }}>▼</button>
@@ -572,7 +549,7 @@ function OrdModalInner({ mode }) {
           </div>
         )}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
-          <button id="ordAlpha" style={{ marginRight: 'auto' }} title="Sort A to Z" onClick={() => setList(l => [...l].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })))}>A–Z</button>
+          <button id="ordAlpha" style={{ marginRight: 'auto' }} title="Sort A to Z" onClick={() => { const by = cfg.sortBy || (n => n); setList(l => [...l].sort((a, b) => by(a).localeCompare(by(b), undefined, { numeric: true, sensitivity: 'base' }))); }}>A–Z</button>
           <button id="ordCancel" onClick={core.closeOrd}>Cancel</button>
           <button className="primary" id="ordSave" onClick={() => cfg.save(list)}>Save order</button>
         </div>

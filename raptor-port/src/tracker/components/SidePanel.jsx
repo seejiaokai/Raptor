@@ -1,6 +1,8 @@
-import React, { useEffect, useRef } from 'react';
-import { CopyGlyph, PenGlyph, ReorderGlyph, XGlyph } from './Glyphs.jsx';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { CopyGlyph, ReorderGlyph, XGlyph } from './Glyphs.jsx';
 import * as core from '../app/core.js';
+import ChartNet from './ChartNet.jsx';
+import Who from './Who.jsx';
 import { useTrkWindow } from './useTrkWindow.js';
 import { DateBox } from './DateBox.jsx';
 
@@ -53,7 +55,7 @@ function LullCalendar() {
       <div className="lullback" role="presentation" onClick={core.closeLullPicker} />
       <div className="lullcal on" id="lullCal">
         <div className="lullhd">
-          <b>{editing ? 'Change lull period' : 'Set lull period'} — {core.nameOf(s)}</b>
+          <b>{editing ? 'Change lull period' : 'Set lull period'} — <Who id={s} /></b>
           <button className="sm" id="lullClose" aria-label="Close" onClick={core.closeLullPicker}>✕</button>
         </div>
         <div className="mini" id="lullStep">
@@ -90,7 +92,7 @@ function LullCopy() {
       <div className="lullback" role="presentation" onClick={core.closeLullCopy} />
       <div className="lullcal on" id="lullCopy">
         <div className="lullhd">
-          <b>Copy {core.nameOf(c.from)}’s lull periods to</b>
+          <b>Copy <Who id={c.from} />’s lull periods to</b>
           <button className="sm" id="lullCopyClose" aria-label="Close" onClick={core.closeLullCopy}>✕</button>
         </div>
         {/* "a tick-list of the other students on the course plus a 'select all'
@@ -105,11 +107,11 @@ function LullCopy() {
           ? others.map(r => (
             <label className="sub lullpick" key={r.id}>
               <input type="checkbox" value={r.id} checked={picked.has(r.id)}
-                onChange={e => core.toggleLullCopy(r.id, e.target.checked)} /> {r.name}
+                onChange={e => core.toggleLullCopy(r.id, e.target.checked)} /> <Who id={r.id} />
             </label>
           ))
           : <div className="mini">Nobody else on this course yet.</div>}
-        <div className="mini" style={{ marginTop: 6 }}>This replaces their periods with a copy of {core.nameOf(c.from)}’s.</div>
+        <div className="mini" style={{ marginTop: 6 }}>This replaces their periods with a copy of <Who id={c.from} />’s.</div>
         <div className="lullbtns">
           <button className="sm" onClick={core.closeLullCopy}>Cancel</button>
           <button className="sm primary" id="lullCopyOk" disabled={!c.picked.length} onClick={core.applyLullCopy}>Copy</button>
@@ -191,14 +193,14 @@ function FailChip({ s, id, i, date }) {
 function FailLog() {
   useTrkWindow('failLog');
   const s = core.failLog;
-  const list = core.roster.some(r => r.id === s) ? core.failList(s) : [];
+  const list = core.failList(s);
   return (
     <>
       {/* role="presentation": the shade, not a control — a tap on it closes the list, as Escape does */}
       <div className="lullback" role="presentation" onClick={core.closeFailLog} />
       <div className="lullcal on faillog" id="failLog">
         <div className="lullhd">
-          <b>Failures — {core.nameOf(s)}</b>
+          <b>Failures — <Who id={s} /></b>
           <span className="failtot" id="failLogTotal">{list.length} fail{list.length === 1 ? '' : 's'}</span>
           <button className="sm" id="failLogClose" aria-label="Close" onClick={core.closeFailLog}>✕</button>
         </div>
@@ -215,7 +217,7 @@ function FailLog() {
                 onCommit={v => core.setFailDate(s, x.id, x.i, v)} />
             </div>
           ))
-          : <div className="mini" style={{ margin: '6px 0' }}>No failures recorded for {core.nameOf(s)} on this chart.</div>}
+          : <div className="mini" style={{ margin: '6px 0' }}>No failures recorded for <Who id={s} /> on this chart.</div>}
         <div className="mini" style={{ marginTop: 8 }}>A failure is recorded from the ball’s pop-up (Fails +), on the day in its “Failed on” box. Escape closes this.</div>
       </div>
     </>
@@ -265,9 +267,9 @@ function DownLog() {
       {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does */}
       <div className="lullback" role="presentation" onClick={core.closeDownLog} />
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the Tracker's own order (a question at 100 must stay over this window at 70), with its own backdrop and focus rules; this window is the Failures list's clone and keeps its place */}
-      <div className="lullcal on faillog downlog" id="downLog" role="dialog" aria-label={'Down days — ' + core.nameOf(s)}>
+      <div className="lullcal on faillog downlog" id="downLog" role="dialog" aria-label={'Down days — ' + core.fullName(s)}>
         <div className="lullhd">
-          <b>Down days — {core.nameOf(s)}</b>
+          <b>Down days — <Who id={s} /></b>
           <span className="failtot" id="downLogTotal">{dd.total == null ? '—' : core.sayDays(dd.total)}</span>
           <button className="sm" id="downLogClose" ref={closeRef} aria-label="Close" onClick={core.closeDownLog}>✕</button>
         </div>
@@ -298,25 +300,63 @@ function DownLog() {
 /* Everything done TO the list of students lives here: add, reorder,
    and (on each chip) remove. Reorder used to sit in the header's View
    menu, two clicks away and nowhere near the students it moves. */
+/* TWO TO A ROW ON A PHONE, ONE WHERE TWO WOULD CUT A NAME (his D4901): the puck there is narrower than the app's, so where it
+   cuts a name that shows whole at the usual width, the list goes one to a row, each puck at that width. A name too long for
+   the usual puck is cut everywhere in the app and changes nothing. Measured when the names or the card's width change, never
+   on another redraw.
+   Whether the usual puck shows it whole is asked of that puck itself, a copy drawn outside the Info half as the schedule draws
+   it: the half is drawn at 80%, and Safari shrinks the puck there but no letter below 9px, so a ten-letter name read as too
+   long for any puck and was cut on his phone, one to a row too (the walk, 1 Jan 27). So one to a row, the pucks are as wide as
+   the longest such name needs there, 3px more to keep its last letter out of the puck's fading edge. */
+const FADE = 3;
+function fitPucks(box) {
+  box.classList.remove('one'); box.style.removeProperty('--puck-one');
+  if (getComputedStyle(box).display !== 'grid') return;
+  const cut = [...box.querySelectorAll('.puck .nm')].filter(n => n.scrollWidth > n.clientWidth).map(n => ({ n, p: n.closest('.puck') }));
+  if (!cut.length) return;
+  const aside = document.createElement('div'); aside.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none';
+  for (const c of cut) aside.appendChild(c.copy = c.p.cloneNode(true));
+  document.body.appendChild(aside);
+  const whole = cut.filter(c => { const x = c.copy.querySelector('.nm'); return x.scrollWidth <= x.clientWidth; });
+  aside.remove();
+  if (!whole.length) return;
+  const usual = parseFloat(getComputedStyle(box).getPropertyValue('--puck-w')) || 0;
+  const need = Math.max(...whole.map(({ n, p }) => n.scrollWidth + p.offsetWidth - n.clientWidth));
+  if (need > usual) box.style.setProperty('--puck-one', need + FADE + 'px');
+  box.classList.add('one');
+}
 function StudentsCard() {
+  const box = useRef(null);
+  const names = core.roster.map(r => core.nameOf(r.id) + core.puckOf(r.id)).join('|');
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return undefined;
+    fitPucks(el);
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    let w = el.clientWidth;
+    const ro = new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; fitPucks(el); } });
+    ro.observe(el); return () => ro.disconnect();
+  }, [names]);
   return (
     <div className="card c-students">
       <h3>Students <span className="hbtns">
         <button className="sm" id="ordCrew" disabled={core.roster.length < 2}
           title="Change the order crew appear in the dropdown and which slice of every ball is theirs" onClick={core.openOrdCrew}><ReorderGlyph /> Reorder</button>
         <button className="sm" id="addStu" onClick={core.addStudent}>+ Add</button></span></h3>
-      <div className="chips">
-        {/* A student linked to Raptor's roster (9 Sep 26) wears a dot and
-            says who they are there; an unlinked chip is untouched. */}
-        {/* The rename pencil and the remove ✕ are real buttons since 31 Oct 26 (React Doctor's clean-up — the keyboard
-            reaches them; `.trbtn` keeps the spans' look). The pencil is drag-through (`data-dragscroll`), as the span was:
-            a mouse drag that starts on it still scrolls this half. The ✕ is not, as the span was not (core.js dragScroll
-            has always left a press on `[data-rm]` alone). */}
+      <div className={core.roster.length > 9 ? 'chips ten' : 'chips'} ref={box}>
+        {/* HIS NUMBER, THE APP'S OWN PUCK, THE ✕ (his D4901, 31 Dec 26: docs/mock/2026-12-31-trk-roster-only/ way A). A press on the
+            puck does nothing. A person the app does not hold, or a demo student, shows his plain name. An archived or deleted
+            man's puck fades whole (D4960; `.chip.gone`). */}
+        {/* The remove ✕ is a real button since 31 Oct 26 (React Doctor's clean-up: the keyboard reaches it; `.trbtn` keeps
+            the span's look). A press on it never scrolls this half (core.js dragScroll leaves `[data-rm]` alone). The
+            pencil went with the renaming: a student wears the callsign he has in the app (D4900). */}
         {core.roster.map((r, i) => {
-          const p = core.linkedPerson(r.id);
+          const puck = core.puckOf(r.id);
           return (
-            <span key={r.id} className={p ? 'chip linked' : 'chip'} title={p ? 'On the squadron roster as ' + p.cs : undefined}>
-              <b>{i + 1}</b> {r.name} <button type="button" className="ren trbtn" data-ren={r.id} data-dragscroll="" title="Rename this student" aria-label="Rename this student" onClick={() => core.renameStudent(r.id)}><PenGlyph solo /></button> <button type="button" className="x trbtn" data-rm={r.id} title="Remove this student" aria-label="Remove this student" onClick={() => core.removeStudent(r.id)}><XGlyph /></button></span>
+            <span key={r.id} className={core.goneWord(r.id) ? 'chip gone' : 'chip'}>
+              <span className="chipwho"><b>{i + 1}</b>{puck
+                ? <span className="puckin" dangerouslySetInnerHTML={{ __html: puck }} />
+                : <span className="chipnm">{core.nameOf(r.id)}</span>}</span>
+              <button type="button" className="x trbtn" data-rm={r.id} title="Remove this student" aria-label="Remove this student" onClick={() => core.removeStudent(r.id)}><XGlyph /></button></span>
           );
         })}
       </div>
@@ -354,7 +394,7 @@ function CurrencyCard({ s, today }) {
         <div className="field"><span className="flbl">Last Flown (Syllabus)</span><DateBox key={s + ':lastSyll'} id="lastSyll" title="Last Flown (Syllabus)" noFuture clearable={!!core.dates[s].handSyll} value={core.dates[s].lastSyll || ''} onCommit={v => core.setLastSyll(s, v)} /></div>
         <div className="field"><span className="flbl">Last Flown (Currency)</span><DateBox key={s + ':lastCurr'} id="lastCurr" title="Last Flown (Currency)" noFuture clearable={!!core.dates[s].handCurr} value={core.dates[s].lastCurr || ''} onCommit={v => core.setLastCurr(s, v)} /></div>
         <div className="field"><span className="flbl">Course start</span><DateBox key={s + ':courseStart'} id="courseStart" title="Course start" clearable={false} value={core.courseStartOf(s)} onCommit={v => core.setCourseStart(s, v)} /></div>
-        <div className="field"><span className="flbl">No. of Down Days</span><DownDays s={s} /></div>
+        <div className="field"><span className="flbl">No. of Down Days</span><DownDays key={s} s={s} /></div>
       </div>
       <div className="curKv">
         {flexOn ? <div className="kv"><span>Days since syllabus</span><b>{dSyll == null ? '—' : dSyll + 'd'}</b></div> : null}
@@ -393,7 +433,7 @@ function PaceCard({ s, st, today }) {
   const reqEpw2 = reqPaceTo(s, rem, today, core.parseD(myPace.target2));
   return (
     <div className="card wide c-pace">
-      <h3>Pace &amp; expected end <span className="who">— {core.nameOf(s)}</span></h3>
+      <h3>Pace &amp; expected end <span className="who">— <Who id={s} /></span></h3>
       {/* Set pace takes the whole width; the two end dates share the row below.
           Three across needed 419px in a 301px panel and pushed End date B off
           the right edge of the window. */}
@@ -402,7 +442,8 @@ function PaceCard({ s, st, today }) {
           <div className="t">Set pace</div>
           <div className="paceRow">
             <div className="field" style={{ margin: 0 }}>
-              <input type="number" step="0.1" min="0.5" id="epwIn" aria-label="Set pace" value={epwRaw ?? ''} style={{ width: 52 }} onChange={e => core.setEpw(s, e.target.value)} /> <span className="mini">/wk</span>
+              {/* its own for each student, as the date boxes are: the cursor in it does not pass to the next man when he leaves */}
+              <input key={s + ':epw'} type="number" step="0.1" min="0.5" id="epwIn" aria-label="Set pace" value={epwRaw ?? ''} style={{ width: 52 }} onChange={e => core.setEpw(s, e.target.value)} /> <span className="mini">/wk</span>
             </div>
             <div style={{ textAlign: 'right' }}>
               <div className="r">{projEnd}</div><div className="mini">projected end</div>
@@ -451,7 +492,7 @@ function FailsCard({ s }) {
           keeps its look, `data-dragscroll` keeps a mouse drag that starts on it scrolling this half */}
       <h3><button type="button" className="failTitle trbtn" id="failTitle" data-dragscroll=""
         title="Every failure with its date" onClick={() => core.openFailLog(s)}>Failures</button>{' '}
-        <span className="who">— {core.nameOf(s)}</span>
+        <span className="who">— <Who id={s} /></span>
         {total ? <span className="failtot" id="failTotal">
           {total} fail{total === 1 ? '' : 's'}</span> : null}</h3>
       <div className="chips failchips" id="failChips">
@@ -468,7 +509,7 @@ function LullCard({ s }) {
   const mine = core.lulls[s] || [];
   return (
     <div className="card c-lull">
-      <h3>Lull periods <span className="who">— {core.nameOf(s)}</span></h3>
+      <h3>Lull periods <span className="who">— <Who id={s} /></span></h3>
       <div className="chips" id="lullChips">
         {mine.length
           ? mine.map((l, i) => (
@@ -547,7 +588,7 @@ export default function SidePanel({ zoom }) {
       <div className="sidescale">
       <StudentsCard />
       <div className="card c-overall">
-        <h3>Overall <span className="who">— {core.nameOf(s)}</span></h3>
+        <h3>Overall <span className="who">— <Who id={s} /></span></h3>
         <div className="big">
           <div className="num"><div className="v">{(st.totPct * 100).toFixed(1)}%</div><div className="l">Complete</div></div>
           <div className="num"><div className="v">{st.totDone}</div><div className="l">Done</div></div>
@@ -592,7 +633,7 @@ export default function SidePanel({ zoom }) {
       <div className="card c-plan">
         <h3>{/* One flex child, or space-between spreads the three pieces across the
             whole heading. */}
-          <span>Plannable now <span className="mini" style={{ fontWeight: 400 }}>(shows up to 5 rows)</span><span className="who"> — {core.nameOf(s)}</span></span></h3>
+          <span>Plannable now <span className="mini" style={{ fontWeight: 400 }}>(shows up to 5 rows)</span><span className="who"> — <Who id={s} /></span></span></h3>
         <div className="chips">
           {near.length
             ? near.map(e => <EventChip key={e.id} id={e.id} className="chip" style={{ borderColor: core.TYPE_COLOR[e.type], fontWeight: 600 }} />)
@@ -601,14 +642,15 @@ export default function SidePanel({ zoom }) {
       </div>
       <CurrencyCard s={s} today={today} />
       <PaceCard s={s} st={st} today={today} />
-      <FailsCard s={s} />
+      {/* keyed by the student, as Down days is: a button held as he leaves is not the next man's */}
+      <FailsCard key={s + ':fails'} s={s} />
 
-      <LullCard s={s} />
+      <LullCard key={s + ':lull'} s={s} />
       </div>
-      {core.lullPick ? <LullCalendar /> : null}
-      {core.lullCopy ? <LullCopy /> : null}
-      {core.failLog ? <FailLog /> : null}
-      {core.downLog ? <DownLog /> : null}
+      <ChartNet at={core.getVersion()} win="lullPick">{core.lullPick ? <LullCalendar /> : null}</ChartNet>
+      <ChartNet at={core.getVersion()} win="lullCopy">{core.lullCopy ? <LullCopy /> : null}</ChartNet>
+      <ChartNet at={core.getVersion()} win="failLog">{core.failLog ? <FailLog /> : null}</ChartNet>
+      <ChartNet at={core.getVersion()} win="downLog">{core.downLog ? <DownLog /> : null}</ChartNet>
     </div>
   );
 }

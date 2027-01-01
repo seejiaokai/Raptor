@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { getPeople, onPeople, setPeople, setWhoami, whoami } from './people.js'
+import { getPeople, onPeople, personFor, setPeople, setWhoami, whoami } from './people.js'
 
 const A = { id: 'a', cs: 'Alpha', seat: 'FCP', q: 'OCU', sxo: false }
 const B = { id: 'b', cs: 'Bravo', seat: 'RCP', q: '', sxo: true }
@@ -35,6 +35,21 @@ describe('the people bridge (tracker/people.js)', () => {
     setPeople([])
     expect(n, 'unsubscribed').toBe(3)
     expect(getPeople()).toEqual([])
+  })
+
+  /* his D4900 ([TRK-NO-TYPED-STUDENT], 31 Dec 26): a student is named from every person the app holds, and the offer stays its own list */
+  it('the wider list names anybody the app holds and never joins the offer; a callsign, an archive, a delete and a restore are each told once, a fresh copy never', () => {
+    let n = 0
+    const off = onPeople(() => { n++ }), told = (w: any[]) => { const was = n; setPeople([A], w); return n - was }
+    const c = { id: 'c', cs: 'Charlie', archived: true, deleted: false }, all = (x: any) => [{ ...A }, x]
+    expect(told(all(c))).toBe(1)
+    expect(getPeople().map((p: any) => p.id)).toEqual(['a'])
+    expect(personFor('c')).toEqual(c); expect(personFor('a')).toEqual({ id: 'a', cs: 'Alpha', archived: false, deleted: false })
+    expect(told(all({ ...c })), 'a fresh copy').toBe(0)
+    for (const x of [{ ...c, cs: 'Osprey' }, { ...c, cs: 'Osprey', deleted: true }, { ...c, cs: 'Osprey', archived: false }]) { expect(told(all(x))).toBe(1); expect(personFor('c')).toEqual(x) }
+    expect([personFor('nobody'), personFor(null), personFor('')]).toEqual([undefined, undefined, undefined])
+    setPeople([A]); expect(personFor('c'), 'with one list alone, it is both').toBeUndefined(); expect(personFor('a')!.cs).toBe('Alpha')
+    off(); setPeople([])
   })
 
   it('a listener that throws does not stop the others', () => {

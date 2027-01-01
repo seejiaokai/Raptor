@@ -1,0 +1,67 @@
+// The same pictures of the app as built (D4960, chat 713, 1 Jan 27), nothing drawn over it, to lay beside draw.mjs's (D1424).
+// draw.mjs itself ran on the app before the build, whose word it took off. Run as draw.mjs was.
+import { world, vis, hit, go, sleep, OUT, finishWalk } from '../2026-12-31-trk-roster-only/lib.mjs'
+
+const MEN = ['Recon', 'Talisman', 'Wildcard', 'Zulu', 'Tally', 'Ace', 'Anvil', 'Blade', 'Bolt', 'Cinch', 'Comet', 'Cobra'], GONE = ['Recon', 'Tally']
+const card = s => vis(s, '.c-students').first()
+const info = async s => { const v = vis(s, '[data-view="info"]'); if (await v.count()) await hit(s, v.first(), 350) }
+
+async function setUp(s, men) {
+  const { page } = s
+  await go(s, 'tracker'); await page.waitForSelector('#flowSvg .ball', { timeout: 20000, state: 'attached' }); await sleep(500)
+  await hit(s, '#courseMenuBtn', 250); await hit(s, '#addCourse', 400); await page.fill('#dlgInput', '27ABSG'); await hit(s, '#dlgOk', 700)
+  await info(s)
+  for (const m of men) {
+    await hit(s, '#addStu', 250); await page.fill('#dlgFilter', m); await sleep(200)
+    const rows = vis(s, '#dlgList .dlg-item'), first = await rows.evaluateAll(l => l.map(e => e.innerText.split('\n')[0].trim().toUpperCase())), i = first.indexOf(m.toUpperCase())
+    if (i < 0) throw new Error(m + ' is not offered: ' + first); await hit(s, rows.nth(i), 350)
+  }
+  await go(s, 'admin'); if (!(await vis(s, '#accFind').count())) await hit(s, '.adm-cat:has-text("Users")', 500)
+  for (const g of GONE) {
+    await page.fill('#accFind', g); await sleep(350); await hit(s, vis(s, '#accList .acc-row .acc-tap').filter({ hasText: g }).first(), 400)
+    await hit(s, '#accEdArchive', 800); if (await vis(s, '#accEdArchive').count()) await hit(s, '#accEdArchive', 700)
+  }
+  await go(s, 'tracker'); await sleep(500); await info(s)
+  await page.evaluate(() => { document.querySelectorAll('.toast,.toasts,#toast,#toastEl').forEach(e => { e.style.display = 'none' }) })
+  if (await card(s).locator('.chip.gone').count() !== 2) throw new Error('not two faded')
+}
+
+const draw = async () => 0
+
+for (const sz of (process.argv[2] ? [process.argv[2]] : ['p', 'd'])) {
+  const s = await world(sz)
+  const shot = async (name, clip) => { await sleep(150); await (clip ? s.page.screenshot({ path: `${OUT}/${name}-${sz}.png`, clip }) : card(s).screenshot({ path: `${OUT}/${name}-${sz}.png` })) }
+  const size = async w => { const b = await card(s).boundingBox(); console.log(sz, w, 'card', Math.round(b.width), Math.round(b.height)) }
+  try {
+    await setUp(s, MEN); await card(s).scrollIntoViewIfNeeded()
+    await size('now'); await shot('now')
+    console.log(sz, JSON.stringify(await draw(s, 'puck', true))); await size('grey'); await shot('list')
+    /* Recon picked: the Crew box, and his name on the ball blue */
+    const id = await s.page.locator('#activeSel option').evaluateAll(l => l.find(o => /^RECON/.test(o.text)).value)
+    await s.page.locator('#activeSel').selectOption(id); await sleep(500)
+    const bar = sz === 'p' ? { x: 0, y: 49, width: 402, height: 68 } : { x: 0, y: 58, width: 620, height: 48 }
+    const markBox = () => s.page.evaluate(() => { scrollTo(0, 0); const e = [...document.querySelectorAll('.crewnow')].find(x => x.offsetWidth); e.style.outline = ''; e.style.outlineOffset = '-1px' })
+    await markBox(); await shot('box-now', bar)
+    await hit(s, card(s).locator('#ordCrew'), 600); await s.page.screenshot({ path: `${OUT}/order-now-${sz}.png` }); await s.page.keyboard.press('Escape'); await sleep(400)
+    await draw(s, 'puck', true); await markBox(); await shot('box', bar)
+    await s.page.evaluate(() => { scrollTo(0, 0); const e = [...document.querySelectorAll('.crewnow')].find(x => x.offsetWidth); e.style.outline = ''; e.style.outlineOffset = '1px' })
+    const b = await card(s).boundingBox()
+    await shot('picked', sz === 'p' ? { x: 0, y: 0, width: 402, height: Math.ceil(b.y + b.height + 8) } : { x: 0, y: 56, width: 1536, height: Math.ceil(b.y + b.height + 8) - 56 })
+    if (sz === 'd') {
+      /* a card's heading: another student's name, as it is, then Recon's */
+      const over = s.page.locator('.card').filter({ hasText: /^OVERALL|^Overall/ }).filter({ visible: true }).first(), who = over.locator('.who')
+      const mark = () => who.evaluate(e => { e.style.outline = ''; e.style.outlineOffset = '3px' })
+      await mark(); console.log('heading, Recon', await who.evaluate(e => e.textContent + ' ' + getComputedStyle(e).color)); const h = async () => { const q = await over.boundingBox(); return { x: q.x, y: q.y, width: q.width, height: 90 } }
+      await shot('head-recon', await h())
+      const other = await s.page.locator('#activeSel option').evaluateAll(l => l.find(o => /^COBRA/.test(o.text)).value)
+      await s.page.locator('#activeSel').selectOption(other); await sleep(500); await who.evaluate(e => { e.style.color = '' })
+      console.log('heading, Cobra', await who.evaluate(e => e.textContent + ' ' + getComputedStyle(e).color)); await shot('head-cobra', await h())
+      await s.page.locator('#activeSel').selectOption(id); await sleep(400)
+    }
+    /* Crew order, where his name is plain words in a list */
+    await hit(s, card(s).locator('#ordCrew'), 600)
+    await s.page.screenshot({ path: `${OUT}/order-${sz}.png` })
+    console.log(sz, 'errors', s.errs.length)
+  } finally { await s.ctx.close(); await s.browser.close() }
+}
+await finishWalk?.()

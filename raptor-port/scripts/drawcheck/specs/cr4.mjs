@@ -176,7 +176,8 @@ const TOOLS = [
   ['move', 'Move', T('Drag balls')], ['select', 'Select', T('Drag a box')], ['connect', 'Connect', T('Click prerequisite')],
   ['delete', 'Delete', T('Delete whatever')], ['line', 'Line', T('Draw a free')], ['editlines', 'Edit lines', T('Show N/E/S/W')],
   ['arrow', 'Arrow', '#arrowBtn'], ['selectall', 'Select all', '#selectAllBtn'], ['fit', 'Fit', '#fitBtn'],
-  ['reset', 'Reset layout', '#resetLayout'], ['edit', 'Edit events', '#editSyl'],
+  ['reset', 'Reset layout', '#resetLayout'],
+  /* Edit events left with its window (D4822, 30 Dec 26); it comes back to open the event list ([TRK-EVENT-LIST]) */
 ]
 const toolsParts = [
   P('strip', 'the chart-layout tools', '#arrTools', '#arrTools', ['place', 'size']),

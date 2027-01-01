@@ -17,6 +17,7 @@ import * as st from './storage.js'
 import { setPeople, setGonePeople } from './people.js'
 import { Whiteboard } from '../storage/whiteboard'
 import { trackerTarget } from '../storage/adapters'
+import { addEvent } from '../test-support/trk-put-events'
 
 const C: any = core, F: any = FMT, S: any = st
 const env = (globalThis as any).process?.env || {}
@@ -73,7 +74,8 @@ const count = { runs: 0, presses: 0, deletes: 0, kept: 0, left: 0, imports: 0, o
 function judge(unit: string, dead: Set<string>, op: Op, log: string[]) {
   const b = books[unit], was = b.lists, now = read(unit), bad: string[] = []
   const fileAt: Record<string, FileRow> = {}
-  for (const r of op.file || []) fileAt[at(r.c, r.n, r.p)] = r
+  /* a deleted man's entry counts only where the file says he had finished and stayed (D4591, 31 Dec 26; it counted by its marks) */
+  for (const r of op.file || []) if (!dead.has(r.p) || r.kept) fileAt[at(r.c, r.n, r.p)] = r
   const off = op.off || (() => false)
   const courses = new Set([...Object.keys(was), ...Object.keys(now), ...(op.file || []).map(r => r.c)])
   for (const c of courses) {
@@ -163,9 +165,10 @@ async function run(seed: number) {
   const chart = async (s: string) => { await C.switchSyllabus(s); await settle(); bookRight(unit); done({ say: 'chart ' + C.curSylName() }) }
   const go = async (c: string) => { await C.switchCourse(c); await settle(); bookRight(unit); done({ say: 'course ' + C.courseName(c) }) }
   const ball = async () => {
-    const id = `ZZ-${seed}-${n++}`, arr = structuredClone(C.SYL), s = C.curSylId(); arr.push({ id, type: 'sim', seq: 900 + n, prereqs: [], phase: arr[0]?.phase || 'P' })
-    expect(await C.saveSylText(JSON.stringify(arr))).toBeNull(); await C.persistSyl(); books[unit].events[s] = [...books[unit].events[s], id]; await settle(); bookRight(unit)
-    done({ say: `Edit ${C.curSylName()}: an event added, Save changes` })
+    const id = `ZZ-${seed}-${n++}`, s = C.curSylId()
+    C.toggleArrange(); expect(await addEvent(C, id)).toEqual(['Name for the new sim event:']); C.toggleArrange(); expect(C.sylDirty).toBe(true)
+    expect(await C.persistSyl()).toBe(true); books[unit].events[s] = [...books[unit].events[s], id]; await settle(); bookRight(unit)
+    done({ say: `Edit chart layout ${C.curSylName()}: + Sim, Save changes` })
   }
   const dup = async () => { const from = C.curSylId(), nm = `COPY${n++}`; await press(() => C.dupSyl(), () => nm); books[unit].events[C.curSylId()] = [...books[unit].events[from]]; bookRight(unit); done({ say: 'Duplicate as ' + nm }) }
   /* + Add syllabus, an empty one, with men put on it */
@@ -192,12 +195,6 @@ async function run(seed: number) {
   const remove = async (p: string) => { const e = C.roster.find((r: any) => r.pid === p); if (!e) return; const c = C.course, s = C.curSylId(); await press(() => C.removeStudent(e.id)); done({ say: `Remove ${p} from ${C.courseName(c)}/${C.curSylName()}`, off: (x, y, z) => x === c && y === s && z === p }) }
   const del = async (p: string) => { if (dead.has(p)) return; dead.add(p); count.deletes++; setPeople(men.filter(x => !dead.has(x)).map(x => ({ id: x, cs: callsign[x], seat: 'FCP', q: 'OCU', sxo: false })) as any); setGonePeople([...dead]); await settle(); done({ say: 'Admin → Users, Delete ' + p }) }
   const reload = async () => { C.resetInitForTests(); await C.init(); await settle(); done({ say: 'reload' }) }
-  /* the pencil gives a student with no roster link a man's callsign; he is then picked on another chart: one student, linked on one list */
-  const pencil = async (p: string) => {
-    const free = C.roster.find((r: any) => !r.pid && !men.some(x => callsign[x] === r.name)); if (!free || dead.has(p) || Object.values(books[unit].lists[C.course] || {}).some(l => l[p])) return
-    await press(() => C.renameStudent(free.id), () => callsign[p]); const s2 = one((C.allSylIds() as string[]).filter(x => x !== C.curSylId())); log.push(`pencil ${free.name} → ${callsign[p]}`)
-    await chart(s2); await add(p); count.linked++
-  }
   const exp = async (all: boolean, students: boolean) => {
     const ids = all ? C.orderedSylIds() : [C.curSylId()]
     // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file: what comes back is exactly its JSON text
@@ -265,7 +262,7 @@ async function run(seed: number) {
     [4, delCourse], [6, restoreCourse], [7, async () => { const h = here(); if (h.length) await remove(one(h)) }], [9, async () => pick(units.find(u => u !== unit) as string)],
     [6, reload], [8, async () => { const h = here(); if (h.length) await setMarks(one(h), 'all') }], [2, async () => { const h = here(); if (h.length) await setMarks(one(h), 'butone') }],
     [3, async () => { const h = here(); if (h.length) await setMarks(one(h), 'undone') }], [6, async () => add(one(men))], [8, () => chart(one(C.allSylIds() as string[]))],
-    [5, () => go((one(C.COURSES as any[]) as any).id)], [1, () => course(`CRX${n++}`)], [4, () => pencil(one(men))], [5, blank],
+    [5, () => go((one(C.COURSES as any[]) as any).id)], [1, () => course(`CRX${n++}`)], [5, blank],
   ]
   const presses = async (many: number, from: typeof table) => {
     const total = from.reduce((t, x) => t + x[0], 0)

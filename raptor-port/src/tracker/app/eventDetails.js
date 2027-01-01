@@ -50,16 +50,23 @@ export function scrubBlock(block, shippedOf) {
   return out;
 }
 
+/* What one event's record in a FILE says, before it is laid over anything: a detail that is neither text nor a number
+   (nothing, a list, a record) says nothing, as if the file did not name it. Laid over his own first and read after, it
+   put "[object Object]" or a blank in the place of what he had typed (D122), and one that cannot be made text at all
+   stopped the import half way. An empty text stays: so an export says a field was emptied. */
+const said = o => Object.fromEntries(Object.entries(o).filter(([f, v]) => !DETAIL_FIELDS.includes(f) || typeof v === 'string' || typeof v === 'number'));
+
 /* Merge an incoming block into a chart's own, field by field: the incoming
    edits win where they speak, every other typed detail on the chart stays
-   (D122: an import never wipes an event's typed details). */
+   (D122: an import never wipes an event's typed details). A record under half a character is left out: no event can be
+   called so (fileFormat.js isCode), the store has no address for it, and the whole save fell, the good ones beside it too. */
 export function mergeBlock(mine, incoming, shippedOf) {
   /* a copy, never the chart's own block: every caller hands in plain JSON (stored details, or diffDetails' strings) */
   const out = structuredClone(isObj(mine) ? mine : {});
   if (isObj(incoming)) {
     for (const id of Object.keys(incoming)) {
-      if (!isObj(incoming[id])) continue;
-      out[id] = Object.assign({}, out[id] || {}, incoming[id]);
+      if (!isObj(incoming[id]) || /[\ud800-\udfff]/u.test(id)) continue;
+      out[id] = Object.assign({}, out[id] || {}, said(incoming[id]));
     }
   }
   return scrubBlock(out, shippedOf);
@@ -74,13 +81,14 @@ export function realFlatEdits(flat, EVENT_INFO) {
   const out = {};
   if (!isObj(flat)) return out;
   for (const id of Object.keys(flat)) {
-    const o = flat[id]; if (!isObj(o)) continue;
+    if (!isObj(flat[id])) continue;
+    const o = said(flat[id]);
     const base = (own(EVENT_INFO, id) && EVENT_INFO[id]) || {};
     const kept = new Set(Array.isArray(o.__kept) ? o.__kept : []);
     const d = {};
     for (const f of DETAIL_FIELDS) {
       if (!own(o, f)) continue;
-      const v = o[f] == null ? '' : String(o[f]);
+      const v = String(o[f]);
       if (v !== (base[f] || '') || kept.has(f)) d[f] = v;
     }
     if (Object.keys(d).length) out[id] = d;
