@@ -121,3 +121,13 @@ His answer, whole (31 Dec 26, evening, to chat 708): *"A"*. He named nothing to 
 The page: https://claude.ai/artifact/7WEVvtNq1DzS1DDQwWuadF, version 1798722298-2473, kept in `raptor-port/docs/mock/2026-12-31-event-six-rows/`. Nothing to choose: "Say "OK", or what to change." Its two points: the new words, "All six Event rows on the Leave War are already used on those dates. Delete an event there, or pick other dates.", in the event window and the Holidays form; and every line above "Save" in the event window that says why nothing was saved turning from amber to the Holidays form's own red, bold letters. Told to him: "on the Leave War" was added to the words he had been told before; with fewer than six Event rows the words stay as they are; the messages of "Edit presets" stay as they are.
 
 His answer, whole (31 Dec 26, evening, to chat 711): *"Ok"*. The same message recommended a fresh chat for the build, started after Monday 4 January 2027, 19:00.
+
+## The night of 2 Jan 27, chat 730: an Undo behind the open event window, and the held mouse (the sheet's §8, R1 and R11)
+
+Asked about 01:35, with one picture (a phone, the event window open, Undo and Save marked):
+- **3. "On a phone, when Undo is pressed while the event window on the Leave War is open, should the event window close by itself?"** The case told: Saber (142's admin), Camp on Monday as Work and on Tuesday as a Public holiday, Tuesday made Work, the two one event, opened on his phone, Undo, a new name, Save: Tuesday's holiday gone with no warning, and anyone on leave that day charged. **A, yes, it closes (recommended):** he opens the event again and sees what is there; a click on Undo on a computer already closes this window; what he typed and had not saved is lost, "Discard what you typed?" first where he had changed two or more things. **B, it stays open and updates itself:** ruled for every window (D4360), a later, bigger job.
+- **4. "Leave a tiny mouse fault as it is?"** In "Edit presets" the mouse held on Done over 1.5 seconds after a name already in use: the reason shows before he lets go. "Leave it" recommended.
+
+His first reply, 01:38: *"Astra what do u think especially q3 and 4. 1 medium 2 yes"*. A fresh Astra's view, told to him at 01:47: A for now, B later through the shared work, and the window to close only where the Undo changed the events (an unrelated leave bid leaves it open); mend the mouse fault, at low priority, for a reason going away under a held press can lose the press. The chat then recommended "mend" too, to be tried in a real browser first. Both told as: 'Reply "A, mend" to take both.'
+
+**His answer, about 01:55: *"A mend"***. Then: *"I'm going to sleep"*.
