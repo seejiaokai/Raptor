@@ -50,7 +50,7 @@ it('a normal move drops, a cancelled group preserves the earlier edit, and Undo 
   send(g, 'pointerup', 392, 315)
   await tick()
   expect(JSON.stringify(points(C.layout))).not.toBe(old)
-  const placed = JSON.parse(JSON.stringify(points(C.layout)))
+  const placed = structuredClone(points(C.layout))
   const size = C.currentFont()
   const changed = size === 20 ? 19.5 : size + 0.5
   C.setFont(changed)
@@ -102,7 +102,7 @@ for (const mode of ['move', 'select', 'editlines']) {
       const step = Number(font.value) < 20 ? 0.5 : -0.5
       const next = Number(font.value) + step
       const current = (l: any) => mode === 'editlines' ? l.__lines : points(l)
-      const before = JSON.parse(JSON.stringify(current(C.layout)))
+      const before = structuredClone(current(C.layout))
       const thing = board.querySelector(mode === 'editlines' ? '.lend' : '.ball')!
       expect(send(thing, 'pointerdown', 300, 300).defaultPrevented).toBe(true)
       send(thing, 'pointermove', 475, 338)
