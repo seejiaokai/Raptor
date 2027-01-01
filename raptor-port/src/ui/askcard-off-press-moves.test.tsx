@@ -19,7 +19,9 @@ import { DiscardCard } from './DiscardCard'
 import { askDiscard, discardStanding } from './discard'
 import { commitInput, draftOf } from './inputedit'
 import { wirePinch } from './pinchzoom'
-import { escCloses, escHeld } from './sheetfocus'
+import { _escFront, _layerOf, escCloses, escHeld } from './sheetfocus'
+import { standsAt } from './layers'
+import { pressForward } from './winorder'
 import { BELLLIST, DRAWER, INPEDIT, setDrawer, setInpEdit } from './pops'
 import { closeBellList } from './topstate'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -235,6 +237,33 @@ describe('asked from a movable window dragged low, the phone’s slim Changes ba
     await act(async () => { void askDiscard({ forms: [{ name: 'Every Monday', open: () => true, el: () => win }], at: x.b }) })
     expect(innerHeight, 'premise').toBe(768); expect(card()!.closest('.floatwin'), 'premise: it hangs in the window').toBe(win)
     expect(at(card(), 'top')).toBe(top)
+  })
+})
+
+/* one finger resting on the question leaves a second finger's press to the page (D3288), and a press in a window brings it forward: it stood over the question,
+   every tap on it was a press beside that question, and a phone has no Escape: only a reload got him out (a walk, 1 Jan 27) */
+describe('another window brought forward while the question stands', () => {
+  const win = (id: string) => {
+    const b = make('div').b; b.className = 'floatwin'
+    offs.push(escCloses(() => b, () => {}, null, { id, win: true }))
+    return b
+  }
+  const layer = () => standsAt(card() as HTMLElement) ?? 0
+  it('the question on the page: it stays in front of the window, and Escape is its', async () => {
+    win('behind'); const s = await page(); expect(_escFront(), 'premise').toBe(card())
+    act(() => pressForward('behind'))
+    expect([_escFront() === card(), layer() > (_layerOf('behind') ?? 0)]).toEqual([true, true])
+    await escape(); await later(50); expect([card(), s.answers]).toEqual([null, [false]])
+  })
+  it('the question in one of two windows: that window and the question stay in front of the other; once answered, the other comes forward as ever', async () => {
+    win('other'); const mine = win('mine'), at = button('✕', mine).b, form = make('div', '', mine).b
+    render(<DiscardCard />)
+    await act(async () => { void askDiscard({ forms: [{ name: 'Every Monday', open: () => true, el: () => form }], at }) })
+    expect([!!card(), mine.contains(card())], 'premise: it hangs in the window').toEqual([true, true])
+    const over = () => (_layerOf('mine') ?? 0) > (_layerOf('other') ?? 0)
+    act(() => pressForward('other')); expect([over(), _escFront() === card()]).toEqual([true, true])
+    await escape(); expect(card()).toBeNull()
+    act(() => pressForward('other')); expect(over()).toBe(false)
   })
 })
 

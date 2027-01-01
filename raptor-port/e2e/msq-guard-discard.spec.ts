@@ -1697,6 +1697,43 @@ test.describe('the question asked from a window dragged low on his iPhone, the s
   })
 })
 
+/* ONE FINGER RESTING ON THE QUESTION, A SECOND TAPPING THE WINDOW BEHIND (a walk, 1 Jan 27): that press is the page's (D3288) and brought the Calendar in front of
+   the question; every tap was then one beside it, and only a reload got him out. Chrome's own touch input: two fingers at once */
+test.describe('two fingers on his iPhone (402 × 874, touch), the question asked from one of two windows', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  test('a second finger on the window behind leaves the question in front, both answers in reach', async ({ page }) => {
+    await login(page)
+    await page.evaluate(() => (window as any).go('inputs'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+    await page.locator('#inGear').click()
+    await page.locator('[data-testid="iset-days"]').click()
+    await page.locator('[data-testid="days-wd-0"]').click()
+    const win = page.locator('[data-testid="win-every"]')
+    await expect(win).toBeVisible()
+    await page.locator('[data-testid^="every-cls-"][aria-pressed="false"]').first().click()
+    await page.locator('[data-testid="every-until-date"]').click()
+    await page.locator('[data-testid="win-every-x"]').click()
+    await page.waitForSelector(CARD); await inReach(page)
+    const behind = await page.evaluate(() => {
+      for (let y = 60; y < innerHeight; y += 6) for (let x = 12; x < innerWidth; x += 12) {
+        const t = document.elementFromPoint(x, y)
+        if (t?.closest('[data-testid="win-days"]') && !t.closest('button, input, select')) return { x, y }
+      }
+      return null
+    })
+    expect(behind, 'the premise: some of the Calendar shows behind').not.toBeNull()
+    const c = (await page.locator(CARD).boundingBox())!, one = { x: c.x + 30, y: c.y + 14, id: 1 }, two = { ...behind!, id: 2 }
+    const touch = await page.context().newCDPSession(page)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [one] }); await page.waitForTimeout(120)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [one, two] }); await page.waitForTimeout(80)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [one] }); await page.waitForTimeout(80)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(400)
+    await inReach(page)
+    await keepEditing(page)
+    await expect(page.locator('[data-testid="every-until-date"]')).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
 for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a desktop', width: 1536, height: 864 }]) {
   test(`presses beside the question in the bell's list do nothing, on the list itself too: both stay, then it answers (${size.name})`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height })

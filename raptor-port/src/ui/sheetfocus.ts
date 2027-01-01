@@ -474,11 +474,15 @@ function eatLetGo(): void {
 /** Is anything up that Escape would close? Asked by the Scheduler Board, the ground everything opens over (ui/boardescape.ts). */
 export const escUp = (): boolean => !!front()
 /** The window named `id`, opened again or pressed, answers the next Escape first and is drawn in front: "Escape closes what opened
-    last" read as the one he last brought forward. What hangs inside it goes with it (`front`, and ui/layers.ts). */
+    last" read as the one he last brought forward. What hangs inside it goes with it (`front`, and ui/layers.ts).
+    NEVER IN FRONT OF A QUESTION STANDING OVER IT: that one, with the window it hangs in, comes forward after it. A second finger's press is the page's while
+    one rests on the question (D3288), and brought the window behind over both its answers; a press beside "Discard what you typed?" does nothing (D4942), so
+    no tap got him out (a walk, 1 Jan 27) */
 export function escToTop(id: string): void {
   const e = escs.find(x => x.id === id)
   if (!e) return
-  escs.splice(escs.indexOf(e), 1); e.at = nextTurn(); escs.push(e)
+  const asks = newest(x => x.holds === 'each' && x.at > e.at)?.entry
+  for (const x of asks ? [e, asks] : [e]) { escs.splice(escs.indexOf(x), 1); x.at = nextTurn(); escs.push(x) }
   moved()
 }
 /** the window named `id` leaves the list now, whatever its own way out does later */
