@@ -192,9 +192,9 @@ TO FILL: which deciding pictures the host opened.
 ## 8. Break tests
 | List, in `raptor-port/scripts/handpass/breaks/` | Breaks | Result |
 |---|---|---|
-| `2027-01-01-lookback-ground.json`, the 59 | 56 now; three guarded nothing that can happen | first run: 7 not caught, 12 timed out, 2 stale. Eight tests added. The 56: 53 caught, 3 (26, 27, 30) found no line to break and are aimed again. TO FILL: the whole list on the last build |
+| `2027-01-01-lookback-ground.json`, the 59 | 56 now; three guarded nothing that can happen | first run: 7 not caught, 12 timed out, 2 stale. Eight tests added. The 56: 53 caught, 3 (26, 27, 30) found no line to break and were aimed again. **On `08e4c4c91b`, 2 Jan, 06:05: all 56 caught** |
 | `2027-01-02-intime-colours.json` | 9 | all caught |
-| `2027-01-02-row-moved.json` | 24 now | 22 run: 21 caught, number 16 had no test, added since. TO FILL: the 24 on the last build, 9 to 12 aimed again once the posting's cut is rebuilt |
+| `2027-01-02-row-moved.json` | 37 now | **On `08e4c4c91b`, 2 Jan, 05:55: 36 caught.** Number 27 (one meeting's line tells of another's move) was not: "till" named the same person. The test now asks with "till" not shown too, and catches it (on his PC) |
 
 ## 9. Errors seen
 **On the page:** none, in every world whose errors a walker read (two of the eleven read them at the end, or in the final runs, only).
@@ -233,9 +233,9 @@ On his PC, one file a run: the tests of each mend green (chat 729's notes).
 
 | Still to come | Result |
 |---|---|
-| The unit suite on the last build | TO FILL |
-| The break lists on the last build (§8) | TO FILL |
-| The last reads: three blind readers on everything since `fc31ad2457` | TO FILL |
+| The unit suite, on `08e4c4c91b` | 9,853 passed, **12 failed, all by one cause:** the first mend of find 46 (`Came.at`), which waits for his A or B ([PLAN-ORDER-THIRD]). TO FILL: again on the last build |
+| The break lists (§8) | all 93 caught on `08e4c4c91b` and the test added after it. TO FILL: what his answer changes |
+| The last reads | Round 7, two Astras and an Opus, on everything since `fc31ad2457`: the posting's redesign is right; its finds mended, filed (lines 23 to 27 of [LOOKBACK-WALK-FINDS]) or stopped for him. Round 8, two Astras, on the two small mends after it: both hold; one older fault, on the live app too, filed: [DELETED-BACK-BY-DATES]. TO FILL: the read of what his answer changes, with an Opus |
 | The re-walk (§5) | TO FILL |
 | `main` in, pull request 1088 ready, GitHub's full check on the last commit | TO FILL |
 
