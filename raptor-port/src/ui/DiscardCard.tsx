@@ -183,8 +183,8 @@ export function DiscardCard() {
   if (!s) return null
   /* (an answer pressed by a pointer: the second tap of the same double tap presses nothing that arrives under it — G1-fix2
      item 13, and every question card's since 23 Dec 26, AskCard.tsx eatAnswerTwin; a press beside the card is eaten whole there) */
-  const keep = () => { backToHisBox(s.forms.map(f => f.el()), s.at); s.answer(false) }
-  const go = () => s.answer(true)
+  const keep = () => { backToHisBox(s.forms.map(f => f.el()), s.at); s.answer(false, true) }
+  const go = () => s.answer(true, true)
   const card = (
     <AskCard at={s.at} onCancel={keep} portal={!host} stays testid="discard-card" label="Discard what you typed?"
       question="Discard what you typed?" sub={<NamesLine names={s.forms.map(f => f.name)} />}>

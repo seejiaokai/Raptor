@@ -88,14 +88,16 @@ export function BellList() {
       if (!inside && !discardIn(ref.current)) closeBellList()
     }
     const cancel = () => { pressedInside = false }
+    /* (a question hung in it uses its own keys, End and the arrows for long names: the list they shut took it along unanswered, 1 Jan 27) */
     const used = (e: Event) => {
       const t = e.target
+      if (discardIn(ref.current)) return
       if (!(t instanceof Element) || pageOrBell(t) || t.closest(timing)) return
       if (e instanceof KeyboardEvent && passiveKeys.has(e.key)) return
       closeBellList()
     }
     const taken = (e: KeyboardEvent) => {
-      if (!e.defaultPrevented || e.repeat || passiveKeys.has(e.key)) return
+      if (!e.defaultPrevented || e.repeat || passiveKeys.has(e.key) || discardIn(ref.current)) return
       if (e.target instanceof Element && pageOrBell(e.target)) closeBellList()
     }
     const click = (e: MouseEvent) => {

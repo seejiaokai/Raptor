@@ -292,4 +292,21 @@ narrow and wide over "Add a person" and over the Calendar's holiday form; two fi
 the Calendar, the picked days and the Required panel; windows with no question up still come forward at a press and close in their turn. All in Chrome: its machine had no iPhone's engine. The host opened its deciding pictures.
 Two faults met in passing, neither of the mends, both older by reading (the code they turn on is as on `main`; not pressed on the live app), filed at [FIRST-ADMIN-WALK-LEADS] (47): "Every Monday" wholly behind the Calendar and MON pressed again does nothing; "Keep editing" leaves a window he drew to the foot of the screen there, only its title showing.
 
+### The three code reads (1 Jan 27: two Astras and a fresh Opus, blind, high thinking, on 00a3659636), and what became of each find
+The full check of that commit passed whole (run 53119375270). Opus: may go live once its find is mended; both Astras: hold until theirs are. Each find below was first a failing test on GitHub.
+
+| Find | Whose | What | New or live too | What became of it |
+|---|---|---|---|---|
+| R1 | Opus | beside the question a swipe on the window it hangs in scrolls nothing | new: on the live app the first swipe closes the card | mended, `ui/floatwin.ts holdPageScroll` (run 53120549989 before) |
+| R2 | Astra 2 | a Leave War window dragged to the screen's foot, then its ✕: both answers cut off, and on a phone no press gets him out | new: a tap elsewhere closes it on the live app | mended, `ui/AskCard.tsx` (`out`): drawn on the page where its window would cut it (run 53122083383 before) |
+| R3 | Astra 2 | the Input window dragged to the foot: the two answers of its own question out of sight; a press elsewhere closes it | live too by reading, not pressed | filed, (47) |
+| R4 | Astra 2 | the Inputs list's "Default window" panel closes at a second finger's press beside the question; Keep editing finds no box | live too by reading, not pressed | filed, (47) |
+| R5 | Astra 1 | "Save" held, Escape raises the question, let go: saved | live too by reading | mended, the shield |
+| R6 | Astra 1 | the right button held on the question's words, "Suspend" clicked with the left: suspended | live too by reading | mended, the shield |
+| R7 | Astra 1 | a second finger drags a person out of a note on the Inputs calendar: saved | live too by reading | mended, the shield; a second finger still moves a window by its bar (D3288) |
+| R8 | Astra 1, and Opus by reading | End pressed in a question hung in the bell's list shuts the list; the question goes unanswered, and Users clears his search and moves the page | the moved page is new | mended: `ui/topbits.tsx`, and a question taken away told apart from his answer (`ui/discard.ts` `his`) |
+
+**R5 to R8 went to a fresh Fable** (D4856: presses beside the question still acted), its design `docs/superpowers/plans/2027-01-01-question-stays-shield-design.md`, built by Opus: beside the question that stays, what a control acts on is refused by where it lands, never by the press it came of. Before it, run 53124855927, nine of its tests red
+for the reason meant (a tenth was the test's own slip). Opus's three weak tests were made whole as well.
+
 ## Not checked

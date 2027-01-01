@@ -18,7 +18,8 @@ import { POPS_RESET } from './pops'
  *  (for "Keep editing" — the caret's box and bringing it into view) */
 export type DiscardForm = { name: string; open: () => boolean; el: () => HTMLElement | null }
 export type DiscardAsk = { forms: readonly DiscardForm[]; at: HTMLElement | null }
-export type DiscardStanding = DiscardAsk & { answer: (go: boolean) => void; done: Promise<boolean>; who: string | null; unit: string }
+/** `his`: he answered it himself. A question taken away unanswered (its menu gone, his right, a second question) is answered `false` too, and no page may move for that */
+export type DiscardStanding = DiscardAsk & { answer: (go: boolean, his?: boolean) => void; his: boolean; done: Promise<boolean>; who: string | null; unit: string }
 
 let STANDING: DiscardStanding | null = null
 /** the card standing now, or null */
@@ -33,9 +34,10 @@ export function askDiscard(q: DiscardAsk): Promise<boolean> {
   let resolve: (go: boolean) => void = () => {}
   const done = new Promise<boolean>(r => { resolve = r })
   const mine: DiscardStanding = {
-    ...q, who: me(), unit: UNIT, done,
-    answer: go => {
+    ...q, who: me(), unit: UNIT, done, his: false,
+    answer: (go, his = false) => {
       if (STANDING !== mine) return
+      mine.his = his
       STANDING = null
       notify()
       resolve(go)

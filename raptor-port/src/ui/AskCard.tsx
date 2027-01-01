@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { madeAt } from './madeat'
-import { ate, forgetLastPress, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
+import { ate, forgetLastPress, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press, pressesOwed } from './presses'
 import { onAnswered, useStands } from './sheetfocus'
 import { WINDOWS, footUnder } from './layers'
 
@@ -51,6 +51,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
    second is the next press, rule 3; of the first only its lift and its click are still refused, by its number
    (ui/presses.ts); the other choice, eating the second device's presses while the first is held, could leave a device dead
    after one lost let-go. */
+/* what a control beside the question that stays could act on (useOffCard's shield); and the bars a second finger still moves a window by (his D3288) */
+const ACTS = ['mousedown', 'click', 'auxclick', 'dblclick', 'contextmenu', 'dragstart', 'drop'] as const
+const MOVES = '.win-bar, .bidsheet-hd'
 /* every question card: this file's, and the input window's own ✕ card */
 const QUESTION_CARD = '.askcard, .inped-xask'
 /* a question that BLOCKS, standing in front of the form and of every card: the OIL question, the upchit summary, the
@@ -286,10 +289,14 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
        see: it is refused by its number, wherever it falls and whatever is pressed meanwhile, but on another question standing there (below), and
        it is the raising press made again, so one more at once answers nothing either */
     const early = raiser ? pressesSince(raiser) : []
-    for (const q of early) refuse(q, e => {
+    const inFront = (e: Event) => {
       const c = card.current, t = e.target
       return t instanceof Element && !c?.contains(t) && onQuestionInFront(t, c)
-    })
+    }
+    for (const q of early) refuse(q, inFront)
+    /* …and the question that stays (D4942): so is a press held since before it, a button's or a drag's, the question raised meanwhile by a key. Its drag ends
+       with no drop (ui/presses.ts makes a refused lift a cancel) */
+    if (stays) for (const q of pressesOwed()) if (q !== raiser && !early.includes(q)) refuse(q, inFront)
     if (early.length) { rep = early.at(-1)!; twinChecked = true }
     const again = (p: Press | null, e: PointerEvent, from: number, ms: number): boolean =>
       !!p && p.up !== null && (e.pointerType || 'mouse') === p.kind && e.button === p.button
@@ -298,7 +305,16 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
       const c = card.current
       const t = e.target as Node | null
       /* (a second finger or button during one press is that press's) */
-      if (!c || !c.isConnected || e.isPrimary === false) return
+      if (!c || !c.isConnected) return
+      if (e.isPrimary === false) {
+        /* (the question that stays: a drag is made of a finger's own events, no click among them, and a second finger dragged a person out of a note and saved it.
+           It is left the bars that move a window, his D3288; a pinch and a scroll are the touch's own events, never refused here) */
+        if (stays && t instanceof Element && !c.contains(t) && !t.closest(MOVES) && !onQuestionInFront(t, c)) {
+          e.stopPropagation(); if (e.cancelable) e.preventDefault()
+          const p = pressOf(e); if (p) ate(p)
+        }
+        return
+      }
       const p = rep
       rep = null
       if (t && c.contains(t)) {
@@ -326,8 +342,19 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
       }
       if (!stays) cancelRef.current?.()
     }
+    /* THE QUESTION THAT STAYS REFUSES BY WHERE A THING LANDS, NOT BY THE PRESS IT CAME OF (a code read and a fresh design, 1 Jan 27:
+       docs/superpowers/plans/2027-01-01-question-stays-shield-design.md). A browser sends no second down while another mouse button is held, and a click comes of a
+       press begun before the question too: "Suspend" was pressed beside it with nothing going down that `down` could eat. So what a control acts on is refused
+       outside the card, whatever it came of; a question in front keeps its own, and what the keys or the app itself press has no press count. Never a lift, a
+       move or a touch: a drag would hang in the air, a scroll or a pinch stop */
+    const shield = (e: Event) => {
+      const c = card.current, t = e.target
+      if (!c?.isConnected || (t instanceof Node && c.contains(t)) || inFront(e) || (e.type === 'click' && (e as MouseEvent).detail === 0)) return
+      e.stopPropagation(); if (e.cancelable) e.preventDefault()
+    }
     window.addEventListener('pointerdown', down, true)
-    return () => window.removeEventListener('pointerdown', down, true)
+    if (stays) for (const type of ACTS) window.addEventListener(type, shield, true)
+    return () => { window.removeEventListener('pointerdown', down, true); for (const type of ACTS) window.removeEventListener(type, shield, true) }
   }, [on, card, stays])
 }
 
