@@ -776,9 +776,9 @@ export function wireRowSelect(wrap: HTMLElement, ctx: RowSelectCtx): () => void 
    is NOT the tail of a scroll commits. The commit click is swallowed in the
    capture phase so the cell's own single-click sheet never opens under it. */
 /* WHAT A CLICK OUTSIDE THE GRID MUST NOT CANCEL (D262): a control of any kind, the move's own banner, and a sheet or a
-   popup and its shade — a sheet's, the Legend's, the under-manned list's (found writing the walk: a tap on the Legend's
+   popup and its shade — a sheet's, the Legend's, the under-manned list's, a document's (`.airpop`, the app's pop-ups: its dark surround) (found writing the walk: a tap on the Legend's
    shade to close it also ended the move). Pressing one is a thing a person does ON PURPOSE, never "an empty area". */
-const NOT_EMPTY = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="dialog"], [role="menu"], [role="menuitem"], [role="tab"], [contenteditable=""], [contenteditable="true"], .bidsheet, .mv-banner, [data-testid$="scrim"]'
+const NOT_EMPTY = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="dialog"], [role="menu"], [role="menuitem"], [role="tab"], [contenteditable=""], [contenteditable="true"], .bidsheet, .airpop, .mv-banner, [data-testid$="scrim"]'
 /* A move just begun ignores, for this long, a click on the SPOT where Move was pressed (D262, Fable's S1): the sheet's
    Move closes the sheet on the first click of a double-click, and the second then fell on whatever day sat under the
    button. A PLACE as well as a time (the gate run, 27 Sep 26): a time alone also dropped a deliberate click made
@@ -954,7 +954,9 @@ export function wireMove(
 
   // A finger's long press reaches the page as a right-click on Android; only a MOUSE's right-click cancels (Fable's S11).
   let lastPointer = 'mouse'
-  const onDown = (e: PointerEvent) => { lastPointer = e.pointerType || 'mouse' }
+  /* …and a press begun in a window and let go outside it is no click on an empty area: the browser gives that click to what holds both */
+  let downOnControl = false
+  const onDown = (e: PointerEvent) => { lastPointer = e.pointerType || 'mouse'; downOnControl = e.target instanceof Element && !!e.target.closest(NOT_EMPTY) }
 
   const onClick = (e: MouseEvent) => {
     if (sheetUp()) return
@@ -969,10 +971,8 @@ export function wireMove(
     if (!date) {
       /* AN EMPTY SPOT OUTSIDE THE GRID ENDS THE MOVE (D262). Not a day and not the grid: the page around it. A control
          (the month buttons are the grid's own anyway), a sheet or its shade is a deliberate press, and keeps it on. */
-      /* (with any window up, one beside the grid too, a press that is no day is that window's business or its document's: it ends nothing) */
-      if (document.querySelector('.bidsheet')) return
       const t = e.target instanceof Element ? e.target : null
-      if (t && opts.isGrid && !opts.isGrid(t) && !t.closest(NOT_EMPTY)) opts.onCancel()
+      if (t && opts.isGrid && !opts.isGrid(t) && !t.closest(NOT_EMPTY) && !downOnControl) opts.onCancel()
       return
     }
     e.stopPropagation(); e.preventDefault()   // never open the cell's own sheet

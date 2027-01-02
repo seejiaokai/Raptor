@@ -101,9 +101,14 @@ it('D5012: the OIL list of a new public holiday up over the grid, the move waiti
 describe('D5012: a man’s own window open beside the grid, and the move lands all the same', () => {
   const beside = async () => { await world([14, 'Camp']); await press(tid(`person-${PID.ranger}`)); expect(tid('person-window'), 'his window is up').not.toBeNull(); await rest(); await move(14); await rest() }
   it('a day of the Event row', async () => { await beside(); await land(20); expect([on(a), on(day(20)), up(), tid('person-window') !== null]).toEqual([null, ['Camp', 'free'], GRID, true]) })
-  it('…and a press that is no day, beside the window or on what closes a document of his, leaves the move waiting, as it did', async () => {
-    await beside(); const page = document.getElementById('page-leavewar')!, where = { clientX: 900, clientY: 5 }
-    await act(async () => { fireEvent.pointerDown(page, where); fireEvent.pointerUp(page, where); fireEvent.click(page, { ...where, detail: 1 }) }); await settle(); expect([up(), on(a)]).toEqual([MOVING, ['Camp', 'free']])
+  /* an empty spot of the page ends the move, his window open or not (D262); what closes a document over the page, and a press begun in his window and let go outside it (the browser gives that click to
+     what holds both), is no empty spot */
+  const where = { clientX: 900, clientY: 5 }, click = async (from: Element, to: Element) => { await act(async () => { fireEvent.pointerDown(from, where); fireEvent.pointerUp(to, where); fireEvent.click(to, { ...where, detail: 1 }) }); await settle() }
+  it('a document’s dark surround, and a press begun in the window, leave the move waiting; an empty spot ends it', async () => {
+    await beside(); const page = document.getElementById('page-leavewar')!
+    await click($('#docViewPop')!, $('#docViewPop')!); expect(up(), 'the document').toEqual(MOVING)
+    await click(tid('person-window')!.querySelector('.m5-body')!, page); expect(up(), 'begun in his window').toEqual(MOVING)
+    await click(page, page); expect([up(), on(a), tid('person-window') !== null], 'an empty spot').toEqual([GRID, ['Camp', 'free'], true])
   })
   it('a day of a man’s row', async () => { await beside(); await one(tid(`cell-${PID.ranger}-${day(20)}`)!, 'mouse', 900); expect([on(a), on(day(20)), up()]).toEqual([null, ['Camp', 'free'], GRID]) })
 })
