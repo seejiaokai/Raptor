@@ -7,6 +7,7 @@
      board) the word "Traffic" itself, marked, a word not a button (his D3014, narrowing D2976).
    Each in its three states: waiting (data-aln), newest (data-alc), older (data-alc + data-alo); nothing on a draft day. */
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { noRecordAsked } from '../testing/record-rule'
 import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
 import { SCHED, signOf, setDayApproved, markEdit, dayShownPendCount } from '../engine/publish'
@@ -168,6 +169,7 @@ describe('[AL-LOOK] fix 9 — the next amendment\'s number once per day per pain
     return c
   }
   it('one waiting change and six: the same number of walks', () => {
+    noRecordAsked('the week is put back by hand between the two counts')
     const one = walks(1)
     DAYS.length = 0; structuredClone(pristine).forEach((d: any) => DAYS.push(d))
     SCHED.pending = {}; SCHED.changes = {}; SCHED.als = []; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.orig = {}; SCHED.cur = {}

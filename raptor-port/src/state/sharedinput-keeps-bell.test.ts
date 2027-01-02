@@ -737,7 +737,7 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
     duty({ [SAT]: 0.5 }, DUTY, [HEX]); save('saber', { type: 'Personal' }, undefined, [OUTLAW])
     expect(told(RANGER)).toEqual(['Duty changed to Personal, which earns no OIL, Outlaw added, Hex taken off · Saber'])
   })
-  it('a published version loaded back puts a rejected duty back: its line says how the OIL stands, as any command’s does', () => {
+  it('a published version loaded back leaves a rejected duty rejected, and the bell silent; his Accept puts it back, and its line says how the OIL stands (D4885: a load puts no input on a day)', () => {
     duty({ [SAT]: 1 }, ONE); signInAs('saber'); resetSched(); setPage('editsched')
     const press = (attrs: Record<string, string>): void => {
       const b = document.createElement('button'); Object.assign(b.dataset, attrs); document.body.appendChild(b)
@@ -745,7 +745,9 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
     }
     Object.assign(signOf(5), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); setDayApproved(5, true); const rver = String(dayCurVer(5))
     press({ acc: 'x', accd: '5', acck: iid() }); expect(the().acc, 'the premise: rejected').toBe('r'); NOTICES.length = 0
-    for (let i = 0; i < 2 && the().acc === 'r'; i++) press({ restore: '5', rver })
+    for (let i = 0; i < 2; i++) press({ restore: '5', rver })
+    expect([the().acc, three()]).toEqual(['r', [[], [], []]])
+    press({ acc: 'g', accd: '5', acck: iid() })
     expect([the().acc, readers()]).toEqual(['g', [HEX, OUTLAW, RANGER].sort()]); expect(three()).toEqual(same('Back on the programme, so it earns OIL again · Saber'))
   })
 })

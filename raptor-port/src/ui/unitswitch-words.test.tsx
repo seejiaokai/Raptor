@@ -409,10 +409,10 @@ describe('the names of places', () => {
   it('each kind of box by its label', () => {
     const f = () => flight(), jet = () => f().aircraft[0]
     expect(said(() => {
-      Object.assign(f(), { cs: 'VP', msn: 'ACT', area: 'D1', atime: '09:20-09:50', to: '09:10', ld: '10:10', br: '07:50', rl: '06:00' }); Object.assign(jet(), { area: 'D2', atime: '09:25-09:55', rmks: 'Lead', opts: { AIM9: 2 } })
+      Object.assign(f(), { cs: 'VP', msn: 'ACT', area: 'D1', atime: '09:20-09:50', to: '09:10', ld: '10:10', br: '07:50', rl: '06:00' }); Object.assign(jet(), { area: 'D2', atime: '09:25-09:55', rmks: 'Lead', opts: { tk2: true } })
     }).map(([where, ...words]) => [where, ...words.sort()])).toEqual([
       ['VP ACT · Times', '#1 area time · 09:25-09:55', 'Area time · 09:20-09:50', 'Brief · 07:40 → 07:50', 'Landing · 10:00 → 10:10', 'Rally · 06:00', 'Take-off · 09:00 → 09:10'],
-      ['VP ACT', '#1 area · D2', '#1 remarks · (no remarks) → Lead', '#1 stores · AIM9 2', 'Area · D1', 'Mission · BFM → ACT', 'VL → VP']])
+      ['VP ACT', '#1 area · D2', '#1 remarks · (no remarks) → Lead', '#1 stores · 2 TKS', 'Area · D1', 'Mission · BFM → ACT', 'VL → VP']])
     /* one jet alone keeps its number for its own area, apart from the flight's */
     expect(said(() => { flight(1).area = 'D1'; flight(1).aircraft[0].area = 'D2' })).toEqual([['RU BFM', 'Area · D1', '#1 area · D2']])
     expect(said(() => { Object.assign(wed().allhands[0], { sub: 'Hall B', rmks: 'Bring card', str: '07:10', end: '07:40' }) })).toEqual([
@@ -430,9 +430,9 @@ describe('the names of places', () => {
     const removed = said(() => { wed().waves.shift(); wed().waves[0].intimes.pop() }, () => { wed().waves[1].intimes = ['VL 13:00', 'RU 14:00'] }).find(l => l.includes('RU 14:00'))
     expect(removed![0]).toMatch(/PM.* removed$/)
   })
-  it('a change nobody\'s edit is recorded for says "earlier", and no name for an input\'s', () => {
+  it('a change nobody\'s edit is recorded for says "earlier", an input\'s too (D4780)', () => {
     after(() => { flight().to = '09:10'; rec('one').s = 610 })
-    expect(Object.fromEntries(drawn().map(l => [l.querySelector('.pl-where')!.textContent, l.querySelector('.pl-who')!.textContent]))).toEqual({ 'VL BFM': 'earlier', Dentist: '' })
+    expect(Object.fromEntries(drawn().map(l => [l.querySelector('.pl-where')!.textContent, l.querySelector('.pl-who')!.textContent]))).toEqual({ 'VL BFM': 'earlier', Dentist: 'earlier' })
   })
 })
 

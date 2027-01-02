@@ -3498,6 +3498,19 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** On an unattended run every helper's brief says: no tool that can ask for a click (the built-in browser, the owner's Chrome, computer use, a new folder); pictures by the project's own browser script or the Read tool. And at each timer the coordinator compares each helper's last write with the clock: silent for more than 10 minutes is looked at, not waited for.
 **Principle:** Where nobody can answer a prompt, a tool that may raise one is a tool that may never return; rule it out in the brief, and measure silence instead of trusting it.
 
+### Observation 1669: Six redesigns of one list's order, when its five sister lists had the answer
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** pull request 1088, where a line of the Ground Programme stands (chat 653)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** before a second fix of one fault
+
+**Issue:** The order of one list and the name beside a changed order were redesigned six times over two days, by three models, each form breaking on a new mix of a typed time and a drag. The five other lists of the same page had never had the fault: they do not sort themselves while somebody types. A standing rule of the page said so and named this one list as its exception. No design asked why; the owner did, as a user, in one message, and his rule made the design far smaller.
+**Suggested improvement:** Before a second fix, a line to answer in writing: "which like things in the app do not have this fault, and what do they do differently?" Where a standing rule names this one as its exception, ask first whether the exception should end.
+**Principle:** When one of several like things keeps failing, compare it with those that do not before redesigning it: the exception is often the fault.
+
 ### Observation 1666: A typecheck run with the wrong switch wrote 2,280 compiled files beside the sources
 
 **Status:** OPEN
@@ -3705,6 +3718,32 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** a throwaway script broke a line, ran the test and restored the line in a `finally`. It ran under a shell time limit and a `head`; the limit killed the script itself, so the `finally` never ran, and the broken line was committed and pushed with the next save. The size of the diff was printed and looked right; only the strengthened test, run elsewhere, showed it.
 **Suggested improvement:** break a copy, never the working code, or send breaks to the project's own runner. If the working code must be broken by hand, commit first, and after the run compare the file with that commit (`git diff --exit-code <file>`) before anything else; never put a time limit or a pipe that closes early round a script that restores.
 **Principle:** a clean-up step inside a process does not survive the process being killed; check the state from outside it.
+
+### Observation 1691: "Every related test passes" was said of a list that followed imports, and nine files outside it failed
+
+**Status:** OPEN
+**Date:** 1 Jan 2027
+**Session context:** The Ground Programme's order and loads, pull request 1088 (chat 680)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** choosing the tests that count as evidence before the full suite runs
+
+**Issue:** The related tests were picked by following imports from the changed files (348 files, all green). The full suite then failed in nine more files of the branch's own: lists that count the readers of a shared store, stored pictures, tests of ids and of a start from nothing. A builder's report hours before had named six of them as failing, and the host's notes said, without running them, that they passed after a merge.
+**Suggested improvement:** Say "the files this list names pass", never "every related test"; run the full suite once as soon as a build is joined, before the code reads; and carry a failure a helper reports as open until that very test is seen green.
+**Principle:** A hand-made selection proves only what it selects, and a reported failure closes on a run, not on a sentence.
+
+### Observation 1692: a cure three readers agreed on, and two redesigns after it, each failed on a case nobody had listed
+
+**Status:** OPEN
+**Date:** 1 Jan 2027
+**Session context:** [UNPUBLISH-MARKS], chat 717: marks on a published day after an Unpublish
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** before the first fix, and when a fix has failed
+
+**Issue:** A one-line cure named by three readers was built without testing its nearby cases, and failed its read. Two redesigns by stronger models, with hundreds of passing tests of their own, failed too, each on a press their author had not listed. All the failures sat on one distinction the data cannot answer (was this line moved, or typed over?). Only the fourth step asked the owner whether that distinction was worth keeping, and it was not.
+**Suggested improvement:** When a fix fails, write down in one sentence the distinction the code is trying to make, and ask first whether the stored data can answer it at all. If it cannot, put dropping the distinction to the owner then, before a redesign. Have the nearby cases written by someone who has not seen the cure.
+**Principle:** Repeated failures on one distinction usually mean the distinction should go, not that the next design must be cleverer.
 
 ### Observation 1693: A test named for a state never proved it was in that state
 

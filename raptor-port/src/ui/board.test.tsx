@@ -28,6 +28,7 @@ import { WARN } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
 import { ridKey } from '../engine/rowids'
 import { dayDrafts, curDraftId, draftDup } from '../engine/drafts'
+import { noRecordAsked } from '../testing/record-rule'
 
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -489,19 +490,15 @@ describe('duty / sim / ground panels on the board (owner request, Aug 26)', () =
   /* the render-time sort (owner, Aug 26): rows read in start-time order but
      keep their MODEL index as key, so a delete on a visually re-ordered row
      must remove the row it names, not the one in that screen position */
-  it('ground rows render in start-time order; delete removes the model row', async () => {
+  it('ground rows render as they are stored, whatever their starts (D4882); delete removes the model row', async () => {
     const d: any = DAYS[SBDAY], n = d.ground.length
-    /* two temp rows that sort to the TOP while sitting at the model's bottom */
+    /* two temp rows with the first starts, at the model's bottom */
     d.ground.push({ prog: 'ZTEMP-A', str: '0100', end: '0130', who: '' })
     d.ground.push({ prog: 'ZTEMP-B', str: '0050', end: '0110', who: '' })
     await act(async () => { afterSchedMutate(); notify() })
-    const ris = [...document.querySelectorAll('#sbBoard .sb-panel.grnd [data-grdel]')]
-      .map(x => +((x as HTMLElement).dataset.grdel || '').split('.')[1])
-    expect(ris.length).toBe(n + 2)
-    const times = ris.map(ri => parseHM(d.ground[ri].str)).filter((t: any) => t != null)
-    expect(times).toEqual([...times].sort((a: any, b: any) => a - b))
-    expect(ris[0]).toBe(n + 1)                       // 0050 renders first, keyed to the model's last row
-    await click(document.querySelector('#sbBoard .sb-panel.grnd [data-grdel]'))
+    const dels = [...document.querySelectorAll('#sbBoard .sb-panel.grnd [data-grdel]')]
+    expect(dels.map(x => +((x as HTMLElement).dataset.grdel || '').split('.')[1])).toEqual(d.ground.map((_: any, i: number) => i))
+    await click(dels[n + 1]!)
     expect(d.ground.length).toBe(n + 1)
     expect(d.ground.some((r: any) => r.prog === 'ZTEMP-B')).toBe(false)
     expect(d.ground.some((r: any) => r.prog === 'ZTEMP-A')).toBe(true)
@@ -589,14 +586,11 @@ describe('duty / sim / ground panels on the board (owner request, Aug 26)', () =
     expect(document.querySelector('#sbBoard .sb-panel.duty .sb-arow.cx')).toBeFalsy()
   })
 
-  /* finding #2 (whole-branch review, 9 Aug 26): the board's own render call
-     site also dropped groundOrder's `man` argument — same bug as html.ts,
-     independently, since the two builders each call groundOrder bare.
-     Asserts the RENDERED order (the data-bfld values), not the model. */
-  it('a day frozen in manual ground order (gman) renders that order on the board too', async () => {
-    const d: any = DAYS[SBDAY], savedGround = d.ground, savedGman = d.gman
+  /* the board draws the Ground Programme as it is stored, whatever the starts (D4882). Asserts the RENDERED order (the data-bfld values), not the
+     model. */
+  it('a Ground Programme out of time order is drawn as it stands on the board', async () => {
+    const d: any = DAYS[SBDAY], savedGround = d.ground
     d.ground = [{ prog: 'GMAN-C', str: '1000' }, { prog: 'GMAN-A', str: '0800' }, { prog: 'GMAN-B', str: '0900' }]
-    d.gman = true
     try {
       await act(async () => { afterSchedMutate(); notify() })
       const progs = [...document.querySelectorAll('#sbBoard .sb-panel.grnd [data-bfld$=".prog"]')]
@@ -605,7 +599,7 @@ describe('duty / sim / ground panels on the board (owner request, Aug 26)', () =
          take its requests off); the manual order of the hand rows is what this pins */
       expect(progs.filter(p => p.startsWith('GMAN'))).toEqual(['GMAN-C', 'GMAN-A', 'GMAN-B'])
     } finally {
-      d.ground = savedGround; d.gman = savedGman
+      d.ground = savedGround
       await act(async () => { afterSchedMutate(); notify() })
     }
   })
@@ -1292,8 +1286,8 @@ describe('reorder grips — the ▲▼ nudge was removed 31 Aug 26 (owner, 8 Aug
      [0,1,2,3,4,5] and pass that check just as happily as the correct
      [0,1,2,3,5,4]. Comparing the exact sequence, with no sort, is what
      actually protects the one property this task exists to guard. */
-  it('a ground address is the model index, not the rendered position', () => {
-    /* this test is about the hand-authored programme's render-time time sort.
+  it('a ground address is the model index', () => {
+    /* this test is about the hand-authored programme.
        Activity inputs auto-land on the ground now (Aug 26), so drop those
        (src-tagged) rows for the measure — the auto-land + round trip is covered
        in inputground.test.ts. Restored after so later tests see the full day. */
@@ -1303,15 +1297,12 @@ describe('reorder grips — the ▲▼ nudge was removed 31 Aug 26 (owner, 8 Aug
     const h = boardHTML(0)
     const order = [...h.matchAll(/data-move="mv:g\.0\.(\d+)"/g)].map(m => +m[1])
     expect(order.length).toBe(DAYS[0].ground.length)
-    expect(order).toEqual([0, 1, 2, 3, 5, 4])
-    /* prove the row-to-address correspondence, not just the sequence: the
-       row rendering the 1400 item (model index 5) must itself carry
-       mv:g.0.5, and the row rendering the 1630 item (model index 4) must
-       carry mv:g.0.4 — these are exactly the two rows the time sort swaps */
+    expect(order).toEqual([0, 1, 2, 3, 4, 5])   // as stored (D4882)
+    /* prove the row-to-address correspondence, not just the sequence */
     const pairs = [...h.matchAll(/data-move="mv:g\.0\.(\d+)"[\s\S]*?data-bfld="gr:0\.\d+\.prog"[^>]*>\n([^<]*)/g)]
       .map(m => [+m[1], m[2]] as const)
-    expect(pairs.find(([, prog]) => prog === 'OPS/LOGS @ EXT SQN')?.[0]).toBe(5)
-    expect(pairs.find(([, prog]) => prog === 'TRAINING CMD VISIT')?.[0]).toBe(4)
+    expect(pairs.find(([, prog]) => prog === 'OPS/LOGS @ EXT SQN')?.[0]).toBe(4)
+    expect(pairs.find(([, prog]) => prog === 'TRAINING CMD VISIT')?.[0]).toBe(5)
     } finally { DAYS[0].ground = saved }
   })
 
@@ -2248,7 +2239,7 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
     // put the line back
     d.waves[gi].formations.pop()
     delete SCHED.pending[key]; delete SCHED.added[key]
-    await act(async () => { afterSchedMutate(); notify() })
+    noRecordAsked("the day is written straight into, as no control does"); await act(async () => { afterSchedMutate(); notify() })
   })
 
   it('a frozen version preview renders no Publish day / Publish AL controls', async () => {

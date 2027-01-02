@@ -99,7 +99,7 @@ describe('the switch', () => {
     /* boardland asks where an Undo takes the view: it counts nothing */
     expect(naming(/\bcanonicalUnits\b/)).toEqual(['engine/canonical.ts', 'engine/publish.ts', 'ui/boardland.ts'])
     const publish = sources().find(s => s.f === 'engine/publish.ts')!.code
-    for (const body of ['dayPendingItemsBefore', 'loadEditsBefore']) {
+    for (const body of ['dayPendingItemsBefore']) {   // (what a load discards is one line in the switch itself since 1 Jan 27: no input is in it)
       expect(naming(new RegExp('\\b' + body + '\\b')), body).toEqual(['engine/publish.ts'])
       expect(publish.match(new RegExp('\\b' + body + '\\b', 'g')), `${body}: written once, reached once`).toHaveLength(2)
     }
@@ -265,10 +265,9 @@ describe('ON: the number', () => {
     expect(split('the in-time lines in another order (D4293)')).toEqual({ ...none, chg: 1 })
     expect(split('two in-time lines (D4197)')).toEqual({ ...none, chg: 2 })
     expect(split('a row removed (D4165)')).toEqual({ ...none, del: 1 })
-    /* as the board's ✕ does it: the row goes with the filing. Where the row still stands it is the filing alone. */
-    expect(split('an input taken off the programme (D114)')).toEqual({ ...none, inp: 1 })
-    wed().ground = wed().ground.filter((g: any) => g.src !== 'many')
-    expect([items().length, itemCounts(items()).del]).toEqual([1, 1])
+    /* as the board's ✕ does it: the row goes with the filing, one line (D4781: a rejected input has no row) */
+    expect(split('an input taken off the programme (D114)')).toEqual({ ...none, del: 1 })
+    expect(items()).toHaveLength(1)
     expect(split('an input filed, its row landing (D114)')).toEqual({ ...none, add: 1 })
     expect(split('a leave filed (D4165)')).toEqual({ ...none, inp: 1 })
     expect(split('the time and remark of an input (D4165)')).toEqual({ ...none, inp: 2 })

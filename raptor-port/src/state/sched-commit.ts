@@ -35,21 +35,26 @@ import {
   registerEffectContext, installBaselineInvariants, cmdDeferEffect, CmdRefused,
 } from '../command'
 import { DAYS } from '../engine/data'
-import { INPUTS, mintInpIds, namedOf } from '../engine/inputs'
+import { arrives, dayNow, lineOn, NEW } from '../engine/overlay'
+import { madeAt, newId } from '../engine/newid'
+import { hhmm } from '../engine/time'
+import { weekKeyOfOrd } from '../engine/weeks-data'
+import { workedDays } from '../engine/weekctx'
+import { INPUTS, mintInpIds, namedOf, inputAtIso, inputUnitOf, isPlaceholderInput, placeOf } from '../engine/inputs'
 import { reconcileDayFiling } from '../engine/slots'
 import { ensureRowIds, rowsOf } from '../engine/rowids'
 import { SCHED, setDayApproved, publishALDay, unpublishDay, dayCurVer, signClear, signClearPlans, protectedWeek, dayApproved, dayHasChanges } from '../engine/publish'
 import { refuseForTime } from './timeguard'
-import { parseVerId } from '../engine/verid'
+import { dayIso, parseVerId } from '../engine/verid'
 import { splitParts, canonicalBook, issuedBook, parseVerN, dayIndexOf, BOOK_BY_KEY, BOOK_BY_DAY, type WeekParts } from './weekrows'
 import { mintOrd, sortByOrd } from '../command/ord'
-import { reconcileIssuedMarks, setTouchedDaysResolver } from '../engine/drafts'
+import { reconcileIssuedMarks, parkedAsNow, dayDrafts, curDraftId } from '../engine/drafts'
 import { keyDay } from '../engine/keys'
 import { CURWEEK } from '../engine/waves'
-import { isPreservedWeek } from '../engine/weekstash'
+import { isPreservedWeek, lineSavedIn, stashPlans } from '../engine/weekstash'
 import { UNIT, inView } from '../engine/unitview'
 import type { OilWorld } from '../engine/oilev'
-import { split } from '../storage/unitid'
+import { qualify, split } from '../storage/unitid'
 import { HIST, histSnap, histRestore, setSchedResync } from './history'
 import { setSchedEpilogueHook, HOOKS } from '../engine/hooks'
 import { issuedDisclosed, discloseIssued } from './disclosure'
@@ -58,10 +63,11 @@ import { storedPlanJoined } from './plan-foreign'
 import { NOTICES, noticePass, oilGivenOf, quietOilOf, replacedBidsOf, APP_ACTS, notePassMade, noticeSqInp, sqInpLinesOwed } from './notices'
 import { sqInpActor } from './perms'
 import { schedulersAsSaved } from './acctlines'
-import { WARNOFF, DPREV, prunePreviews } from './view'
+import { WARNOFF, DPREV, FRESH_MS, prunePreviews } from './view'
 import { canEditSched } from './auth'
 import { deriveActor, isCommitting, isEnlisted, activeEnvelope } from '../command'
-import { rederive, daysNamed } from './holderbase'
+import { rederive, daysNamed, baseGroundDay, marksOf } from './holderbase'
+import { rowsMoved, type LineMove } from './changelines'
 import { commitAs } from '../command/commit'
 import { systemActor } from '../command/actor'
 
@@ -468,6 +474,8 @@ function applyEnd(): void {
      §2.3): only a row with none, or one a writer moved, takes a new one */
   mintOrd(PLANPUCKS, puckIdOf)
   tellPass()
+  // After the last write and id mint, while this command still owns both images and its one Undo step.
+  if (isCommitting() && !protectedWeek()) reconcileIssuedMarks(touchedDays())
   SCHED_BASELINE = histSnap()
   afterCommandPass()
 }
@@ -519,11 +527,113 @@ function tellBegin(rebase = false): void {
   for (const r of schedRecords().values()) if (r.collection === 'inputs') before.set(r.id, r.value); else if (r.collection === 'days') days.push(r.value)
   TOLD.set(env, { before, was: { unit: UNIT, wk: CURWEEK, days, inputs: [...before.values()] }, made: had ? had.made : new Set() })
 }
+/* EVERY ARRIVAL ON THE PROGRAMME IS NUMBERED (D4882; engine/schema.ts Came), here, as the command that brought it ends: an input that is on the Ground or
+   the Common Programme of its first day and was not on that one before, by the same before-image and list as the notices, whatever door brought it
+   (a filing, an Accept, a move, a change of its people, a split). The filing says which, not a row on the screen: a member's command makes
+   none. A new time or other named people is no arrival. An Undo puts back the recorded number. One number a command, however often it ends. */
+const programmeOf = (r: any): string | undefined => (r && placeOf(r) === 'g' ? `${isPlaceholderInput(r) ? 'c' : 'g'}|${inputAtIso(r.date, r.yr)}` : undefined)
+function sheetAt(r: any, iso = inputAtIso(r.date, r.yr)) {
+  const unit = inputUnitOf(r) || UNIT, week = iso && weekKeyOfOrd(+iso.replace(/-/g, ''))
+  if (!week) return undefined
+  const di = [0, 1, 2, 3, 4, 5, 6].find(i => dayIso(week, i) === iso)!
+  const here = unit === UNIT && week === CURWEEK, key = unit === UNIT ? week : qualify(unit, week)
+  return { of: `${key}#${di}`, day: () => (here ? DAYS : workedDays(key))[di], plans: () => (here ? { list: dayDrafts(di), cur: curDraftId(di) } : stashPlans(key, di)) }
+}
+/* THE DAY AN INPUT'S LINE STANDS ON, READ OFF THE SAVED ROWS BY ITS NUMBER (D4882; engine/overlay.ts wearsNumber), never worked out from its dates. `img`
+   is the input as it is asked about, before a change or after it; `t` the number its line wears. The saved row that wears `t` on a day `img` covers, in
+   its squadron's saved days (the week on screen as its holder last saved it, state/holderbase.ts; the other weeks as they are stored): that day. No
+   saved row wears it (a member's filing saves no day, D1751): its line is worked out at every read, on the day it starts. The days are asked AS SAVED,
+   not as worked out: a week that is not on screen is worked out with the inputs as they already are after the change, so it shows where the line
+   will be, never where it was (the plan's reader, 31 Dec 26, find 1). */
+const spanOf = (r: any): string => (r ? `${r.date}|${r.endDate || ''}|${r.yr ?? ''}` : '')
+function savedLine(img: any, t: string | undefined): string | undefined {
+  const id = String(img.iid), unit = inputUnitOf(img) || UNIT, ask = { ...img, came: t ? { t, over: [], under: [] } : undefined }
+  if (unit === UNIT) for (let di = 0; di < 7; di++) { const d = baseGroundDay(di); if (d && lineOn([d], id, ask)) return `${unit}|${dayIso(String(CURWEEK), di)}` }
+  const far = lineSavedIn(unit, ask)
+  return far ? `${unit}|${far}` : undefined
+}
+const lineDay = (img: any, t: string | undefined): string => savedLine(img, t) ?? `${inputUnitOf(img) || UNIT}|${inputAtIso(img.date, img.yr)}`
+// A fresh demo is also a set of first filings: each that no saved day has a row of takes its place by the same rule.
+export function seedGroundPlaces(): void { keepCame(new Map(), new Map(), true) }
+
+const NUMBERED = new WeakMap<object, Map<string, string>>()
+/* …and kept by its number for the ring's six seconds (D4882): one that comes to a day of a week not on screen has no line to ring yet, so the
+   week that comes on screen in that time rings it, for what is left of them (state/store.ts enterWeek). */
+const CAME = new Map<string, { n: string; till: number }>()
+export function ringCame(which: (src: string) => boolean = () => true): void {
+  const now = Date.now()
+  CAME.forEach((c, src) => { if (c.till <= now) CAME.delete(src) })
+  if (CAME.size) (DAYS as any[]).forEach((d, di) => { for (const g of (d && d.ground) || []) {
+    const c = g && g.src && !g.kept && g.arr && which(String(g.src)) ? CAME.get(String(g.src)) : undefined
+    if (c && c.n === g.arr) HOOKS.flashAdded(`gr:${di}.${g.rid}.prog`, c.till - now)
+  } })
+}
+/* WHERE EACH INPUT'S LINE WENT IN A COMMAND (D4780; changelines.ts rowsMoved), by the rule just above: an input that came to the programme, or to the other
+   of the two, is on the day it was accepted on, else the day it starts; one that stayed there is on the day lineDay reads, before and after */
+const MOVES = new WeakMap<object, LineMove[]>()
+function linesMoved(before: Map<string, any>, put: Map<string, any>): LineMove[] {
+  const now = new Map<string, any>((INPUTS as any[]).filter(r => r?.iid).map(r => [String(r.iid), r])), out: LineMove[] = []
+  for (const id of new Set([...before.keys(), ...now.keys()])) {
+    const was = before.get(id), r = now.get(id), a = programmeOf(was), b = programmeOf(r), on = put.get(id)
+    if (!on && a === b && spanOf(was) === spanOf(r)) continue
+    const t0 = was?.came?.t, unit = r && (inputUnitOf(r) || UNIT)
+    const from = a && lineDay(was, t0), to = !b ? undefined : on ? `${unit}|${on.iso}` : a?.[0] === b[0] ? lineDay(r, t0) : `${unit}|${inputAtIso(r.date, r.yr)}`
+    if (from !== to) out.push({ input: id, from, to })
+  }
+  return out
+}
+function keepCame(before: Map<string, any>, made: Map<string, string>, seeding = false): LineMove[] {
+  const list = (INPUTS as any[]).filter(r => r?.iid).reverse(), put = new Map<string, any>()
+  // An Accept supplies its row. It can be on any covered day, including on a later week.
+  DAYS.forEach((d: any, di: number) => {
+    for (const g of d?.ground || []) if (g?.src && !g.kept && (g.arr === NEW || (g.arr && g.arr === made.get(String(g.src))))) {
+      put.set(String(g.src), { row: g, iso: dayIso(String(CURWEEK), di) })
+    }
+  })
+  const moves = seeding ? [] : linesMoved(before, put)
+  const comes = new Set(list.filter(r => {
+    const id = String(r.iid), was = before.get(id), on = programmeOf(r)
+    if (!on || (seeding && savedLine(r, undefined))) { delete r.came; return false }
+    if (made.has(id) || put.has(id)) return true
+    /* ITS DATES CHANGED, OR THE PROGRAMME IT IS ON. AN ARRIVAL ONLY WHERE ITS LINE COMES TO ANOTHER DAY THAN IT STOOD ON BEFORE THE PRESS (lineDay, above):
+       from the Common Programme to the Ground one or back; or the day its line stood on is no longer one of its days, so it comes to the day it now
+       starts; or no day was saved with its line, which is then on the day it starts, and that day is another. While the saved row that wears its number
+       is still on a day it covers, whatever its first and last day now are, it came to nothing: the line keeps its place and the input its number
+       (a scheduler had accepted it there, D175). Both sides are read off the SAVED days by the number it had before the press. */
+    if (on !== programmeOf(was) || spanOf(r) !== spanOf(was)) {
+      const t0 = was?.came?.t
+      if (programmeOf(was)?.[0] !== on[0] || lineDay(was, t0) !== lineDay(r, t0)) return true
+    }
+    return false
+  }).map(r => String(r.iid)))
+  const days = new Map<string, any>(), sheets = new Map<string, Record<string, any>>()
+  for (const r of list) {
+    const id = String(r.iid)
+    if (!comes.has(id)) continue
+    const placement = put.get(id), at = sheetAt(r, placement?.iso), t = made.get(id) ?? madeAt(newId('t'))
+    made.set(id, t)
+    if (placement) placement.row.arr = t
+    /* (the day as this one finds it: less the rows a week not on screen already shows of those still to come) */
+    /* …AND EVERY PLAN OF THAT DAY THAT IS PARKED, AS IT WOULD READ WERE IT PICKED AT THIS MOMENT (engine/drafts.ts parkedAsNow): the input comes to every
+       plan of its day (D4882, D4785), and only now is all its place hangs on known: each sheet's own lines, and the time every line has at this moment.
+       Read, never written: the place goes on the input (Came.plans), for a member's command may write no day (D1751); the sheet is written when the
+       live day is left (drafts.ts levelPlans). */
+    if (at && !days.has(at.of)) {
+      const d = dayNow(at.day()), now = d && { ground: d.ground.filter((g: any) => !g.src || !comes.has(String(g.src)) || g.arr === NEW || g.arr === made.get(String(g.src))) }
+      days.set(at.of, now)
+      if (now) { const p = at.plans(); sheets.set(at.of, parkedAsNow(p.list, p.cur, now)) }
+    }
+    r.came = arrives(r, at && days.get(at.of), t, at ? sheets.get(at.of) : undefined)
+  }
+  return moves
+}
 function tellPass(): void {
   const env = activeEnvelope()
   if (!env || !tells(env)) return
   tellBegin()                                          // a command that reached this end by a door of its own
   const t = TOLD.get(env)!
+  if (!NUMBERED.has(env)) NUMBERED.set(env, new Map())
+  MOVES.set(env, keepCame(t.before, NUMBERED.get(env)!))
   if (t.made.size) {
     for (let i = NOTICES.length - 1; i >= 0; i--) if (t.made.has(NOTICES[i]!.id)) NOTICES.splice(i, 1)
     t.made.clear()
@@ -553,6 +663,9 @@ function tellPass(): void {
    outer one's envelope), and it reads that envelope's changes: the days whose rows the command wrote are the ones whose
    base moves (the row writer's own rule). The delete's own after-command overlay folded into it (person-delete.ts). */
 let PASS_FOR: unknown = null
+/* the step an Undo being made takes back (undo-wire.ts postRestore), for the pass that follows it: the saved day kept under it (holderbase.ts KEPT) */
+let UNDOES: number | undefined
+export const undoesStep = (seq: number | undefined): void => { UNDOES = seq }
 function afterCommandPass(): void {
   if (!isCommitting()) return
   const env = activeEnvelope()
@@ -560,12 +673,19 @@ function afterCommandPass(): void {
   PASS_FOR = env
   cmdDeferEffect(() => {
     if (PASS_FOR === env) PASS_FOR = null
-    const changed = rederive({ absorb: daysNamed(env.changes), live: true })
+    const back = env.type === 'undo.restore', undoes = back ? UNDOES : undefined
+    UNDOES = undefined
+    const changed = rederive({ absorb: daysNamed(env.changes), live: true, step: back ? undefined : env.seq, undoes })
+    rowsMoved(env, MOVES.get(env) ?? [])
     /* the baseline ALWAYS follows the pass — it may have changed the book (a deleted man's sign-off, his seat in a parked
        plan) with no day moving, and a stale baseline would charge that change to whoever's command came next, whose
        Undo would then be refused (the FULL check, Fable's final read F2; the delete's own effect resynced unconditionally
        before (c)). The checks and the repaint follow what the pass put on screen (Fable F4). */
     resyncSchedBaseline()
+    /* EACH INPUT THIS PERSON'S PRESS BROUGHT ONTO THE PROGRAMME WEARS THE JUST-ADDED RING there (D4882), so that nobody has to look for it: by its number,
+       so by every door alike, and never for a new time, an Undo or a look */
+    const came = env.origin === 'user' ? NUMBERED.get(env) : undefined
+    if (came?.size) { came.forEach((n, src) => CAME.set(src, { n, till: Date.now() + FRESH_MS })); ringCame(src => came.has(src)) }
     if (changed) HOOKS.reflow()
   })
 }
@@ -576,7 +696,7 @@ function afterCommandPass(): void {
      Monday of a row that stands on Thursday re-keyed Thursday's. The day that already held the id (the command's
      before-image) keeps it; the copy on the other day is cleared here and minted fresh by ensureRowIds. No production
      path is known to copy an id across days (a copy strips ids — engine/rowids.ts stripRowIds); this keeps it so.
-   - reconcileIssuedMarks swept every published day; it now takes the days the command touched (below). */
+   - applyEnd rebuilds marks only on the published days this command touched (touchedDays below). */
 const idsOf = (d: any): string[] => {
   const out: string[] = []
   for (const r of rowsOf(d || {})) if (r && typeof r === 'object' && typeof r.rid === 'string' && r.rid) out.push(r.rid)
@@ -601,15 +721,18 @@ function keepIdsOnTheirDays(): void {
     }
   }
 }
-/* the days whose content this command changed so far — the loaded week's live days against the command's before-image
-   (the baseline, not yet advanced). null outside a command: every published day, as before. */
-function touchedDays(): number[] | null {
-  if (!isCommitting()) return null
-  const before = schedRecords()
+/* The command can change the day, its marks alone (Save reason without changing it), or the version
+   it stands against (Unpublish). Never repair a neighbour's book as a side effect of this write. */
+function touchedDays(): number[] {
+  const before = schedRecords(), wk = inView(CURWEEK)
   const out: number[] = []
   for (let di = 0; di < DAYS.length; di++) {
-    const was = before.get(`days/${inView(CURWEEK)}#${di}`)?.value
-    if (was === undefined || JSON.stringify(was) !== JSON.stringify(DAYS[di])) out.push(di)
+    if (!dayApproved(di)) continue
+    const id = `${wk}#${di}`, was = before.get(`days/${id}`)?.value, book = before.get(`sched.book/${id}`)?.value as any
+    if (was === undefined || !book) continue
+    const marks = marksOf(di)
+    if (book.cv !== SCHED.cur?.[di] || JSON.stringify(was) !== JSON.stringify(DAYS[di])
+      || BOOK_BY_KEY.some(f => JSON.stringify(book[f] || {}) !== JSON.stringify(marks[f]))) out.push(di)
   }
   return out
 }
@@ -840,8 +963,9 @@ export function commitPublishALDay(di: number): CommitResult {
   /* the issue step freezes EVERY dotted mark on the day as "changed at ALn" (alIssue), while its
      item count comes from the real difference — so a mark left on a detail that is back at the
      issued value went into the published record as a change AL1 never made ([HUMAN-RETEST] walk
-     W1-1, 24 Sep 26; AM20, AM19). Drop such marks first, whatever path left them: the reconcile
-     only ever REMOVES a mark whose detail equals the issued version, so it cannot hide a change. */
+     W1-1, 24 Sep 26; AM20, AM19). So the day's marks are made again first, whatever path left them
+     (engine/drafts.ts: the one working-out, since 1 Jan 27 — before, a sweep that could only take a
+     stale mark off): what the amendment freezes is what the day differs by, no more and no less. */
   return commitPublish(SCHED_TYPES.publishAL, () => { reconcileIssuedMarks([+di]); publishALDay(di) }, di)
 }
 
@@ -861,12 +985,7 @@ export function commitUnpublish(di: number): CommitResult {
       const actor = deriveActor()
       const id = unpublishDay(di, { by: actor.personId ?? actor.id, disclosed })
       if (!id) throw new CmdRefused(`unpublish: day ${di} has no retractable latest version`)
-      /* the marks re-opened from the retracted AL are re-checked against the version that is
-         current NOW (AM20 — a mark means "differs from what was issued"): a change already
-         put back to that version's value must not come back as a dotted mark while the head,
-         the sign line and the panel say otherwise ([HUMAN-RETEST] walk S1, Fable 5-3, 24 Sep
-         26). The same reconcile every edit runs, inside this one command, so it undoes with it. */
-      reconcileIssuedMarks([+di])
+      // applyEnd sees the change of current version even if the working day itself did not move.
       txn.boundary({ kind: 'unpublish', ids: [id], crossable: !disclosed })
       applyEnd()
       cmdDeferEffect(() => { prunePreviews(); HOOKS.reflow(); HOOKS.histPush() })
@@ -896,8 +1015,6 @@ export function registerSchedCommandLayer(): void {
   // nothing). No current caller reaches those cases, but the safe form costs
   // nothing and removes the trap.
   setSchedEpilogueHook((raw) => { toastFail(commitSchedVoid(SCHED_TYPES.mutate, raw)) })
-  /* an edit's sweep of stale "changed" marks reaches only the days the command changed ([DB-READINESS] group A, 1.3) */
-  setTouchedDaysResolver(touchedDays)
   // permissive gate at Step 2 (see the file header) — the real gate is unchanged
   for (const t of Object.values(SCHED_TYPES)) definePermission(t, anyone)
   registerGuardedStore(schedStore)

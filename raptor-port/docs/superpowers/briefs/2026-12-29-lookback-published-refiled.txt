@@ -1,0 +1,48 @@
+[REFILED-READS-PENDING]: the Opus reader's find, as it wrote it, 29 Dec 26, and a test that fails today.
+
+### 1. A meeting deleted and filed again exactly the same reads "2 pending", both lines "earlier" (count; older)
+**Pressed:**
+1. Friday is published with REVIEW for Nomad, 09:00–10:00.
+2. Hunter deletes it: 1 pending, "deleted · Hunter". Right.
+3. Hunter files the same meeting again.
+
+**Seen:** "2 pending". The lines are "Nomad · Review, on the programme · earlier" and "Nomad · REVIEW, on the programme → removed · earlier". The day reads exactly as published, and Hunter alone did both. An amendment then goes out for nothing. It was the same with one plan or two, and done twice.
+
+**Expected:** nothing pending (D98). The same presses with a leave (LL) do give 0.
+
+**Cause:** `engine/inputs.ts frozenInputMatch` step 2 knows the two records are the same input (`same`). `publish.ts inputAxes` drops both from the input side. But the Ground row is still compared by its row id and its `src` (`restore.ts dayKeys`, the `gr:` value). So `canonicalDiff` says one row added and one removed, and `penditems.ts` has no input change to fold them into. The names come from `pendlist.ts editRowOf`, which for a row alone answers only `h.hands.loaded(u)`: nobody, so "earlier".
+
+**Exact fix:**
+1. In `engine/publish.ts` add and export this:
+```ts
+export function asIssuedInputs(snap:any,d:any):any{
+  if(!snap?.inp||!snap.d||!d)return d;
+  const pairs=new Map(frozenInputMatch(snap.inp,d.dt).same.map(([a,b]):[string,string]=>[b,a]));
+  if(!pairs.size)return d;
+  return {...d,ground:(d.ground||[]).map((g:any)=>{
+    const was=g&&g.src&&!g.kept&&pairs.get(String(g.src));
+    const r=was&&(snap.d.ground||[]).find((x:any)=>x&&String(x.src||'')===was&&!x.kept);
+    return r?{...g,src:was,rid:r.rid}:g;})};}
+```
+2. Use it as the live side in `dayDeltaIn` (`canonicalDiff(snap.d,asIssuedInputs(snap,DAYS[di]),di)`) and in `dayPendingItemsByUnit` (the day handed to `pendItemsOf`). Also use it in `validate.ts untouchedKept`, and in the two `canonicalDiff` calls of `weekctx.ts` (lines 101 and 380).
+3. In `overlay.ts landRequests`, a landing whose input is such a pair goes in beside its issued neighbours, as `slots.ts acceptInput` already does (`after` / `nx`). Left at the foot, two meetings of one start would then read "order changed".
+
+**Proof:** `o4.test.tsx` "PROOF deleted, and filed again the same" fails: `expected 2 to be +0`. `o5.test.tsx` "the cure" passes: through step 1's body, `canonicalDiff` and `pendItemsOf` both come back empty. Steps 2 and 3 were not built.
+
+**New or older:** older. No minus line of the patch touches it. I had no copy of `main` to press. Not in `OUTSTANDING.md` that I could find. **Rating:** ordinary, one person.
+
+`FIND 1 | TODAY | Hunter (142's second admin) ; Inputs or Edit Schedule, a published Friday ; deletes a filed meeting, files the same meeting again ; "2 pending", two lines, "earlier" | D98: breaks it`
+
+===== raptor-port/src/ui/zz-refiled.test.tsx (its picture of the list goes to the file named by ZZ) =====
+// @vitest-environment jsdom
+import { writeFileSync } from 'node:fs'
+import { expect, it } from 'vitest'
+import { useMsqWorld } from '../test-support/msq-world'
+import { as, file, FRI, friday, plainDay, publish, remove, said, useFriday } from '../test-support/waiting-doors'
+import { dayShownPendCount } from '../engine/publish'
+useMsqWorld(); useFriday()
+it('a meeting deleted and filed again the same', async () => {
+  plainDay(); as('saber', 7); await file(['pike']); await publish(); as('hunter', 8); await remove(); await file(['pike'])
+  writeFileSync(process.env.ZZ!, JSON.stringify([dayShownPendCount(FRI), said(), friday().ground.map((g: any) => [g.prog, g.src])], null, 1))
+  expect(dayShownPendCount(FRI)).toBe(0)
+})

@@ -201,8 +201,8 @@ export function setBellList(open: boolean, at = '') { BELLLIST = open; BELLAT = 
 /* `hold` — A SIGN-OFF WAITING ON THE LIST (his D2294, D2299 — ui/oilsign.ts): the list was opened by a press on one of the
    day's four sign-off boxes, and holds the name picked there, unwritten. The list's Save and Later write it; closing the
    list any other way drops it with the list, so nothing is signed. */
-/* `quiet` — IT OPENED BY ITSELF, as a day was made a holiday (leavewar/sync.ts tellHoliday) or a published version or a plan was loaded
-   back (ui/oilputback.ts): what is answered in it is told to nobody (D781, D818; state/notices.ts noteQuietOil). Set by those two alone.
+/* `quiet` — IT OPENED BY ITSELF, as a day was made a holiday (leavewar/sync.ts tellHoliday): what is answered in it is told to nobody
+   (D781; state/notices.ts noteQuietOil). Set by that alone (a load opened one too till a load stopped putting inputs back).
    "Later", ✕ or any other opening ends it: the same days answered from the bell's line, a sign-off box, the war's filing or the
    input itself are told as anyone's answer is (D4762) */
 export let OILLIST: null | { from: string; to: string; name: string; fresh: boolean; quiet?: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } } = null

@@ -2,7 +2,7 @@ import { DAYS } from './data'
 import { markEdit, markInTimes, markMove, dayApproved, SCHED } from './publish'
 import { permuteKeys, moveKeys } from './keys'
 import { ridKey } from './rowids'
-import { groundOrder } from './order'
+import { drawnGround, ruleOrder } from './order'
 import { parseHM } from './time'
 import { store } from './hooks'
 import { isStandalone } from './waves'
@@ -44,12 +44,6 @@ const slide=(a:any,from:any,to:any)=>{a.splice(to,0,a.splice(from,1)[0]);};
    read-once shape SORTALL and CXT already use. */
 export let REORDERED_DI:any=null
 export function popReorderedDay(){const d=REORDERED_DI; REORDERED_DI=null; return d;}
-/* WHICH ROW A MOVE LANDED (Fable's read F2, 11 Oct 26 — [ONE-ROW-DRAG-FLASH]): the head key `done` marks is the row now
-   standing where the move put it. The drag aims its landing flash at the drop address, which is that row everywhere but
-   on a day's first hand move of a ground row: the order on screen is frozen into the model first, so the row lands at
-   the frozen order's index and the flash fell on whichever row now stood at the aimed one. Read once, like the above. */
-export let LANDED_KEY:any=null
-export function popLandedKey(){const k=LANDED_KEY; LANDED_KEY=null; return k;}
 /* Which mov: KIND a move belongs to, read from the head FIELD key each mover
    hands `done` — the same key it would otherwise mark pending. One prefix, one
    kind; an unknown prefix falls to a generic 'item' (moveKey clamps it anyway). */
@@ -65,7 +59,6 @@ const moveKindOf=(key:any)=>{const s=String(key),c=s.indexOf(':');return MOVE_KI
    a real permutation; the ground flag-only clear path passes none and stays a plain
    field mark. */
 const done=(key:any,di?:any)=>{
-  LANDED_KEY=key;
   /* the added-gate reads the now rid-anchored SCHED.added, so translate the
      positional head key first (finding 5). Runs AFTER the permute, so ridKey
      resolves the row now at this address — correct. */
@@ -237,34 +230,16 @@ export function moveInTime(di:any,gi:any,from:any,to:any){
   const w=(DAYS[di]||{}).waves&&DAYS[di].waves[gi]; if(!w||!ok(w.intimes,from,to))return false;
   const was=w.intimes;
   w.intimes=was.slice(); slide(w.intimes,from,to);
-  markInTimes(di,gi,was);
+  const at=was.map((_:string,i:number)=>i); slide(at,from,to);
+  markInTimes(di,gi,was,at);
   REORDERED_DI=di; return true;
 }
-/* Ground is the one list rendered in a SORTED order (by start time, on the week
-   and the board alike), so a move expressed in model indices would be undone by
-   the very next redraw — and the first move in particular would read as doing
-   nothing at all: drag the 1000 line above the 0800 line and a naive model move
-   puts it at model index 1, where the sort still prints it last.
-   So the first manual move FREEZES the order on screen into the model — a whole
-   permutation, keys and all — sets gman, translates the caller's model indices
-   into that frozen order, and only then does the ordinary move. The way back is
-   Undo: histSnap() serialises DAYS, so gman rolls back with the order and no
-   second control is needed (owner, 8 Aug 26). */
+/* the Ground Programme moves as every list does (D4882): the stored list is the order shown (order.ts), so a drag moves that one line */
 export function moveGroundRow(di:any,from:any,to:any){
-  const d=DAYS[di]; const rows=d&&d.ground; if(!ok(rows,from,to))return false;
-  let f=from,t=to;
-  if(!d.gman){
-    const oldOf=groundOrder(rows).map((x:any)=>x.ri);
-    const newOf:any={}; oldOf.forEach((o:any,n:any)=>{newOf[o]=n;});
-    const frozen=oldOf.map((o:any)=>rows[o]);
-    rows.length=0; frozen.forEach((r:any)=>rows.push(r));
-    [`g:${di}.`,`gr:${di}.`].forEach((h:any)=>permuteKeys(h,0,oldOf));
-    d.gman=true; f=newOf[from]; t=newOf[to];
-  }
-  if(!ok(rows,f,t))return false;
-  slide(rows,f,t);
-  [`g:${di}.`,`gr:${di}.`].forEach((h:any)=>moveKeys(h,0,f,t,rows.length));
-  return done(`gr:${di}.${t}.prog`,di);
+  const d=DAYS[di]||{}, rows=d.ground; if(!ok(rows,from,to))return false;
+  slide(rows,from,to);
+  [`g:${di}.`,`gr:${di}.`].forEach((h:any)=>moveKeys(h,0,from,to,rows.length));
+  return done(`gr:${di}.${to}.prog`,di);
 }
 /* ---- the one entry point the UI calls -------------------------------------
    Addresses are `mv:<kind>.<container…>.<index>`. For every kind but `ac`, two
@@ -280,7 +255,6 @@ export function moveGroundRow(di:any,from:any,to:any){
    the only reading consistent with "a jet may never leave its formation" — a
    drag ending outside the formation cannot mean "move this jet there". */
 export function applyMove(fromAddr:any,toAddr:any){
-  LANDED_KEY=null;
   const A=String(fromAddr||''), B=String(toAddr||'');
   if(A.indexOf('mv:')!==0||B.indexOf('mv:')!==0||A===B)return false;
   const a=A.slice(3).split('.'), b=B.slice(3).split('.');
@@ -327,7 +301,7 @@ export function applyMove(fromAddr:any,toAddr:any){
    the next AL has to explain. */
 const isIdentity=(o:any)=>o.every((v:any,i:any)=>v===i);
 /* stable sort of the index range [0,n) by keyFn(i) — null keys (no parseable
-   time) sink to the bottom, in model order, same fallback as groundOrder;
+   time) sink to the bottom, in model order;
    ties elsewhere break on the original index so equal keys never reshuffle. */
 const keySort=(n:any,keyFn:any)=>{const idx:any[]=[];for(let i=0;i<n;i++)idx.push(i);
   return idx.sort((a:any,b:any)=>{const ka=keyFn(a),kb=keyFn(b);
@@ -447,26 +421,13 @@ export function sortSims(di:any,kind:any){
   [`s:${di}.${kind}.`,`sr:${di}.${kind}.`].forEach((h:any)=>permuteKeys(h,0,oldOf));
   return done(sortedKey(oldOf,n=>`sr:${di}.${kind}.${n}.label`),di);
 }
-/* Ground also clears gman — Auto sort IS the way back to time-sorted
-   rendering, so calling it must switch manual mode off even on the one day
-   it turns out there was nothing left to permute; that flag carries no
-   amendment key, so clearing it here never conflicts with "marks nothing".
-   But clearing it IS itself a change on a day that was frozen in manual
-   mode: the list resumes sorting itself even when the rows it was frozen
-   into already happened to read in time order, and a caller that reports
-   "nothing happened" there would be wrong — the day just stopped being
-   frozen (review fix, 9 Aug 26). `wasMan` is read before the clear so the
-   return can tell the two false-looking cases apart: truly nothing to do
-   (never marks, returns false) vs. only the flag moving (marks the row so
-   the day goes out amended, returns true, but the ROW ARRAY itself is left
-   untouched — same object, not a copy — which is what lets the caller in
-   board.ts tell "the flag flipped" apart from "the rows visibly moved" by
-   reference, without re-deriving the sort here a second time). */
+/* The Ground Programme by its rule (order.ts ruleOrder; D4882): every line, a dragged one too. A row drawn on the Common Programme keeps its
+   stored place and is not asked. */
 export function sortGround(di:any){
-  const d=DAYS[di]; const rows=d&&d.ground; const wasMan=!!(d&&d.gman); if(d)d.gman=false;
-  if(!Array.isArray(rows))return false;
-  const oldOf=keySort(rows.length,(i:any)=>parseHM(rows[i].str));
-  if(isIdentity(oldOf))return wasMan?done(`gr:${di}.0.prog`):false;
+  const d=DAYS[di]; const rows=d&&d.ground; if(!Array.isArray(rows))return false;
+  const at=drawnGround(d).map(x=>x.ri), by=at.slice().sort((a,b)=>ruleOrder(rows[a],rows[b])||a-b), oldOf=rows.map((_:any,i:number)=>i);
+  at.forEach((p,n)=>{oldOf[p]=by[n]!;});
+  if(isIdentity(oldOf))return false;
   d.ground=oldOf.map((o:any)=>rows[o]);
   [`g:${di}.`,`gr:${di}.`].forEach((h:any)=>permuteKeys(h,0,oldOf));
   return done(sortedKey(oldOf,n=>`gr:${di}.${n}.prog`),di);

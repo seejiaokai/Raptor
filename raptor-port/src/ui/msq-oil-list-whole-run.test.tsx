@@ -32,7 +32,7 @@ beforeEach(async () => { await app('saber'); await doing(() => { INPUTS.length =
 
 describe('a run of more than 400 days', () => {
   const A = '2026-07-15', B = '2027-08-26'
-  it('a meeting of thirteen months put back by Restore Original: the title names both the dates Yes to all answers', async () => {
+  it('a meeting of thirteen months, the list opened over all of it: the title names both the dates Yes to all answers (until 1 Jan 27 a version loaded opened it so)', async () => {
     await doing(() => {
       loadWeek('13/07/2026')
       resetSched()
@@ -42,22 +42,8 @@ describe('a run of more than 400 days', () => {
       /* its weekends and holidays answered No already: only the two days made holidays below are open */
       const oil = Object.fromEntries(oilAskPlan(row).map(p => [p.iso, 0]))
       expect(commitInput(null, draftOf(row), [PID.saber], { oil })).toBe(true)
-      Object.assign(signOf(2), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' })
-      setDayApproved(2, true)
-      const ver = String(dayCurVer(2))
-      const click = (data: Record<string, string>) => {
-        const b = document.createElement('button')
-        Object.assign(b.dataset, data)
-        document.body.appendChild(b)
-        routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any)
-        b.remove()
-      }
-      click({ acc: 'x', accd: '2', acck: live('Long').iid })
-      expect(live('Long').acc, 'the premise: off the programme').not.toBe('g')
       ph(A, A, 'First'); ph(B, B, 'Last')
-      setOilList(null)
-      for (let i = 0; i < 2 && live('Long').acc !== 'g'; i++) click({ restore: '2', rver: ver })
-      expect(live('Long').acc, 'the premise: put back').toBe('g')
+      setOilList({ from: A, to: B, name: '', unit: 'u142' })
     })
     expect(OILLIST).toMatchObject({ from: A, to: B })
     const said = shown()

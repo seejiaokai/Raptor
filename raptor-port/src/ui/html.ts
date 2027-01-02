@@ -3,6 +3,7 @@ import { rowPeopleDrawn, inputRowSeveral, onCommon } from '../engine/grouprows'
 import { DAYS } from '../engine/data'
 import { ridKey, posKey } from '../engine/rowids'
 import { noteText } from '../engine/note'
+import { waveMatch } from '../engine/units'
 import { PEOPLE, isSpecial, whoId, QCHIP, QCLASS, LEVELNAME, byCrew, sansOn } from '../engine/people'
 import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engine/faceattrs'
 import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
@@ -20,10 +21,11 @@ import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, t
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
 import { SCHED, alAttr, alcAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, signWords, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, unavRowWaits, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
-import { verSeq, dayIso, isValidVerId } from '../engine/verid'
+import { verId, verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
-import { dayDrafts, curDraftId, isDraftVer, draftVerLabel } from '../engine/drafts'
+import { dayDrafts, curDraftId, dayFromPlan, isDraftVer, draftVerLabel } from '../engine/drafts'
+import { leftOutHTML } from './leftout'
 import { keyDay } from '../engine/keys'
 import { VCONF } from '../engine/rules'
 import { esc, escMsg, SBDAY, shownFocus, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle, WARNOFF } from '../state/view'
@@ -36,7 +38,7 @@ import { chgDayHasLines } from './changesmodel'
 import { HOOKS } from '../engine/hooks'
 import { oilBarOf, oilItemOfKey, inputItemKey, oilSentinelSummary, oilFromWords } from './oilmode'
 import { oilReadPass } from '../engine/oilev'
-import { STORE_CFG, groundOrder, secOrder } from '../engine'
+import { STORE_CFG, drawnGround, ruleOrder, secOrder } from '../engine'
 import { glyphSvg, EYE_INNER, RESET_INNER, HIST_INNER } from './glyphs'
 import { weekLockReason } from '../engine/quarantine'
 import { CURWEEK } from '../engine/waves'
@@ -145,7 +147,8 @@ export function withDaySnap(di:any,ver:any,fn:any){
      through here on every redraw — the full comparison there would be thrown away (the fresh read's F1, 2 Nov 26) */
   const nd0=dayDiscardCount(di,ver), pc0=(!PVQ&&dayApproved(di))?dayShownPendCount(di):0
   const d0=DAYS[di], c0=SCHED.changes, p0=SCHED.pending, nd=PVND, pc=PVPC
-  DAYS[di]=snap.d; SCHED.changes=snap.c||{}; SCHED.pending={}
+  /* (a plan looked at is the day it makes once it is picked: its inputs' rows as the live day has them — D4781, D4783) */
+  DAYS[di]=isDraftVer(ver)?dayFromPlan(di,snap.d,{id:String(ver).slice(2)}).day:snap.d; SCHED.changes=snap.c||{}; SCHED.pending={}
   PV=true; PVV=ver; PVND=nd0; PVPC=pc0
   /* …and an ISSUED version stands in its inputs too ([LEAVE-LATE-PUBLISHED], owner D177–D179): every reader of this
      face — the Unavailable block, the ⓘ panel's counts, the LATE badge, the SANS rows, the board's panels, the ALL
@@ -1542,41 +1545,35 @@ export function intimeLineHTML(t:any,css:readonly string[]){
 /* [AL-LOOK] THE WALK'S FAULT 3 (1 Dec 26; his D2977, D2618, D2619) — A CHANGED IN-TIME LINE IS MARKED ALONE. A wave's
    lines are filed under ONE key, `it:<day>.<wave>` (ui/textedit.ts), so its mark used to sit on the whole block: the
    unchanged line beside the changed one, the ✕ buttons and the warning under them were all underlined. The mark goes on
-   the words that changed: each line not found among the lines of the version before the amendment — the version before
-   ALn for a published mark (that face's own book, inside a look back too), the issued version on screen for a waiting
-   one — carries the key's mark; a line found there (once each, by its shown form, so a legacy "1200H" matches "12:00H")
-   carries none. Where no line's words differ — a line deleted, or the lines only put in another order — every line left
-   carries it, so the change still shows (a choice put to him with the fix). The block keeps only a mark that is no amendment's. `block` is the block's attributes, `lines` each line's. */
+   the words that changed. A removal or a new order alone marks every line left (D4965). The block keeps only a mark
+   that is no amendment's. */
 export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
-  const lines:any[]=(w&&w.intimes)||[], a=alAttr(`it:${di}.${gi}`), css=callsignsOf(w)
+  const lines:string[]=w?.intimes||[], key=`it:${di}.${gi}`, a=alAttr(key)
   if(!/ data-al[cn]=/.test(a))return {block:a,lines:lines.map(()=>'')}
-  const n=+((a.match(/ data-alc="(\d+)"/)||[])[1]||0)
-  /* the version whose sequence is s, and the lines this wave held in it (by the wave's row id, else its place) */
-  const vers=dayVersions(di)
-  const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
-  const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
-    const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
-    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t,css))}   // the words shown, not the bold
-  const cv=n?null:dayCurVer(di)
-  let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
-  const shown=lines.map((t:any)=>intimeFold(t,css))
-  let base=linesIn(snap), rest:number[]=[]
-  const out=shown.map((t:string,i:number)=>{const j=base.indexOf(t);if(j<0)return a;base.splice(j,1);rest.push(i);return ''})
-  if(!out.some(Boolean))return {block:'',lines:lines.map(()=>a)}
-  /* [AL-LOOK] THE FIX READS' CASE A (1 Dec 26; docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md, Fable's finding
-     1 and Opus's 2; the step-2 table's older mark, D2618): the book keeps ONE number per key, so once a later amendment
-     (or a waiting change) touches another line of the wave, a line changed at an earlier one is found unchanged in the
-     version before the key's mark and lost every mark. Each such line walks back: the version it was found in carries,
-     frozen at its issue, the key's mark as it stood then (k); the line is compared with the version before ALk, and the
-     first amendment it is not found before is its own — older or newest by the version on screen (publish.ts alcAttr).
-     Bounded by the day's versions (k falls at each step), and only reached when the wave's key is marked. */
-  const rk=ridKey(`it:${di}.${gi}`,DAYS)
-  let lim=n||Infinity   // each step's k must fall, so a malformed frozen book can never loop
-  while(rest.length&&snap){
-    const k=+((snap.c||{})[rk]||0);if(!(k>=1)||k>=lim)break;lim=k
-    const prev=snapAt(k-1);base=linesIn(prev)
-    rest=rest.filter((i:number)=>{const j=base.indexOf(shown[i]!);if(j<0){out[i]=alcAttr(di,k);return false}base.splice(j,1);return true})
-    snap=prev
+  const rk=ridKey(key,DAYS), iso=dayIso(String(CURWEEK),+di)
+  const snapAt=(n:number)=>daySnapOf(di,verId(iso,n))
+  const waveIn=(snap:any)=>{const ws:any[]=snap?.d?.waves||[]
+    return w.rid?ws.find(x=>x.rid===w.rid):ws[+gi]}
+  /* D98, D2618, D4531. A key can skip issues that left the list alone but changed its formations. Only the
+     waiting step uses the working wave. For ALn take BOTH waves from n-1 and n, including their own callsigns.
+     Match the complete saved lists as the count does: formatting "VL 600" for display can turn it into "VL 06:00".
+     Only the positions of surviving copies carry back to the previous colour. */
+  const out=lines.map(()=>'')
+  let rest=lines.map((_,i)=>i), n=+(SCHED.changes[rk]||0), attr=a
+  while(rest.some(i=>i>=0)){
+    const before=n?snapAt(n-1):daySnapOf(di,dayCurVer(di))
+    const prev=waveIn(before), wave=n?waveIn(snapAt(n)):w
+    if(!wave)break
+    if(!prev){rest.forEach((at,i)=>{if(at>=0)out[i]=attr});break}
+    const {kept,reordered}=waveMatch(true,prev,wave,prev.intimes||[],wave.intimes||[])
+    const list=(reordered||kept.length<(prev.intimes||[]).length)&&kept.every(i=>i>=0)
+    rest=rest.map((at,i)=>{
+      if(at<0)return -1
+      if(!list&&kept[at]>=0)return kept[at]
+      out[i]=attr;return -1
+    })
+    const k=+(before?.c?.[rk]||0);if(!(k>=1)||(n&&k>=n))break
+    n=k;attr=alcAttr(di,k)
   }
   return {block:'',lines:out}
 }
@@ -2207,6 +2204,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          The sign-off block stays exactly as it was minus the two buttons: still
          edit-mode only, still excised wholesale by noSign (signoffHTML nests no
          <div>, so the lazy match runs to this wrapper's own close). */
+      +(ed&&!PV?leftOutHTML(di):'')
       +(ed?`<div class="signoff day-sign" data-signbar="${di}">${signoffHTML(di,false)}</div>`:'')
       +`<div class="day-body">`;
     /* warnings are live-model state — a snapshot is never validated */
@@ -2510,7 +2508,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
        `|| ed` for the same reason as Duties: the notes box must survive an
        empty section. */
     /* the rows it draws — an input filed for ALL / ALL AVAIL is drawn on the Common Programme instead (owner D955) */
-    const grdDrawn=groundOrder(d.ground||[],d.gman).filter(({row}:any)=>!onCommon(row));
+    const grdDrawn=drawnGround(d);
     /* …and where it draws none, its note may still be public (a note made public stands on View-only Sched — the job 2
        scenario designer's 2): the section stands for it */
     const grdNote=grdDrawn.length||ed?'':blkNoteHTML(di,d,ed,'gn','grndnotes');
@@ -2802,7 +2800,7 @@ export { onCommon } from '../engine/grouprows'   // the rule itself lives in the
 export function commonOrder(ah:any[],grd:any[]):Array<{k:'a'|'g',x:any,ri:number}>{
   const mins=(v:any)=>{const m=parseHM(String(v??'').trim()); return m==null?null:m;};
   const reqs=(grd||[]).map((x:any,ri:number)=>({k:'g' as const,x,ri})).filter((e:any)=>onCommon(e.x))
-    .sort((a:any,b:any)=>{const ma=mins(a.x.str), mb=mins(b.x.str); return ma==null?(mb==null?a.ri-b.ri:1):mb==null?-1:ma-mb||a.ri-b.ri;});
+    .sort((a:any,b:any)=>ruleOrder(a.x,b.x)||a.ri-b.ri);   /* of one start as filed: their stored places turn with a drag of the Ground Programme (D4882) */
   const out:Array<{k:'a'|'g',x:any,ri:number}>=[];
   let q=0;
   (ah||[]).forEach((x:any,ri:number)=>{

@@ -199,6 +199,13 @@ export type InputPerson = {
   h?: number
 }
 
+/** AN ARRIVAL ON THE PROGRAMME (D4882). `t`: its number, a fresh id, one an arrival; the row it puts there wears it (GroundRow.arr), so the app
+ *  can tell a line that stands from one that left and came back. `over`, `under`: the lines over and under the place it was given (order.ts
+ *  nameOf), asked only while no saved day has its row. `plans`: THE SAME FOR EACH PLAN OF THAT DAY THAT WAS PARKED AS IT CAME, by the plan's id: the
+ *  lines over and under the place it takes on THAT plan's sheet, worked out at the same moment, by that sheet's own lines and the times everything had
+ *  then (state/sched-commit.ts keepCame). Asked only until the plan's sheet is written, when the live day is next left (drafts.ts levelGround). */
+export type CamePlace = { over: string[]; under: string[] }
+export type Came = CamePlace & { t: string; plans?: Record<string, CamePlace> }
 /** One filed input (leave / away / medical / activity). */
 export type Input = {
   /** Stable opaque id (`newId('i')`, engine/newid.ts), minted at creation — engine (`mintInpIds` at boot, `inpId` on add). What filing/accept/undo/edit address by (13 Sep 26, ARCH-STACK 1A). Absent only inside a seed literal before boot. */
@@ -242,6 +249,10 @@ export type Input = {
   to?: string
   /** Last-modified stamp for the lateness mark: ISO 'yyyy-mm-dd', or the literal 'now' the Inputs page writes — seed; screen. */
   mod: string
+  /** ITS LAST ARRIVAL ON THE GROUND OR THE COMMON PROGRAMME, engine (state/sched-commit.ts keepCame, in the write that brings it there). A
+   *  member's write saves no day, so its row is worked out at every read and put where `over` and `under` say, and nothing done since moves it.
+   *  Absent on rejection or under Unavailable, which reserves no place. Never part of the printed details. */
+  came?: Came
   /** Landing state — engine (slots.ts acceptInput / unacceptInput). */
   acc?: InputAcc
   /** The squadron an input of ALL AVAIL / ALL alone was filed on (`u142`) — it stays there when its filer moves (the
@@ -347,6 +358,9 @@ export type GroundRow = AllhandsRow & {
   /** What the row was last made or re-made from — a short hash of the six fields its request writes ([DB-READINESS] phase 6
    *  (c); engine/overlay.ts srcvOf); a row re-made on read when it differs. Not canonical (restore.ts dayKeys). */
   srcv?: string
+  /** The number of the arrival that put it there (Input.came.t; D4882), engine (overlay.ts). Not its input's present one: the input left and came
+   *  back since, and the row goes to its time. Not canonical, no reader sees it. */
+  arr?: string
   /** NOT WRITTEN ANY MORE (the one-rule build, 12 Oct 26 — D755, D756): an input is ONE record and its row ONE row, so
    *  there is no entry mark. A row stored or issued before that build may still carry it — the old entry's identity, the
    *  group's id and a short hash of every shared field ([GROUP-INPUT-ONE-ROW], D661; engine/inputentry.ts entryIdOf,
@@ -354,9 +368,8 @@ export type GroundRow = AllhandsRow & {
    *  template's rows (engine/daytpl.ts), and read by ONE body: ui/pendlist.ts, for "came off with him" on a row issued
    *  before the build. Not canonical (restore.ts dayKeys). */
   srcg?: string
-  /** A row a whole-day replacement (a version loaded, a plan switched in) brought back although its request is gone or cannot
-   *  stand on the day — the holder's to keep (D363); cleared in the view once its request can stand there again (phase 6 (c);
-   *  engine/drafts.ts markKept). Not canonical. */
+  /** A dead row: its request is gone or cannot stand on the day. A load made one until 1 Jan 27; nothing in the app does now (D4885), so only a day
+   *  saved before that holds one. Cleared in the view once its request can stand there again (phase 6 (c)). Not canonical. */
   kept?: boolean
 }
 
@@ -536,8 +549,6 @@ export type Day = {
   npub?: string[]
   /** Section display order override; absent = house default — engine (order.ts). */
   secOrder?: string[]
-  /** Ground list frozen to hand order — engine (reorder.ts). */
-  gman?: boolean
   /** THE SCHEDULER'S OIL DECISIONS ([OIL-AUTO-REMOVE] §9.3, engine/oilev.ts):
    *  the whole-day blanket, the per-item marks and the three-state per-person
    *  decisions. Day CONTENT — it rides the snapshot, a parked plan and an undo
@@ -571,7 +582,9 @@ export type SignBinding = { dg: string; iso: string; base: string; rev: string; 
   /** the Logic values the day's OIL was worked out from at signing (D592 (4)); null on a day that earns nothing */
   orv?: Record<string, number> | null
   /** each input's OIL answer as it stood at signing, null for a question still open (D2800, D2868, D2869) */
-  oa?: Record<string, number | null> | null }
+  oa?: Record<string, number | null> | null
+  /** the brief setting at signing, where the working copy of a published day prints a suggested brief and the issued day printed none; else null (D103, D186) */
+  bl?: number | null }
 /** Per-day, per-role bindings — only roles signed through `setSign` appear. */
 export type SignBindSet = Record<number, Partial<Record<keyof SignSet, SignBinding>>>
 
@@ -643,7 +656,7 @@ export type WarnSlice = {
  *  (`sign`) and its AM-06 content bindings (`signBind`) on the blob, so switching
  *  plans carries each plan's own sign-offs. Optional — a pre-15-Sep blob has neither
  *  and loads as unsigned (fail closed). */
-export type DayDraft = { id: string; name: string; d: Day; sign?: SignSet; signBind?: Partial<Record<keyof SignSet, SignBinding>> }
+export type DayDraft = { id: string; name: string; d: Day; sign?: SignSet; signBind?: Partial<Record<keyof SignSet, SignBinding>>; parked?: [ticket: string, issue: number] }
 
 /** One canonical delta entry in an AL's frozen `diff` — engine (canonical.ts `DeltaEntry`). */
 export type AlDiffEntry = { addr: string; kind: 'add' | 'delete' | 'change' | 'move' | 'input' | 'oil' | 'warn' | 'hide'; from?: any; to?: any }   // hide: a warning hidden or flagged again (D471) — addr `hide:<di>.<fingerprint of its key>`, from / to `shown` / `hidden`

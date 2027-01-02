@@ -1,7 +1,7 @@
 import { HOOKS } from '../engine/hooks'
-import { elogAllFor, elogWhen, elogWho, elogVal, elogKeySet, ELOG, rowTouches, dateOfDi } from '../engine/editlog'
+import { elogAllFor, elogWhen, elogWho, elogVal, elogKeySet, ELOG, keyLabel, rowTouches, dateOfDi, unlisted } from '../engine/editlog'
 import { lineIds, lineIsOneMans, lineNames } from '../engine/lineinput'
-import { ridKey } from '../engine/rowids'
+import { posKey, ridKey } from '../engine/rowids'
 import { seatRow, iuParts } from '../engine/keys'
 import { rowPlaces, rowRef, slotVal } from '../engine/slots'
 import { rowItemKey } from '../engine/oil'
@@ -11,7 +11,8 @@ import { inpById, inpLabel, idsOf, listedUnavail } from '../engine/inputs'
 import type { ELogRow } from '../engine/editlog'
 import { HISTMODE, SBDAY, esc } from '../state/view'
 import { screenBox } from './kbscroll'
-import { cxWords, isCx } from './changesmodel'
+import { cxWords, inputMarkWord, isCx, markWord } from './changesmodel'
+import { rowName } from './rowlines'
 
 /* THE HISTORY BUBBLE (owner, 11 Aug 26) — with History on, one detail tells
    you what it was, who changed it and when.
@@ -313,7 +314,7 @@ export function storyOf(el: HTMLElement): ELogRow[] {
        one person put in or taken out (`one`) is on that person's row alone; a line written before the build, which
        says `iu:<iid>` with its man in `sub`, lands on his row the same way (Fable's read of the one-rule plan, F16) */
     const at = iuParts(key)!, iid = at.iid, day = dayOfCell(el)
-    return ELOG.rows.filter(r => lineNames(r, iid) && (!day || rowTouches(r, day)) && onHisRow(r, iid, at.person))
+    return ELOG.rows.filter(r => !unlisted(r) && lineNames(r, iid) && (!day || rowTouches(r, day)) && onHisRow(r, iid, at.person))
   }
   /* …and a seat of a row that CAME from an input tells the input's lines about the man standing on it too, in the
      order they were written (seatInputLines, below) */
@@ -338,7 +339,7 @@ function seatInputLines(key: string, el: HTMLElement, rows?: (iid: string) => EL
   const v = slotVal(key), who = String(whoId(v) || v || '')
   if (!who) return []
   const day = dayOfCell(el)
-  const of = rows ? rows(iid) : ELOG.rows.filter(r => lineNames(r, iid))
+  const of = rows ? rows(iid) : ELOG.rows.filter(r => !unlisted(r) && lineNames(r, iid))
   /* (`one` — put in or taken out; `whose` — the hand-over line of a man dropped on the input's ONLY person, who
      replaces him: the other way onto the row, and it carries the new man in `sub` — the Opus read, F3) */
   return of.filter(r => (!!(r as any).one || r.fld === 'whose') && String(r.sub || '') === who && (!day || rowTouches(r, day)))
@@ -357,13 +358,23 @@ function sentenceOf(r: ELogRow): string {
   return lbl
 }
 /* A ROW CANCELLED OR RESTORED (D4572): its line carries the row's name and what happened. The bubble's head names the row, so
-   the line under it says what happened alone, "CX DUE WX" */
-const nameOf = (r: ELogRow): string => isCx(r) ? r.lbl.slice(0, -cxWords(r).length).replace(/ · $/, '').trim() : r.lbl
+   the line under it says what happened alone, "CX DUE WX". The name is the row's TODAY, as the changes window has it (changesmodel.ts
+   itemOf): a marked jet dragged above its neighbour is #1 now, whatever it was when marked. So is a value typed in a jet's own
+   boxes or seats, whose name holds that number. A row that is gone keeps the name written. */
+const JET_KEY = /^(fr:|st:|[^:]+$)/
+const nameOf = (r: ELogRow): string => {
+  const marked = isCx(r) || markWord(r), at = marked || (r.from || r.to) && JET_KEY.test(r.key) ? posKey(r.key, DAYS) : null
+  return !at ? nameThen(r) : marked ? rowName(at).trim().replace(/ ·$/, '') : keyLabel(at)
+}
+const nameThen = (r: ELogRow): string => isCx(r) ? r.lbl.slice(0, -cxWords(r).length).replace(/ · $/, '').trim() : r.lbl.slice(0, r.lbl.length - (markWord(r) && ` · ${markWord(r)}`).length)
 function chgHTML(r: ELogRow) {
   if (isCx(r)) return esc(cxWords(r))
   if (!r.from && !r.to) return esc(sentenceOf(r))
   /* a person is said by his live callsign (the log keeps his id — Fable F4, 28 Sep 26) */
   const from = elogVal(r, 'from'), to = elogVal(r, 'to')
+  /* (a mark says which it is, since the row's box tells all its marks: "red box off → on") */
+  const mark = markWord(r) || inputMarkWord(r)
+  if (mark) return `${esc(mark)} <b>${esc(from)}</b> <i class="hbar">→</i> <b>${esc(to)}</b>`
   return from === '—'
     ? `set to <b>${esc(to)}</b>`
     : `<b>${esc(from)}</b> <i class="hbar">→</i> <b>${esc(to)}</b>`
@@ -384,7 +395,8 @@ function show(el: HTMLElement) {
    re-anchor on scroll. */
 function paint(all: ELogRow[]) {
   const b = box()
-  const row = all[all.length - 1]!
+  // a cancel or a mark is the whole row's: where the story holds one the row's name heads it, whatever was typed in this box since
+  const row = all.filter(r => isCx(r) || markWord(r)).at(-1) ?? all[all.length - 1]!
   const phone = HOOKS.isPhone()
   const showAll = expanded || !phone      // a desktop pointer is already resting on the cell — give it the whole story
   /* oldest first, always — even truncated. The collapsed slice is the TAIL of
@@ -401,7 +413,7 @@ function paint(all: ELogRow[]) {
   b.innerHTML = `<div class="hb-what">${esc(inp ? `${whose} · ${inpLabel(inp)}` : nameOf(row))}</div>`
     + `<ol class="hb-all">` + rows.map(r =>
       `<li><span class="hb-chg">${chgHTML(r)}</span>`
-      + `<span class="hb-who">${esc(elogWho(r))} · ${esc(elogWhen(r.t))}</span></li>`).join('') + `</ol>`
+      + `<span class="hb-who">${esc([elogWho(r), elogWhen(r.t)].filter(Boolean).join(' · '))}</span></li>`).join('') + `</ol>`
   /* THE ONE TAPPABLE THING ON A PHONE (owner, 11 Aug 26 — "I change the
      option to click on the bubble to expand the history"). It is a child
      with pointer-events:auto inside a bubble that keeps pointer-events:none,
@@ -508,7 +520,7 @@ export function refreshHistDots(root: ParentNode | null | undefined) {
   const set = elogKeySet()
   /* an input's lines, by the input (a row's `iu:` key finds them — storyOf's rule, as a lookup) */
   const byInp = new Map<string, ELogRow[]>()
-  for (const r of ELOG.rows) for (const id of lineIds(r)) byInp.set(id, [...(byInp.get(id) || []), r])
+  for (const r of ELOG.rows) if (!unlisted(r)) for (const id of lineIds(r)) byInp.set(id, [...(byInp.get(id) || []), r])
   /* ONE dot per detail in a day: a jet's store chips and its bombs box all answer for its one `st:` line (Fable F8) —
      the first of them wears it */
   const seen = new Set<string>()

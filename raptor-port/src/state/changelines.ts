@@ -34,7 +34,7 @@
    The subscriber is registered once, at boot (initStore). */
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
-import { logAction, keyLabel, elogMayFile, elogStepId, elogStepUnits, elogStandIn, elogUnitFor, joinRuns, lineDays, lineRuns, type DayRun as Run, type LineAt } from '../engine/editlog'
+import { logAction, unsigned, keyLabel, elogMayFile, elogStepId, elogStepUnits, elogStandIn, elogUnitFor, joinRuns, lineDays, lineRuns, ELOG, elogPutOut, elogStanding, type DayRun as Run, type ELogRow, type LineAt } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import type { HistKind } from '../engine/histclass'
 import { stepSeqs } from '../undo/timeline'
@@ -46,17 +46,23 @@ import { decodeRoleId, roleAnswerName, roleSideWord } from '../engine/mission-ro
 import type { RoleIdentity } from '../engine/mission-role'
 import { DAYS } from '../engine/data'
 import { CURWEEK } from '../engine/waves'
-import { PEOPLE } from '../engine/people'
+import { PEOPLE, sansAheadDate } from '../engine/people'
 import { homeChangesOf, homeUnitOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
+import { weekDates } from '../engine/editlog'
 import { isOD, inputHere, inputSpanIso, inputSquadrons, inputTouches, inputUnitOf, stayedIn, INPUTS, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, peopleOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
-import { parseVerId, dayIso } from '../engine/verid'
+import { parseVerId, dayIso, verId, verSeq } from '../engine/verid'
+import { dayApproved, dayCurVer, daySnapOf } from '../engine/publish'
+import type { Day } from '../engine/schema'
+import { lineOf, whatChanged, type DayDid, type Did, type Put } from '../engine/waiting'
 import { isoDayWords } from '../engine/weekstash'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin, lwUnitNow, setAppsWords } from './perms'
+import { deletionDid } from './deletiondid'
 import { rowDocIds } from './docs'
 import { localOf, split } from '../storage/unitid'
 import { contribsOfInput, warLines as inputPeople, warVisible, type WarInput } from '../leavewar/absences'
+import { outcomeOf } from '../leavewar/engine/people'
 import { addedLeaveHours, replacedRefusals, type WarRec } from '../leavewar/engine/warrecs'
 import { codeInWords } from '../leavewar/engine/codes'
 import { portionOf, winsOf, type Win } from '../leavewar/engine/dayview'
@@ -910,6 +916,23 @@ function warInputLines(env: CommitEnvelope): WarInputs {
    said by his Quals line ("archived", "deleted") and his window's change is part of that act, so it says nothing more
    (one act, one line). */
 const OUTCOME_WORD: Record<string, string> = { overseas: 'Overseas Sqn', delete: 'Delete', sans: 'SANS', none: 'no outcome' }
+/* THE DAYS A PERSON IS SANS AND THE DAYS THEY ARE POSTED OUT, before a command and after it, as runs of days (the day a run ends is not in
+   it; '' no end). A line that changes them keeps both (`pl` "person:days"), for one line can change some days and not others: a tick
+   taken off on Saturday says nothing of Friday, and "To go out" must know whose act Friday's answer is (D4780; ui/pendlist.ts dayMark).
+   Read off the person (engine/people.ts sansOnP) and the posting still to run, which stands in the war's store. Null: no day changed. */
+function daysOf(env: CommitEnvelope | undefined, pid: string): { pl: string; pv: [string, string] } | null {
+  const its = (kind: string) => env?.changes.find(c => c.collection === kind && (String(c.id) === pid || c.id === 'all')), post = its('lw.postouts'), man = its('people')
+  const days = (side: 'before' | 'after') => {
+    const p: any = (man ? man[side] : (PEOPLE as any)[pid]) || {}, kept: any = post?.[side], w: any = post?.id === 'all' ? kept?.[pid] : kept
+    const run = w?.to && !w.gone ? nextIso(String(w.to)) : null, ahead = run && w.poDone !== run ? run : null
+    const sans = post ? (outcomeOf(w) === 'sans' ? ahead : null) : sansAheadDate((PEOPLE as any)[pid]), san: [string, string][] = Array.isArray(p.sanWas) ? p.sanWas.map((s: any) => [String(s[0] || ''), String(s[1] || '')]) : []
+    if (p.san) san.push([String(p.sanFrom || ''), ''])
+    if (sans) san.push([sans, ''])
+    return JSON.stringify({ san, archived: p.archived ? [['', '']] : outcomeOf(w) === 'overseas' && ahead ? [[ahead, '']] : [] })
+  }
+  const was = days('before'), now = days('after')
+  return was === now ? null : { pl: 'person:days', pv: [was, now] }
+}
 function postoutLines(c: Change, env: CommitEnvelope): void {
   /* a person's own act on Admin → Users — Archive, Restore, Delete — is said by his Quals line ("archived", "deleted");
      his window's change is part of it (one act, one line). The Leave War's posting doors are the posting command
@@ -932,19 +955,21 @@ function postoutLines(c: Change, env: CommitEnvelope): void {
     const b: any = bm[pid] || {}, a: any = am[pid] || {}
     const name = `Leave War · ${cs(pid)}`
     const bOut = b.to ? nextIso(String(b.to)) : null, aOut = a.to ? nextIso(String(a.to)) : null
-    const aWord = OUTCOME_WORD[String(a.poOutcome || '')] || ''
+    const aWord = OUTCOME_WORD[String(a.poOutcome || '')] || '', days = daysOf(env, pid) ?? {}
     if (bOut !== aOut) {
-      if (!bOut && aOut) logAction(null, `${name} · posting out ${dayWord(aOut)}${aWord ? ' · ' + aWord : ''}`, at(aOut))
-      else if (bOut && !aOut) logAction(null, `${name} · posting out taken back · ${dayWord(bOut)}`, at(bOut))
-      else if (bOut && aOut) logAction(null, `${name} · posting out changed · ${dayWord(bOut)} → ${dayWord(aOut)}${aWord ? ' · ' + aWord : ''}`, at(aOut, { wdate: bOut }))
+      if (!bOut && aOut) logAction(null, `${name} · posting out ${dayWord(aOut)}${aWord ? ' · ' + aWord : ''}`, at(aOut, days))
+      else if (bOut && !aOut) logAction(null, `${name} · posting out taken back · ${dayWord(bOut)}`, at(bOut, days))
+      else if (bOut && aOut) logAction(null, `${name} · posting out changed · ${dayWord(bOut)} → ${dayWord(aOut)}${aWord ? ' · ' + aWord : ''}`, at(aOut, { wdate: bOut, ...days }))
     } else if (aOut && String(b.poOutcome || '') !== String(a.poOutcome || '')) {
-      logAction(null, `${name} · posting out ${dayWord(aOut)} · outcome`, at(aOut, { from: OUTCOME_WORD[String(b.poOutcome || '')] || '—', to: aWord || '—' }))
+      logAction(null, `${name} · posting out ${dayWord(aOut)} · outcome`, at(aOut, { from: OUTCOME_WORD[String(b.poOutcome || '')] || '—', to: aWord || '—', ...days }))
     }
     const bIn = b.from ? String(b.from) : null, aIn = a.from ? String(a.from) : null
+    /* (marked: the day he came is no part of his going, and "To go out" names who set that: ui/pendlist.ts) */
+    const IN = { pl: 'posting:in' }
     if (bIn !== aIn) {
-      if (!bIn && aIn) logAction(null, `${name} · posting in ${dayWord(aIn)}`, at(aIn))
-      else if (bIn && !aIn) logAction(null, `${name} · posting in taken back · ${dayWord(bIn)}`, at(bIn))
-      else if (bIn && aIn) logAction(null, `${name} · posting in changed · ${dayWord(bIn)} → ${dayWord(aIn)}`, at(aIn, { wdate: bIn }))
+      if (!bIn && aIn) logAction(null, `${name} · posting in ${dayWord(aIn)}`, at(aIn, IN))
+      else if (bIn && !aIn) logAction(null, `${name} · posting in taken back · ${dayWord(bIn)}`, at(bIn, IN))
+      else if (bIn && aIn) logAction(null, `${name} · posting in changed · ${dayWord(bIn)} → ${dayWord(aIn)}`, at(aIn, { wdate: bIn, ...IN }))
     }
   }
 }
@@ -1085,7 +1110,8 @@ function personLines(c: Change, env?: CommitEnvelope): void {
   const name = seen.has('callsign') ? val(b.cs) : (a.cs || pid)
   /* each line keeps WHOSE detail it was and WHICH, by id (sub, fld): the words carry the callsign of the day, and a later
      rename must not lose who changed it (the To go out tab reads these — ui/pendlist.ts qualsLine; Astra's final read, 03) */
-  for (const [field, v] of seen) logAction(null, `${name} · ${field}`, { ...at, from: v.from, to: v.to, sub: pid, fld: v.fld })
+  const days = daysOf(env, pid)
+  for (const [field, v] of seen) logAction(null, `${name} · ${field}`, { ...at, from: v.from, to: v.to, sub: pid, fld: v.fld, ...(days && (v.fld === 'san' || v.fld === 'archived') && days) })
 }
 
 /* ---- publish / withdraw ---- */
@@ -1273,9 +1299,191 @@ export function elogStepNow(): number | null {
   return typeof env.seq === 'number' && env.seq >= 0 ? env.seq : null
 }
 
+/* WHAT A STEP DID TO EACH DAY THAT IS OUT (engine/waiting.ts; HOOKS.elogDid, installed by state/store.ts): from the command's own record
+   of the day before it and after it, so no control has to say it and none can say it wrongly. Handed to the first line kept of the step.
+   Not for a day not out (nothing waits on it), nor where the command itself put a version out or took one back.
+
+   A CHANGE NO LINE HAS TOLD YET waits for its maker's next line. Words typed in the Traffic window go into the day as they are typed, and
+   their line is given when the box is left: any save in between took the words with it, and the line came with the command after, which had
+   changed no day. So the two are told as one, from the day before the first to the day after the last. Only his own, one straight after the
+   other: another's change to that day, an automatic one, an Undo, or a version out or taken back ends the wait, and nobody is named.
+   A ROW THAT CAME FROM AN INPUT IS NO PART OF "straight after": the app works it out again from the input after every command
+   (state/holderbase.ts), so a version loaded with a meeting's older row never stood as its command left it. What it worked out so is
+   told by the same step's next line (`rest`, the step), the one given once the day is drawn again: "Friday is now Plan B". ({}: a step that
+   changed the day and changed nothing, for the app put it all back.) */
+/** an input whose line a command moved: from and to, each `<squadron>|<date>`, undefined where it was on no day, or is on none now */
+export type LineMove = { input: string; from?: string; to?: string }
+type Untold = { pid: string; was: any; now: any; rest?: number | null }
+const ownRows = (d: any) => d && { ...d, ground: (Array.isArray(d.ground) ? d.ground : []).filter((g: any) => !(g?.src && !g.kept)) }
+const asLeft = (left: any, now: any): boolean => same(left, now) || same(ownRows(left), ownRows(now))
+/* what a step did with a day's plans, worked out as it was done (plansIn): told with its maker's next line */
+type Plans = { pid: string; put?: NonNullable<DayDid['put']>; park?: NonNullable<DayDid['park']> }
+/* THE LINES A STEP'S INPUTS MOVED (D4780, D4782; 2 Jan 27). A meeting's line goes to another day by the meeting's dates, and no command records that:
+   the app works the line out after it. So dates cut short and put back left it on another day, and no history line said who had moved it. The step now
+   says so (state/sched-commit.ts linesMoved), for the days of every week, open or not: a later move of another's with that week closed has to end the earlier
+   one's. Told with the same step's next line, or never: it is known before that step's lines are kept. */
+const UNTOLD = { days: new Map<string, Untold>(), off: new Map<string, Untold>(), plan: new Map<string, Plans>() }     // each by the day's own record
+/* (`pid` null: a posting out that ran by itself, whose lines carry no name) */
+let MOVED: { pid: string | null; step: number; days: Map<string, NonNullable<DayDid['at']>> } | null = null
+const ranByItself = (env: CommitEnvelope): boolean => env.origin === 'projection' && env.type === 'lw.postoutRun'
+export function rowsMoved(env: CommitEnvelope, moves: readonly LineMove[]): void {
+  const pid = env.origin === 'user' ? env.actor?.personId ?? null : null
+  MOVED = null
+  if ((pid == null && !ranByItself(env)) || !moves.length) return
+  const days = new Map<string, NonNullable<DayDid['at']>>()
+  const tell = (day: string | undefined, input: string, it: [string, string]) => {
+    const [unit, iso] = (day ?? '').split('|')
+    /* (on a day that is not out too: another day of its week may be, and reads by which week holds the line) */
+    if (unit === UNIT && iso) days.set(iso, { ...days.get(iso), ['m|' + input]: it })
+  }
+  for (const m of moves) { tell(m.from, m.input, ['1', '']); tell(m.to, m.input, ['', '1']) }
+  if (days.size) MOVED = { pid: pid == null ? null : String(pid), step: env.seq, days }
+}
+const TAKEN = new WeakSet<CommitEnvelope>()
+function takeIn(env: CommitEnvelope): void {
+  if (TAKEN.has(env)) return
+  TAKEN.add(env)
+  const pid = env.origin === 'user' ? env.actor?.personId : null
+  const tell = (of: Map<string, Untold>, id: string, was: any, now: any) => {
+    const t = of.get(id)
+    if (pid == null || was == null || now == null) of.delete(id)
+    else of.set(id, { pid: String(pid), was: t && t.rest === undefined && t.pid === String(pid) && asLeft(t.now, was) ? t.was : was, now })
+  }
+  for (const c of env.changes as any[]) {
+    const id = String(c.id)
+    if (c.collection === 'days') {
+      tell(UNTOLD.days, id, c.before, c.after)
+      for (const of of [UNTOLD.off, UNTOLD.plan]) if (of.get(id)?.pid !== String(pid)) of.delete(id)      // another's change to the day ends every wait on it
+    }
+    /* the warnings hidden on it: a hide, and what a version loaded or a plan put in its place brought with it */
+    else if (c.collection === 'sched.mutes') tell(UNTOLD.off, id, c.before ?? [], c.after ?? [])
+  }
+  /* (after the days: a plan put in sets where the day's untold change starts from) */
+  for (const c of env.changes as any[]) if (c.collection === 'sched.book' && !same(c.before?.cd, c.after?.cd)) plansIn(env, c, pid == null ? null : String(pid))
+  for (const c of env.changes as any[]) if (c.collection === 'sched.book' && !same(c.before?.cv, c.after?.cv)) for (const of of Object.values(UNTOLD)) of.delete(String(c.id))
+}
+
+/* A PLAN PARKED, A PLAN PUT IN (engine/waiting.ts DayDid, lineOf; D99, D4597). A day with several plans is not built in the order
+   things were pressed, so the step that parks a plan and the step that puts one in each say so here, from the command's own record
+   of the day's book before it and after it, as it is done. No door says anything, and nothing reads a plan's id back out of the
+   history afterwards (which is how a look or a copy took another's name three times: an id is used again, a copy looks like a
+   switch, and the first copy of a day leaves a plan that had no id).
+   - PARKED: every plan that is not the live day after the step and was the live day before it, or was not there (the first
+     "+ Alt Plan" turns the day as it stood into the first of them). Under its ticket (engine/drafts.ts parkedNow) goes where its
+     stretch of acts began: the putting-in the live day stood on.
+   - PUT IN: the plan that was parked before the step and is the live day after it: the ticket it took up, and its base. A copy
+     ("+ Alt Plan") parks and puts nothing in: the live day goes on with its own acts, so a copy can take nobody's name.
+   A delete, a rename and a delete down to one park nothing and put nothing in: they leave no record, and need none. */
+const ticketOf = (plan: any): string => (Array.isArray(plan?.parked) && typeof plan.parked[0] === 'string' ? plan.parked[0] : '')
+function plansIn(env: CommitEnvelope, book: any, pid: string | null): void {
+  const id = String(book.id), { unit, local } = split(id), [week, n] = local.split('#'), di = +n!
+  if (pid == null || unit !== UNIT || week !== CURWEEK || !dayApproved(di)) { UNTOLD.plan.delete(id); return }
+  const iso = dayIso(week!, di), b = book.before ?? {}, a = book.after ?? {}
+  const was: any[] = Array.isArray(b.dr) ? b.dr : [], now: any[] = Array.isArray(a.dr) ? a.dr : []
+  const held = UNTOLD.plan.get(id), mine = held && held.pid === pid ? held : undefined, t: Plans = { pid, ...(mine?.park && { park: { ...mine.park } }), ...(mine?.put && { put: mine.put }) }
+  const { active, wall } = elogStanding(di, iso), rows = ELOG.rows
+  const parked = now.filter(x => x && x.id !== a.cd && ticketOf(x) && (x.id === b.cd || !was.some(y => y && y.id === x.id)))
+  if (parked.length) {
+    /* (the live day put in by a step that has no line yet: where its stretch began cannot be named) */
+    const on = mine?.put ? '?' : rows[lineOf(rows, iso, active, wall).put]?.lineId ?? ''
+    for (const x of parked) (t.park ??= {})[ticketOf(x)] = on
+  }
+  const from = was.find(x => x && x.id === a.cd && x.id !== b.cd)
+  if (from) {
+    t.put = planPutIn(from, mine?.park?.[ticketOf(from)], di, iso, rows, active)
+    /* what he changed on the plan he left and no line had told is not this plan's: the day's untold change starts again, from the
+       plan as it was parked to the day as the step left it (what the putting-in itself altered) */
+    const day: any = (env.changes as any[]).find(c => c.collection === 'days' && String(c.id) === id)
+    if (day?.after != null && from.d != null) UNTOLD.days.set(id, { pid, was: from.d, now: day.after })
+    else UNTOLD.days.delete(id)
+  }
+  if (t.park || t.put) UNTOLD.plan.set(id, t)
+}
+/* WHAT A PARKED PLAN BRINGS AS IT IS PUT IN. Three cases, each decided by what is kept and never by a guess, nor by the clock:
+   1. Parked before the day went out as it now stands (its stamp names an earlier issue, or none; or the record of its parking
+      stands before the line that put the day out, which tells a day taken back and put out again under the same number):
+      nothing has been done on it since, so all it differs by from the day that went out stood on it then. That is its base,
+      measured here, once.
+   2. Parked since, and the record of that parking is kept (found by its ticket): its base is the base of the putting-in its
+      stretch began with (it was put in before, and what it brought then is what it brings now); it began with none: it was the
+      live day as the day went out, or a copy of what was, and brought nothing.
+   3. Parked since and no record (its line is gone, or was never kept), or a plan with no stamp (parked before this was built):
+      nothing is known. No ticket, no base, and "To go out" names nobody for what it brings.
+   EACH ISSUE BY ITSELF, for an amendment can be taken back and an older one stand again: the day of every issue the plan was parked
+   before is measured now (`back`), and for the others the putting-in its stretch began with has said it. */
+function planPutIn(from: any, untold: string | undefined, di: number, iso: string, rows: readonly ELogRow[], active: (r: ELogRow) => boolean): Put {
+  const ticket = ticketOf(from), then = ticket ? Number(from.parked[1]) : NaN, ver = dayCurVer(di), issue = ver == null ? -1 : verSeq(String(ver))
+  if (!ticket || !Number.isInteger(then)) return { of: '' }
+  let p = -1                                                              // the line that keeps the record of its parking
+  if (untold == null) for (p = rows.length - 1; p >= 0 && !(active(rows[p]!) && rows[p]!.did?.[iso]?.park?.[ticket] != null); p--);
+  /* the issue of this number went out after that line: a number is used again once its amendment is taken back */
+  const outSince = (k: number, i: number) => i >= 0 && rows.some((r, j) => j > i && active(r) && elogPutOut(r, iso, k)), before = (k: number) => k > then || outSince(k, p)
+  const on = untold ?? (p >= 0 ? rows[p]!.did![iso]!.park![ticket]! : null)
+  if (on == null && !before(issue)) return { of: '' }
+  const at = on && on !== '?' ? rows.findIndex(r => r.lineId === on) : -1, had = at >= 0 && active(rows[at]!) ? rows[at]!.did?.[iso]?.put : undefined
+  const back: Record<string, Did> = { ...had?.back, ...(had?.vs != null && { [had.vs]: had.base ?? {} }) }
+  /* (of an issue taken back since, or of another that had this one's number) */
+  for (const k of Object.keys(back)) if (+k > issue || outSince(+k, at)) delete back[k]
+  for (let k = 0; k <= issue; k++) {
+    const snap: any = before(k) ? daySnapOf(di, verId(iso, k)) : null
+    if (snap?.d && from.d) back[k] = whatChanged(snap.d as Day, from.d as Day, di) ?? {}
+  }
+  const base = back[issue]
+  delete back[issue]
+  return { of: ticket, vs: issue, ...(base && (base.at || base.of) && { base }), ...(Object.keys(back).length && { back }) }
+}
+/** for a line of this person's, now being kept: all he did to the days that are out that no line has told. `ran`: for a line, with no name, of a posting
+ *  out that ran by itself, about this input: where its line went, told once */
+export function elogDidNow(pid: string | null, ran?: string): Record<string, DayDid> | null {
+  const env = activeEnvelope()
+  if (env && ran && MOVED && MOVED.pid === null && MOVED.step === elogStepNow()) {
+    const k = 'm|' + ran, out: Record<string, DayDid> = {}
+    for (const [iso, at] of MOVED.days) if (at[k]) { out[iso] = { at: { [k]: at[k]! } }; delete at[k] }
+    return Object.keys(out).length ? out : null
+  }
+  if (!env || pid == null || env.origin === 'restore') return null
+  if (env.type !== 'elog.line') takeIn(env)
+  const out: Record<string, DayDid> = {}, its = new Set(env.changes.map(c => String(c.id)))
+  const told = <T extends { pid: string }>(of: Map<string, T>, did: (t: T, di: number, id: string) => DayDid | null) => {
+    for (const [id, t] of [...of]) {
+      const { unit, local } = split(id), [week, n] = local.split('#'), di = +n!
+      if (t.pid !== String(pid) || unit !== UNIT) continue
+      of.delete(id)
+      const now = week === CURWEEK && dayApproved(di) ? did(t, di, id) : null
+      if (!now) continue
+      const iso = dayIso(week!, di), had = out[iso]
+      out[iso] = { ...had, ...now, ...((had?.at || now.at) && { at: { ...had?.at, ...now.at } }) }
+    }
+  }
+  /* (as the day stands: a day put in its place since, by no command, is not what he left) */
+  const step = elogStepNow()
+  told(UNTOLD.days, (t, di, id) => {
+    if (!its.has(id)) return (t.rest === undefined || t.rest === step) && asLeft(t.now, DAYS[di]) ? whatChanged(t.was, DAYS[di] as Day, di) ?? (whatChanged(t.was, t.now, di) && {}) : null
+    UNTOLD.days.set(id, { pid: t.pid, was: t.now, now: t.now, rest: step })
+    return whatChanged(t.was, t.now, di)
+  })
+  told(UNTOLD.off, t => {
+    const [a, b]: Set<string>[] = [new Set(t.was), new Set(t.now)], moved = [...new Set([...a, ...b])].filter(k => a.has(k) !== b.has(k))
+    return moved.length ? { at: Object.fromEntries(moved.map(k => ['h|' + k, a.has(k) ? ['h', ''] : ['', 'h']])) } : null
+  })
+  told(UNTOLD.plan, t => ({ ...(t.put && { put: t.put }), ...(t.park && { park: t.park }) }))
+  if (MOVED && MOVED.step === step && MOVED.pid === String(pid)) {
+    for (const [iso, at] of MOVED.days) out[iso] = { ...out[iso], at: { ...out[iso]?.at, ...at } }
+    MOVED = null
+  }
+  return Object.keys(out).length ? out : null
+}
+
 /* ---- the subscriber ---- */
 export function changeLinesFor(env: CommitEnvelope): void {
   try {
+    /* A POSTING OUT THAT RUNS BY ITSELF ON ITS DATE keeps what it did to each input, as a person's command does, with no name (D2808), each line saying whose
+       posting it was (state/deletiondid.ts): "To go out" reads it there */
+    if (ranByItself(env)) {
+      const did = deletionDid(env), liveOf = liveInputs()
+      for (const c of env.changes) { const whose = c.collection === 'inputs' ? did.get(String(c.id)) : undefined; if (whose) unsigned(() => inputLines(c, false, liveOf), whose) }
+      return
+    }
     if (env.origin !== 'user') return
     keepLineUnit(env)
     const war = !!(env.scope && (env.scope as any).module === 'lw')
@@ -1368,5 +1576,6 @@ export function registerChangeLines(): void {
   wired = true
   setAppsWords((env, row) => !!APPS_WORDS.get(env)?.has(wordsOf(row)))
   onCommit(noteTurnStep)
+  onCommit(takeIn)
   onCommit(changeLinesFor)
 }

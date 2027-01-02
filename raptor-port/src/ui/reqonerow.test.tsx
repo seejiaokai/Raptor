@@ -221,13 +221,14 @@ describe('D176 — a request "taken off" when the day was published, and since d
     const inp = declined()
     const d: any = draftOf(inp); d.type = 'Training'
     expect(commitInputEdit(inp, d)).toBe(true)
-    expect(inp.acc, 'woken').toBeUndefined()
+    expect(inp.acc, 'woken, and on the programme again: a scheduler\'s new kind brings it back (D4781, D1399); it read "woken" and stood nowhere until 31 Dec 26').toBe('g')
     expect(dayShownPendCount(MON)).toBe(1)
     expect(daySigned(MON)).toBe(false)
   })
 })
 
 describe('D175 — a load or a plan switch never puts a request on a second day: the row is left out, and said', () => {
+  /* (turned 1 Jan 27: a load leaves EVERY filed input as it stands, so it lists none here; the box "Left out" names it, ui/leftout.test.tsx) */
   /* Astra's six steps (d114 read, Finding 2): a two-day request on Monday, both days published, ✕ on Monday, accepted
      onto Tuesday — then Monday's issued version, which still holds the row, loaded onto the working copy */
   const sixSteps = () => {
@@ -239,19 +240,14 @@ describe('D175 — a load or a plan switch never puts a request on a second day:
     expect(rowsOf(inp)).toEqual([TUE])
     return inp
   }
-  it('the load leaves Monday\'s copy of the row out: one row, on Tuesday; neither day\'s count moves; the load names it', () => {
+  it('the load leaves Monday\'s copy of the row out: one row, on Tuesday; neither day\'s count moves', () => {
     const inp = sixSteps()
     const mon = dayShownPendCount(MON), tue = dayShownPendCount(TUE)
     expect(dayDiscardCount(MON), 'the load will not replace Monday\'s ✕ — it cannot put that row back').toBe(0)
     expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
     expect(rowsOf(inp), 'one request, one row').toEqual([TUE])
     expect(inp.acc, 'still on the programme — on Tuesday').toBe('g')
-    expect(ROWSLEFT.map(x => x.id), 'the load says which').toEqual([inpId(inp)])
-    expect(ROWSLEFT[0]!.days).toEqual(['Tuesday'])
-    const said = rowsLeftSentences(ROWSLEFT)
-    expect(said, 'whose, what, and where it is').toContain((PEOPLE as any).bane.cs)
-    expect(said).toMatch(/Meeting/)
-    expect(said).toMatch(/Tuesday/)
+    expect(ROWSLEFT, 'the box names it').toEqual([])
     expect(dayShownPendCount(MON), 'Monday as before the load').toBe(mon)
     expect(dayShownPendCount(TUE), 'Tuesday untouched (AM1)').toBe(tue)
   })
@@ -284,14 +280,14 @@ describe('D175 — a load or a plan switch never puts a request on a second day:
     loadVersionToWorkingCopy(MON, dayCurVer(MON))
     expect(DAYS[MON].notes || [], 'the note replaced').not.toContain('a real edit')
     expect(rowsOf(inp)).toEqual([TUE])
-    expect(ROWSLEFT.map(x => x.id)).toEqual([inpId(inp)])
+    expect(ROWSLEFT).toEqual([])
   })
-  it('a load that brings back nothing twice says nothing extra', () => {
+  it('a load brings back nothing at all: one rejected stays off (turned 1 Jan 27: its one row came back where the version had it, D98)', () => {
     const inp = request()
     acceptInput(MON, inp, 'g'); publishDay(MON)
     unacceptInput(MON, inp)
     loadVersionToWorkingCopy(MON, dayCurVer(MON))
-    expect(rowsOf(inp), 'its one row back where the version had it (D98)').toEqual([MON])
+    expect(rowsOf(inp)).toEqual([])
     expect(ROWSLEFT).toEqual([])
     expect(rowsLeftSentences(ROWSLEFT)).toBe('')
   })

@@ -50,6 +50,7 @@ import { dayHTML, dayStatHTML, viewDayHTML } from './html'
 import { boardSignHTML, boardMbtn, addWave } from './board'
 import { dayDrafts, draftDup, draftSelect, loadVersionToWorkingCopy } from '../engine/drafts'
 import { HOOKS } from '../engine/hooks'
+import { noRecordAsked } from '../testing/record-rule'
 
 /* the day's WAITING-TO-GO-OUT chip — since [DRAFT-PENDING] (28 Sep 26) the same `.dpend` class also carries the
    changes window's "N new" / "N changes" chip, which is not a pending count (D168) */
@@ -465,7 +466,7 @@ describe('5 · drafts on a published day: the diff is rebased against the ISSUED
   it('duplicate → edit → switch away → switch back reads as a clean A→B→A round trip', () => {
     publishDay(DI)
     /* a dup changes no content, so nothing may go pending for it */
-    draftDup(DI); afterSchedMutate()
+    noRecordAsked("the day is written straight into, as no control does"); draftDup(DI); afterSchedMutate()
     expect(dayPendCount(DI)).toBe(0)
     const [d1, d2] = dayDrafts(DI).map((t: any) => t.id)
     /* the edit surfaces now name which plan is live via the selector label — the

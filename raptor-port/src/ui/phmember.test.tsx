@@ -494,10 +494,10 @@ describe('T1 — HIS TWO ROUTES END THE SAME (owner, 11 Oct 26; D755 reading (a)
   /* what an input IS, less what only its history can differ in: its id and place, who filed it and when, the stamps of
      who put whom in */
   const says = (r: any) => {
-    const { iid: _i, ord: _o, by: _b, at: _a, modBy: _mb, modAt: _ma, mod: _m, hand: _h, leftAt: _l, people: ppl, ...rest } = JSON.parse(JSON.stringify(r))
+    const { iid: _i, ord: _o, by: _b, at: _a, modBy: _mb, modAt: _ma, mod: _m, hand: _h, leftAt: _l, came: _c, people: ppl, ...rest } = JSON.parse(JSON.stringify(r))
     return { ...rest, people: (ppl || []).map((e: any) => e.p) }
   }
-  const rowSays = (di: number) => { const { rid: _r, src: _s, srcv: _v, ...rest } = JSON.parse(JSON.stringify(rowOf(di))); return rest }
+  const rowSays = (di: number) => { const { rid: _r, src: _s, srcv: _v, arr: _n, ...rest } = JSON.parse(JSON.stringify(rowOf(di))); return rest }
   const claim = (di: number) => { const c: any = projectOilInputs(ISO[di] as string).find((x: any) => x.iid === String(inpId(rec(di)))); expect(c, 'a claim').toBeTruthy(); const { iid: _i, ...rest } = JSON.parse(JSON.stringify(c)); return rest }
   const card = (di: number) => { const it = monthItems([rec(di)], { fType: 'all', fPerson: 'all', fSearch: '' } as any)[0]!; return { names: namesOf(rec(di)), bar: barText(it, false), barPhone: barText(it, true), who: it.who, ph: it.ph } }
   const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
@@ -516,6 +516,8 @@ describe('T1 — HIS TWO ROUTES END THE SAME (owner, 11 Oct 26; D755 reading (a)
     oilOn(); await boot(); setBoardDay(SAT)
     if (published) { sign(SAT); commitSetDayApproved(SAT, true) }
     route()
+    // (each arrival has a number of its own, D4882: no place beside another line, for it stands on the Common Programme)
+    expect(rec(SAT).came).toEqual({ t: expect.any(String), over: [], under: [] })
     return snapshot(SAT)
   }
   it('filed for ALL AVAIL — and filed for Ranger, ALL AVAIL dropped on its row, Ranger dragged off: the same input, row, card, bar, OIL claim and crowd (OR5)', async () => {

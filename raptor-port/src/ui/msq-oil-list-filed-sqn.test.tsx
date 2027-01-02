@@ -24,7 +24,7 @@ it('D2195 — every production list opener supplies a squadron and no notice gue
     .filter(path => /\.tsx?$/.test(path) && !path.includes('.test.') && !path.startsWith('test-support/'))
     .map(path => ['/src/' + path, readFileSync('src/' + path, 'utf8')]))
   const opens = Object.values(files).flatMap(source => [...String(source).matchAll(/\bsetOilList\(\{(.+?)\}\)/g)])
-  expect(opens).toHaveLength(5)
+  expect(opens).toHaveLength(4)   // (five until 1 Jan 27: a version loaded opened it too)
   for (const open of opens) expect(open[1]).toMatch(/\bunit\b/)
   expect(files['/src/ui/OilDayList.tsx']).not.toContain('NOTICES')
   expect(files['/src/ui/topstate.ts']).toContain('u: hol.u || n.u')

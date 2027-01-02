@@ -4,9 +4,10 @@
    one's name, and the newest change was not first. Then (his "2 B", 27 Dec 26) each difference that still stands has its own author,
    whoever last gave it the value that stands: an Undo, a LATE mark hidden or a title put back lends no line another name. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { noRecordAsked } from '../testing/record-rule'
 import { useMsqWorld, signInAs, PID, on } from '../test-support/msq-world'
 import { DAYS } from '../engine/data'
-import { ELOG, weekDates } from '../engine/editlog'
+import { ELOG, logAction, weekDates } from '../engine/editlog'
 import { dayDrafts, draftDup, loadVersionToWorkingCopy } from '../engine/drafts'
 import { CURWEEK } from '../engine/waves'
 import { INPUTS, idsOf, isLateInput } from '../engine/inputs'
@@ -159,18 +160,19 @@ describe('whose act gave the value that stands (his "2 B", 27 Dec 26; D99, D119)
     expect(one('New place').slice(2)).toEqual(['Saber', at('11:00')])
   })
 
-  it('a plan switched back to: whoever switched brought its people back, not the hand that took them off the other plan', async () => {
+  it('a plan switched back to: its people are still theirs who put them on, not the hand that took them off the other plan, nor who switched', async () => {
     brief(); as('saber', 9); await publish()
     as('saber', 10); write(() => fillSlot(`a:${FRI}.0.+`, 'pike')); await settle()
-    await value(() => draftDup(FRI))
+    await value(() => { const t = draftDup(FRI); logAction(FRI, `Plan "${t!.name}" created`); return t })      // as "+ Alt Plan" does, its line with it
     const a = dayDrafts(FRI)[0]!.id
     as('hunter', 11); write(() => setSlotVal(`a:${FRI}.0.1`, '')); await settle()
     expect(all()).toEqual([])
-    as('saber', 12); await value(() => switchDraft(FRI, a))
-    expect(one('added').slice(2)).toEqual(['Saber', at('12:00')])
+    as('hunter', 12); await value(() => switchDraft(FRI, a))
+    expect(one('added').slice(2)).toEqual(['Saber', at('10:00')])
   })
 
   it('the published version loaded back leaves no line, so no name', async () => {
+    noRecordAsked('the load alone, without the button that gives its line')
     brief(); as('saber', 9); await publish()
     as('saber', 10); write(() => fillSlot(`a:${FRI}.0.+`, 'pike')); await settle()
     as('hunter', 11); await value(() => loadVersionToWorkingCopy(FRI, dayCurVer(FRI)))

@@ -55,9 +55,19 @@ export function storesText(o: any): string {
   return on.join(', ')
 }
 
+/* THE TYPED BOX'S OWN KEY IS NO STORE'S (28 Dec 26): `opts.bombs` holds the words typed in a jet's bombs box, and a store added as
+   "BOMBS" took that key, so its chip read as ticked on every jet with typed bombs and a press on it wiped the words. It is a store
+   like another, under a key of its own, and one no name can be turned into (storeKey leaves letters and numbers only): made of
+   letters alone it was STORE BOMBS's key too, and each of the two wore the other's tick. */
+const BOMBS = 'bombs', BOMBS_STORE = 'store_bombs'
+
+/* what a jet's store is called once the squadron has taken it off its list: a shipped one by its shipped name, one they added by its
+   key, which is its name without the spaces. Never the hidden key of a shipped one ("tk2"). */
+export const goneStore = (key: string): string => STORE_STD.find(([k]) => k === key)?.[1] ?? (key === BOMBS_STORE ? BOMBS : key).toUpperCase()
+
 export function addStore(name: string): string | null {
   const label = name.trim().toUpperCase()
-  const derived = storeKey(name)
+  const typed = storeKey(name), derived = typed === BOMBS ? BOMBS_STORE : typed
   if (!derived) return 'A store needs a letter or a number in its name'
   if (label.length > MAX_LABEL) return `A store name is at most ${MAX_LABEL} characters`
   /* Two of the six shipped keys do NOT equal storeKey(their own label):
@@ -80,7 +90,8 @@ export function addStore(name: string): string | null {
      refused duplicate instead. */
   const std = STORE_STD.find(([, l]) => l === label)
   const k = std ? std[0] : derived
-  if (STORE_CFG.some(([x]) => x === k)) return `${label} is already on the list`
+  /* (by its name as well as its key: a store renamed to it keeps its old key, and two chips then read alike) */
+  if (STORE_CFG.some(([x, l]) => x === k || l === label)) return `${label} is already on the list`
   if (STORE_CFG.length >= MAX_STORES) return `The list holds at most ${MAX_STORES} stores`
   STORE_CFG.push([k, label])
   return null
@@ -99,6 +110,7 @@ export function renameStore(key: string, label: string): string | null {
   if (i < 0) return `${key} is not on the list`
   const lab = label.trim().toUpperCase()
   if (!lab) return 'A store needs a name'
+  if (!storeKey(lab)) return 'A store needs a letter or a number in its name'
   if (lab.length > MAX_LABEL) return `A store name is at most ${MAX_LABEL} characters`
   /* TWO STORES CANNOT WEAR ONE NAME (audit, 12 Aug 26). addStore has always
      refused a duplicate; renaming never made the same check, so the rename
@@ -149,7 +161,7 @@ export function storesLoad() {
     if (!Array.isArray(row) || row.length !== 2) continue
     const [k, l] = row
     if (typeof k !== 'string' || typeof l !== 'string') continue
-    if (!KEY_OK.test(k) || seen.has(k)) continue
+    if (!(KEY_OK.test(k) || k === BOMBS_STORE) || k === BOMBS || seen.has(k)) continue
     const lab = l.trim()
     if (!lab || lab.length > MAX_LABEL) continue
     seen.add(k)

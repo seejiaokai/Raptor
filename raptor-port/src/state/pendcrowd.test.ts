@@ -47,6 +47,10 @@ import { slotVal, setSlotVal } from '../engine/slots'
 import { boardMbtn, cxCommit } from '../ui/board'
 import { routeClick } from '../ui/interactions'
 import { pendListHTML } from '../ui/pendlist'
+import { noRecordAsked } from '../testing/record-rule'
+
+/* (testing/record-rule.ts: a step that leaves no line of its own says why) */
+const NO_CONTROL = "the day is written straight into, as no control does"
 
 const ISNAP = JSON.stringify(INPUTS)
 const PSNAP = JSON.stringify(PEOPLE)
@@ -131,7 +135,7 @@ afterEach(() => { HOOKS.toast = toast; HOOKS.oilEarningDay = earning; HOOKS.oilS
 import { availableFor } from '../leavewar/sync'
 const A = 'allavail'
 const real = () => { HOOKS.oilDayISO = (di: number) => ISO[di] as string; HOOKS.oilEarningDay = (di: number) => di === SAT; HOOKS.oilSentinel = (iso: string, win: [number, number], d: any) => availableFor(iso, win, d) }
-const row = (di: number, str: string, end: string) => { ground(di).push({ prog: 'SQN PT', str, end, who: A, rmks: '' }); ensureRowIds(DAYS); view.afterSchedMutate() }
+const row = (di: number, str: string, end: string) => { noRecordAsked(NO_CONTROL); ground(di).push({ prog: 'SQN PT', str, end, who: A, rmks: '' }); ensureRowIds(DAYS); view.afterSchedMutate() }
 const crowdOf = (di: number) => JSON.stringify((oilEvidence(di) as any).sent)
 const html = (di: number) => { const d = document.createElement('div'); d.innerHTML = pendListHTML(di); return [...d.querySelectorAll('.pl-item')].map(l => [...l.querySelectorAll('.pl-where,.pl-chg')].map(x => x.textContent).join(' | ')) }
 
@@ -139,10 +143,10 @@ const oils = (di: number) => dayPendingItems(di).filter((x: any) => x.axis === '
 const said = (di: number) => { const d = document.createElement('div'); d.innerHTML = pendListHTML(di); return [...d.querySelectorAll('.pl-item')].map(l => l.textContent || '').filter(x => /who it stands for/.test(x)).join(' | ') }
 /* the list, the day's number and the Amendments box agree, and how many of the lines are the crowd's own */
 const reads = (di: number) => [waiting(di), oils(di).length]
-const job = (di: number, prog: string, str: string, end: string, who = '') => { ground(di).push({ prog, str, end, who, rmks: '' }); ensureRowIds(DAYS); view.afterSchedMutate() }
+const job = (di: number, prog: string, str: string, end: string, who = '') => { noRecordAsked(NO_CONTROL); ground(di).push({ prog, str, end, who, rmks: '' }); ensureRowIds(DAYS); view.afterSchedMutate() }
 const at = (di: number, prog: string) => ground(di).find((x: any) => x.prog === prog)
-const put = (di: number, prog: string, patch: any) => { Object.assign(at(di, prog), patch); view.afterSchedMutate() }
-const drop = (di: number, prog: string) => { const g = ground(di); g.splice(g.findIndex((x: any) => x.prog === prog), 1); view.afterSchedMutate() }
+const put = (di: number, prog: string, patch: any) => { noRecordAsked(NO_CONTROL); Object.assign(at(di, prog), patch); view.afterSchedMutate() }
+const drop = (di: number, prog: string) => { noRecordAsked(NO_CONTROL); const g = ground(di); g.splice(g.findIndex((x: any) => x.prog === prog), 1); view.afterSchedMutate() }
 const crowd = (di: number, prog = 'STORES') => ((oilEvidence(di) as any).sent['r:' + at(di, prog).rid] || []) as string[]
 const absent = (di: number, type: string, who: string[], s?: string, e?: string) => {
   expect(commitInput(null, { ...DRAFT(di), type, title: '', remarks: '', ...(s ? { allday: false, sTime: s, eTime: e } : { allday: true }) } as any, who)).toBe(true)
@@ -634,7 +638,7 @@ it('an independent earned-leave decision keeps its line beside a filing', async 
   takeOffWhole(SAT)
   const d = DAYS[SAT] as any
   d.oild = { ...(d.oild || {}), blanket: !d.oild?.blanket }
-  view.afterSchedMutate()
+  noRecordAsked(NO_CONTROL); view.afterSchedMutate()
   expect(reads(SAT)).toEqual([2, 1])
   expect(dayPendingItems(SAT).some(x => x.oilFold)).toBe(false)
 })
@@ -679,7 +683,7 @@ async function startPostingDay() {
   return (date: string | null) => {
     expect(lw.setPostIn('rocky', date)).toBe(true)
     expect(lw.getState().postOuts.rocky?.from ?? null).toBe(date)
-    view.afterSchedMutate()
+    noRecordAsked(NO_CONTROL); view.afterSchedMutate()
   }
 }
 

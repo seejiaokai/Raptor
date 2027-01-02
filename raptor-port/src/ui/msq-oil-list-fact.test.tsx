@@ -2,7 +2,7 @@
 /* THE ONE OIL LIST HOLDS THE SQUADRON'S FACT, NEVER THE READER'S CUT (the fix design of 22 Dec 26, part A1 — rows 9, 23
    and 24 of the first read). A duty naming a man of each squadron can be answered by a master admin alone; a list cut down
    to what its reader may answer hid it from everyone else, so a sign-off went through past an open question (D2294, D2800),
-   a load said nothing of it (D818, D862), and the admin who made the holiday was told nothing (D780, D781). Every door that
+   and the admin who made the holiday was told nothing (D780, D781). Every door that
    tells, counts or holds reads leavewar/sync.ts oilOpenOn; the right to answer stays the gate's, and only "Yes to all" and
    "No to all" ask it, so one row he may not answer never stops the rest (D2262). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -23,7 +23,6 @@ import { holidayAdd, worldUnit } from '../leavewar/state/store'
 import { oilOpenOn, oilPendingFor } from '../leavewar/sync'
 import { commitInput, draftOf } from './inputedit'
 import { OilDayList } from './OilDayList'
-import { oilPutBackWatch } from './oilputback'
 import { holdLater, signPick } from './oilsign'
 import { OILLIST, setOilList } from './pops'
 
@@ -114,23 +113,6 @@ describe('who is told', () => {
     expect(holidayAdd({ kind: 'ph', name: 'Founders', from: FRI, to: FRI }).ok).toBe(true)
     expect(oilOpenOn(FRI, FRI, 'u149').map(o => o.iid)).toEqual([iid])
     expect(OILLIST, 'the admin declaring it is told at once').toMatchObject({ from: FRI, to: FRI, name: 'Founders', fresh: true, unit: 'u149' })
-  })
-
-  it('D818, D862 — a load that puts such a duty back counts it and opens the list', () => {
-    const iid = sharedSaturday()
-    /* the filing is a master admin's to write here, the load Hunter's: only what he is told is under test */
-    const filed = (acc: string) => {
-      signInAs('saber')
-      expect(writeInputsBatch(() => { (INPUTS.find(r => String(r.iid) === iid) as any).acc = acc })).toBe(true)
-      afterSchedMutate()
-      signInAs('hunter'); enterSquadron('u142')
-    }
-    filed('r')
-    const after = oilPutBackWatch(5)
-    filed('g')
-    expect(oilOpenOn(SAT, SAT, 'u142').map(o => o.iid), 'the premise: open again').toEqual([iid])
-    expect(after(), 'counted, though he may not answer it').toBe(1)
-    expect(OILLIST).toMatchObject({ from: SAT, to: SAT, unit: 'u142' })
   })
 })
 

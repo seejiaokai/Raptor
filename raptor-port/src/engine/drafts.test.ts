@@ -470,14 +470,14 @@ describe('switching drafts on a PUBLISHED day — rid-native', () => {
      unpublishAL is gone (undo-across-publish is Phase 3, no take-back), so the
      asserted state is no longer reachable. */
 
-  it('a manual ground move whose model order equals the issued model still records a mov: (Astra RID-REV-03)', () => {
-    /* issued auto-ordered [Late, Early] → displays [Early, Late] */
+  it('a manual ground move still records a mov: once the plan was left and come back to (Astra RID-REV-03)', () => {
+    /* issued [Late, Early], and shown so (D4882) */
     DAYS[0].ground = [{ prog: 'Late', str: '10:00', end: '', who: '', rmks: '' }, { prog: 'Early', str: '08:00', end: '', who: '', rmks: '' }]
     ensureRowIds(DAYS)
     sign(0); setDayApproved(0, 1)
     draftDup(0)
     const [d1, d2] = dayDrafts(0)
-    moveGroundRow(0, 0, 1)                                         // drag Late below — freezes display order, sets gman
+    moveGroundRow(0, 0, 1)                                         // drag Late below
     draftSelect(0, d1.id); draftSelect(0, d2.id)                   // away and back → rebase
     expect(Object.keys(SCHED.pending).some((k: any) => /^mov:0\.\d+\.ground$/.test(String(k))), 'the display-order move is recorded').toBe(true)
   })
@@ -692,13 +692,21 @@ describe('reconcileIssuedMarks — a mark stranded at an address in neither docu
     expect(SCHED.pending[rk('d:0.0.0.x0')], 'live-only = a genuine add, not a phantom').toBe(1)
   })
 
-  it('a del: tombstone and an inp: key are inert marks — reconcile never touches them by name', () => {
+  /* SAID OTHERWISE SINCE 1 Jan 27 ([UNPUBLISH-MARKS]; AM20 of 16 Aug 26 and D98: a mark means "differs from what was issued"). It
+     read "a del: tombstone and an inp: key are inert marks — reconcile never touches them by name", and held a removal mark
+     typed into the book with no removal behind it. The pass now makes a published day's marks from what the day differs by: a
+     removal mark stands while the day lacks something the version holds, one and no more, and a stranded one goes (a row dragged
+     away and back kept two move marks for good by the old rule). The inp: half is as it was. */
+  it('an inp: key is an inert mark; a del: tombstone stands for a removal that is there, and goes where none is', () => {
     pub()
     SCHED.pending['del:0.1.note'] = 1
     SCHED.pending['inp:0.leave%2Dabc'] = 1
     reconcileIssuedMarks()
-    expect(SCHED.pending['del:0.1.note'], 'a deletion tombstone survives').toBe(1)
+    expect(SCHED.pending['del:0.1.note'], 'no note is gone: a removal mark with nothing behind it differs by nothing').toBeUndefined()
     expect(SCHED.pending['inp:0.leave%2Dabc'], 'an input-filing mark survives — it addresses INPUTS, not the day').toBe(1)
+    DAYS[0].notes.splice(0, 1)
+    reconcileIssuedMarks(); reconcileIssuedMarks()
+    expect(Object.keys(SCHED.pending).filter((k: any) => /^del:0\./.test(k)), 'a note really taken off: one removal, however often the pass runs').toEqual(['del:0.1.note'])
   })
 
   it('id-vs-callsign round trip: the same person back in a different spelling still clears the mark', () => {
@@ -719,10 +727,14 @@ describe('reconcileIssuedMarks — a mark stranded at an address in neither docu
     DAYS[0].ground[0].info = true
     SCHED.pending['gr:0.0.prog'] = 1                  // what board.ts marks on the ⓘ tap
     reconcileIssuedMarks()
-    expect(SCHED.pending['gr:0.0.prog'], 'the flip differs from the issued day').toBe(1)
+    /* (read under the key the app keeps a mark by, the row's own id: board.ts marks through markEdit, which stores it so, and since
+       1 Jan 27 the pass writes every mark of the day that way — [UNPUBLISH-MARKS]. The key typed above by the row's place is
+       taken for the same row, as before.) */
+    expect(SCHED.pending[rk('gr:0.0.prog')], 'the flip differs from the issued day').toBe(1)
     DAYS[0].ground[0].info = false
     reconcileIssuedMarks()
-    expect(SCHED.pending['gr:0.0.prog'], 'flipped back = nothing to publish').toBeUndefined()
+    expect(SCHED.pending[rk('gr:0.0.prog')], 'flipped back = nothing to publish').toBeUndefined()
+    expect(SCHED.pending['gr:0.0.prog'], '…nor under the key typed by its place').toBeUndefined()
   })
 })
 

@@ -1,20 +1,22 @@
 import { DAYS } from './data'
-import { SCHED, dayApproved, approvedDays, verLabel, dayCurVer, daySnapOf, deletionKey, moveKey, trackStructuralAdd, isDeleteKey, isMoveKey, protectedWeek, filingRestorePlan, rowsLeftOut, leaveRowsOut, dayPendingItems } from './publish'
+import { noteMatch } from './units'
+import { SCHED, dayApproved, approvedDays, verLabel, dayCurVer, daySnapOf, deletionKey, moveKey, trackStructuralAdd, protectedWeek, rowsLeftOut, dayPendingItems } from './publish'
 import { inputProtected } from './quarantine'
 import { isOD, INPUTS, inputsOnDay, inputCoversDate, inpId, inpLabel, goneRequestName, idsOf } from './inputs'
 import { UNIT } from './unitview'
-import { PEOPLE } from './people'
+import { PEOPLE, whoId } from './people'
 import { dayKeys } from './restore'
-import { reconcileDayFiling } from './slots'
 import { keyDay } from './keys'
-import { groundOrder } from './order'
-import { onCommon } from './grouprows'
+import { drawnGround } from './order'
+import { parseHM } from './time'
 import { HOOKS } from './hooks'
 import { ridKey, posKey, rowsOf, ensureRowIds } from './rowids'
 import { isoDayWords } from './weekstash'
-import { rowMayStand, viewOfWeek, standsOn } from './overlay'
+import { requestRowFields, standingRow, standsOn, placeRows, sentAnew } from './overlay'
+import { onCommon, rowPeopleDrawn } from './grouprows'
 import { CURWEEK } from './waves'
-import { dayIso } from './verid'
+import { dayIso, verSeq } from './verid'
+import { elogTicket } from './editlog'
 
 /* PER-DAY ALTERNATE DRAFTS (owner ask, 15 Aug 26 — "allow me to duplicate the
    current day's schedule and edit over it… if one variable change, they can
@@ -67,6 +69,15 @@ const signSnap = (di: number) => ({
   sign: clone((SCHED.sign || {})[di] || { cur: '', sked: '', plan: '', appr: '' }),
   signBind: clone((SCHED.signBind || {})[di] || {}),
 })
+/* A PLAN'S PARKING, STAMPED ON IT (engine/waiting.ts DayDid; state/changelines.ts plansIn; D99): a ticket, under which the history
+   keeps who had built the plan as it was parked, and the issue the day stood at then (-1 not out, 0 the Original, n ALn). So when the
+   plan is put in again "To go out" can tell one parked before the day went out as it now stands (all it differs by stood on it then:
+   whoever puts it in is named) from one parked since (only the record under its ticket can say who built it; none, and nobody is
+   named). Set wherever the live day is stowed into a plan, and nowhere else; it rides the plan through Undo, a reload and the week. */
+const parkedNow = (di: number): [ticket: string, issue: number] => {
+  const ver = dayApproved(di) ? dayCurVer(di) : null
+  return [elogTicket(), ver == null ? -1 : verSeq(String(ver))]
+}
 
 /* A content-preserving plan transition (a duplicate, or a delete down to one) changes
    only a signature binding's plan-REVISION (currentBind.rev = SCHED.curDraft[di]), not
@@ -81,18 +92,12 @@ const restampRev = (bind: any, from: any, to: any) => {
   for (const r of Object.keys(bind)) { if (bind[r] && bind[r].rev === from) bind[r].rev = to }
 }
 
-/* ONE REQUEST, ONE ROW (owner, D175, 25 Sep 26): the requests whose row the last whole-day replacement — a load onto
-   the working copy, or a plan switch — LEFT OUT because that request already stands on another loaded day
-   (publish.ts rowsLeftOut), with whose it is, what, and those days' names. Read by both doors' messages right after the
-   replacement, through rowsLeftSentences — the one wording, so the load and the switch cannot word it two ways. */
+/* ONE REQUEST, ONE ROW (owner, D175, 25 Sep 26): the requests whose row the last plan switch LEFT OUT because that request
+   already stands on another loaded day (publish.ts rowsLeftOut), with whose it is, what, and those days' names; and, of a
+   switch or a load, the deleted men stripped. Read by both doors' messages right after the replacement, through
+   rowsLeftSentences. What a load leaves out is in its box instead (versionInputs, below; ui/leftout.ts). */
 export let ROWSLEFT: Array<{ id: string, who: string, what: string, days: string[], dead?: boolean, unknown?: boolean }> = []
-/* `kept` last, by default: a plan switch marks it against the filings as they are. The load marks it itself, AFTER putting
-   back the version's filings (D98) — marked against the filing it is about to restore, a row the version issued dead
-   ('u' — the FULL check, Astra's final read #2) would read standing, and the filing could never go back. */
-const leaveOut = (di: number, nd: any, kept = true) => {
-  const out = rowsLeftOut(di, nd)
-  leaveRowsOut(nd, out.map(x => x.id))
-  ROWSLEFT = out.map(x => {
+const leftWords = (x: ReturnType<typeof rowsLeftOut>[number]): (typeof ROWSLEFT)[number] => {
     /* named from the request; from the row itself if the request is gone (the row carries whose and what — the
        pending list's own fallback, D114-2) */
     const inp: any = INPUTS.find((i: any) => inpId(i) === x.id), r: any = x.row || {}
@@ -104,82 +109,134 @@ const leaveOut = (di: number, nd: any, kept = true) => {
        final read #1) — never an empty day name */
     if (x.away === 'unreadable') return { id: x.id, who, what, days: [], unknown: true }
     return { id: x.id, who, what, days: x.away ? [isoDayWords(x.away)] : x.days.map(dj => String((DAYS[dj] || {}).dow || '')) }
-  })
-  /* …and a DELETED man is never put back on a day from his cutoff ([POST-OUT-OUTCOMES], D297): stripped from the
-     incoming day, and the same message says so */
-  for (const cs of HOOKS.stripDeleted(di, nd)) ROWSLEFT.push({ id: 'dead:' + cs, who: cs, what: '', days: [], dead: true })
-  if (kept) markKept(nd)
 }
-/* THE DAY A LOAD ONTO THE WORKING COPY WILL LEAVE — for its confirm's count ("Discard N edits", publish.ts dayDiscardCount;
-   Fable's round-2 F5): the version's day through the load's own steps (D175's leave-out, the deleted strip by the request's
-   current holder, `kept`), then worked out with the rest of the week as the after-command pass will work it out
-   (overlay.ts viewOfWeek) — on copies, so nothing live moves. Not simulated: the filings the load puts back (D98), whose only
-   effect here is a request it takes off or files under Unavailable, which then does not land. */
-export function dayAsLoadLeaves(di: number, snapDay: any): any {
-  di = +di
-  const nd = liveDay(snapDay)
-  const left = rowsLeftOut(di, nd)
-  if (left.length) leaveRowsOut(nd, left.map(x => x.id))
-  HOOKS.stripDeleted(di, nd)
-  markKept(nd)
-  nd.today = !!(DAYS[di] && DAYS[di].today)
-  const ctx = {
-    loaded: true,
-    issued: (dj: number) => {
-      if (!dayApproved(dj)) return null
-      const ver = dayCurVer(dj)
-      return (ver != null ? daySnapOf(dj, ver) : null) || {}
-    },
+/* …and a DELETED man is never put back on a day from his cutoff ([POST-OUT-OUTCOMES], D297): stripped from the
+   incoming day, and the same message says so */
+const deletedLeft = (di: number, nd: any): typeof ROWSLEFT => HOOKS.stripDeleted(di, nd).map((cs: string) => ({ id: 'dead:' + cs, who: cs, what: '', days: [], dead: true }))
+/* AN INPUT'S ROW GOES BY THE INPUT, NEVER BY THE PLAN (owner, D4781, D4783, 29 Dec 26). Whether a meeting or any other input is on the
+   programme is the input's own, one answer for the whole day; a plan is its scheduler's own rows, boxes and lines. So every plan takes the
+   live day's answer: out of it goes every row of an input that is deleted, rejected, under Unavailable or no longer on this day (`on`: the
+   inputs that have a row on the day as it stands), and into it comes the row, as it stands on the live day and under the same id, of every
+   input on the programme that the plan has no row for. Before this, a plan parked while a meeting was on brought it back after it was
+   rejected or deleted, and one parked before it was filed took it off a published day. A read-only input (quarantine.ts) stays as the live
+   day has it, whatever its filing says. A LOAD GOES THE SAME WAY (his "Yes" of 1 Jan 27): the version's sheet takes the live day's answer, on a copy, so
+   no load puts an input on a day or takes one off, there or on any other (loadVersionToWorkingCopy, below).
+
+   EVERY PLAN IS A WHOLE SHEET, THE ORDER OF ITS ROWS WITH IT, AND A PICK PUTS THE SHEET DOWN AS IT STANDS (the owner's design, D4785).
+   WHAT CHANGED OF THE INPUTS IS WRITTEN ON EVERY OTHER SHEET AT ONE MOMENT: AS THE LIVE DAY IS LEFT (levelPlans), all of them together, from
+   the live day as it then stands. Not at each press: most presses that change an input write no day at all (the rows are worked out after
+   them, state/holderbase.ts), an Undo of one would have to find its way back onto every sheet, and a template puts
+   another list round them within one press. Till the day is left nobody has the other sheets but the look, which works
+   out the very same (dayFromPlan). So a plan left and come back to, by any road, is the very day it was, and nothing is asked again until
+   somebody changes something. */
+const inputRows = (d: any): Map<string, any> => {
+  const on = new Map<string, any>()
+  for (const g of ((d && d.ground) || [])) {
+    if (!g || !g.src || on.has(String(g.src))) continue
+    const r = inputOf(g.src)
+    if (r && (inputProtected(r) || (!g.kept && r.acc !== 'r' && standingRow(g, r, d.dt)))) on.set(String(g.src), g)
   }
-  /* like with like: the count compares with the day ON SCREEN, which the app always shows worked out (the working-out is
-     idempotent over it). A week never worked out — a unit test's hand-set week, no load or boot — keeps the count's old
-     measure, the version's day with D175's leave-out only, rather than blame the load for rows the screen never had. */
-  /* …and with the names the SAVED week holds (the code read's F1, [LW-LOAD-RELAND-RID]): the after-command pass works from
-     the saved copy, where a dead row the screen drops still holds its name, so a row it lands is named past that one; these
-     copies of the screen must name it the same. After the load the saved copy of this day is the day the load installed. */
-  const base = HOOKS.baseRowIds ? HOOKS.baseRowIds() : undefined
-  const live = DAYS.map((d: any) => clone(d))
-  viewOfWeek(String(CURWEEK), live, { ...ctx, taken: base })
-  if (JSON.stringify(live[di]) !== JSON.stringify(DAYS[di])) return nd
-  const days = DAYS.map((d: any, j: number) => (j === di ? nd : clone(d)))
-  viewOfWeek(String(CURWEEK), days, { ...ctx, taken: HOOKS.baseRowIds ? HOOKS.baseRowIds(di) : undefined })
-  return days[di]
+  return on
 }
+const inputOf = (id: any): any => (INPUTS as any[]).find((i: any) => i && String(i.iid || '') === String(id))
+/* THE GROUND PROGRAMME OF A SHEET, LEVEL WITH THE LIVE DAY (D4785, D4882): its own lines and its own order, not one of them moved. An input's row
+   there takes the live row's words at the place it has, its new time too. One whose input is off the day goes. One the sheet has not, or has from
+   before its input left and came back (the numbers differ: schema.ts Came), comes in at the place it was given on this sheet as it came (D5000). Nothing is asked of another plan's order.
+   `asOut`: a published version's sheet, loaded. Its order is a record of the day, and the load brings it back whole (D4885, D98): an input that is on
+   goes where the version has it, though it left and came back since; only one the version has not goes to its time. */
+function levelGround(on: Map<string, any>, plan: any, asOut = false, id = ''): any {
+  const had = new Set<string>(), come: any[] = [], day = { ...plan, ground: [] as any[] }
+  for (const g of plan.ground || []) {
+    const id = g.src && String(g.src)
+    if (!id) { day.ground.push(g); continue }
+    if (!on.has(id) || had.has(id)) continue
+    const row = clone(on.get(id)); had.add(id)
+    if ((sentAnew(g, row) || (!asOut && g.arr !== row.arr)) && !onCommon(row)) come.push(row)
+    else day.ground.push(row)
+  }
+  /* WHERE ONE THAT COMES GOES. ON A PLAN (`id`): where it was given its place on this very sheet the moment it came (Came.plans, kept on the input:
+     overlay.ts arrives), for the input came to the day, so to every plan of it, then; only the writing waited till the live day was left (D4785). So
+     a time given since, to it or to another, moves no line here, as it moved none on the live day (D5000, D4882). Where no place was kept (an older save):
+     by the times of today. A VERSION LOADED (`asOut`): it is a record, no sheet of the day, and the input never came to it. It comes onto that list
+     at the load, so by the times of today, its own and the other inputs' (D4885). */
+  placeRows(day, [], [...come, ...[...on.values()].filter((x: any) => !had.has(String(x.src))).map(clone)], !asOut && !!id && id)
+  return day
+}
+/** EVERY PARKED PLAN OF A DAY AS IT WOULD READ WERE IT PICKED NOW, by its id, for an arrival to take its place on (overlay.ts arrives; state/sched-commit.ts
+ *  keepCame). `now`: the live day as the arrival finds it (overlay.ts dayNow). Copies: nothing is written on a plan here, for the arrival may be a
+ *  member's, who writes no day (D1751). */
+export function parkedAsNow(plans: any[], cur: any, now: any): Record<string, any> {
+  const on = new Map<string, any>()
+  for (const g of (now && now.ground) || []) if (g && g.src && !g.kept && !on.has(String(g.src))) on.set(String(g.src), g)
+  const out: Record<string, any> = {}
+  for (const p of plans || []) if (p && p.d && String(p.id) !== String(cur ?? '')) out[String(p.id)] = { ground: levelGround(on, p.d, false, String(p.id)).ground }
+  return out
+}
+/* THE LIVE DAY IS LEFT: every plan parked is brought level with it, and it is parked itself. One body for the switch and the copy, the two
+   places where a plan is parked. `picked`: the plan going in, brought level by dayFromPlan. `away`: the rows a plan lost to another day this
+   way, kept beside its day, never on it, until it is picked: it is then that its own note names them (D175). */
+function levelPlans(di: number, cur: any, picked?: any): void {
+  const on = inputRows(DAYS[di])
+  for (const p of dayDrafts(di)) {
+    if (p === cur || p === picked || !p.d) continue
+    const lost = [...(p.away || []), ...(p.d.ground || []).filter((g: any) => g.src && !on.has(String(g.src)) && inputOf(g.src))]
+    p.d = levelGround(on, p.d, false, String(p.id))
+    if (lost.length) p.away = [...new Map(lost.map((g: any) => [String(g.src), g])).values()]
+  }
+  if (cur) Object.assign(cur, { d: clone(DAYS[di]), ...signSnap(di), parked: parkedNow(di) })
+}
+/* THE DAY A PLAN MAKES ONCE IT IS PICKED — the one body for the pick (draftSelect) and for the look at it (ui/html.ts withDaySnap), so the
+   look shows the day the pick leaves; and THE DAY A VERSION MAKES ONCE IT IS LOADED (loadVersionToWorkingCopy, and what its load
+   discards). Pure: the plan's or the version's own record and the live day are read, never changed. `left`: the rows whose input
+   now stands on another day, for the switch's sentence (D175); a rejected, deleted or Unavailable one is off every plan and is not told
+   of, and nor is one the live day has. */
+/* `plan`: whose sheet it is, by name, for an input that comes onto it has its place kept under that plan's id (levelGround); null for a version
+   loaded, which is no plan of the day. Asked of every caller: one that left it out would be given the times of today without a word. */
+export function dayFromPlan(di: any, planDay: any, plan: { id: any; away?: any[] } | null): { day: any; left: typeof ROWSLEFT } {
+  const away = plan?.away || [], live = DAYS[+di], sheet = liveDay(planDay), on = inputRows(live)
+  const moved = rowsLeftOut(+di, { ...sheet, ground: [...(sheet.ground || []), ...away] }).filter(x => { const r = inputOf(x.id); return !on.has(x.id) && r && r.acc !== 'r' && r.acc !== 'u' })
+  const left = [...moved.map(leftWords), ...deletedLeft(+di, sheet)], day = plan ? levelGround(on, sheet, false, String(plan.id)) : levelGround(on, sheet, true)
+  day.today = !!(live && live.today)
+  return { day, left }
+}
+/* …what a load leaves, for its button's count ("Discard N edits & load", publish.ts dayDiscardCount) */
+export const dayAsLoadLeaves = (di: any, snapDay: any): any => dayFromPlan(di, snapDay, null).day
 HOOKS.dayAsLoadLeaves = dayAsLoadLeaves
-/* THE HOLDER'S CHOICE, KEPT ([DB-READINESS] group A, phase 6 (c) — D363's letter, "every row that version had"): a row the
-   incoming day brings whose request is gone, is not an activity, is filed under Unavailable or no longer covers the day
-   would be taken away the moment the day is worked out (engine/overlay.ts rule 1 / 2). It is the holder's to bring back,
-   so it is marked `kept` and stands — until its request can stand on that day again, when it is the request's row once
-   more (rule 3). Every other request row keeps the `srcv` it carries — the version's own, frozen at issue; a plan's, as
-   parked — so what the request has changed since is re-made (rule 6; Fable's round-2 F1: stamping the current fingerprint
-   here left a handed-over request's row with its old holder for good). */
-function markKept(nd: any) {
-  for (const row of ((nd && nd.ground) || [])) {
-    if (!row || !row.src) continue
-    const r: any = (INPUTS as any[]).find((i: any) => i && String(i.iid || '') === String(row.src))
-    if (r && (inputProtected(r) || rowMayStand(r, nd.dt))) delete row.kept
-    else row.kept = true
-  }
+/* THE INPUTS A VERSION HAD ON ITS PROGRAMME, as it went out and in the order it shows them, the Common Programme's first: the name, the people as
+   their row draws them, the start. What a load of it leaves out is told from these (ui/leftout.ts). */
+export type VersionInput = { id: string, name: string, who: string, str: string, common: boolean }
+export function versionInputs(d: any): VersionInput[] {
+  const out: VersionInput[] = (((d && d.ground) || []) as any[]).flatMap((g, ri) => (g && g.src ? [{
+    id: String(g.src), name: String(g.prog || '').trim() || 'A request', str: String(g.str || ''), common: onCommon(g),
+    who: rowPeopleDrawn(d, 0, ri).map(p => ((PEOPLE as any)[p.id] ? String((PEOPLE as any)[p.id].cs) : p.id)).join(', '),
+  }] : []))
+  return [...out.filter(x => x.common), ...out.filter(x => !x.common)]
 }
+/** does the input have its row on this day of the working copy */
+export const inputStands = (di: any, id: string): boolean => inputRows(DAYS[+di]).has(String(id))
+/** …and the inputs on it that the version did not have there: accepted or filed since */
+export const inputsSince = (di: any, snapDay: any): number => { const had = new Set(versionInputs(snapDay).map(x => x.id)); return [...inputRows(DAYS[+di]).keys()].filter(id => !had.has(id)).length }
 /* …and the member inputs changed since the day was issued, which a load never puts back — a member's record is his, and
    it may cover other days (AM1; the plan's layer 1, built after Fable's code read F5, 26 Sep 26): after the load the day
    still reads them pending, so the sentence says why. Read AFTER the load. '' when there are none. */
-export function inputsLeftSaid(di: any): string {
+/* `since`: an older version was loaded, and this is the one sentence said of the inputs that stay on though it had them not (ui/interactions.ts); the two
+   of the version that is out would count some of them again */
+export function inputsLeftSaid(di: any, since = ''): string {
   const items = dayPendingItems(+di)
-  const n = items.filter((x: any) => !!x.val && !x.inp).length
-  /* …and an input filed since the day went out, which landed on the programme: a load puts its filing back "fresh" and
-     it lands again, so it stays ([DISCARD-FILING-NOOP]) — "already at the Original" beside its "1 pending" says why */
+  const n = items.filter((x: any) => (!!x.val || x.kind === 'input') && !x.inp).length   // (a red box is no value: penditems.ts, D760)
+  /* …and an input filed since the day went out, which landed on the programme: a load leaves it there, and
+     "already at the Original" beside its "1 pending" says why */
   /* …and one the day already held when it went out — under Unavailable, or parked — since moved onto the programme, which
-     a load leaves as filed when it covers another day too (filingRestorePlan; [LW-LOAD-RELAND-RID]): "filed since
-     publishing" was untrue of it. Told apart by the version's own list of the inputs it went out with (snap.inp). */
+     a load leaves there: "filed since publishing" was untrue of it. Told apart by the version's own list of the inputs it
+     went out with (snap.inp). */
   const ver = dayCurVer(+di), snap: any = ver != null ? daySnapOf(+di, ver) : null
   const held = (x: any) => { const id = String((x.inp && x.inp.addr) || '').replace(/^inp:\d+\./, ''); return !!(id && snap && snap.inp && Object.prototype.hasOwnProperty.call(snap.inp, id)) }
-  const adds = items.filter((x: any) => x.kind === 'add' && !!x.inp)
+  const adds = since ? [] : items.filter((x: any) => x.kind === 'add' && !!x.inp)
   const m = adds.filter((x: any) => !held(x)).length, mv = adds.length - m
   /* a sentence of its own (owner D863, 15 Oct 26 — the load's note is short plain sentences) */
   return (n ? ` ${n === 1 ? "1 change to a member's input stays" : n + " changes to members' inputs stay"} pending. A load never puts back a member's own input.` : '')
     + (m ? ` ${m === 1 ? '1 input filed since publishing stays' : m + ' inputs filed since publishing stay'} on the programme, pending.` : '')
-    + (mv ? ` ${mv === 1 ? '1 input moved onto the programme since publishing stays' : mv + ' inputs moved onto the programme since publishing stay'} there, pending.` : '')
+    + (mv ? ` ${mv === 1 ? '1 input moved onto the programme since publishing stays' : mv + ' inputs moved onto the programme since publishing stay'} there, pending.` : '') + since
 }
 /* A ROW LEFT OUT, AS A SENTENCE — for the load's note (owner D863, 15 Oct 26 — "Shorten it") and the plan switch's
    (owner D865, 15 Oct 26 — "the same way"); it replaced the older " · Bane · Meeting left out — …" clauses, whose last
@@ -300,7 +357,7 @@ export function draftDup(di: any) {
        The pre-dup day had no plan (rev ''), so re-stamp each destination's binding
        rev to its own id, and the live copy (which IS Plan B) to Plan B's id, or the
        identical-content signatures would read invalid (restampRev above). */
-    const a = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di) }   // Plan A
+    const a = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di), parked: parkedNow(di) }   // Plan A
     list.push(a)
     const t = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di) }   // Plan B, selected
     list.push(t)
@@ -314,7 +371,7 @@ export function draftDup(di: any) {
   /* a later dup: stow live into the entry being left behind and mint a new
      entry as a plain clone of live — both keep live's ids (keep-ids, above) and
      both carry the live sign state (per-plan sign-offs, item 1a) */
-  if (cur) { cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind }
+  levelPlans(di, cur)
   const t = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di) }
   list.push(t)
   SCHED.curDraft[di] = t.id
@@ -366,19 +423,17 @@ export function draftSelect(di: any, id: any) {
      live content — skip the stow rather than guess which blob to overwrite.
      Mint before the stow (Astra RID-IR-05) so the stowed blob never carries an
      id-less row; a no-op in production where the day already has its ids. */
-  if (cur) { ensureRowIds(DAYS); cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind }
-  const nd = liveDay(t.d)
-  /* a row whose request has since been put on another day stays out of the live day (D175; the caller's message names
-     it). The plan's record still holds it only until the plan is left again — the stow above then saves the plan as it
-     was left, without the row (a plan is what you leave it as; reqonerow.test.tsx pins it) */
-  leaveOut(di, nd)
-  nd.today = !!(DAYS[di] && DAYS[di].today)
-  DAYS[di] = nd
-  /* reconcile the ground filing on EVERY replacement, approved or not (P2-QREV-07):
-     the round-1 reconcile ran only via rebaseDayPending (approved days), so an
-     UNPUBLISHED replace that dropped a 'g' row froze a phantom filing at first
-     publish. Run it here, right after the swap, before any Original/AL fingerprint. */
-  reconcileDayFiling(di)
+  if (cur) ensureRowIds(DAYS)
+  /* the inputs' rows as the live day has them (levelGround, above), and a row whose request has since been put on another day left out and
+     named by the caller's message (D175). So the pick changes no input's filing, and there is none to reconcile, as a
+     template must (slots.ts reconcileDayFiling). Then the day left is parked as it was left (a plan is what you leave it as;
+     reqonerow.test.tsx pins it) and the others brought level with it. The record of the plan picked stays as it was picked till that plan is left: the
+     live day is the plan in use */
+  const { day, left } = dayFromPlan(di, t.d, t)
+  levelPlans(di, cur, t)
+  delete t.away
+  ROWSLEFT = left
+  DAYS[di] = day
   if (dayApproved(di)) {
     rebaseDayPending(di)
   } else {
@@ -398,38 +453,77 @@ export function draftSelect(di: any, id: any) {
   return true
 }
 
-/* ---- the published-day pending rebase (owner, 15 Aug 26) ------------------
-   After a wholesale content swap on a published day, per-key pending marks
-   recorded against the OLD content stop meaning anything — but wiping them
-   (the unpublished-day treatment) would let the live day diverge from the
-   issued document with no pending mark and no AL trail, which is exactly why
-   switching used to be refused. So instead: recompute the day's whole mark
-   state from scratch against the issued snapshot, using dayKeys (restore.ts)
-   — the slot-key walker kept as "executable documentation" is load-bearing
-   again. The result is indistinguishable from having hand-edited the live day
-   into the draft's shape:
-     · a key whose value differs from the issued one  → pending
-     · a key matching the issued day                  → wears its issued
-       changes-mark again (the restoreDayVersion idiom), so AL tints survive
-     · an issued sub-value gone from a SURVIVING row (a who[] hole, a shrunk
-       more[]) → pending — the address is stable and the AL carries the clear
-     · an issued row/structure gone entirely → one inert del: tombstone per
-       row, exactly the granularity the board's own delete buttons mint —
-       never via markDeletion/markEdit, whose histPush would shred the
-       caller's one-undo-step contract
-     · a structure beyond the issued count → a draft-add identity key in
-       SCHED.added (the markStructuralAdd vocabulary), so deletionWasIssued
-       still answers "add-then-delete is a no-op" and alIssue/unpublishAL
-       carry the adds unchanged
-     · inp: pending keys are PRESERVED — an input filing addresses INPUTS,
-       not the day blob; dayKeys cannot re-derive it and dropping it would
-       silently lose a real amendment item
-   Positional honesty is accepted: the whole marks machinery is positional, so
-   a draft that inserted a row at the front reads as "everything after differs
-   plus one row added" — the same thing hand-editing to that result reads as.
-   No histPush/reflow here either — this runs inside draftSelect's step. */
+/* A REQUEST'S NEW ROW ON A PUBLISHED DAY WEARS THE MARKS ITS ACCEPT GIVES IT — the add, on its item (engine/slots.ts
+   acceptInput → markStructuralAdd `gr:di.ri.prog`). The rebuild against the issued version (rebaseDayPending)
+   marks every box that holds something on a row the issued day lacks (every box, empty or not, until 1 Jan 27), so the same
+   filing read one way as a member's (a pending outline on its start, end and remarks, a hollow ALn tag on its puck) and
+   another as the scheduler's Accept, and the build before (c) drew the filing as Accept does. A box the scheduler has since set apart from what the request makes (his own time or
+   words, a man of his on the row) keeps its mark: it is his change. Found by the FULL check's walk (P), 1 Oct 26.
+   Every rebuild ends here since 1 Jan 27: a load and a pick of a plan left it out, and the times and people of a meeting filed since went out marked. */
+function requestAddMarks(di: number): void {
+  const ver = dayCurVer(di), snap: any = ver != null ? daySnapOf(di, ver) : null
+  const issued = new Set((((snap && snap.d && snap.d.ground) || []) as any[]).map((g: any) => g && g.rid).filter(Boolean))
+  const d: any = DAYS[di]
+  for (const row of ((d && d.ground) || []) as any[]) {
+    if (!row || !row.src || !row.rid || row.kept || issued.has(row.rid)) continue
+    const r = (INPUTS as any[]).find((x: any) => x && String(x.iid || '') === String(row.src))
+    /* its STANDING row only: a dead kept row is the holder's addition, and keeps every mark it has (the FULL check, Astra's
+       final read #4) */
+    if (!r || inputProtected(r) || !standingRow(row, r, d.dt)) continue
+    const f: any = requestRowFields(r)
+    const drop: string[] = []
+    for (const k of ['str', 'end', 'rmks']) if (String(row[k] || '') === String(f[k] || '')) drop.push(`gr:${di}.${row.rid}.${k}`)
+    /* …and its PEOPLE, where they are what the request writes (the one-rule build, step 2 (b)): a row the issued day
+       lacks is ONE addition, marked once on its name — the pucks of the people it arrived with wear none. (A person
+       added to a row the issued day HELD is not this loop's: that row is not new, and his puck's own mark is the
+       sign that he is what is waiting — D93, D736.) */
+    if (whoId(row.who) === String(f.who ?? '')) drop.push(`g:${di}.${row.rid}`)
+    ;((row.more || []) as any[]).forEach((v: any, n: number) => { if (String(whoId(v) || '') === String((f.more || [])[n] ?? '\u0000')) drop.push(`g:${di}.${row.rid}.x${n}`) })
+    for (const k of drop) delete SCHED.pending[k]
+  }
+}
+
+/* ---- A PUBLISHED DAY'S MARKS: THE ONE WORKING-OUT (owner, 15 Aug 26; the one body since 1 Jan 27, [UNPUBLISH-MARKS]) ------
+   A mark says "this differs from the version that is out now" (AM20, D98); a thing nobody changed wears none; an earlier
+   amendment's own mark stays on what still stands as that amendment left it (D2618, D2619, D2971, D2974). That is a statement
+   about two documents, the day as it stands and the version that is out, and about nothing else: not which key a press
+   touched, nor in what order. So it is worked out HERE, from those two, and everywhere else asks here:
+     · every command's ending on a published day (reconcileIssuedMarks, below — a press's own mark is replaced by this);
+     · an amendment withdrawn: the same ending compares with the version under it;
+     · a version loaded, a plan picked (loadVersionToWorkingCopy, draftSelect);
+     · the view of a day changed by requests or people taken off (state/holderbase.ts rederive).
+   Until 1 Jan 27 a press made its own marks (and a sweep took stale ones off), and this rebuild was a second working-out for
+   the swaps only, coarser than the press: it compared by the walker's keys alone, so a note by its place, a line's area by
+   the number of its jets, and every empty box of a new row as a change. Unpublish, moved from the first to the second, then
+   marked what nobody touched. The walker (restore.ts dayKeys) still gives every box its address and value; what it cannot
+   say is WHICH thing on the other side is the same thing:
+     · a row by its id, wherever it stands in either document (a row with none, and a sheet from before ids: by its place);
+     · a note by its words, as counted (units.ts noteMatch, D4165);
+     · a line's area and area time by the line's own value and each jet's that is on both sides (`sameArea`).
+   And what follows:
+     · a box whose value differs from the same thing's issued one → waiting;
+     · a box that stands as issued → wears its issued mark again (snap.c), so an earlier amendment's colour survives;
+     · an issued sub-value gone from a row that stays (a who[] hole, a shrunk more[]) → waiting: the address is stable and
+       the amendment carries the clear (D2975, D2980);
+     · a row or note the version has and the day lacks → one inert del: tombstone (a line: one a jet), never via
+       markDeletion/markEdit, whose histPush would shred the caller's one-undo-step contract;
+     · a row or note the day has and the version lacks → its NAME box waiting and its key in SCHED.added (what its + button
+       gives it: markStructuralAdd), so deletionWasIssued still answers "add-then-delete is a no-op"; every other box of
+       it, and of whatever came under it, waiting only where it holds something (`empty`) — a request's row less what its
+       request made (requestAddMarks);
+     · the rows or notes on both sides in another order → one inert mov: for that list;
+     · inp: pending keys are PRESERVED — an input filing addresses INPUTS, not the day blob; nothing reads them now.
+   Nothing is kept from the marks the day wore before: the same two documents always give the same marks, whatever was
+   pressed to get there. No histPush/reflow here — this runs inside its caller's one step. */
 export function rebaseDayPending(di: any) {
   di = +di
+  /* every row and note of THIS day is known by its id before the two documents are laid side by side: a row a press has just made
+     (a new line's first jet, a template block's rows, a note) has none until the command ends, and by its place alone it was
+     compared with whatever stood at that place in the version (a wave taken off, a wave added: the new wave's line against the
+     old one's). This day alone, never the week: an id minted on another day is a change to a day this command does not hold
+     (state/holderbase.ts rederive). And only on a day that speaks ids: one with none (a sheet from before rows had them) pairs
+     place for place with a version that has none either, and ids on one side alone would part them */
+  if (DAYS[di] && rowsOf(DAYS[di]).some((r: any) => r && r.rid)) ensureRowIds([DAYS[di]])
   const ver = dayCurVer(di)
   const snap = ver != null ? daySnapOf(di, ver) : null
   if (!snap) {
@@ -453,13 +547,38 @@ export function rebaseDayPending(di: any) {
      Only reinstall a mark whose ROW is present in the incoming draft: a mark on
      a row the draft DELETED must not be resurrected into the live changes map, or
      unpublishAL would return a field key no live row holds to pending — a
-     dangling amendment (Astra RID-IR-04). A NONROW key (dn:/del:) resolves via
-     posKey to itself (non-null) and is kept; the frozen AL record is untouched. */
-  Object.keys(snap.c || {}).forEach((k: any) => { if (posKey(k, DAYS) != null) SCHED.changes[k] = snap.c[k] })
+     dangling amendment (Astra RID-IR-04). Notes follow with their matching below. */
+  Object.keys(snap.c || {}).forEach((k: any) => { if (!/^dn:/.test(k) && posKey(k, DAYS) != null) SCHED.changes[k] = snap.c[k] })
   /* markEdit's invariant: a pending key never also wears a changes-mark —
      only the preserved inp: keys can collide here */
   Object.keys(SCHED.pending).forEach((k: any) => { if (keyDay(k) === di) delete SCHED.changes[k] })
   const pend = (k: any) => { SCHED.pending[k] = 1; delete SCHED.changes[k] }
+  /* A LINE'S AREA AND AREA TIME ARE ITS OWN ([UNPUBLISH-MARKS]): the walker's value for them holds the line's own and a list with one
+     entry a jet, so a jet added or taken off made the line's untouched area read as changed. Compared by what they hold: the line's
+     own, and each jet that is on both sides by its id (by its place where it has none). A jet that came or went is its own mark. */
+  const isArea = (k: any) => /^a[rt]:/.test(String(k))
+  const lineAt = (d: any, k: any) => { const a = String(k).slice(3).split('.'); return ((((d.waves || [])[+a[1]] || {}).formations || [])[+a[2]]) || {} }
+  const areaOf = (k: any) => (String(k)[1] === 'r' ? 'area' : 'atime'), N = (v: any) => (v == null ? null : String(v))
+  const sameArea = (k: any, sp: any) => {
+    const fld = areaOf(k), f = lineAt(nowD, k), g = lineAt(wasD, sp)
+    if (N(f[fld]) !== N(g[fld])) return false
+    const old = new Map<string, any>((g.aircraft || []).map((a: any, i: number) => [a.rid || '#' + i, a]))
+    return (f.aircraft || []).every((a: any, i: number) => { const b = old.get(a.rid || '#' + i); return !b || N(a[fld]) === N(b[fld]) })
+  }
+  /* A BOX NOBODY FILLED, ON A ROW THE VERSION LACKS, WEARS NO MARK ([UNPUBLISH-MARKS]): the row is one addition, marked on its name
+     (below, with the rows that came), and a box on it is marked where it holds something. Every box of such a row was marked, the
+     empty ones too: an empty seat then read, once out, as a man taken off (D2975, D2980). Empty is what the walker reads off a row
+     with nothing on it, so the two cannot drift apart. A name box carries more than its words (the walker's composites): its row's
+     CX and reason, its red box, a standby row's Flies tick — each something a person put there, so each makes the box hold
+     something. Not so what a row is MADE with: a standby jet's MAIN or SPARE and a standby line's shift come with the row
+     (waves.ts saCrewRow, wavetpl.ts), and are left out, or every jet of a new standby wave drew a mark on an empty remark box. */
+  const empty = (k: any, v: any) => {
+    if (isArea(k)) { const fld = areaOf(k), f = lineAt(nowD, k); return !f[fld] && (f.aircraft || []).every((a: any) => !a[fld]) }
+    const s = String(k), c = s.indexOf(':'), a = (c < 0 ? s : s.slice(c + 1)).split('.').map((x: string) => (/^\d+$/.test(x) ? '0' : x))
+    if (/^sr?:/.test(s)) a[1] = 'k'
+    const own = (x: any) => { const p = String(x).split('␟'); if (/^fr:/.test(s)) p.splice(4, 2); else if (/^ff:.*\.cs$/.test(s)) p.splice(2, 1); return p.join('␟') }
+    return own(v) === own(BLANK.get((c < 0 ? '' : s.slice(0, c + 1)) + a.join('.')) ?? '')
+  }
 
   /* ---- VALUE DIFF, joined by rid ------------------------------------------
      A shared rid may sit at DIFFERENT positions in the live day and the issued
@@ -478,16 +597,23 @@ export function rebaseDayPending(di: any) {
   const snapPos = (k: any) => { const p = posKey(ridKey(k, DAYS), snapArr); if (p != null) return p; return snapHasRids ? null : String(k) }
   const livePos = (k: any) => { const p = posKey(ridKey(k, snapArr), DAYS); if (p != null) return p; return snapHasRids ? null : String(k) }
   now.forEach((v: any, k: any) => {
+    if (/^dn:/.test(k)) return
     const sp = snapPos(k)
-    if (sp == null || !was.has(sp) || was.get(sp) !== v) pend(ridKey(k, DAYS))   // sp null = absent from a rid-bearing snapshot = a genuine add
+    /* sp null = absent from a rid-bearing snapshot = a box of a row that came; not in `was` = a place a list on a row that stays has
+       grown by. Either way there is nothing to compare it with: it is marked where it holds something */
+    if (sp == null || !was.has(sp)) { if (!empty(k, v)) pend(ridKey(k, DAYS)); return }
+    if (isArea(k) ? !sameArea(k, sp) : was.get(sp) !== v) pend(ridKey(k, DAYS))
   })
-  was.forEach((_v: any, k: any) => {
+  was.forEach((v: any, k: any) => {
+    if (/^dn:/.test(k)) return
     const lk = livePos(k)
     if (lk == null || now.has(lk)) return         // lk null = the snap row is gone from live → structural (tombstone owns it); has = survives with a value (handled above)
     const rowK = rowKeyOf(String(k))              // only a variable-length sub-list key can outlive its row
     if (!rowK) return                             // a row-level key gone → structural, owned by the set-diff
     const rowLk = livePos(rowK)
-    if (rowLk != null && now.has(rowLk)) pend(ridKey(lk, DAYS))   // a who[]/more[]/pax[] hole on a SURVIVING row
+    /* …where it held someone: a place that went out empty ([empty, Bane] on a desk's extras) and is gone with the list's end is
+       nobody taken off, and wears no mark — as the press leaves none there (ui/al-emptied.test.tsx, the fix list's item 7) */
+    if (rowLk != null && now.has(rowLk) && !empty(k, v)) pend(ridKey(lk, DAYS))   // a who[]/more[]/pax[] hole on a SURVIVING row
   })
 
   /* ---- STRUCTURAL DIFF = rid SET-DIFFERENCE, ancestor-collapsing ----------
@@ -498,7 +624,7 @@ export function rebaseDayPending(di: any) {
      tombstone, not one per aircraft); the per-kind expansion keeps the exact
      keys/counts the board's own +/✕ buttons mint. A row with no rid falls back
      to its positional path, reducing this to the old length diff for a
-     legacy/pristine day. Notes carry no rid, so they stay on the length diff. */
+     legacy/pristine day. The notes follow, by their words. */
   const enumRows = (d: any): any[] => {
     const out: any[] = []
     ;(d.waves || []).forEach((w: any, gi: number) => {
@@ -524,17 +650,20 @@ export function rebaseDayPending(di: any) {
   const nowRows = enumRows(nowD), wasRows = enumRows(wasD)
   const nowIds = new Set(nowRows.map((r: any) => r.id)), wasIds = new Set(wasRows.map((r: any) => r.id))
   const tomb = (kind: string, n: number) => { for (let i = 0; i < n; i++) pend(deletionKey(di, kind)) }
+  /* a row that came is marked once, on its name, whatever its name holds: the mark its + button gives it (markStructuralAdd). What came
+     with it (a new wave's first line, a block's rows) is covered by it, and wears a mark only where a box of it holds something */
+  const came = (key: string) => pend(trackStructuralAdd(key))
   nowRows.forEach((r: any) => {
     if (wasIds.has(r.id)) return                                  // a survivor
     if (r.parent != null && !wasIds.has(r.parent)) return         // parent also added → its expansion covers it
-    if (r.kind === 'wave') { trackStructuralAdd(`wl:${di}.${r.gi}`); (nowD.waves[r.gi].formations || []).forEach((_f: any, li: number) => trackStructuralAdd(`ff:${di}.${r.gi}.${li}.cs`)) }
-    else if (r.kind === 'formation') trackStructuralAdd(`ff:${di}.${r.gi}.${r.li}.cs`)
-    else if (r.kind === 'aircraft') trackStructuralAdd(`fr:${di}.${r.gi}.${r.li}.${r.ai}`)
-    else if (r.kind === 'programme') trackStructuralAdd(`ap:${di}.${r.i}.prog`)
-    else if (r.kind === 'sim') trackStructuralAdd(`sr:${di}.${r.simkind}.${r.i}.label`)
-    else if (r.kind === 'dutyblock') trackStructuralAdd(`dl:${di}.${r.wi}`)
-    else if (r.kind === 'duty') trackStructuralAdd(`dr:${di}.${r.wi}.${r.ri}.role`)
-    else if (r.kind === 'ground') trackStructuralAdd(`gr:${di}.${r.i}.prog`)
+    if (r.kind === 'wave') came(`wl:${di}.${r.gi}`)
+    else if (r.kind === 'formation') came(`ff:${di}.${r.gi}.${r.li}.cs`)
+    else if (r.kind === 'aircraft') came(`fr:${di}.${r.gi}.${r.li}.${r.ai}`)
+    else if (r.kind === 'programme') came(`ap:${di}.${r.i}.prog`)
+    else if (r.kind === 'sim') came(`sr:${di}.${r.simkind}.${r.i}.label`)
+    else if (r.kind === 'dutyblock') came(`dl:${di}.${r.wi}`)
+    else if (r.kind === 'duty') came(`dr:${di}.${r.wi}.${r.ri}.role`)
+    else if (r.kind === 'ground') came(`gr:${di}.${r.i}.prog`)
   })
   wasRows.forEach((r: any) => {
     if (nowIds.has(r.id)) return
@@ -543,10 +672,18 @@ export function rebaseDayPending(di: any) {
     else if (r.kind === 'aircraft') tomb('line', 1)
     else tomb(r.kind, 1)                                          // wave/programme/sim/dutyblock/duty/ground
   })
-  /* notes have no rid → a plain length diff, positional adds and tombstones */
-  const wasNotes = (wasD.notes || []).length, nowNotes = (nowD.notes || []).length
-  if (wasNotes > nowNotes) tomb('note', wasNotes - nowNotes)
-  for (let i = wasNotes; i < nowNotes; i++) trackStructuralAdd(`dn:${di}.${i}`)
+  /* D4165: the count's own pairs. A retyped word can be the one that stood, and a note with the very same id
+     can be a removal and an addition. Carry the colour to the surviving copy, even across a move. */
+  const { kept, lines, reordered } = noteMatch(wasD, nowD)
+  kept.forEach((i, j) => {
+    if (i < 0) pend(`dn:${di}.${j}`)
+    else if (snap.c?.[`dn:${di}.${i}`]) SCHED.changes[`dn:${di}.${j}`] = snap.c[`dn:${di}.${i}`]
+  })
+  for (const [i, j] of lines) {
+    if (j === undefined) tomb('note', 1)
+    else if (i === undefined) trackStructuralAdd(`dn:${di}.${j}`)
+  }
+  if (reordered) pend(moveKey(di, 'note'))
 
   /* ---- mov: on a reorder that changed nothing else -------------------------
      An order-only change leaves equal values and empty set-differences, so
@@ -565,12 +702,8 @@ export function rebaseDayPending(di: any) {
   movIf('wave', nowD.waves, wasD.waves)
   movIf('programme', nowD.allhands, wasD.allhands)
   movIf('dutyblock', nowD.dutywaves, wasD.dutywaves)
-  /* GROUND is displayed through groundOrder(rows, gman) — a manual drag freezes
-     the SORTED order into gman and can leave the raw array unchanged, so compare
-     the effective DISPLAY order, not the raw array, or a manual ground move is
-     missed (Astra RID-REV-03). */
   /* …as DRAWN there: an input's row on the Common Programme is not in its order (owner D955 — grouprows.ts onCommon) */
-  movIf('ground', groundOrder(nowD.ground, nowD.gman).filter((x: any) => !onCommon(x.row)).map((x: any) => x.row), groundOrder(wasD.ground, wasD.gman).filter((x: any) => !onCommon(x.row)).map((x: any) => x.row))
+  movIf('ground', drawnGround(nowD).map(x => x.row), drawnGround(wasD).map(x => x.row))
   ;[...new Set([...Object.keys(nowD.sims || {}), ...Object.keys(wasD.sims || {})])].forEach((kind: any) => movIf('sim', (nowD.sims || {})[kind], (wasD.sims || {})[kind]))
   /* nested sections, matched by the parent's rid so an add/delete of a whole
      parent never reads as a move of its children */
@@ -583,7 +716,13 @@ export function rebaseDayPending(di: any) {
   } })
   const bWas = byRid(wasD.dutywaves)
   ;(nowD.dutywaves || []).forEach((b: any) => { const wb = b.rid && bWas.get(b.rid); if (wb) movIf('duty', b.rows, wb.rows) })
+  requestAddMarks(di)
 }
+
+/* what the walker reads off a row with nothing on it, one of each kind, under the shape of its key: the day and every place 0, a sim's
+   kind `k` (rebaseDayPending's `empty`). Read off the walker itself, at first use, so a box added to it is known here too. */
+let BLANKS: Map<string, string> | null = null
+const BLANK = { get: (shape: string) => (BLANKS ||= dayKeys({ notes: [{ t: '' }], allhands: [{}], waves: [{ formations: [{ aircraft: [{}] }] }], dutywaves: [{ rows: [{}] }], sims: { k: [{}] }, ground: [{}] }, 0)).get(shape) }
 
 /* the key whose presence in the live walk means a was-only key's ROW is still
    there — only the variable-length sub-arrays (who[], more[], pax[]) can lose
@@ -659,73 +798,20 @@ export function draftDelete(di: any, id: any) {
    is published — publishing the loaded-then-edited copy becomes the next AL.
    The single undo step is the UI caller's afterSchedMutate(), the same contract
    draftSelect and restoreDayVersion carry. Refuses (false) an unknown version. */
-/* the requests the last load had to leave as filed (they also cover another published day, or their row is landed
-   elsewhere) — read by the Load handler's message, right after the load */
-export let LOADLEFT: string[] = []
-/* …and the requests whose filing the load DID change although they cover another loaded day (their row went with the
-   version), with those days' short names — the message names them */
-export let LOADMOVED: Array<{ id: string, on: boolean, days: string[] }> = []
-/* …AS THEY STAND ONCE THE DAY IS WORKED OUT — read AFTER the after-command pass, by the load's note ([LW-LOAD-RELAND-RID],
-   the code read's F2): the moved list is taken straight after the load's reconcile, but the working-out then lands an
-   activity the reconcile unfiled again, back on the programme — a course said "off Thursday and Friday too" beside its own
-   "moved onto the programme … stays there". Only a move that is still so is said — and where the working-out landed it on
-   ANOTHER day (its start day: [LOAD-MOVES-ROW-DAY], a question for him), that day is named, never left silent (walker B3). */
-let LOADDAY = -1
-export function loadMovedNow(): Array<{ id: string, on: boolean, days: string[], moved?: boolean }> {
-  const out: Array<{ id: string, on: boolean, days: string[], moved?: boolean }> = []
-  for (const m of LOADMOVED) {
-    const x: any = (INPUTS as any[]).find((r: any) => String(inpId(r)) === m.id)
-    if (!x) continue
-    if ((x.acc === 'g') === m.on) { out.push(m); continue }
-    if (x.acc !== 'g') continue
-    const on = DAYS.map((d: any, dj: number) => (dj !== LOADDAY && d && standsOn(d, m.id, x)) ? String(d.dow || '').slice(0, 3) : '').filter(Boolean)
-    if (on.length) out.push({ id: m.id, on: true, moved: true, days: on })   // never there before: "now", not "again" (the fix read's 1)
-  }
-  return out
-}
+/* THE FILED INPUTS ARE LEFT ALONE (his "Yes" of 1 Jan 27; D4882, D4781, D4783): the version's sheet comes in as a plan's does (dayFromPlan, on a copy: the
+   version's own record is never written), so an input on the live day stays on as it now is, one rejected, deleted, under Unavailable or on another day
+   since stays off, and no input's filing is touched: that is one answer for every day the input covers, and a load is about one day. Everything
+   else the version had comes back: its typed lines, flying, duties, notes and order, its OIL decisions, its hidden warnings. (Until then a load put
+   the version's filings back, and each design of that took a meeting off another day or put one back on it.) */
 export function loadVersionToWorkingCopy(di: any, ver: any) {
   di = +di
-  LOADDAY = di
   ROWSLEFT = []
   if (protectedWeek()) return false   // read-only quarantine — never roll a version over a frozen day (P2-REV2-02)
   const snap = daySnapOf(di, ver)
   if (!snap) return false
-  /* which requests covering this day also cover ANOTHER loaded day, and how they are filed now — so a filing the load
-     changes there too is NAMED (walker B3, 25 Sep 26). A request's filing is one value for every day it covers: the
-     load never sets such a one (filingRestorePlan), but when the version takes away the one row a request stood on,
-     the reconcile below must take it off the programme (P2-REV2-05 — "on the programme" with no row is a lie), and
-     the other day it covers then reads that too. That is the truth, not a slip; it must not be silent. */
-  const dt0 = (DAYS[di] || {}).dt
-  /* (the schedule in view's own requests — multi-squadron step 3, engine/inputs.ts inputsFor) */
-  const multi = inputsOnDay(UNIT, dayIso(String(CURWEEK), di)).filter((inp: any) => inputCoversDate(inp, dt0) && DAYS.some((d: any, dj: number) => dj !== di && d && inputCoversDate(inp, d.dt)))
-    .map((inp: any) => ({ inp, was: inp.acc || '' }))
-  const nd = liveDay(snap.d)
-  /* ONE REQUEST, ONE ROW (D175): the version's row for a request that now stands on another day stays out — putting it
-     back would put that request on two days' programmes, and moving the other day is never the load's to do (AM1) */
-  leaveOut(di, nd, false)
-  nd.today = !!(DAYS[di] && DAYS[di].today)
-  DAYS[di] = nd
-  /* an overseas duty on the Ground Programme whose row the loaded version does not hold (D1393 — the narrow read's N1):
-     the reconcile below drops its 'g'; its mark must go too, or the after-command landing puts the row straight back */
-  const odOn = inputsOnDay(UNIT, dayIso(String(CURWEEK), di)).filter((r: any) => r && isOD(r.type) && r.acc === 'g' && inputCoversDate(r, DAYS[di] && DAYS[di].dt))
-  reconcileDayFiling(di)   // every replacement, approved or not (P2-QREV-07)
-  for (const r of odOn) if (!r.acc && String(((snap.fil || {})[inpId(r)]) || '') !== 'g') delete r.odGround
-  /* …AND PUT BACK WHAT THAT VERSION HAD FILED (owner, D98, 25 Sep 26): a request the scheduler had taken off (or
-     filed under Unavailable, or accepted) since goes back to the state the version froze, so the day reads exactly
-     as that version — nothing pending. HERE ONLY, never in the general reconcile above: done there, a plan switched
-     away and back turned a deliberate removal into a fresh request that flags (Fable's earlier read). What cannot be
-     put back without moving another day is left as filed and named (LOADLEFT, for the caller's message). */
-  const plan = filingRestorePlan(di, snap.fil)
-  plan.put.forEach(({ inp, want }) => {   // the plan already skips a quarantined request
-    if (want) inp.acc = want; else delete inp.acc
-    /* an overseas duty's Ground Programme is its mark too (D1393): set with 'g', gone with any other filing (the code read's F1) */
-    if (isOD(inp.type)) { if (want === 'g') inp.odGround = true; else delete inp.odGround }
-  })
-  markKept(nd)   // against the filings as the load leaves them
-  LOADLEFT = plan.left
-  LOADMOVED = multi.filter(x => (x.inp.acc || '') !== x.was).map(x => ({ id: inpId(x.inp), on: x.inp.acc === 'g',
-    days: DAYS.map((d: any, dj: number) => (dj !== di && d && inputCoversDate(x.inp, d.dt)) ? String(d.dow || '').slice(0, 3) : '').filter(Boolean) }))
-  LOADLEFT = LOADLEFT.filter(id => !LOADMOVED.some(m => m.id === id))
+  const { day, left } = dayFromPlan(di, snap.d, null)
+  ROWSLEFT = left.filter(x => x.dead)   // (an input left out is in the box; a man deleted is still said)
+  DAYS[di] = day
   /* …AND THE WARNINGS THAT VERSION WENT OUT WITH HIDDEN ([WARN-HIDE-KEPT], owner D469 / D471 with D98): the day's working
      hides become the loaded version's own (`w.wo`), so a day loaded back to what is published reads nothing pending. HERE,
      before the caller's afterSchedMutate(), so the load's own command saves them (Fable F8.2). A saved plan carries no
@@ -740,70 +826,27 @@ export function loadVersionToWorkingCopy(di: any, ver: any) {
   return true
 }
 
-/* CLEAR AN UNDONE EDIT'S MARK (owner, 16 Aug 26 — "if original was 0830, I
-   change to 0835 you show an edit dotted line, but when I switch back to 0830
-   it shouldn't register as a change"). A pending mark means "different from the
-   issued document", NOT "this field was touched". noteChange (engine/slots.ts)
-   still raises the mark on every edit — it runs BEFORE the new value lands, so
-   it cannot tell whether the edit restored the issued value — and this sweep,
-   run from afterSchedMutate AFTER the write, drops any pending FIELD key whose
-   live value now equals the issued snapshot's, restoring the AL tint that field
-   carried when it was issued (snap.c). It only ever REMOVES a stale mark, never
-   adds one, so it can never hide a real change; del:/inp: marks (never in
-   dayKeys) are left alone by name. A pending FIELD key in NEITHER walk is also
-   dropped — see the comment at that branch. Bounded to the published days and
-   their own pending field keys.
-   AND TO THE DAYS THE COMMAND TOUCHED ([DB-READINESS] group A, phase 1.3 — plan §3, R2-07): a day is one saved row, and
+/* AFTER EVERY CHANGE TO A PUBLISHED DAY, ITS MARKS ARE MADE AGAIN ([UNPUBLISH-MARKS], 1 Jan 27; owner, 16 Aug 26 — "if original
+   was 0830, I change to 0835 you show an edit dotted line, but when I switch back to 0830 it shouldn't register as a change").
+   A mark means "different from the issued document", NOT "this field was touched" (AM20, D98), and there is ONE body that says
+   what differs: rebaseDayPending, above. A press still raises its own mark (noteChange, markEdit, markStructuralAdd, markDeletion,
+   markMove — they run before or beside the write, write the edit's line of the history, and are all a day never published has);
+   on a published day this pass, run after the write by every command's ending (state/sched-commit.ts applyEnd), replaces them with what the
+   day now differs by from the version that is out. So a press and a rebuild cannot disagree: they are the same working-out.
+   Until 1 Jan 27 this pass only took a stale mark off, key by key, with the walker's value for that key: it could not add a mark
+   a press had missed, it judged a note by its place and a line's area by the number of its jets (a note typed back after the one
+   above it was taken off, or an area typed back after a jet was added, stayed marked and went out marked), and it left every
+   removal and move mark standing (a row dragged away and back kept two). The rebuild, reached by a load, a pick, a filing and an
+   Unpublish, was a second working-out beside it, coarser than the press.
+   A day whose current version cannot be read is left as it is (nothing to compare with), and so is a week kept read-only.
+   ONLY THE DAYS THE COMMAND TOUCHED ([DB-READINESS] group A, phase 1.3 — plan §3, R2-07): a day is one saved row, and
    an ordinary edit must write only the day(s) it changed (under the day lock, only the day its scheduler holds). `only`
-   names the days; with none given, the command layer's resolver answers (state/sched-commit.ts — the days whose content
-   differs from the command's before-image); outside any command, every published day, as before. */
-let TOUCHED: (() => number[] | null) | null = null
-export function setTouchedDaysResolver(fn: (() => number[] | null) | null) { TOUCHED = fn }
-export function reconcileIssuedMarks(only?: number[]) {
-  const days = only ?? (TOUCHED ? TOUCHED() : null)
+   names the days. Only the raw, outside-command epilogue and headless callers ask for all of them. */
+export function reconcileIssuedMarks(days?: number[]) {
+  if (protectedWeek()) return
   approvedDays().forEach((di: any) => {
     if (days && !days.includes(+di)) return
-    const pend = Object.keys(SCHED.pending).filter((k: any) => keyDay(k) === di)
-    if (!pend.length) return                              // nothing to reconcile — skip the walk
-    const ver = dayCurVer(di), snap = ver != null ? daySnapOf(di, ver) : null
-    if (!snap) return
-    const snapArr: any[] = []; snapArr[di] = snap.d
-    const iss = dayKeys(snap.d, di)
-    /* Only a snapshot written BEFORE ids (no rid on any row) may be position-paired
-       — the legacy-faithful fallback backfillSnapshotIds uses. When the snapshot
-       DOES carry rids, a rid that does not resolve in it is genuinely ABSENT (a new
-       row), NOT a positional coincidence: honour null-as-absent, or an add whose
-       value happens to equal an unrelated issued row at that position has its mark
-       wrongly dropped (Astra RID-IR-01). */
-    const snapHasRids = rowsOf(snap.d).some((r: any) => r && r.rid)
-    let live: any = null
-    pend.forEach((k: any) => {
-      if (isDeleteKey(k) || isMoveKey(k) || /^inp:/.test(String(k))) return   // inert marks — never field diffs
-      /* the pending key is rid-anchored; resolve the SAME row's positional
-         address INDEPENDENTLY in the live day and in the issued snapshot (a
-         shared rid does NOT imply a shared position — after an edit-then-move
-         the two differ, and a one-sided lookup would compare two different rows
-         and drop a real mark, Astra RID-R3-02). */
-      const livePk = posKey(k, DAYS)
-      if (livePk == null) { delete SCHED.pending[k]; return }   // the row is gone from live entirely
-      if (!live) live = dayKeys(DAYS[di], di)
-      let issPk = posKey(k, snapArr)
-      if (issPk == null && !snapHasRids) issPk = livePk         // legacy rid-less snapshot only → position-pair
-      const lv = live.get(livePk), iv = issPk == null ? undefined : iss.get(issPk)
-      /* the four-way table (Fable #2):
-         - gone from BOTH documents → a phantom (an overflow/append raised then
-           trimmed, owner's swap-and-swap-back) → drop;
-         - live only  → a genuine add → keep;
-         - issued only → a genuine clear of a surviving row (a who[] hole) → keep;
-         - both, equal → back to the issued value → drop + restore the issued tint;
-         - both, differ → a real change → keep. */
-      if (lv === undefined && iv === undefined) { delete SCHED.pending[k]; return }
-      if (iv === undefined) return
-      if (lv === undefined) return
-      if (lv === iv) {
-        delete SCHED.pending[k]
-        if (snap.c && snap.c[k] != null) SCHED.changes[k] = snap.c[k]
-      }
-    })
+    const ver = dayCurVer(di)
+    if (ver != null && daySnapOf(di, ver)) rebaseDayPending(di)
   })
 }

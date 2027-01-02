@@ -92,7 +92,9 @@ const PERSON: Spec = {
   quals: QUALS,
   ord: 'number?',   // the roster's order, on each person ([DB-READINESS] group A, phase 2)
 }
-const inputSpec = (booted: boolean): Spec => ({
+const CAME: Spec = { t: 'string', over: ['string'], under: ['string'], plans: { $opt: { $map: { over: ['string'], under: ['string'] } } } }
+const inputSpec = (booted: boolean, issued = false): Spec => ({
+  ...(!issued && { came: { $opt: CAME } }),
   iid: booted ? 'string' : 'string?', person: 'string?', date: 'string',
   /* its people (the one-rule build, D756): a record has `people`, or — in the old shape, every verbatim seed — `person` */
   people: { $opt: [{ p: 'string', by: 'string?', at: 'number?', mod: 'string?', h: 'number?', first: { $opt: { $lit: [true] } } }] }, endDate: 'string?', yr: 'number?', allday: 'boolean',
@@ -114,7 +116,7 @@ const inputSpec = (booted: boolean): Spec => ({
 })
 const FLAGS = { cx: 'boolean?', cxr: 'string?', flag: 'boolean?' }
 const ALLHANDS: Spec = { ...FLAGS, prog: 'string', str: 'string', end: 'string', who: { $opt: { $or: ['string', ['string']] } }, more: { $opt: ['string'] }, info: 'boolean?', rid: 'string?' }
-const GROUND: Spec = { ...(ALLHANDS as object), rmks: 'string?', src: 'string?', srcType: 'string?', srcv: 'string?', kept: 'boolean?' }
+const GROUND: Spec = { ...(ALLHANDS as object), rmks: 'string?', src: 'string?', srcType: 'string?', srcv: 'string?', arr: 'string?', kept: 'boolean?' }
 const SAKIND: Spec = { $lit: ['sc', 'avalon', 'bb'] }
 const SEAT: Spec = { ...FLAGS, p: 'string', w: 'string', area: 'string', rmks: 'string', opts: { $map: { $or: ['boolean', 'string'] } }, spare: 'boolean?', role: { $opt: { $lit: ['MAIN', 'SPARE'] } }, rid: 'string?' }
 const FORMATION: Spec = { cs: 'string', msn: 'string', shift: 'string?', to: 'string', ld: 'string', br: 'string?', rl: 'string?', area: 'string?', atime: 'string?', aircraft: [SEAT], cx: 'boolean?', cxr: 'string?', rid: 'string?' }
@@ -131,7 +133,7 @@ const OILEV: Spec = { iso: 'string', earns: 'boolean', d: OILDEC, inputs: [OILIN
 const DAY: Spec = {
   dow: 'string', dt: 'string', wc: 'string', today: 'boolean?', notes: [{ rid: 'string?', t: 'string' }], allhands: [ALLHANDS], waves: [WAVE],
   sims: { amt: [SIM], oft: [SIM] }, dutywaves: [DUTYBLOCK], ground: [GROUND],
-  simnotes: 'string?', prognotes: 'string?', dutynotes: 'string?', grndnotes: 'string?', secOrder: { $opt: ['string'] }, gman: 'boolean?',
+  simnotes: 'string?', prognotes: 'string?', dutynotes: 'string?', grndnotes: 'string?', secOrder: { $opt: ['string'] },
   oild: { $opt: OILDEC }, oilev: { $opt: OILEV },
 }
 const SIGNSET: Spec = { cur: 'string', sked: 'string', plan: 'string', appr: 'string' }
@@ -159,7 +161,7 @@ const RULEVALS: Spec = { briefLead: 'number', step: 'number?', dekit: 'number?',
   fltLen: 'number?', shiftHard: { $opt: { $map: 'boolean' } } }
 const DAYSNAP: Spec = { d: DAY, c: { $map: 'number' }, fil: { $opt: { $map: 'string' } }, id: 'string?', sign: { $opt: { $map: SIGNSET } },   // sign: the Original's four, kept since 25 Sep 26 (D95, D102)
   /* the day's inputs and warnings as issued ([LEAVE-LATE-PUBLISHED], D177–D179) */
-  inp: { $opt: { $map: inputSpec(true) } }, w: { $opt: WARNSLICE }, pa: { $opt: PEOPLEATTRS }, rv: { $opt: RULEVALS }, ros: { $opt: ['string'] } }
+  inp: { $opt: { $map: inputSpec(true, true) } }, w: { $opt: WARNSLICE }, pa: { $opt: PEOPLEATTRS }, rv: { $opt: RULEVALS }, ros: { $opt: ['string'] } }
 /* Phase 2 AlRecord: SINGLE-DAY, keyed by its immutable verId; the canonical
    `diff` replaces the old `keys` list, and there is no n/days/n0/adds/structAdds. */
 const ANYV: Spec = { $or: ['string', 'number', 'boolean'] }

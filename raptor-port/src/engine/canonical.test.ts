@@ -23,7 +23,7 @@ const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v))
    DAY spec (schema.test.ts) is the other mirror and goes red first. */
 const ALL_DAY_KEYS = [
   'dow', 'dt', 'wc', 'today', 'notes', 'allhands', 'waves', 'sims', 'dutywaves',
-  'ground', 'simnotes', 'prognotes', 'dutynotes', 'grndnotes', 'secOrder', 'gman',
+  'ground', 'simnotes', 'prognotes', 'dutynotes', 'grndnotes', 'secOrder',
   /* the OIL evidence block — excluded from the canonical FIELD map and carried
      by its own aggregate axis in publish.ts (canonical.ts says why) */
   'oild', 'oilev',
@@ -81,7 +81,7 @@ describe('digest — visibility of canonical vs excluded changes', () => {
       ['wc', d => { d.wc = '9 X 9 X 9' }],
       ['today', d => { d.today = !d.today }],
       ['secOrder', d => { d.secOrder = ['ground', 'waves'] }],
-      ['gman', d => { d.gman = true }],
+      ['the number of an arrival (D4882)', d => { d.ground[0].arr = 't1' }],
     ]
     for (const [name, mut] of muts) {
       const d = fixture(); mut(d)

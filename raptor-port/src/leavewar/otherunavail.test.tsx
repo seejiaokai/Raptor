@@ -216,11 +216,12 @@ describe('the Inputs page files them (the one save)', () => {
     expect(viewOn()?.away ?? 0).toBe(0)
   })
   it('the schedule offers every commitment "→ Ground" and "→ Unavail" (D1357), a course too once rejected', () => {
-    const m = add('Meeting')
+    /* (filed on the Wednesday whose card is drawn: of one on a week not on screen the card says where it stands, D175, D4882) */
+    const on = { start: '2026-07-15' }, m = add('Meeting', on)
     const html = accCtl(2, { ...m, acc: undefined })
     expect(html).toContain('→ Unavail')
     expect(html).toContain('→ Ground')
-    const c = add('CSE')
+    const c = add('CSE', on)
     expect(accCtl(2, { ...c, acc: 'r' })).toContain('→ Unavail')
   })
 })

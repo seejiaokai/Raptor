@@ -69,7 +69,6 @@ function source(seed: number) {
     }
     if (all || mode.startsWith('ground')) {
       d.ground = some(all ? ['g1', 'g2'] : ['g1', 'g2', 'g3', 'g4']).map(ground)
-      if (rnd(4) === 0) d.gman = true
       if (mode === 'ground, no ids') for (const r of d.ground) delete r.rid
     }
     return d
@@ -379,20 +378,19 @@ function rowCount(a: any, b: any) {
   const flights = (d: any): Row[] => d.waves[0]?.formations ?? []
   for (const x of flights(a)) n += Number(flights(b).find(y => y.rid === x.rid)?.cs !== x.cs)
   n += flights(b).filter(y => !flights(a).some(x => x.rid === y.rid)).length + moved(flights(a), flights(b))
-  /* the Ground list as drawn: by start, a row without one last, ties as stored; by hand, as stored. An input for ALL or
-     ALL AVAIL is drawn on the Common Programme instead. */
-  const at = (r: Row) => minutes(r.str) ?? 9999
+  /* the Ground list as drawn: as it is stored (D4882). An input for ALL or ALL AVAIL is drawn on the Common Programme instead. */
+  /* the rule's own rank: by start, none last, and at one start a typed row before an input's */
+  const at = (r: Row) => (minutes(r.str) ?? 9999) * 2 + (r.src ? 1 : 0)
   const drawn = (d: any): Row[] => {
-    const shown = d.ground.filter((r: Row) => r.rid && !(r.src && [r.who, ...r.more].some(w => w === 'all' || w === 'allavail')))
-    return d.gman ? shown : [...shown].sort((x: Row, y: Row) => at(x) - at(y))
+    return d.ground.filter((r: Row) => r.rid && !(r.src && [r.who, ...r.more].some(w => w === 'all' || w === 'allavail')))
   }
   const x = drawn(a), y = drawn(b)
   const both = x.filter(r => y.some(s => s.rid === r.rid)).map(r => {
     const later = y.findIndex(s => s.rid === r.rid)
     return { was: at(r), is: at(y[later]), later }
   })
-  /* the times say that one row now stands below another only if it started no later, starts no earlier, and the two were
-     not level on both days */
+  /* the times say that one row now stands below another only if the rule had it above or level as the day went out, has it below or
+     level today, and tells the two apart on one of the days */
   const said = (p: typeof both[number], q: typeof both[number]) =>
     p.was <= q.was && p.is >= q.is && !(p.was === q.was && p.is === q.is)
   return n + Number(both.some((p, i) => both.slice(i + 1).some(q => p.later > q.later && !said(p, q))))
@@ -574,8 +572,8 @@ function meet(a: any, b: any, lists: WaveLists) {
 /* ---------- the run ---------- */
 it.each([
   ['people', 1500, 1500],
-  ['ground', 3000, 2998],
-  ['ground, no ids', 2000, 1999],
+  ['ground', 3000, 2997],
+  ['ground, no ids', 2000, 1998],
   ['lines', 1500, 1473],
   ['timed lines', 3000, 3000],
   ['notes', 2000, 1997],

@@ -35,7 +35,7 @@ const ALLOWED: Record<string, { n: number; why: string }> = {
   'state/roster-restore.ts': { n: 1, why: 'is a man still named in ANY input — every squadron\'s' },
   'state/history.ts': { n: 1, why: 'the history snapshot: the whole list, stored whole' },
   'state/persist.ts': { n: 1, why: 'storage: every input saved, one row each' },
-  'state/sched-commit.ts': { n: 2, why: 'the list kept in its saved order after a command, and the bell\'s notices — each input\'s notice goes to its own people, whatever squadron' },
+  'state/sched-commit.ts': { n: 4, why: 'the list kept in its saved order after a command; the numbering of each input that came onto a Ground Programme in it, each in its own squadron and on its own day, whichever is in view (keepCame, D4882); an index of every input by its id as the command leaves it, to say to which day of its own squadron the line of each went (linesMoved, D4780: a look-up table, never a list shown); and the bell\'s notices — each input\'s notice goes to its own people, whatever squadron' },
   'state/store.ts': { n: 3, why: 'upkeep of every record (the till-date tick settled, a missing year filled) and the demo boot\'s other-week requests checked against all (no record twice)' },
   'state/demoseed.ts': { n: 7, why: 'the demo seed: its own seeded records looked for and laid — 142\'s before the second squadron\'s people are seeded, and 149\'s own two (step 4, seedDemo149), looked for by their own man' },
   'ui/InputWindow.tsx': { n: 1, why: 'the ids of every input before a save of several, to find the one record the save added — ids, never a list' },

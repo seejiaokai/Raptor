@@ -20,9 +20,11 @@ import { HlChips } from './hlchips'
 import { oilShown, oilModeOn, toggleOilMode } from './oilmode'
 import { wireHistBubble, hideHistBub, histBubRecheck, refreshHistDots } from './histbubble'
 import { daySnapOf, alColor, dayDiscardCount } from '../engine/publish'
+import { countLeftOut, leftOutHTML } from './leftout'
 import { verSeq } from '../engine/verid'
 import { versionFaceWarn } from '../engine/validate'
 import { isDraftVer, draftVerLabel } from '../engine/drafts'
+import { refreshSortSign } from './board-html'
 import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
 import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, asWritten, type PanelKids } from './dayswap'
 import { useSheet, keysNow, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
@@ -526,16 +528,17 @@ export function SchedBoard() {
     } else {
       set(signRef.current!, 'sign', boardSignHTML(di))
       set(boardRef.current!, 'board', boardHTML(di))
-      set(warnRef.current!, 'warn', boardWarnHTML(di))
+      set(warnRef.current!, 'warn', leftOutHTML(di) + boardWarnHTML(di))
     }
     /* THE BOARD'S OWN DAY (the absence-record re-test, W6 R19, 26 Sep 26 — on main): paletteDay() is the edit week's
        answer — the armed slot's day, else the day the week behind is scrolled to — and the board draws no day name, so
        Thursday's board listed Monday's crew: a man on leave Thursday showed free. An armed slot still wins. */
     set(rosterRef.current!, 'roster', paletteHTML(ARM && ARM.di >= 0 ? ARM.di : di, { head: false }))
-    if (caret) refreshWaveReports(boardRef.current)
+    if (caret) { refreshWaveReports(boardRef.current); refreshSortSign(boardRef.current, di) }
     refreshHighlights()
     /* the gold dots, as on the edit week ([HIST-PHONE-HIDE], D345) — over the board wrap, where the bubble is wired */
     refreshHistDots(wrapRef.current)
+    countLeftOut(warnRef.current)
     /* an open Blue/Red question hangs inside the board's own panel — put it back after a rewrite (P2-F3, as on the week);
        with the caret on the board, inside the held place too (Astra's read, finding 2, 25 Nov 26): a section above the
        caret written under it takes its question away, and putting it back moves the box he is typing in down by its height */

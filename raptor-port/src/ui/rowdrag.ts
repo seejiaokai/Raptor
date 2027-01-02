@@ -1,4 +1,4 @@
-import { applyMove, popLandedKey } from '../engine/reorder'
+import { applyMove } from '../engine/reorder'
 import { canEditSched } from '../state/auth'
 import * as view from '../state/view'
 import { flushSync } from 'react-dom'
@@ -9,6 +9,7 @@ import { liftOn, liftOff, markLand } from './lift'
 import { shownTop } from './edgescroll'
 import { escHeld } from './sheetfocus'
 import { intimePressed } from './textedit'
+import { logOrders, ordersOf } from './rowlines'
 
 /* ---- dragging to reorder, in place (owner, 8 Aug 26; sections + wave blocks
    added 29 Aug 26 pt.3, replacing the Arrange sheet) ------------------------
@@ -53,13 +54,7 @@ import { intimePressed } from './textedit'
    rather than the moved one. A formation has no wrapper element — it is a RUN
    of `div.sb-line[data-move="mv:ac…"]` jet lines (board.ts's flying-line
    builder) — so what flashes is the FIRST jet line of the formation that
-   travelled, the top of the block, and there is nothing to climb to.
-   The GROUND programme is the one list drawn in a SORTED order, and its FIRST
-   manual move freezes that display order into the model and re-indexes every
-   row (moveGroundRow's !gman branch), so on that one move the landed row can be
-   `newOf[to]` rather than `to`: the drop reads the row the engine says landed
-   (engine/reorder.ts LANDED_KEY) and flashes that one ([ONE-ROW-DRAG-FLASH],
-   closing the gap recorded here on 6 Sep 26; pinned in rowdrag.test.tsx). */
+   travelled, the top of the block, and there is nothing to climb to. */
 export function landSel(from: string, to: string): string {
   const a = from.slice(3).split('.'), b = to.slice(3).split('.')
   if (a[0] === 'ac' && a.length === 5 && a[3] !== b[3]) return `[data-move^="mv:ac.${b[1]}.${b[2]}.${b[3]}."]`
@@ -275,7 +270,8 @@ export function wireRowDrag(el: HTMLElement) {
     vel = edgeVel(lastY)                         // arm/disarm the edge scroll
     hoverAt(e.target as HTMLElement)
   }
-  const onUp = () => {
+  const onUp = (e: PointerEvent) => {
+    if ((from || fromSec) && e.pointerId !== held) return
     const sec = fromSec, src = from, dst = over?.dataset, where = landScope()
     /* mv:/secmove addresses are index-based and captured at pointerdown/-move; a
        panel repaint mid-drag (innerHTML swap — e.g. a sort confirmed by keyboard
@@ -301,11 +297,12 @@ export function wireRowDrag(el: HTMLElement) {
       if (moveSectionTo(di, fromKey, toKey)) { markLand(`${where}[data-secmove="${di}.${fromKey}"]`); setSecDefOffer(di); notify() }
     } else {
       const to = dst?.move
-      if (src && to && applyMove(src, to)) {
-        /* a ground row lands where the engine says it did — on a day's first hand move that is not the address it was
-           dropped on (the order on screen is frozen into the model first; engine/reorder.ts LANDED_KEY) */
-        const g = /^gr:(\d+)\.(\d+)\.prog$/.exec(String(popLandedKey() || ''))
-        markLand(where + (g ? `[data-move="mv:g.${g[1]}.${g[2]}"]` : landSel(src, to))); view.afterSchedMutate(); notify()
+      if (!src || !to) return
+      /* its history line, as the arrows' (board.ts boardMbtn): "To go out" names the hand by it */
+      const di = +src.split('.')[1]!, was = ordersOf(di)
+      if (applyMove(src, to)) {
+        logOrders(di, was)
+        markLand(where + landSel(src, to)); view.afterSchedMutate(); notify()
       }
     }
   }

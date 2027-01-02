@@ -18,6 +18,10 @@ import { HOOKS } from '../engine/hooks'
 import { commitSetDayApproved, commitPublishALDay } from '../state/sched-commit'
 import { setPublishGate, publishGate } from '../state/inputgate-hook'
 import { setTimeRefusedHook, timeRefusalWords } from '../state/timeguard'
+import { noRecordAsked } from '../testing/record-rule'
+
+/* (testing/record-rule.ts: a step that leaves no line of its own says why) */
+const NO_CONTROL = "the day is written straight into, as no control does"
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -159,7 +163,7 @@ describe('Publish day while a time is missing (D2612, D2855 E1)', () => {
     await signFour(THU)
     await act(async () => { commitSetDayApproved(THU, true); notify() })
     said = []
-    await act(async () => { DAYS[THU].dutywaves[0].rows[0].end = ''; notify() })
+    noRecordAsked(NO_CONTROL); await act(async () => { DAYS[THU].dutywaves[0].rows[0].end = ''; notify() })
     await act(async () => { commitSetDayApproved(THU, true); notify() })
     expect(blocked()).toEqual([])
     expect(refused).toEqual([])
@@ -170,7 +174,7 @@ describe('Publish AL while a time is missing (D2612, D2854)', () => {
   const publishThu = async () => { await signFour(THU); await act(async () => { commitSetDayApproved(THU, true); notify() }); expect(dayApproved(THU)).toBe(true) }
 
   it('refused with "AL1 was not published." — no amendment minted', async () => {
-    await publishThu()
+    noRecordAsked(NO_CONTROL); await publishThu()
     await edit('dr:3.0.0.end', '')
     await signFour(THU)
     said = []

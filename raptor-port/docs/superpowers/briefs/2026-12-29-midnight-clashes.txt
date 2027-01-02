@@ -1,0 +1,1298 @@
+[MIDNIGHT-CLASHES]: the second Astra's eight finds as it wrote them, on pull request 1088 as it stood at edc234e2f4, 29 Dec 26; then its tests; then the two repairs that pull request made and took out again, and their tests.
+Its find 8 and the parts it calls new came with those repairs and are gone with them. Each test file: cut at the marks, put in raptor-port/src/zz-reader/ to run it.
+
+### 1. A meeting can conflict with itself on the issued programme
+
+**New with this patch for a meeting moved between dates. Older for a spanning meeting whose hours change. Ordinary presses by two schedulers.**
+
+1. Saber puts Pixel on Thursday’s Review, 23:30–02:00, and publishes Thursday and Friday.
+2. Hunter edits that same meeting to Friday, 00:30–01:30.
+3. The working copy is correct. Friday names Hunter. Thursday has one removal waiting.
+4. Sign Thursday again. Issue Friday’s amendment first.
+5. Friday’s issued programme now says “Conflict: REVIEW 00:30–01:30 & Review 23:30–02:00”.
+6. Thursday reads **2 pending** and loses all four working signatures.
+7. Issue Thursday’s amendment too. Friday still has the false warning on its issued face and now reads **1 pending**.
+
+Withdrawing Friday’s amendment removes the phantom conflict. Issuing Thursday’s removal first avoids it altogether.
+
+The expected result is one removal, one arrival and no conflict with the same meeting.
+
+**Proof:** `different-issues.test.tsx` and `sequence.test.tsx`.
+
+```text
+Receiving date issued first:
+working conflicts       0
+issued conflicts        1
+Thursday pending        2
+Friday pending          0
+Thursday names left     0
+original / AL warnings  [0, 1]
+
+After both amendments   [0, 1, 0, 1]
+Expected                [0, 0, 0, 0]
+```
+
+The second test also reproduces the older version with a two-day meeting retimed while its row remains on Thursday.
+
+**Cause.** `engine/events.ts`, `buildDay`, lines 503–529 and 555–624. The Ground event loses its input identity after construction. The new neighbouring-day entries retain theirs. `engine/validate.ts`, `withIssuedWeek` and `validateCore`, lines 1051–1081 and 2183–2201, compare independently issued snapshots as though those were two different commitments.
+
+`HOOKS.issuedWarn` then saves the result. `engine/publish.ts`, `warnDelta`, `dayShownPendCount` and `signShown`, correctly act on the incorrect warning.
+
+On the minus side, the two accepted rows suppressed the neighbouring raw inputs. The spanning variant could already occur because the second date had no standing row.
+
+**Exact fix**
+
+1. In `buildDay`, give every event made from a standing input row its source input ID, including additional people and rows displayed under Common.
+2. Resolve that source against the input and standing row of the particular day being judged. Use `inputOn` and `standsOn`. A dead, retained row must not acquire this exemption.
+3. Before marking chips, rings or adding an input conflict, skip the comparison when the event and input have the same nonempty source ID.
+4. Apply the same identity rule to the blank-row check and preserve it when issuing or looking at an earlier version.
+5. Keep the independent issued snapshots intact. Run the move, both amendment orders, withdrawal and reissue tests again.
+
+`FIND 1 | TODAY | Saber and Hunter ; Edit Schedule and Inputs ; move Thursday’s meeting to Friday and issue Friday first ; the meeting conflicts with itself, Thursday gains a pending change and loses four names | D175, D98, D103, D4205, D4782`
+
+### 2. An overnight simulator debrief is checked against the wrong morning
+
+**New false warnings from accepted neighbouring meetings. Older missed genuine warnings. Ordinary scheduling.**
+
+I reproduced this on both OFT EP and AMT.
+
+1. Put Reaper on Friday’s OFT EP-6, 23:00–01:00.
+2. Publish Friday and sign it again.
+3. File his Thursday Review, 23:30–01:20.
+4. Friday says that he misses the simulator debrief and reads **1 pending**. The signatures fall.
+
+The meeting finishes on Friday morning. The simulator debrief is on Saturday morning, almost a day later.
+
+Conversely, give him a Saturday meeting at 01:10–01:20. That genuinely interrupts the debrief. Neither the working nor issued programme reports it.
+
+For AMT I used BRIEF 22:30–23:00, BOX 23:00–01:00 and DEBRIEF 01:00–01:30. Both errors reproduce.
+
+**Proof:** `overnight-ep.test.tsx` and `different-issues.test.tsx`.
+
+```text
+Misses OFT EP-6 debrief 01:00–01:30: Review 23:30–01:20
+Friday signed: false
+Friday pending: 1
+
+Actual debrief overlap, working / issued:
+Expected [["SIM_DEBRIEF"], ["SIM_DEBRIEF"]]
+Received [[], []]
+
+Earlier meeting, AMT, working / issued:
+Expected [[], []]
+Received [["SIM_DEBRIEF"], ["SIM_DEBRIEF"]]
+```
+
+**Cause.** `engine/events.ts`, `buildDay`, lines 448–497. The simulator event correctly advances its end beyond midnight using `win()`. The separate OFT debrief calculation reads the original end clock again. AMT likewise derives its briefing and debriefing bounds from unadjusted clock values. `engine/validate.ts`, lines 1206–1243, consequently tests the wrong interval.
+
+The new neighbouring-day read exposes the false comparison. The incorrect calculation predates the patch.
+
+**Exact fix**
+
+1. Calculate an OFT box’s rolled start and end once. Use that end for both the event and the EP debrief start.
+2. Add the applicable simulator debrief duration to that rolled end.
+3. For AMT, place the BRIEF, BOX and DEBRIEF rows on one continuous timeline. Roll overnight box ends forward and place a following early-morning debrief on the box’s finishing date.
+4. Roll a typed DEBRIEF end relative to its actual start. Use the configured duration only where that end is blank.
+5. Pass the resulting windows to both checks and availability-window explanations. Preserve the existing distinction between the simulator box and the briefing windows for crew rest.
+
+`FIND 2 | TODAY | a scheduler ; Edit Schedule, Sims and Inputs ; schedule an overnight simulator and meetings on either side ; an impossible debrief warning goes out and a genuine one is missed | D103, D179, D2005, D4205, D4782 and the 11 August midnight rule`
+
+### 3. Different accepted meetings can become one warning, and a new conflict can arrive already hidden
+
+**Newly exposed on accepted neighbouring rows. The underlying matching fault is older. Ordinary retiming, unusual identical-looking meetings for the lost count.**
+
+1. Put Pixel on Thursday’s ALPHA TALK, 23:30–02:00.
+2. File two separate Friday Reviews, both 00:30–01:30. Both include Pixel, with different other participants.
+3. Thursday shows one conflict. Putting those same two meetings on the work date produces two.
+4. Publish and sign Thursday with both Friday meetings present.
+5. Hunter adds a third Review with another participant, keeping the same title and hours.
+
+Thursday still shows one conflict, **zero pending** and all four names.
+
+I also pressed the warning’s hide control, used Undo and Redo, then tried two separate edits.
+
+- Retiming the same meeting to 00:40 brought the warning back.
+- Deleting it and filing a different meeting with the original words and hours left the new warning hidden.
+
+The new meeting had a different identity in the test.
+
+**Proof:** `like.test.tsx`, `dupe.test.tsx`, `hide.test.tsx`.
+
+```text
+Two separate rows, same day:       2 warnings
+Two separate rows, adjacent day:   1 warning
+
+Third meeting:
+Expected [3, 2, 1, false]
+Received [1, 1, 0, true]
+Nothing is waiting to go out.
+
+Same meeting retimed: expected hidden, received visible
+Different meeting:    expected visible, received hidden
+```
+
+The four values are working warnings, issued warnings, pending count and signed status.
+
+**Cause.** `engine/validate.ts`, `validateCore.add`, lines 802–811 and the hard input branches at 1005–1023 and 1051–1081. These warnings carry no pair of item identities. The duplicate check consequently combines identical sentences. `engine/warnhide.ts`, `hideKey`, falls back to those same words.
+
+The minus side missed accepted neighbours altogether. This patch makes the faulty matching reachable for those schedule items.
+
+D2018 expressly preserves wording-based matching for a personal input against flying. My failing hide test concerns a Common Programme item and an accepted Ground Programme item. Both are schedule items.
+
+**Exact fix**
+
+1. Retain the neighbouring input’s identity and whether it has an actual standing programme row on that date.
+2. For a conflict between two schedule items, supply `clashItems(clashItem(eventKey), 'i:' + inputId)` to `add`, as the shift advisory already does.
+3. Use that pair for duplicate suppression and hiding, including when one item was reached through yesterday’s or tomorrow’s input.
+4. Preserve D2018’s existing exception for genuine personal-input-versus-flight warnings.
+5. Match kept warnings by their item pair before falling back to wording in `engine/faceparts.ts`, `warnings`. A different pair must be capable of adding its own pending line.
+
+`FIND 3 | TODAY | two schedulers ; Edit Schedule, warnings and Inputs ; hide or publish a conflict and add another meeting with the same words ; the new conflict can be hidden or wholly absent from the count | D2001, D2018, D2949, D4205, D4782`
+
+### 4. ALL AVAIL includes a person who has a conflicting meeting across midnight
+
+**Older. Ordinary presses.**
+
+1. Publish and sign Thursday with ALL AVAIL on ALPHA TALK, 23:30–02:00.
+2. File Ranger’s Friday meeting, 00:40–01:00.
+3. Ranger remains in the calculated attendance. Thursday still reads zero pending and remains signed.
+4. Reverse the dates using a Thursday meeting that runs into Friday’s early programme. The same thing happens.
+
+The same-day control correctly excludes Ranger and records the change.
+
+This is separate from the rule that an ALL AVAIL placeholder itself should create no individual input warnings.
+
+**Proof:** `crowd.test.tsx`.
+
+```text
+Same-day control                                    PASS
+Previous-day meeting: in crowd / evidence           true / true
+Next-day meeting:     in crowd / evidence           true / true
+Both cases: pending / signed                        0 / true
+```
+
+**Cause.** `leavewar/sync.ts`, `availableFor`, lines 2377–2414, requires the input to cover the calendar date being calculated. It compares the unshifted input window with the row’s window. It never reads the adjoining date. `engine/oilev.ts`, `oilEvidence`, takes the result as the membership behind the placeholder.
+
+Mend 2 does not change this reader.
+
+**Exact fix**
+
+1. In `availableFor`, calculate the row’s start and rolled end once.
+2. Obtain eligible input lines for that date, the preceding date and, when the row extends beyond midnight, the following date.
+3. Shift the preceding and following windows by −1440 and +1440 minutes respectively before testing overlap. Use each input’s own date for coverage and membership.
+4. Retain the existing rejection, cancellation, information-only, medical, SANS and placeholder exceptions.
+5. Exclude the union of the genuinely occupied named people from ALL AVAIL. Leave ALL’s distinct membership rule alone.
+6. Feed that same membership to the counter, availability window and OIL evidence. Keep the issued membership frozen and count its difference through the existing amendment mechanism.
+
+I established incorrect attendance and missing pending changes. I did not establish an actual leave-credit payment.
+
+`FIND 4 | TODAY | a scheduler ; Edit Schedule and Inputs ; publish an overnight ALL AVAIL item and file a conflicting meeting on the adjoining date ; the busy person remains available and nothing is pending | D27, D45, D103, D4782`
+
+### 5. One meeting can produce two warnings on one day
+
+**New for the timed neighbouring-row case. Older for the All day tick and the same-day landed-row case. Unusual hours, ordinary controls.**
+
+1. File Review for Thursday and Friday, typing 00:00–23:59.
+2. Put its programme row on Friday.
+3. Schedule the same pilot on Thursday’s flight, 23:30–01:30.
+4. Publish Thursday.
+
+Both the working and issued flight carry two warnings for the same commitment.
+
+```text
+Conflict: VL SAT (step 22:30, T/O 23:30) & Review (all day)
+Conflict: VL SAT (T/O 23:30, landing 01:30) & Review (all day)
+
+Expected working / issued [1, 1]
+Received                  [2, 2]
+```
+
+Ticking All day produces the same result.
+
+I also tested a two-day Review at 00:30–20:00 against an overnight duty at 19:00–02:00. With the meeting’s row on Thursday it produces `DOUBLE_BOOK` and `INPUT_FLY`. With the row on Friday it produces one warning.
+
+**Proof:** `dupe.test.tsx`, `crowd.test.tsx`, `like.test.tsx`.
+
+**Cause.** `engine/validate.ts`, `flightAt` and `validateCore.add`. The same input is encountered twice, but the two encounters describe different portions of the flight or use different warning codes. Sentence matching cannot recognise them as one pair.
+
+The midnight section of `engine-rules.md` expressly says that the two copies of an input covering both days collapse to one warning. That assumption fails here.
+
+**Exact fix**
+
+1. Before producing conflict sentences, gather all intersecting occurrences for a person, schedule item and input ID.
+2. Combine the coverage of a continuous all-day input across midnight. Describe the flight against the combined coverage.
+3. Where the same commitment was also encountered as its standing row, retain the row comparison and omit the repeated raw-input comparison for that pair.
+4. For a repeated timed input, consolidate its warning for the same duty without filling the free hours between separate occurrences.
+5. Keep different input IDs separate, even when their words agree. Keep separate briefing and debriefing advisories where those distinct rules genuinely apply.
+
+`FIND 5 | TODAY | a scheduler ; Inputs and Edit Schedule ; put a two-day meeting beside one overnight flight or duty ; the same pair produces two warnings on the work date | D2059, D4205, D4782 and the midnight rule`
+
+### 6. Two accepted meetings produce the same conflict on both dates
+
+**New with this patch. Ordinary presses.**
+
+1. Give Pixel Thursday’s Review, 23:30–02:00.
+2. Give him Friday’s Lunch, 00:30–01:30.
+3. Open the warnings on both days and publish both.
+
+```text
+Thursday  Conflict: REVIEW 23:30–02:00 & Lunch 00:30–01:30
+Friday    Conflict: LUNCH 00:30–01:30 & Review 23:30–02:00
+```
+
+Both versions go out. In the second order I published and signed Thursday first, then added Friday’s meeting. Thursday acquired one pending change and lost its signatures. Removing Lunch and amending Friday returned Thursday to zero.
+
+**Proof:** `two-meetings.test.tsx`, two failures.
+
+**Cause.** `engine/events.ts`, `buildDay`, now supplies both directions. Each date has its own event and the opposite date’s raw input. `engine/validate.ts` creates a fresh duplicate map for each day. Neither comparison knows the reverse comparison has already established the conflict.
+
+The minus side reported neither accepted neighbour.
+
+**Exact fix**
+
+1. Identify a reciprocal conflict by the person, the two distinct standing input IDs and the dates of the two occurrences.
+2. Where both rows actually exist and would produce the same conflict in reverse, assign one owning date. My recommendation is the date on which the overlap begins, Friday here.
+3. Suppress the other comparison before adding any warning, ring or chip.
+4. Retain the work-date warning wherever only one side is a programme event. This preserves the ordinary overnight-duty fix.
+5. Resolve both sides in the same working or issued view. Apply the same rule at the loaded week’s boundary.
+
+**Decision boundary.** The duplicate itself is demonstrated. The exact owning date for two independently published meeting rows is not explicitly settled by the rulings I found. Friday is my proposed reading of the single-warning requirement.
+
+`FIND 6 | TODAY | a scheduler ; Edit Schedule ; accept overlapping meetings on consecutive dates and publish them ; the same conflict is printed on both days | the brief’s once-only requirement, D4205 and D4782, with ownership still to settle`
+
+### 7. The previous evening is omitted from the SC MAIN in-time check
+
+**Older. Ordinary presses.**
+
+1. Give the SC MAIN crew member a Friday shift of 00:30–07:00 and an in-time of 23:15.
+2. Put him on Thursday’s Review, 23:30–23:50.
+3. Check Friday before and after publishing.
+
+The meeting is between his report and his shift. The expected “Busy before” advisory is absent from both copies.
+
+The picker does give the higher-priority crew-rest reason. That is a different check and does not explain the missing in-time advisory.
+
+**Proof:** `drag-shift.test.tsx` and `sequence.test.tsx`.
+
+```text
+crew rest — not clear until 11:50
+Expected [["SC_INTIME"], ["SC_INTIME"]]
+Received [[], []]
+
+Equivalent same-day in-time case: PASS
+```
+
+**Cause.** `engine/validate.ts`, `validateCore`, line 968, explicitly discards every `pv` input. The reporting calculation already supports an in-time on the previous evening.
+
+**Exact fix**
+
+1. Keep the same-person, timed-commitment and `restsInput` checks.
+2. Continue excluding `nx`.
+3. Allow `pv` when the report window reaches into yesterday, using its already shifted minutes.
+4. Require overlap with `[report, shift start)` and exclude an item overlapping the shift itself.
+5. Retain the separate exclusions in crew-rest and consecutive-day calculations.
+
+`FIND 7 | TODAY | a scheduler ; Edit Schedule, SC MAIN ; enter a previous-evening report and a meeting before the shift ; the Busy before advisory is absent on both copies | the 24 August SC in-time rule and the 11 August midnight rule`
+
+### 8. Dragging someone out of a shared meeting warns about the meeting he is leaving
+
+**New with this patch. Ordinary drag.**
+
+1. Put Pixel and Reaper on Friday’s Review, 00:30–01:30.
+2. Give Thursday’s duty the hours 23:30–02:00.
+3. Drag Pixel from the meeting onto that duty.
+
+The drag caption says he is already on Review tomorrow.
+
+Drop him. The duty is assigned, Review retains only Reaper, and the conflict list is empty. The preview described a commitment he would no longer have.
+
+**Proof:** `drag-shift.test.tsx`.
+
+```text
+Received "already on Review 00:30–01:30 (tomorrow)"
+Expected no Review warning
+
+Duty filled: PASS
+Only the other participant remains: PASS
+No resulting conflict: PASS
+```
+
+**Cause.** `engine/avail.ts`, `slotBarNow`, lines 512–516 and 765–783. The existing event check excludes the row being left. The new neighbouring input search does not exclude the underlying meeting. `ui/drag.ts` supplies the source seat to the hover calculation, and `ui/reqdoor.ts`, `rowLeaveTo`, removes the person from the input on drop.
+
+**Exact fix**
+
+1. Resolve `fromKey` to its actual source row using `seatRow` and `rowRef`.
+2. Where the move genuinely takes this person off a standing, editable shared input, obtain its ID through `requestOfBox`.
+3. Exclude that input ID for this person in the adjacent-day candidate search, including its backward and overnight branches.
+4. Use the same departure exclusion for the blank-seat activity and shift checks where applicable.
+5. Retain the warning when another place still keeps him on that row, the operation copies him, or a different meeting overlaps.
+
+`FIND 8 | TODAY | a scheduler ; Edit Schedule week view ; drag a person from a shared Friday meeting onto Thursday night duty ; the preview says he is busy on the meeting he leaves | D734, D739, D755 and the drag-preview contract`
+
+===== FILE different-issues.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+
+const put=async (di:number)=>{
+ if(row(di))return
+ await accept('x');setBoardDay(di)
+ const box=document.createElement('div');box.innerHTML=accCtl(di,meeting());document.body.append(box)
+ try{route({...box.querySelector<HTMLElement>('[data-acc="g"]')!.dataset} as Record<string,string>)}finally{box.remove()}
+ await settle();setBoardDay(FRI);expect(row(di)).toBeTruthy()
+}
+it('one meeting moves from Thursday night to Friday morning and Friday goes out first',async()=>{
+ init();await add(T,'23:30','02:00');expect(row(THU)).toBeTruthy()
+ await issue(THU);await publish();const id=meeting().iid
+ as('hunter',9);await save({start:F,end:F,sTime:'00:30',eTime:'01:30'})
+ expect(meeting().iid).toBe(id);expect(row(FRI)).toBeTruthy();expect(row(THU)).toBeFalsy()
+ expect(pair()).toEqual([]);console.log(said())
+ expect(await amend()).toBe(true);console.log(pair(officialWarn()),pair(officialRaw()),dayShownPendCount(THU),pendListHTML(THU).replace(/<[^>]*>/g,' '))
+ expect(pair(officialWarn())).toEqual([])
+})
+it('same recurring meeting moves its hours past midnight on one issue',async()=>{
+ init();await add(T,'23:30','02:00','Review',['badger'],{end:F})
+ await put(THU)
+ expect(row(THU)).toBeTruthy()
+ await issue(THU);await publish()
+ as('hunter',9);await save({sTime:'00:30',eTime:'01:30'})
+ expect(await amend()).toBe(true)
+ console.log(pair(officialWarn()),pair(officialRaw()),dayShownPendCount(THU),pendListHTML(THU).replace(/<[^>]*>/g,' '))
+ expect(pair(officialRaw())).toEqual([])
+})
+it('overnight AMT debrief is after the box',async()=>{
+ init();await add(F,'01:10','01:20','Review',['dice'])
+ setBoardDay(THU)
+ for(const [i,s,e] of [[0,'22:30','23:00'],[1,'23:00','01:00'],[2,'01:00','01:30']]){
+   await type('sr:3.amt.'+i+'.str',String(s));await type('sr:3.amt.'+i+'.end',String(e))
+ }
+ await seat('s:3.amt.1.p','dice')
+ await issue(THU)
+ expect([workingWarn(),officialWarn()].map(b=>warns(THU,b).map((w:any)=>w[1]))).toEqual([['SIM_DEBRIEF'],['SIM_DEBRIEF']])
+})
+it('overnight AMT does not debrief before it begins',async()=>{
+ init();await add('2026-07-15','23:30','01:20','Review',['dice'])
+ expect(row(2)).toBeTruthy()
+ setBoardDay(THU)
+ for(const [i,s,e] of [[0,'22:30','23:00'],[1,'23:00','01:00'],[2,'01:00','01:30']]){
+   await type('sr:3.amt.'+i+'.str',String(s));await type('sr:3.amt.'+i+'.end',String(e))
+ }
+ await seat('s:3.amt.1.p','dice')
+ expect(day(3).sims.amt[1]).toMatchObject({p:'dice',str:'23:00',end:'01:00'})
+ await issue(THU)
+ expect([workingWarn(),officialWarn()].map(b=>warns(THU,b).map((w:any)=>w[1]))).toEqual([[],[]])
+})
+
+===== FILE sequence.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+import { dayHTML } from '../ui/html'
+import { addWave, cxCommit } from '../ui/board'
+import { initDrag } from '../ui/drag'
+import { idsOf } from '../engine/inputs'
+import { commitSchedVoid } from '../state/sched-commit'
+async function shift(di:number,s:string,e:string,br?:string){
+ setBoardDay(di);commitSchedVoid('sched.slot',()=>{addWave(di,'sc')});await settle()
+ const gi=day(di).waves.findIndex((w:any)=>w.kind==='sc');expect(gi).toBeGreaterThanOrEqual(0)
+ const pref='ff:'+di+'.'+gi+'.0.'
+ await type(pref+'to',s);await type(pref+'ld',e);if(br)await type(pref+'br',br)
+ const k=di+'.'+gi+'.0.0.p', reason=slotBar('dice',k)
+ await seat(k,'dice')
+ return {reason,k}
+}
+
+import {version} from '../test-support/waiting-doors'
+import {globalUndo,globalRedo} from '../undo/timeline'
+it.each([false,true])('one filing with two issued dates, receiving date issued first %s',async receiveFirst=>{
+ init();await add(T,'23:30','02:00');await issue(THU);await publish()
+ const v0=version()
+ const alThu=async()=>{await sign(3);expect((commitPublishALDay(3) as any).ok).toBe(true);await settle();setBoardDay(4)}
+ as('hunter',9);await save({start:F,end:F,sTime:'00:30',eTime:'01:30'})
+ expect(said().map(x=>x.who)).toEqual(['Hunter'])
+ expect(globalUndo().ok).toBe(true);await settle()
+ expect(pair()).toEqual([]);expect(dayShownPendCount(3)).toBe(0);expect(dayShownPendCount(4)).toBe(0)
+ expect(globalRedo().ok).toBe(true);await settle();expect(dayShownPendCount(3)).toBe(1)
+ const check=()=>[pair().length,pair(officialWarn()).length,dayShownPendCount(3),dayShownPendCount(4)]
+ if(!receiveFirst)await alThu()
+ await sign(3);setBoardDay(4);expect(await amend()).toBe(true)
+ const during=check(), signs=Object.values(signShown(3)).filter(Boolean).length, al=version()
+ const sample=[v0,al].map(v=>warns(4,versionFaceWarn(4,v)).length)
+ expect(await withdraw()).toBe(true)
+ const after=check()
+ if(receiveFirst){expect(await amend()).toBe(true);await alThu()}
+ console.log({receiveFirst,during,signs,sample,after,again:check()})
+ expect(during).toEqual([0,0,receiveFirst?1:0,0])
+ expect(signs).toBe(4);expect(sample).toEqual([0,0])
+})
+it('SC early report on the issued day too',async()=>{
+ init();await add(T,'23:30','23:50','Review',['dice'])
+ await shift(FRI,'00:30','07:00','23:15');await publish()
+ expect([workingWarn(),officialWarn()].map(b=>warns(4,b).map((w:any)=>w[1]))).toEqual([['SC_INTIME'],['SC_INTIME']])
+})
+
+===== FILE overnight-ep.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+
+async function ep(){
+ setBoardDay(FRI)
+ await type('sr:4.oft.1.str','23:00'); await type('sr:4.oft.1.end','01:00'); await seat('s:4.oft.1.p','dice')
+ expect(friday().sims.oft[1]).toMatchObject({str:'23:00',end:'01:00',p:'dice'})
+}
+it('Friday EP ending Saturday 01:00 does not debrief on Friday morning',async()=>{
+ init(); await ep();await publish();await sign(FRI)
+ await add(T,'23:30','01:20','Review',['dice']);expect(row(THU)).toBeTruthy()
+ console.log(warns(FRI),said(),daySigned(FRI),dayShownPendCount(FRI))
+ expect(warns(FRI)).toEqual([])
+ expect(dayShownPendCount(FRI)).toBe(0);expect(daySigned(FRI)).toBe(true)
+})
+it('Friday EP ending Saturday 01:00 does debrief on Saturday morning',async()=>{
+ init();await add('2026-07-18','01:10','01:20','Review',['dice']);expect(row(5)).toBeTruthy()
+ await ep();await publish()
+ expect([workingWarn(),officialWarn()].map(b=>warns(FRI,b).map((w:any)=>w[1]))).toEqual([['SIM_DEBRIEF'],['SIM_DEBRIEF']])
+})
+it('Friday EP ending Saturday 01:00 does not debrief on Friday morning on the published face',async()=>{
+ init(); await add(T,'23:30','01:20','Review',['dice']);expect(row(THU)).toBeTruthy()
+ await ep(); await publish()
+ expect(warns(FRI,officialWarn())).toEqual([])
+})
+
+===== FILE like.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+import { dayHTML } from '../ui/html'
+import { addWave, cxCommit } from '../ui/board'
+import { initDrag } from '../ui/drag'
+import { idsOf } from '../engine/inputs'
+import { commitSchedVoid } from '../state/sched-commit'
+async function shift(di:number,s:string,e:string,br?:string){
+ setBoardDay(di);commitSchedVoid('sched.slot',()=>{addWave(di,'sc')});await settle()
+ const gi=day(di).waves.findIndex((w:any)=>w.kind==='sc');expect(gi).toBeGreaterThanOrEqual(0)
+ const pref='ff:'+di+'.'+gi+'.0.'
+ await type(pref+'to',s);await type(pref+'ld',e);if(br)await type(pref+'br',br)
+ const k=di+'.'+gi+'.0.0.p', reason=slotBar('dice',k)
+ await seat(k,'dice')
+ return {reason,k}
+}
+const put=async (di:number)=>{
+ if(row(di))return
+ await accept('x');setBoardDay(di)
+ const box=document.createElement('div');box.innerHTML=accCtl(di,meeting());document.body.append(box)
+ try{route({...box.querySelector<HTMLElement>('[data-acc="g"]')!.dataset} as Record<string,string>)}finally{box.remove()}
+ await settle();setBoardDay(FRI);expect(row(di)).toBeTruthy()
+}
+it.each([false,true])('two distinct accepted rows same words, adjacent day %s',async beside=>{
+ init()
+ const dt=beside?F:T
+ await add(dt,'00:30','01:30','Review',['badger','dice'])
+ await talk(THU,beside?'23:30':'00:10','02:00')
+ await issue(THU);await sign(THU);setBoardDay(FRI)
+ as('hunter',9)
+ await add(dt,'00:30','01:30','Lunch',['badger','bane'])
+ await save({title:'Review'},'Lunch')
+ const distinct=day(beside?4:3).ground.filter((r:any)=>r.src&&/review/i.test(r.prog))
+ console.log(distinct.map((g:any)=>[g.src,g.who,g.more]),warns(THU),dayShownPendCount(THU),daySigned(THU))
+ expect(new Set(distinct.map((x:any)=>x.src)).size).toBe(2)
+ console.log('published',warns(3,officialWarn()),'current',warns(3,officialRaw()),'list',pendListHTML(3).replace(/<[^>]*>/g,' '))
+ if(beside){await publish();console.log('issued both',warns(3,officialRaw()),dayShownPendCount(3),pendListHTML(3).replace(/<[^>]*>/g,' '))}
+ const relevant=warns(THU).filter((w:any)=>/ALPHA TALK/i.test(w[2]))
+ expect(relevant).toHaveLength(2)
+})
+it.each([3,4])('a two-day timed input versus a duty hitting both halves, row on %s',async di=>{
+ init();await add(T,'00:30','20:00','Review',['dice'],{end:F});await put(di)
+ setBoardDay(3);await type('dr:3.0.0.str','19:00');await type('dr:3.0.0.end','02:00');await seat('d:3.0.0','dice')
+ console.log(pair());expect(warns(3)).toHaveLength(1)
+})
+
+===== FILE dupe.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+const put=async (di:number)=>{
+ if(row(di))return
+ await accept('x');setBoardDay(di)
+ const box=document.createElement('div');box.innerHTML=accCtl(di,meeting());document.body.append(box)
+ try{route({...box.querySelector<HTMLElement>('[data-acc="g"]')!.dataset} as Record<string,string>)}finally{box.remove()}
+ await settle();setBoardDay(FRI);expect(row(di)).toBeTruthy()
+}
+it.each([true,false])('a day-long input spanning a sortie, ticked all-day %s',async allday=>{
+ init()
+ await add(T,'00:00','23:59','Review',['dice'],{allday,end:F})
+ await put(FRI)
+ expect(row(FRI)).toBeTruthy()
+ console.log('hours',meeting().allday,meeting().s,meeting().e)
+ setBoardDay(THU)
+ await type('ff:3.0.0.br','');await type('ff:3.0.0.to','23:30');await type('ff:3.0.0.ld','01:30');await seat('3.0.0.0.p','dice')
+ expect(day(3).waves[0].formations[0]).toMatchObject({to:'23:30',ld:'01:30'})
+ await issue(THU)
+ const both=[workingWarn(),officialWarn()].map(b=>warns(3,b).filter((w:any)=>w[1]==='INPUT_FLY'))
+ console.log('flying',both)
+ expect(both.map(a=>a.length)).toEqual([1,1])
+})
+it('a third accepted meeting with identical hours must change the count',async()=>{
+ init();await add(F,'00:30','01:30','Review',['badger','dice'])
+ await talk(THU,'23:30','02:00')
+ const another=async(name:string,id:string)=>{
+   await add(F,'00:30','01:30',name,['badger',id]);await save({title:'Review'},name)
+ }
+ await another('Lunch','bane')
+ await issue(THU);await sign(THU)
+ as('hunter',9)
+ await another('Office','split')
+ expect(new Set(friday().ground.filter((r:any)=>r.src&&/review/i.test(r.prog)).map((g:any)=>g.src)).size).toBe(3)
+ const read=()=>[warns(3).length,warns(3,officialWarn()).length,dayShownPendCount(3),daySigned(3)]
+ console.log('3 meetings',read(),pendListHTML(3).replace(/<[^>]*>/g,' '))
+ expect(read()).toEqual([3,2,1,false])
+})
+
+===== FILE hide.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+const put=async (di:number)=>{
+ if(row(di))return
+ await accept('x');setBoardDay(di)
+ const box=document.createElement('div');box.innerHTML=accCtl(di,meeting());document.body.append(box)
+ try{route({...box.querySelector<HTMLElement>('[data-acc="g"]')!.dataset} as Record<string,string>)}finally{box.remove()}
+ await settle();setBoardDay(FRI);expect(row(di)).toBeTruthy()
+}
+import {hideKey} from '../engine/warnhide'
+import {globalUndo,globalRedo} from '../undo/timeline'
+it.each([false,true])('concealing a clash between Common and a meeting, item replaced %s',async swapped=>{
+ init();await add(F,'00:30','01:30');await talk(THU,'23:30','02:00')
+ const current=()=>workingWarn().byDay[3].warns.find((x:any)=>/review.*00:/i.test(x.msg)&&/ALPHA TALK/.test(x.msg))
+ setBoardDay(THU);await settle()
+ const initial=meeting().iid
+ expect(current()).toBeTruthy()
+ route({woff:'3.0',wkey:hideKey(current())});await settle();expect(current().off).toBe(true)
+ expect(globalUndo().ok).toBe(true);await settle();expect(current().off).toBeFalsy()
+ expect(globalRedo().ok).toBe(true);await settle();expect(current().off).toBe(true)
+ as('hunter',9)
+ if(swapped){await remove();await add(F,'00:30','01:30','Review',['badger','dice']);expect(meeting().iid).not.toBe(initial)}
+ else {await save({sTime:'00:40'});expect(meeting().iid).toBe(initial)}
+ console.log('edited',current())
+ expect(current()).toBeTruthy()
+ expect(!!current().off).toBe(!swapped)
+})
+it.each([true,false])('the row is moved and the time changed, one part then put back (time restored %s)',async clock=>{
+ init();await add(T,'23:30','02:00','Review',['badger'],{end:F});await put(FRI)
+ const {a}=await two();await publish()
+ as('hunter',8);await put(3)
+ as('saber',9);await save({sTime:'23:45'})
+ expect(said().map(x=>x.who)).toEqual(['Saber'])
+ as('hunter',10)
+ if(clock)await save({sTime:'23:30'});else await put(4)
+ console.log('retained',said())
+ expect(said().map(x=>x.who)).toEqual([clock?'Hunter':'Saber'])
+ await plan(a);expect(said().map(x=>x.who)).toEqual([clock?'Hunter':'Saber'])
+})
+
+===== FILE crowd.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+import { dayHTML } from '../ui/html'
+import { addWave, cxCommit } from '../ui/board'
+import { initDrag } from '../ui/drag'
+import { idsOf } from '../engine/inputs'
+import { commitSchedVoid } from '../state/sched-commit'
+async function shift(di:number,s:string,e:string,br?:string){
+ setBoardDay(di);commitSchedVoid('sched.slot',()=>{addWave(di,'sc')});await settle()
+ const gi=day(di).waves.findIndex((w:any)=>w.kind==='sc');expect(gi).toBeGreaterThanOrEqual(0)
+ const pref='ff:'+di+'.'+gi+'.0.'
+ await type(pref+'to',s);await type(pref+'ld',e);if(br)await type(pref+'br',br)
+ const k=di+'.'+gi+'.0.0.p', reason=slotBar('dice',k)
+ await seat(k,'dice')
+ return {reason,k}
+}
+
+import {oilEvidence} from '../engine/oilev'
+import {availableFor} from '../leavewar/sync'
+it.each(['same','prior','next'] as const)('ALL AVAIL reads the %s day when issuing',async where=>{
+ init()
+ const night=where==='next'
+ const di=night?THU:FRI
+ await talk(di,night?'23:30':'00:30',night?'02:00':'01:30','allavail')
+ const evidence=()=> (oilEvidence(di) as any).sent['r:'+day(di).allhands[2].rid]
+ const crowd=()=>availableFor(night?T:F,night?[1410,1560]:[30,90],day(di))
+ expect(crowd()).toContain('bane')
+ expect(evidence()).toContain('bane')
+ await issue(di);await sign(di);setBoardDay(FRI)
+ await add(where==='prior'?T:F,where==='prior'?'23:30':'00:40',where==='prior'?'02:00':'01:00','Review',['bane'])
+ console.log('crowd, evidence, pending, signed',crowd().includes('bane'),evidence().includes('bane'),dayShownPendCount(di),daySigned(di))
+ expect(evidence()).not.toContain('bane')
+ expect(dayShownPendCount(di)).toBeGreaterThan(0)
+})
+it('a two-day all-day input against a single night flight is one collision',async()=>{
+ init();await add(F,'00:00','23:59','Review',['dice'],{end:'2026-07-18',allday:true})
+ await type('ff:4.0.0.br','');await type('ff:4.0.0.to','23:30');await type('ff:4.0.0.ld','01:30');await seat('4.0.0.0.p','dice')
+ await publish();console.log('both',warns(4),warns(4,officialWarn()))
+ expect(warns(4).filter((w:any)=>w[1]==='INPUT_FLY')).toHaveLength(1)
+})
+
+===== FILE two-meetings.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+
+it('one person in two accepted meetings, one conflict total',async()=>{
+ init();await add(T,'23:30','02:00');await add(F,'00:30','01:30','Lunch')
+ expect(row(THU)).toBeTruthy();expect(row(FRI,'Lunch')).toBeTruthy()
+ const work=pair();await issue(THU);await publish();const out=pair(officialWarn())
+ expect({work,out}).toEqual({work:[expect.any(Array)],out:[expect.any(Array)]})
+})
+it('a Friday meeting added after Thursday is issued, then removed',async()=>{
+ init();await add(T,'23:30','02:00');await issue(THU);await sign(THU)
+ as('hunter',8);await add(F,'00:30','01:30','Lunch');await publish()
+ const work=pair(); const count=dayShownPendCount(THU), signed=daySigned(THU); const out=pair(officialWarn())
+ console.log({count,signed,out,work,raw:pair(officialRaw())})
+ await remove('Lunch');expect(await amend()).toBe(true)
+ expect(dayShownPendCount(THU)).toBe(0)
+ expect(work).toHaveLength(1)
+})
+
+===== FILE drag-shift.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+import { dayHTML } from '../ui/html'
+import { addWave, cxCommit } from '../ui/board'
+import { initDrag } from '../ui/drag'
+import { idsOf } from '../engine/inputs'
+import { commitSchedVoid } from '../state/sched-commit'
+async function shift(di:number,s:string,e:string,br?:string){
+ setBoardDay(di);commitSchedVoid('sched.slot',()=>{addWave(di,'sc')});await settle()
+ const gi=day(di).waves.findIndex((w:any)=>w.kind==='sc');expect(gi).toBeGreaterThanOrEqual(0)
+ const pref='ff:'+di+'.'+gi+'.0.'
+ await type(pref+'to',s);await type(pref+'ld',e);if(br)await type(pref+'br',br)
+ const k=di+'.'+gi+'.0.0.p', reason=slotBar('dice',k)
+ await seat(k,'dice')
+ return {reason,k}
+}
+
+it('moving a man OUT of a shared meeting onto an overlapping earlier-day job has no hover conflict with the meeting he leaves',async()=>{
+ init();await add(F,'00:30','01:30','Review',['badger','dice'])
+ setBoardDay(THU);await type('dr:3.0.0.str','23:30');await type('dr:3.0.0.end','02:00');setBoardDay(-1)
+ const host=document.createElement('div');host.id='eWeek';host.innerHTML=dayHTML(3,true)+dayHTML(4,true);document.body.append(host)
+ const stop=initDrag()
+ try{
+  const source=host.querySelector('[data-slot="g:4.'+friday().ground.indexOf(row(FRI))+'"]')!,dest=host.querySelector('[data-slot="d:3.0.0"]')!
+  expect(source).toBeTruthy();expect(dest).toBeTruthy()
+  const dataTransfer={setData(){},getData(){return ''},setDragImage(){}}
+  const fire=(el:Element,t:string)=>el.dispatchEvent(Object.assign(new Event(t,{bubbles:true,cancelable:true}),{dataTransfer,clientX:40,clientY:80}))
+  fire(source,'dragstart');fire(dest,'dragover')
+  expect(document.querySelector('.dragimg')).toBeTruthy()
+  const why=document.querySelector('.dragimg .dwhy')?.textContent||''
+  fire(dest,'drop');fire(source,'dragend');await settle()
+  expect(day(3).dutywaves[0].rows[0].id).toBe('badger')
+  expect(idsOf(meeting())).toEqual(['dice']);expect(pair()).toEqual([])
+  expect(why).not.toMatch(/review/i)
+ }finally{stop();host.remove()}
+})
+it('yesterday training crossing into SC MAIN gives the higher priority rest reason before seating and conflict after',async()=>{
+ init();await add(T,'23:30','02:00','Review',['dice'],{type:'Training'});expect(row(THU)).toBeTruthy()
+ const {reason}=await shift(FRI,'00:30','07:00')
+ console.log(reason,pair());expect(warns(FRI).map((x:any)=>x[1])).toEqual(['INPUT_FLY'])
+ expect(reason).toMatch(/crew rest.*14:00/)
+})
+it('a hard activity on tomorrow’s programme during an SC main is warned before and after seating',async()=>{
+ init();await add(F,'00:30','02:00','Review',['dice'],{type:'Training'});expect(row(FRI)).toBeTruthy()
+ const {reason}=await shift(THU,'19:00','07:00')
+ console.log(reason,pair());expect(warns(THU).map((x:any)=>x[1])).toEqual(['INPUT_FLY'])
+ expect(reason).toMatch(/review/i)
+})
+it('meeting between previous evening report and the start of SC main gets the in-time advisory',async()=>{
+ init();await add(T,'23:30','23:50','Review',['dice'])
+ const {reason}=await shift(FRI,'00:30','07:00','23:15')
+ console.log(reason,pair(),friday().waves.find((w:any)=>w.kind==='sc').formations[0].br)
+ expect(warns(FRI).map((x:any)=>x[1])).toEqual(['SC_INTIME'])
+})
+it('same-day SC MAIN in-time comparison',async()=>{
+ init();await add(F,'04:30','04:50','Review',['dice'])
+ await shift(FRI,'05:30','12:00','04:15')
+ expect(warns(FRI).map((x:any)=>x[1])).toEqual(['SC_INTIME'])
+})
+it('SC MAIN meeting on next day is advisory only',async()=>{
+ init();await add(F,'00:30','01:00','Review',['dice'])
+ const {reason}=await shift(THU,'19:00','07:00')
+ expect(warns(THU).map((x:any)=>x[1])).toEqual(['SHIFT_SOFT'])
+ expect(reason).not.toMatch(/review/i)
+})
+
+===== FILE cases.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+import { dayHTML } from '../ui/html'
+import { addWave, cxCommit } from '../ui/board'
+import { initDrag } from '../ui/drag'
+import { idsOf } from '../engine/inputs'
+import { commitSchedVoid } from '../state/sched-commit'
+async function shift(di:number,s:string,e:string,br?:string){
+ setBoardDay(di);commitSchedVoid('sched.slot',()=>{addWave(di,'sc')});await settle()
+ const gi=day(di).waves.findIndex((w:any)=>w.kind==='sc');expect(gi).toBeGreaterThanOrEqual(0)
+ const pref='ff:'+di+'.'+gi+'.0.'
+ await type(pref+'to',s);await type(pref+'ld',e);if(br)await type(pref+'br',br)
+ const k=di+'.'+gi+'.0.0.p', reason=slotBar('dice',k)
+ await seat(k,'dice')
+ return {reason,k}
+}
+const put=async (di:number)=>{
+ if(row(di))return
+ await accept('x');setBoardDay(di)
+ const box=document.createElement('div');box.innerHTML=accCtl(di,meeting());document.body.append(box)
+ try{route({...box.querySelector<HTMLElement>('[data-acc="g"]')!.dataset} as Record<string,string>)}finally{box.remove()}
+ await settle();setBoardDay(FRI);expect(row(di)).toBeTruthy()
+}
+it.each(['rejected','information','cancelled','deleted'] as const)('%s is silent both directions and the issued copy stays until the AL',async mode=>{
+ init();await add(F,'00:30','01:30')
+ expect(await talk(THU,'23:30','02:00')).toMatch(/review.*tomorrow/i)
+ await publish();await issue(THU);await sign(THU);setBoardDay(FRI)
+ const ri=friday().ground.indexOf(row(FRI))
+ if(mode==='rejected')expect(await accept('x')).toBe(true)
+ if(mode==='information')press({grinfo:'4.'+ri})
+ if(mode==='cancelled'){press({grcx:'4.'+ri});cxCommit(true,'WX')}
+ if(mode==='deleted')await remove()
+ await settle()
+ expect(pair()).toEqual([]);expect(slotBar('badger','a:3.2.0')).not.toMatch(/review/i)
+ expect(pair(officialWarn())).toHaveLength(1);expect(dayShownPendCount(THU)).toBe(0)
+ expect(daySigned(THU)).toBe(true)
+ expect(await amend()).toBe(true);expect(pair(officialWarn())).toHaveLength(1)
+ expect(dayShownPendCount(THU)).toBe(1);expect(daySigned(THU)).toBe(false)
+ expect(await withdraw()).toBe(true);expect(dayShownPendCount(THU)).toBe(0)
+ expect(pair(officialWarn())).toHaveLength(1)
+})
+it.each([['shared',['badger','pike'],1],['mixed',['badger','allavail'],1],['placeholder',['allavail'],0],['ALL',['all'],0]] as const)('%s inputs give only named people conflicts',async (_,who,n)=>{
+ init();await add(T,'23:30','02:00','Review',[...who])
+ const bar=await talk(FRI,'00:30','01:30')
+ expect(/review/i.test(bar)).toBe(!!n);expect(warns(FRI)).toHaveLength(n)
+ await publish();expect(warns(FRI,officialWarn())).toHaveLength(n)
+})
+it('no collision at the exact end, one at a minute before',async()=>{
+ init();await add(T,'23:30','02:00')
+ expect(await talk(FRI,'02:00','03:00')).not.toMatch(/review/i);expect(pair()).toEqual([])
+ await type('ap:4.2.str','01:59');expect(pair()).toHaveLength(1)
+})
+it('an all-day meeting on both dates does not double up on an overnight duty',async()=>{
+ init();await add(T,'00:00','23:59','Review',['dice'],{end:F,allday:true})
+ setBoardDay(THU);await type('dr:3.0.0.str','23:00');await type('dr:3.0.0.end','02:00')
+ await seat('d:3.0.0','dice');expect(warns(3)).toHaveLength(1)
+})
+it('hand-entered ground work against a next-day meeting',async()=>{
+ init();await add(F,'00:30','01:30')
+ setBoardDay(THU);await type('gr:3.0.str','23:30');await type('gr:3.0.end','02:00')
+ expect(slotBar('badger','g:3.0')).toMatch(/review/i);await seat('g:3.0','badger')
+ expect(pair()).toHaveLength(1)
+})
+it.each([['23:30','01:30','00:40','01:00','INPUT_FLY'],['23:30','01:30','02:15','02:30','DEBRIEF'],['00:30','01:30','22:45','23:00','NO_BRIEF']] as const)('sortie %s %s, meeting %s %s',async(to,ld,s,e,code)=>{
+ init();await add(to==='00:30'?T:'2026-07-18',s,e,'Review',['dice'])
+ await type('ff:4.0.0.br','');await type('ff:4.0.0.to',to);await type('ff:4.0.0.ld',ld)
+ await seat('4.0.0.0.p','dice');await publish()
+ for(const b of [workingWarn(),officialWarn()])expect(warns(FRI,b).filter((w:any)=>w[1]===code)).toHaveLength(1)
+})
+it('OFT after midnight with a brief the night before',async()=>{
+ init();await add(T,'23:50','23:59','Review',['dice'])
+ await type('sr:4.oft.1.str','00:01');await type('sr:4.oft.1.end','01:00');await seat('s:4.oft.1.p','dice')
+ expect(warns(4).map((w:any)=>w[1])).toEqual(['SIM_BRIEF'])
+})
+
+===== FILE edges.test.tsx =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw, said, remove, plan, two, copyPlan } from '../test-support/waiting-doors'
+import { press, route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn, officialRaw, versionFaceWarn } from '../engine/validate'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { accCtl } from '../ui/html'
+import { writeSign } from '../ui/oilsign'
+import { pendListHTML } from '../ui/pendlist'
+useMsqWorld(); useFriday()
+const THU=3,T='2026-07-16',F='2026-07-17'
+const day=(di:number)=>DAYS[di] as any
+const row=(di:number,title='Review')=>day(di).ground.find((x:any)=>x.src&&x.src===meeting(title)?.iid)
+const sign=async (di:number)=>{setBoardDay(di);await settle();for(const key of ['cur','sked','plan','appr']) writeSign(di,key,PID.saber);await settle();expect(daySigned(di)).toBe(true)}
+const issue=async (di:number)=>{await sign(di); expect((commitSetDayApproved(di,true) as any).ok).toBe(true);await settle(); setBoardDay(FRI)}
+const init=()=>{plainDay();day(THU).allhands=structuredClone(friday().allhands).map((r:any)=>({...r,rid:'T'+r.rid}));as('saber',7)}
+const add=async (dt:string,sTime:string,eTime:string,title='Review',who=['badger'],extra={})=>{
+ await file(who,title);await save({start:dt,end:dt,sTime,eTime,...extra},title)
+}
+const warns=(di:number,b:any=workingWarn(),name=/review/i)=>b.byDay[di].warns.filter((w:any)=>name.test(w.msg)).map((w:any)=>[di,w.code,w.msg])
+const pair=(b:any=workingWarn())=>[...warns(THU,b),...warns(FRI,b)]
+const talk=async (di:number,s:string,e:string,who='badger')=>{setBoardDay(di);await type('ap:'+di+'.2.str',s);await type('ap:'+di+'.2.end',e);const k='a:'+di+'.2.0',bar=slotBar(who,k);await seat(k,who);setBoardDay(FRI);return bar}
+import { dayHTML } from '../ui/html'
+import { addWave, cxCommit } from '../ui/board'
+import { initDrag } from '../ui/drag'
+import { idsOf } from '../engine/inputs'
+import { commitSchedVoid } from '../state/sched-commit'
+async function shift(di:number,s:string,e:string,br?:string){
+ setBoardDay(di);commitSchedVoid('sched.slot',()=>{addWave(di,'sc')});await settle()
+ const gi=day(di).waves.findIndex((w:any)=>w.kind==='sc');expect(gi).toBeGreaterThanOrEqual(0)
+ const pref='ff:'+di+'.'+gi+'.0.'
+ await type(pref+'to',s);await type(pref+'ld',e);if(br)await type(pref+'br',br)
+ const k=di+'.'+gi+'.0.0.p', reason=slotBar('dice',k)
+ await seat(k,'dice')
+ return {reason,k}
+}
+
+import {loadWeek} from '../state/store'
+const first='13/07/2026',second='20/07/2026',S='2026-07-19',M='2026-07-20'
+const week=async (wk:string)=>{loadWeek(wk);await settle();setBoardDay(FRI)}
+const duty=async (di:number,s:string,e:string)=>{
+ setBoardDay(di)
+ await type('dr:'+di+'.0.0.str',s);await type('dr:'+di+'.0.0.end',e)
+ await seat('d:'+di+'.0.0','dice');await settle()
+ expect(day(di).dutywaves[0].rows[0]).toMatchObject({id:'dice',str:s,end:e})
+}
+it.each([true,false])('published neighbours across the week, meeting first %s',async early=>{
+ init()
+ try{
+  if(!early)await week(second)
+  await add(early?S:M,early?'23:30':'00:30',early?'02:00':'01:30','Review',['dice'])
+  const i=early?6:0,j=early?0:6
+  expect(row(i)).toBeTruthy();await issue(i);await week(early?second:first)
+  await duty(j,early?'00:30':'23:30',early?'01:30':'02:00')
+  await issue(j)
+  expect([warns(j),warns(j,officialWarn())].map(x=>x.length)).toEqual([1,1])
+  await sign(j);setBoardDay(FRI)
+  await week(early?first:second);await save({sTime:'10:00',eTime:'11:00'})
+  await week(early?second:first)
+  console.log('before AL',warns(j),warns(j,officialWarn()),dayShownPendCount(j),daySigned(j))
+  expect([warns(j).length,warns(j,officialWarn()).length,dayShownPendCount(j),daySigned(j)]).toEqual([0,1,0,true])
+  await week(early?first:second);await sign(i);expect((commitPublishALDay(i) as any).ok).toBe(true);await settle()
+  await week(early?second:first)
+  expect([warns(j,officialWarn()).length,dayShownPendCount(j),daySigned(j)]).toEqual([1,1,false])
+  await week(early?first:second);setBoardDay(i);expect((commitUnpublish(i) as any).ok).toBe(true);await settle()
+  await week(early?second:first)
+  expect([warns(j,officialWarn()).length,dayShownPendCount(j),daySigned(j)]).toEqual([1,0,true])
+ }finally{await week(first)}
+})
+
+===== THE TWO REPAIRS, TAKEN OUT (a trial, not a design) =====
+diff --git a/raptor-port/src/engine/avail.ts b/raptor-port/src/engine/avail.ts
+index e48aded945..850905f57a 100644
+--- a/raptor-port/src/engine/avail.ts
++++ b/raptor-port/src/engine/avail.ts
+@@ -514,6 +514,9 @@ function slotBarNow(id:any,key:any,rules?:any,fromKey?:any){
+   const fromRow=fromKey!=null?selfKey(fromKey):null;
+   const leaves=fromRow!=null&&!rowPlaces(fromRow).some((x:any)=>x.id===id&&x.key!==String(fromKey));
+   const selfKeys=[selfKey(key),leaves?fromRow:null];
++  /* …and the input whose row he leaves, for off its row he is out of it on every day (a row an older version brought back is no input's) */
++  const fromG:any=leaves&&/^g:/.test(String(fromKey))?rowRef('g',String(fromKey).slice(2).split('.')):null;
++  const leftInput=fromG&&fromG.src&&!fromG.kept?String(fromG.src):null;
+   if(r.sc&&r.scStart!=null&&r.scEnd!=null&&r.di>=0){
+     const hit=scSeatHit(r.di,id,r.scStart,r.scEnd,selfKeys);
+     if(hit)return `already on ${hit.what} ${hm24(hit.s)}–${hm24(hit.e)}`;
+@@ -761,8 +764,9 @@ function slotBarNow(id:any,key:any,rules?:any,fromKey?:any){
+        midnight shifts so the two cannot disagree across a day boundary either
+        (the validator's day.input carries the nx/pv tails). */
+     const flying=String(key).indexOf(':')<0;
+-    const cand=(dt:any,pred:(x:any)=>boolean)=>inputLinesOn(dt).find((x:any)=>
+-      !isAway(x)&&(isPersonal(x.type)||goesOnProg(x))&&inpShow(x,dt)&&x.person===id
++    /* (`beside`: a neighbouring day's, asked undeferred as the validator's midnight tails ask it: its row is no event of this day) */
++    const cand=(dt:any,pred:(x:any)=>boolean,beside?:boolean)=>inputLinesOn(dt).find((x:any)=>
++      !isAway(x)&&(isPersonal(x.type)||goesOnProg(x))&&inpShow(x,dt,undefined,beside)&&x.person===id&&!(leftInput&&leftInput===String(x.iid))
+       &&!(canWork(x.type)&&!flying)&&pred(x));
+     const iHit=(x:any,shift:number)=>{const w2=inpWin(x);
+       return !!w2&&overlap(r.slotStart,r.slotEnd,w2[0]+shift,w2[1]+shift);};
+@@ -772,13 +776,13 @@ function slotBarNow(id:any,key:any,rules?:any,fromKey?:any){
+     const t0=cand(DAYS[r.di].dt,(x:any)=>awayAllDay(x)||iHit(x,0));
+     if(t0)return onWord(t0,'');
+     const nd=r.slotEnd>1440?DAYS[r.di+1]:null;
+-    const t1=!nd?null:cand(nd.dt,(x:any)=>awayAllDay(x)||iHit(x,1440));
++    const t1=!nd?null:cand(nd.dt,(x:any)=>awayAllDay(x)||iHit(x,1440),true);
+     if(t1)return onWord(t1,' (tomorrow)');
+     const pdv=r.slotStart<0&&r.di>0?DAYS[r.di-1]:null;
+-    const t2=!pdv?null:cand(pdv.dt,(x:any)=>awayAllDay(x)||iHit(x,-1440));
++    const t2=!pdv?null:cand(pdv.dt,(x:any)=>awayAllDay(x)||iHit(x,-1440),true);
+     if(t2)return onWord(t2,' (yesterday)');
+     const pdo=r.di>0?DAYS[r.di-1]:null;
+-    const t3=!pdo?null:cand(pdo.dt,(x:any)=>{const w2=inpWin(x);return !!w2&&w2[1]>1440&&iHit(x,-1440);});
++    const t3=!pdo?null:cand(pdo.dt,(x:any)=>{const w2=inpWin(x);return !!w2&&w2[1]>1440&&iHit(x,-1440);},true);
+     if(t3)return onWord(t3,' (overnight)');
+   }
+   /* THE TWO HARD CROSS-DAY RULES, LAST (5 Sep 26 — step 3 of the flagging
+diff --git a/raptor-port/src/engine/events.ts b/raptor-port/src/engine/events.ts
+index 78914ac15b..b166cb50d5 100644
+--- a/raptor-port/src/engine/events.ts
++++ b/raptor-port/src/engine/events.ts
+@@ -66,8 +66,9 @@ export const inpShow=(inp:any,dt:any,xweek?:any,undeferred?:any)=>{
+     /* a timed accept speaks as its landed ground row: find that row on the SWAPPED DAYS
+        by its source id (live-acc-agnostic — acceptedDay's own 'g' guard reads the working
+        acc, now 'r'), and defer only on the row's OWN day (per-day carve-out, 12 Aug 26). */
+-    let di=-1; for(let i=0;i<DAYS.length;i++){ if(standsOn(DAYS[i],inp.iid,inp)){di=i;break;} }   // its STANDING row — never a dead kept one (overlay.ts)
+-    return di<0||(DAYS[di]||{}).dt!==dt;
++    /* asked of the day judged alone: beside an issued Friday stands the working copy's Thursday, and a two-day meeting whose row moved there has one
++       on each. The first found spoke for both, and the meeting stood in conflict with itself on Friday (29 Dec 26). */
++    return !DAYS.some((d:any)=>d&&d.dt===dt&&standsOn(d,inp.iid,inp));   // its STANDING row — never a dead kept one (overlay.ts)
+   }
+   if(inputDormant(inp))return false;
+   /* …NOR A CANCELLED OR INFORMATION-ONLY ONE (step 4 of the one-rule build — owner D760 reading 1), asked HERE because
+@@ -78,7 +79,7 @@ export const inpShow=(inp:any,dt:any,xweek?:any,undeferred?:any)=>{
+      LOADED week's live DAYS — it has no idea a non-loaded day even exists,
+      so for a pristine snapshot day (no landed ground row of its own to defer
+      to) it would silently drop a spanning input's timed window from the
+-     seed. The tails (nx/pv, below) never set xweek and keep this dedup. */
++     seed. The tails (nx/pv, below) never set xweek; they ask `undeferred`. */
+   if(xweek)return true;
+   if(inputFlags(inp))return true;                 // not a timed accepted input
+   /* `undeferred` — THE ASK OF A SEAT WITH NO HOURS (D605; Astra's scenario read, F2). The deferral below exists so a
+@@ -86,7 +87,7 @@ export const inpShow=(inp:any,dt:any,xweek?:any,undeferred?:any)=>{
+      man is also on. A seat with no hours cannot be overlapped by anything, so against it the row can never speak —
+      and a whole-day request typed 00:00–23:59 went silent there the moment it was put on the programme, where the
+      All day tick (never deferred: its row has no times — inputs.ts inputFlags) kept its voice. buildDay's `whole`
+-     list asks with this flag; day.input never does. */
++     list asks with this flag, and its two midnight tails, whose day has no such row; day.input of the day itself never does. */
+   if(undeferred)return true;
+   /* `inp` is a LINE here — a frozen view of the request (inputs.ts inputLinesOn), never to be written. acceptedDay mints
+      an id on a request that has none; one with no id stands on no row (a row is tied to its request BY that id), so the
+@@ -591,9 +592,12 @@ export function buildDay(d:any,di:any,nextDt:any,prevDt:any,xweek?:any){
+        and a shifted all-day input still spans exactly 1439 minutes, so the
+        timedInput filter in validate.ts treats both copies identically. A record
+        with no usable window stays uncheckable, exactly as its unshifted copy is.
++       Asked `undeferred`: an accepted meeting speaks as its row on the ROW's day, and
++       tomorrow's rows are no event of today's, so left deferred it was told by nobody
++       (the last read, 29 Dec 26; ui/midnight-inputs.test.tsx).
+        `nx` marks the entries as port-only for the parity excision (parity.test.ts)
+        and the positive pin in the overnight suite. */
+-    if(nextDt!=null)inputLinesOn(nextDt).filter((inp:any)=>inpShow(inp,nextDt)).forEach((inp:any)=>{
++    if(nextDt!=null)inputLinesOn(nextDt).filter((inp:any)=>inpShow(inp,nextDt,undefined,true)).forEach((inp:any)=>{
+       const m=mapInp(inp); if(m.s==null||m.e==null)return;
+       input.push({...m,s:m.s+1440,e:m.e+1440,nx:true});
+     });
+@@ -615,7 +619,7 @@ export function buildDay(d:any,di:any,nextDt:any,prevDt:any,xweek?:any){
+        ordinary daytime sortie can never match one of these — its window never
+        goes negative — so this adds no warning to any day that did not earn one.
+        `pv` marks them port-only for the parity excision, as `nx` does. */
+-    if(prevDt!=null)inputLinesOn(prevDt).filter((inp:any)=>inpShow(inp,prevDt)).forEach((inp:any)=>{
++    if(prevDt!=null)inputLinesOn(prevDt).filter((inp:any)=>inpShow(inp,prevDt,undefined,true)).forEach((inp:any)=>{
+       const m=mapInp(inp); if(m.s==null||m.e==null)return;
+       input.push({...m,s:m.s-1440,e:m.e-1440,pv:true});
+     });
+
+===== THEIR TESTS: midnight-inputs.test.tsx =====
+// @vitest-environment jsdom
+/* AN ACCEPTED MEETING OF THE NEXT DAY, OR THE DAY BEFORE, AGAINST WORK THAT RUNS PAST MIDNIGHT ([ASTRA-LOOK-BACK-FAULTS]; the last read, 29 Dec 26). An
+   accepted meeting speaks as its row, on the row's own day; the neighbouring day has no such row, so there the meeting itself must speak (engine/events.ts
+   buildDay, engine/avail.ts slotBarNow). It did not: the clash was told by nobody, and a published Thursday lost it, then read "1 pending" and lost
+   its four names when Friday's amendment went out. */
+import { describe, expect, it } from 'vitest'
+import { PID, useMsqWorld } from '../test-support/msq-world'
+import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save, seat, settle, type, useFriday, withdraw } from '../test-support/waiting-doors'
+import { route } from '../test-support/waiting-kit'
+import { slotBar } from '../engine/avail'
+import { DAYS } from '../engine/data'
+import { idsOf } from '../engine/inputs'
+import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
+import { officialWarn, workingWarn } from '../engine/validate'
+import { commitSetDayApproved } from '../state/sched-commit'
+import { setBoardDay } from '../state/view'
+import { applyDrop, setDrag } from './drag'
+import { accCtl } from './html'
+import { writeSign } from './oilsign'
+
+useMsqWorld(); useFriday()
+
+const THU = 3
+const row = (di: number) => (DAYS[di] as any).ground.find((r: any) => r.src && r.src === meeting()?.iid)
+const put = async (di: number) => {
+  if (row(di)) return
+  await accept('x'); setBoardDay(di); const box = document.createElement('div'); box.innerHTML = accCtl(di, meeting()); document.body.append(box)
+  try { route({ ...box.querySelector<HTMLElement>('[data-acc="g"]')!.dataset } as Record<string, string>) } finally { box.remove() }
+  await settle(); setBoardDay(FRI); expect(row(di)).toBeTruthy()
+}
+const sign = (di: number) => { for (const role of ['cur', 'sked', 'plan', 'appr']) writeSign(di, role, PID.saber) }
+const issue = async (di: number) => { setBoardDay(di); await settle(); sign(di); expect((commitSetDayApproved(di, true) as { ok?: boolean }).ok).toBe(true); await settle(); setBoardDay(FRI) }
+/** Thursday and Friday plain, a meeting of those days filed */
+const start = async (from: string, to: string, sTime: string, eTime: string, who = 'badger') => {
+  plainDay(); (DAYS[THU] as any).allhands = structuredClone(friday().allhands).map((r: any) => ({ ...r, rid: 'thu' + r.rid }))
+  as('saber', 7); await file([who]); await save({ start: from, end: to, sTime, eTime })
+}
+/** ALPHA TALK of that day given hours and Pixel; what the crew picker had said of him */
+const talk = async (di: number, str: string, end: string) => {
+  setBoardDay(di); await type(`ap:${di}.2.str`, str); await type(`ap:${di}.2.end`, end); const key = `a:${di}.2.0`, said = slotBar('badger', key); await seat(key, 'badger'); setBoardDay(FRI); return said
+}
+const clash = (di: number, b = workingWarn()) => ((b as any).byDay[di]?.warns || []).filter((w: any) => /review/i.test(w.msg) && /ALPHA TALK/.test(w.msg) && w.who.includes('badger'))
+const T = '2026-07-16', F = '2026-07-17'
+
+describe('work past midnight beside an accepted meeting', () => {
+  it('Thursday 23:30 to 02:00, a meeting on Friday 00:30: the picker says so, and it warns once', async () => {
+    await start(F, F, '00:30', '01:30'); expect(await talk(THU, '23:30', '02:00')).toMatch(/review.*tomorrow/i); expect(clash(THU)).toHaveLength(1)
+  })
+  it('Friday 00:30, a meeting on Thursday 23:30 to 02:00: the same, the other way', async () => {
+    await start(T, T, '23:30', '02:00'); expect(await talk(FRI, '00:30', '01:30')).toMatch(/review/i); expect(clash(FRI)).toHaveLength(1)
+  })
+  it('a man carried from tomorrow’s meeting onto tonight’s item leaves the meeting, so the drag does not say he is at it; one who stays is', async () => {
+    await start(F, F, '00:30', '01:30'); await save({}, 'Review', ['badger', 'pike']); await talk(THU, '23:30', '02:00'); await seat(`a:${THU}.2.0`, '')
+    const r = row(FRI), n = [r.who, ...(r.more || [])].map(String).indexOf('badger'), from = `g:${FRI}.${friday().ground.indexOf(r)}` + (n ? `.x${n - 1}` : ''), to = `a:${THU}.2.+`
+    expect(slotBar('badger', to)).toMatch(/review.*tomorrow/i); expect(slotBar('badger', to, undefined, from)).toBe('')
+    const cell = document.createElement('div'); cell.dataset.fill = to; document.body.append(cell)
+    try { setDrag({ kind: 'slot', key: from }); expect(applyDrop(cell, 0, 0)).toBe(true) } finally { cell.remove() }
+    await settle(); expect(idsOf(meeting())).toEqual(['pike']); expect(clash(THU)).toEqual([])
+  })
+  it('a daytime item warns of neither neighbour', async () => {
+    await start(T, F, '00:30', '01:30'); await put(THU); await talk(THU, '10:00', '11:00'); await talk(FRI, '10:00', '11:00'); expect([clash(THU), clash(FRI)]).toEqual([[], []])
+  })
+  it.each([['Thursday', THU], ['Friday', FRI]] as const)('a take-off at 00:30 on Friday, a meeting of both days at 23:35, its row on %s: the pilot is told, the day that goes out too', async (_, di) => {
+    await start(T, F, '23:35', '23:55', 'dice'); await put(di); const key = `${FRI}.0.0.0.p`
+    await type(`ff:${FRI}.0.0.br`, ''); await type(`ff:${FRI}.0.0.to`, '00:30'); await type(`ff:${FRI}.0.0.ld`, '01:30')
+    expect(slotBar('dice', key)).toMatch(/review/i); await seat(key, 'dice')
+    const told = (b: any) => (b.byDay[FRI]?.warns || []).filter((w: any) => /review/i.test(w.msg) && w.code === 'INPUT_FLY' && w.key === key)
+    expect(told(workingWarn())).toHaveLength(1); await publish(); expect(told(officialWarn())).toHaveLength(1)
+  })
+  it('Friday out with its row, the row then moved to Thursday, Thursday out: the clash goes out with Thursday, and stays through Friday’s amendment and its withdrawal, with the four names', async () => {
+    await start(T, F, '00:30', '01:30'); await put(FRI); await publish()
+    as('hunter', 9); await put(THU); await talk(THU, '23:30', '02:00'); expect(clash(THU)).toHaveLength(1); await issue(THU)
+    expect(clash(THU, officialWarn())).toHaveLength(1); expect(dayShownPendCount(THU)).toBe(0)
+    sign(THU); await settle(); const names = signShown(THU); expect(daySigned(THU)).toBe(true)
+    const holds = () => { expect(dayShownPendCount(THU)).toBe(0); expect(daySigned(THU)).toBe(true); expect(signShown(THU)).toEqual(names); expect(clash(THU, officialWarn())).toHaveLength(1) }
+    expect(await amend()).toBe(true); holds(); expect(await withdraw()).toBe(true); holds()
+  })
+})

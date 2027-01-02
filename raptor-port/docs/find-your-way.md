@@ -180,6 +180,19 @@ From **Edit Schedule**, as an admin. Route `undo`.
 
 **Trap:** The board has its own Undo and Redo. The top bar's pair is behind it.
 
+### Put the Ground Programme back in time order
+
+From **Edit Schedule**, as an admin. Route `auto-sort`.
+
+1. Press the day's **date** in its heading (here **Jul 17**, Friday) — `#eWeek [data-sbday="4"]`
+2. Give a line on GROUND PROGRAMME a time that is out of order (here the second line, **0800**, earlier than the first) — `#sbBoard [data-bfld="gr:4.1.str"]`
+3. Leave the box: the line stays where it is, and **Auto sort** turns amber and reads **Auto sort?** — `#sbBoard [data-bfld="gr:4.1.end"]`
+4. Press **Auto sort?** beside GROUND PROGRAMME — `#sbBoard [data-sortsec="g.4"]`
+
+**Shows:** The lines in start-time order, and the button plain **Auto sort** again — `#sbBoard [data-sortsec="g.4"].astray` gone
+
+**Trap:** A new time never moves a line by itself. The amber button stops nothing: the day can go out as it stands. One press sorts every line there, one dragged by hand too.
+
 ### Add a flying wave
 
 From **Edit Schedule**, as an admin. Route `add-wave`.
@@ -256,6 +269,25 @@ From **Edit Schedule**, as an admin, once you have done **Sign and publish a day
 **Shows:** **AL1** where ORIG was — `#schedBoard .verchip`
 
 **Trap:** That button is there only once something has changed. Publishing used up the four names, so the amendment is signed afresh. Make every change first: a change after signing means signing again (only the answer to an OIL question still open when they signed leaves the names).
+
+### Go back to a published version, and see which inputs it left out
+
+From **Edit Schedule**, as an admin. Route `left-out`.
+
+1. Press the day's **date** in its heading (here **Jul 16**, Thursday, which has an input on its Ground Programme) — `#eWeek [data-sbday="3"]`
+2. Publish the day, if it is not out yet: **CUR CK** — `#schedBoard [data-sign="cur"]`
+3. **SKED CK** — `#schedBoard [data-sign="sked"]`
+4. **PLANNED BY** — `#schedBoard [data-sign="plan"]`
+5. **APPROVED BY** — `#schedBoard [data-sign="appr"]`
+6. **Publish day** — `#schedBoard [data-beak="3"]`
+7. Reject the input: the **✕** on its line on GROUND PROGRAMME (here APPOINTMENT, the last) — `#sbBoard [data-grdel="3.2"]`
+8. Press **Live working copy ▾** — `#schedBoard [data-planmenu="3"]`
+9. Press the published version (here **Original**) — `[data-planpv]`
+10. Press **Load onto working copy** — `#schedBoard button[data-restore="3"]`
+
+**Shows:** The box **Left out when the Original was loaded**, at the top of the checks: the input, its people and why it is off — `#schedBoard .leftout`
+
+**Trap:** A load never puts an input back or takes one off. To have a rejected one back, press **Accept** on it; a deleted one is filed again. The box goes at its **✕**, or by itself when the day is published or unpublished, at another load or plan picked, at Undo of the load, at a reload or a sign-out; a line goes once its input is back on. It is on Edit Schedule too, above the sign-off, and only the scheduler who loaded sees it. If the button then reads **Discard N edits & load — confirm**, press it again to go on.
 
 ### Make a second plan for a day
 

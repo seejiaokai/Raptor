@@ -83,6 +83,37 @@ describe('wireRowDrag', () => {
     expect(after.defaultPrevented).toBe(false)
   })
 
+  it('a drag the device takes away (pointercancel) puts the row back and moves nothing, as a puck’s; the next drag works', () => {
+    const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
+    const was = DAYS[di].allhands.map((x: any) => x.prog)
+    host.innerHTML = rowsHTML([`mv:p.${di}.0`, `mv:p.${di}.1`])
+    const [a, b] = [...host.querySelectorAll('.sb-grip')]
+    down(a); over(b)
+    document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 }))
+    expect(DAYS[di].allhands.map((x: any) => x.prog)).toEqual(was)
+    expect(host.querySelectorAll('.rowdrag,.rowdrop').length).toBe(0)
+    up(); expect(DAYS[di].allhands.map((x: any) => x.prog)).toEqual(was)
+    down(a); over(b); up()
+    expect(DAYS[di].allhands.map((x: any) => x.prog)).toEqual([was[1], was[0], ...was.slice(2)])
+  })
+
+  it('a second finger neither aims, drops nor ends a drag: only the one on the grip does', () => {
+    const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 2)
+    const was = DAYS[di].allhands.map((x: any) => x.prog)
+    host.innerHTML = rowsHTML([0, 1, 2].map(i => `mv:p.${di}.${i}`))
+    const [a, b, c] = [...host.querySelectorAll('.sb-grip')]
+    /* (both said to be fingers, as a phone says: a press that says nothing is a mouse's, and there is one mouse: ui/holds.ts) */
+    const finger = (n: number) => (kind: string, el: Element) => el.dispatchEvent(new PointerEvent(kind, { bubbles: true, pointerId: n, pointerType: 'touch', isPrimary: n === 1 }))
+    const first = finger(1), other = finger(2)
+    first('pointerdown', a); first('pointermove', b)
+    other('pointerdown', c); other('pointermove', c); other('pointerup', c)
+    expect(DAYS[di].allhands.map((x: any) => x.prog), 'still in the hand').toEqual(was)
+    other('pointercancel', c)
+    expect(host.querySelectorAll('.rowdrag').length).toBe(1)
+    first('pointerup', b)
+    expect(DAYS[di].allhands.map((x: any) => x.prog), 'dropped where the first finger was').toEqual([was[1], was[0], ...was.slice(2)])
+  })
+
   it('another window taking the keys while a row is carried puts it back, and letting go moves nothing (his D4981)', () => {
     const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
     const was = JSON.stringify(DAYS[di].allhands)
@@ -442,12 +473,11 @@ describe('one lift, every drag — the board (6 Sep 26)', () => {
     const o = HOOKS.editMode; HOOKS.editMode = () => true
     try {
       DAYS[0].ground = [{ prog: 'B', str: '1000' }, { prog: 'A', str: '0800' }, { prog: 'C', str: '0900' }]
-      DAYS[0].gman = false
       host.innerHTML = boardHTML(0)
-      /* drawn A, C, B — by start time; B (model 0) dropped on A (model 1) */
+      /* drawn B, A, C, as stored (D4882); B dropped on A */
       down(host.querySelector('[data-move="mv:g.0.0"] .sb-grip')!); over(host.querySelector('[data-move="mv:g.0.1"]')!); up()
-      expect(DAYS[0].ground.map((r: any) => r.prog), 'B is first now').toEqual(['B', 'A', 'C'])
-      expect(pendingLand()!.sel, 'the flash goes to the row B landed on').toMatch(/\[data-move="mv:g\.0\.0"\]$/)
+      expect(DAYS[0].ground.map((r: any) => r.prog), 'B is second now').toEqual(['A', 'B', 'C'])
+      expect(pendingLand()!.sel, 'the flash goes to the row B landed on').toMatch(/\[data-move="mv:g\.0\.1"\]$/)
     } finally { HOOKS.editMode = o }
   })
 

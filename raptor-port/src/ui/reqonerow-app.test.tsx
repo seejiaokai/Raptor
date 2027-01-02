@@ -67,7 +67,7 @@ beforeEach(async () => {
 })
 
 describe('the doors say which request\'s row they left out, and where it stands (D175)', () => {
-  it('"Load onto working copy": one tap (nothing to discard), the row stays out, and the sentence names it', async () => {
+  it('"Load onto working copy": one tap (nothing to discard), the row stays out; the note counts it, the box and Edit history name it and its day', async () => {
     const inp = twoDay()
     await act(async () => { publishDay(MON); publishDay(TUE); unacceptInput(MON, inp); acceptInput(TUE, inp, 'g'); notify() })
     await act(async () => { view.setDayPreview(MON, dayCurVer(MON)); notify() })
@@ -76,9 +76,11 @@ describe('the doors say which request\'s row they left out, and where it stands 
     await click(rst)
     expect(rowsOf(inp), 'one request, one row').toEqual([TUE])
     const said = toasts.join(' | ')
-    expect(said).toMatch(/ is back to /)   // (owner D863)
-    expect(said, 'whose, what and where').toContain(`${(PEOPLE as any).bane.cs}'s Meeting is left out because it is on Tuesday's programme.`)
-    expect(elogRows()[0]?.lbl, 'the same sentence in Edit history').toContain('is left out because it is on Tuesday')
+    /* (turned 1 Jan 27: the note itself said whose, what and where: "Ranger's Meeting is left out because it is on Tuesday's programme.") */
+    expect(said).toContain('Monday is back to the Original, but 1 input is left out.')
+    const box = $$(`#eWeek .day[data-day="${MON}"] .leftout`)[0]!
+    expect([...box.querySelectorAll('.lo-n,.lo-w,.lo-s')].map(x => x.textContent), 'whose, what and where').toEqual(['MEETING', (PEOPLE as any).bane.cs, 'Now on Tuesday'])
+    expect(elogRows()[0]?.lbl, 'and in Edit history').toContain(`Left out: MEETING (${(PEOPLE as any).bane.cs}), now on Tuesday.`)
   })
   it('"Switch to this plan" on the preview banner: the plan\'s copy of the row stays out, and the sentence names it', async () => {
     const inp = twoDay()

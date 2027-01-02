@@ -1,0 +1,557 @@
+[
+ {
+  "n": 1,
+  "name": "typed with inputs",
+  "file": "src/engine/order.ts",
+  "find": "  if(!a.src!==!b.src)return a.src?1:-1;\n",
+  "put": "",
+  "tests": [
+   "src/engine/order.test.ts"
+  ]
+ },
+ {
+  "n": 2,
+  "name": "lowest gap",
+  "file": "src/engine/order.ts",
+  "find": "if(against<=least){",
+  "put": "if(against<least){",
+  "tests": [
+   "src/engine/order.test.ts"
+  ]
+ },
+ {
+  "n": 3,
+  "name": "sort asks common",
+  "file": "src/engine/reorder.ts",
+  "find": "const at=drawnGround(d).map(x=>x.ri)",
+  "put": "const at=rows.map((_:any,i:number)=>i)",
+  "tests": [
+   "src/engine/sort.test.ts"
+  ]
+ },
+ {
+  "n": 4,
+  "name": "common by place",
+  "file": "src/ui/html.ts",
+  "find": ".sort((a:any,b:any)=>ruleOrder(a.x,b.x)||a.ri-b.ri);",
+  "put": ".sort((a:any,b:any)=>(ruleOrder(a.x,b.x)&&mins(a.x.str)!==mins(b.x.str)?ruleOrder(a.x,b.x):0)||a.ri-b.ri);",
+  "tests": [
+   "src/ui/allavail-common.test.tsx"
+  ]
+ },
+ {
+  "n": 5,
+  "name": "ALL AVAIL to its people is no arrival",
+  "file": "src/state/sched-commit.ts",
+  "find": "programmeOf(was)?.[0] !== on[0] || lineDay",
+  "put": "!programmeOf(was) || lineDay",
+  "tests": [
+   "src/ui/ground-ring-week.test.tsx"
+  ]
+ },
+ {
+  "n": 6,
+  "name": "off common stays",
+  "file": "src/engine/overlay.ts",
+  "find": "=> onCommon(was) !== onCommon(now)",
+  "put": "=> !onCommon(was) && onCommon(now)",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx"
+  ]
+ },
+ {
+  "n": 8,
+  "name": "always order",
+  "file": "src/engine/units.ts",
+  "find": "  return !(was <= 0 && is <= 0 && (was || is))",
+  "put": "  return !(was > 9 && is)",
+  "tests": [
+   "src/ui/ground-order-names.test.tsx"
+  ]
+ },
+ {
+  "n": 9,
+  "name": "never order",
+  "file": "src/engine/units.ts",
+  "find": "  return !(was <= 0 && is <= 0 && (was || is))",
+  "put": "  return was > 9 && !!is",
+  "tests": [
+   "src/ui/ground-order-names.test.tsx"
+  ]
+ },
+ {
+  "n": 10,
+  "name": "newest alone",
+  "file": "src/engine/waiting.ts",
+  "find": ".sort((x, y) => x.i - y.i).map(t => t.by))]",
+  "put": ".sort((x, y) => x.i - y.i).map(t => t.by).slice(-1))]",
+  "tests": [
+   "src/ui/ground-order-names.test.tsx"
+  ]
+ },
+ {
+  "n": 11,
+  "name": "whoever gave new words named for the order",
+  "file": "src/ui/pendlist.ts",
+  "find": "(kind === 'input' && part === 'filed')",
+  "put": "kind === 'input'",
+  "tests": [
+   "src/ui/ground-order-names.test.tsx"
+  ]
+ },
+ {
+  "n": 12,
+  "name": "drag unsaid",
+  "file": "src/ui/rowdrag.ts",
+  "find": "        logOrders(di, was)\n",
+  "put": "",
+  "tests": [
+   "src/ui/drag-named.test.tsx"
+  ]
+ },
+ {
+  "n": 14,
+  "name": "common ring by place",
+  "file": "src/engine/publish.ts",
+  "find": "/^(gr|ap):/.test",
+  "put": "/^gr:/.test",
+  "tests": [
+   "src/state/freshflash.test.ts"
+  ]
+ },
+ {
+  "n": 15,
+  "name": "ring cut short",
+  "file": "src/state/view.ts",
+  "find": "  FRESHOFF.get(k)?.forEach(clearTimeout); FRESHOUT.delete(k)\n",
+  "put": "",
+  "tests": [
+   "src/state/freshflash.test.ts"
+  ]
+ },
+ {
+  "n": 16,
+  "name": "far neighbour",
+  "file": "src/engine/order.ts",
+  "find": "for(let n=was.over.length-1;n>=0;n--)",
+  "put": "for(let n=0;n<was.over.length;n++)",
+  "tests": [
+   "src/ui/ground-order-names.test.tsx"
+  ]
+ },
+ {
+  "n": 17,
+  "name": "accept unmarked",
+  "file": "src/state/holderbase.ts",
+  "find": "JSON.stringify(base[di].d)) remarkDay(di)",
+  "put": "JSON.stringify(base[di].d)) void remarkDay",
+  "tests": [
+   "src/ui/ground-return.test.tsx"
+  ]
+ },
+ {
+  "n": 18,
+  "name": "sign never",
+  "file": "src/ui/board-html.ts",
+  "find": "ro,timesAstray(d))",
+  "put": "ro)",
+  "tests": [
+   "src/ui/ground-astray.test.tsx"
+  ]
+ },
+ {
+  "n": 19,
+  "name": "sign on every list",
+  "file": "src/ui/board-html.ts",
+  "find": "class=\"mbtn${astray?' astray':''}\"",
+  "put": "class=\"mbtn astray\"",
+  "tests": [
+   "src/ui/ground-astray.test.tsx"
+  ]
+ },
+ {
+  "n": 20,
+  "name": "sign for no time",
+  "file": "src/engine/order.ts",
+  "find": "const t=drawnGround(d).map(x=>startOf(x.row)).filter(Number.isFinite);",
+  "put": "const t=drawnGround(d).map(x=>startOf(x.row));",
+  "tests": [
+   "src/ui/ground-astray.test.tsx"
+  ]
+ },
+ {
+  "n": 21,
+  "name": "Undo: the kept day never used",
+  "file": "src/state/holderbase.ts",
+  "find": "  if (kept && kept.week === weekNow()) {",
+  "put": "  if (kept && kept.week === 'none') {",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx"
+  ]
+ },
+ {
+  "n": 22,
+  "name": "a landing named by its input alone",
+  "file": "src/engine/overlay.ts",
+  "find": "own = on ? `r${iid}_${on[1]}${on[2]}` : ''",
+  "put": "own = on ? '' : ''",
+  "tests": [
+   "src/ui/ground-return.test.tsx"
+  ]
+ },
+ {
+  "n": 23,
+  "name": "lines that left in the same press counted",
+  "file": "src/engine/overlay.ts",
+  "find": "return standingRow(g, x, day.dt) ? [{ ...g, more: undefined, ...requestRowFields(x) }] : [] }",
+  "put": "return [g] }",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx"
+  ]
+ },
+ {
+  "n": 24,
+  "name": "a return since an act not seen in the name",
+  "file": "src/engine/waiting.ts",
+  "find": "        if (since.length) return turnOf(null, since)\n",
+  "put": "",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx"
+  ]
+ },
+ {
+  "n": 25,
+  "name": "a new time moves an unsaved line",
+  "file": "src/engine/overlay.ts",
+  "find": "asCame ? inputOf(row.src)?.came : undefined",
+  "put": "undefined",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx"
+  ]
+ },
+ {
+  "n": 26,
+  "name": "the picker named for what an input did",
+  "file": "src/engine/waiting.ts",
+  "find": "    if (act && !(act.put && again.length)) return",
+  "put": "    if (act) return",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx",
+   "src/ui/plan-sheets.test.tsx"
+  ]
+ },
+ {
+  "n": 27,
+  "name": "an input that did nothing named for a pick",
+  "file": "src/engine/waiting.ts",
+  "find": "(act.put && again.length)",
+  "put": "(act.put)",
+  "tests": [
+   "src/ui/plan-inputs.test.tsx"
+  ]
+ },
+ {
+  "n": 28,
+  "name": "a line of another plan not asked",
+  "file": "src/ui/pendlist.ts",
+  "find": " && acts.some(x => x.by === r) }",
+  "put": " }",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx"
+  ]
+ },
+ {
+  "n": 29,
+  "name": "ALL AVAIL to its people gives no name",
+  "file": "src/ui/pendlist.ts",
+  "find": "    if ([...left].some(isSpecial) &&",
+  "put": "    if (!r && [...left].some(isSpecial) &&",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx"
+  ]
+ },
+ {
+  "n": 30,
+  "name": "no ring by the arrival",
+  "file": "src/state/sched-commit.ts",
+  "find": "    if (came?.size) { came.forEach",
+  "put": "    if (came?.size === -1) { came.forEach",
+  "tests": [
+   "src/ui/ground-arrive.test.tsx"
+  ]
+ },
+ {
+  "n": 31,
+  "name": "the demo worked out before its numbers",
+  "file": "src/state/store.ts",
+  "find": "  if (!isHydrated() && policy.seedDemo) seedGroundPlaces()",
+  "put": "  if (!isHydrated() && policy.seedDemo) void seedGroundPlaces",
+  "tests": [
+   "src/ui/ground-order-week.test.tsx"
+  ]
+ },
+ {
+  "n": 32,
+  "name": "an Accept's line is not known as an arrival",
+  "file": "src/engine/slots.ts",
+  "find": "srcv:srcvOf(inp), arr:NEW}",
+  "put": "srcv:srcvOf(inp)}",
+  "tests": [
+   "src/ui/ground-load.test.tsx"
+  ]
+ },
+ {
+  "n": 34,
+  "name": "a left-behind row counts as the line",
+  "file": "src/engine/overlay.ts",
+  "find": "      if (!wearsNumber(row, r)) {\n",
+  "put": "      if (false as boolean) {\n",
+  "tests": [
+   "src/ui/ground-dates.test.tsx"
+  ]
+ },
+ {
+  "n": 35,
+  "name": "a line elsewhere is not looked for",
+  "file": "src/engine/overlay.ts",
+  "find": "dateOrd(r.date, r.yr) === dateOrd(d.dt) && !hasLine(id, r)",
+  "put": "dateOrd(r.date, r.yr) === dateOrd(d.dt)",
+  "tests": [
+   "src/ui/ground-dates.test.tsx"
+  ]
+ },
+ {
+  "n": 36,
+  "name": "the saved line is not looked for",
+  "file": "src/state/sched-commit.ts",
+  "find": "savedLine(img, t) ?? `",
+  "put": "`",
+  "tests": [
+   "src/ui/ground-dates.test.tsx"
+  ]
+ },
+ {
+  "n": 37,
+  "name": "only the first day is compared",
+  "file": "src/state/sched-commit.ts",
+  "find": "if (on !== programmeOf(was) || spanOf(r) !== spanOf(was)) {",
+  "put": "if (on !== programmeOf(was)) {",
+  "tests": [
+   "src/ui/ground-dates.test.tsx"
+  ]
+ },
+ {
+  "n": 38,
+  "name": "the other weeks are not asked for the line",
+  "file": "src/state/sched-commit.ts",
+  "find": "  const far = lineSavedIn(unit, ask)\n",
+  "put": "  const far = null as string | null; void lineSavedIn\n",
+  "tests": [
+   "src/ui/ground-dates.test.tsx"
+  ]
+ },
+ {
+  "n": 39,
+  "name": "no question mark",
+  "file": "src/ui/board-html.ts",
+  "find": "Auto sort${astray?'?':''}</button>",
+  "put": "Auto sort</button>",
+  "tests": [
+   "src/ui/ground-astray.test.tsx"
+  ]
+ },
+ {
+  "n": 40,
+  "name": "the sign waits for the caret",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "refreshWaveReports(boardRef.current); refreshSortSign(boardRef.current, di) }",
+  "put": "refreshWaveReports(boardRef.current) }",
+  "tests": [
+   "src/ui/ground-ring-week.test.tsx"
+  ]
+ },
+ {
+  "n": 41,
+  "name": "no ring on Edit Schedule",
+  "file": "src/ui/highlights.ts",
+  "find": "  paintFreshWeek();\n",
+  "put": "",
+  "tests": [
+   "src/ui/ground-ring-week.test.tsx"
+  ]
+ },
+ {
+  "n": 42,
+  "name": "Edit Schedule rings what the board accepted",
+  "file": "src/ui/interactions.ts",
+  "find": "onWeek && dest === 'g' ?",
+  "put": "dest === 'g' ?",
+  "tests": [
+   "src/ui/ground-ring-week.test.tsx"
+  ]
+ },
+ {
+  "n": 43,
+  "name": "Edit Schedule rings another line than the one accepted",
+  "file": "src/ui/interactions.ts",
+  "find": "if (row?.rid) view.flashOnWeek(`gr:${di}.${row.rid}.prog`)",
+  "put": "if (row?.rid) view.flashOnWeek(`gr:${di}.${(DAYS[di] as any).ground[0].rid}.prog`)",
+  "tests": [
+   "src/ui/ground-ring-week.test.tsx"
+  ]
+ },
+ {
+  "n": 44,
+  "name": "a ring there comes up again with the next",
+  "file": "src/state/view.ts",
+  "find": "FRESHWEEK.delete(k); ",
+  "put": "",
+  "tests": [
+   "src/ui/ground-ring-week.test.tsx"
+  ]
+ },
+ {
+  "n": 46,
+  "name": "a template drops a line accepted on a later day",
+  "file": "src/engine/daytpl.ts",
+  "find": "  nd.ground = fitInputs(nd.ground, (cur.ground || []).filter((g: any) => g?.src && !g.kept))\n",
+  "put": "",
+  "tests": [
+   "src/ui/ground-ownership.test.tsx"
+  ]
+ },
+ {
+  "n": 47,
+  "name": "Accept does not ask whether it has a line",
+  "file": "src/engine/slots.ts",
+  "find": "  if(lineOn(DAYS as any[],key,inp))return false;\n",
+  "put": "",
+  "tests": [
+   "src/engine/accept.test.ts"
+  ]
+ },
+ {
+  "n": 48,
+  "name": "the other weeks do not ask the number",
+  "file": "src/engine/weekstash.ts",
+  "find": "if(ownsRow(c.row,r,c.dt))",
+  "put": "if(r&&r.acc!=='r'&&r.acc!=='u'&&inputCoversDate(r,c.dt))",
+  "tests": [
+   "src/ui/ground-dates.test.tsx",
+   "src/ui/ground-ownership.test.tsx"
+  ]
+ },
+ {
+  "n": 49,
+  "name": "a line no day was saved with is not known in another week",
+  "file": "src/engine/weekstash.ts",
+  "find": "  if(hit||!inp?.came?.t||",
+  "put": "  if(hit||inp||!inp?.came?.t||",
+  "tests": [
+   "src/ui/ground-load.test.tsx"
+  ]
+ },
+ {
+  "file": "src/engine/drafts.ts",
+  "name": "a load sends an input that came back to its time",
+  "find": "(!asOut && g.arr !== row.arr)",
+  "put": "g.arr !== row.arr",
+  "tests": [
+   "src/ui/load-inputs.test.tsx"
+  ],
+  "n": 50
+ },
+ {
+  "file": "src/engine/drafts.ts",
+  "name": "a load asks a plan's rule of the version",
+  "find": "dayFromPlan(di, snap.d, null)",
+  "put": "dayFromPlan(di, snap.d, { id: '' })",
+  "tests": [
+   "src/ui/load-inputs.test.tsx"
+  ],
+  "n": 51
+ },
+ {
+  "file": "src/engine/drafts.ts",
+  "name": "the button counts a plan's rule, not the load's",
+  "find": "dayFromPlan(di, snapDay, null).day",
+  "put": "dayFromPlan(di, snapDay, { id: '' }).day",
+  "tests": [
+   "src/ui/load-inputs.test.tsx"
+  ],
+  "n": 52
+ },
+ {
+  "file": "src/engine/drafts.ts",
+  "name": "a pick too puts one that came back at its old place",
+  "find": "(!asOut && g.arr !== row.arr)",
+  "put": "false",
+  "tests": [
+   "src/ui/plan-sheets.test.tsx",
+   "src/ui/load-inputs.test.tsx"
+  ],
+  "n": 53
+ },
+ {
+  "file": "src/engine/drafts.ts",
+  "name": "a load brings back the row of an input that is off",
+  "find": "if (!on.has(id) || had.has(id)) continue",
+  "put": "if (had.has(id)) continue; if (!on.has(id)) { had.add(id); day.ground.push(g); continue }",
+  "tests": [
+   "src/ui/load-inputs.test.tsx",
+   "src/ui/load-inputs-random.test.tsx"
+  ],
+  "n": 54
+ },
+ {
+  "file": "src/engine/drafts.ts",
+  "name": "a load takes off an input the version has not",
+  "find": "...[...on.values()].filter((x: any) => !had.has(String(x.src))).map(clone)",
+  "put": "...(asOut ? [] : [...on.values()].filter((x: any) => !had.has(String(x.src))).map(clone))",
+  "tests": [
+   "src/ui/load-inputs.test.tsx",
+   "src/ui/load-inputs-random.test.tsx"
+  ],
+  "n": 55
+ },
+ {
+  "file": "src/ui/leftout.ts",
+  "name": "a second load's box outlives the Undo",
+  "find": "seq: seq ?? standing(key)?.seq ?? null",
+  "put": "seq",
+  "tests": [
+   "src/ui/leftout.test.tsx"
+  ],
+  "n": 56
+ },
+ {
+  "file": "src/ui/leftout.ts",
+  "name": "a line stays though its input is back",
+  "find": "if (inputStands(di, x.id)) { const step = stepOf(lastEnv()); x.onAt ??= { step, undone: stepUndone(step) }; return false }",
+  "put": "",
+  "tests": [
+   "src/ui/leftout.test.tsx"
+  ],
+  "n": 57
+ },
+ {
+  "file": "src/ui/leftout.ts",
+  "name": "an amendment put out leaves the box",
+  "find": "if (commandStream().some(over)) return null",
+  "put": "",
+  "tests": [
+   "src/ui/leftout.test.tsx"
+  ],
+  "n": 58
+ },
+ {
+  "file": "src/ui/leftout.ts",
+  "name": "the box outlives a sign-out",
+  "find": "scopes: ['session']",
+  "put": "scopes: []",
+  "tests": [
+   "src/ui/leftout.test.tsx"
+  ],
+  "n": 59
+ }
+]

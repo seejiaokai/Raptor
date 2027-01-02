@@ -14,15 +14,16 @@
    · GROUP BY WHO — by person, then by SITTING: one person's changes with no gap over 30 minutes; its lines item-first.
    · THE COUNTS — the window counts entries. No count of what is "new" to anyone: his D4585 took it out, and how it was
      worked out is in git history (f07762b24b). */
-import { ELOG, elogInputDays, inputDetail, elogRowsForDates, elogWeekRows, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
+import { ELOG, elogInputDays, inputDetail, elogRowsForDates, elogWeekRows, elogKeySet, unlisted, lineKey, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { REPORTING_LABEL } from '../engine/reporting'
+import { MARKS, type Mark } from './rowlines'
 import { DAYS } from '../engine/data'
 import { ridKey, posKey } from '../engine/rowids'
 import { placeOf as personPlace } from '../engine/canonical'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
-import { lineItem } from '../engine/lineinput'
+import { lineIds, lineItem } from '../engine/lineinput'
 import { namesOf } from './inputscal-model'
 import { cxText } from './html'
 
@@ -81,7 +82,7 @@ function linesOf(rows: ELogRow[]): CLine[] {
       }
     }
     const w = words(a)
-    out.push({ rows: [a], seqs: [a.seq], t: a.t, pid: a.pid ?? null, who: elogWho(a), ...w, date: a.date, key: a.key, ...(a.iid ? { iid: a.iid } : {}) })
+    out.push({ rows: [a], seqs: [a.seq], t: a.t, pid: a.pid ?? null, who: elogWho(a), ...w, date: a.date, key: lineKey(a), ...(a.iid ? { iid: a.iid } : {}) })
   }
   return out.reverse()
 }
@@ -199,9 +200,22 @@ function roleItem(date: string, r: ELogRow): Item {
 export const isCx = (r: ELogRow) => !!r.key && !!r.pl?.startsWith('cx:')
 export const cxWords = (r: ELogRow) => (!isCx(r) ? '' : r.pv?.[1] ? cxText({ cxr: r.pv[1].slice('cx:'.length) }) : 'Restored')
 
+/* A RED BOX'S OR AN INFORMATION-ONLY LINE (ui/rowlines.ts logMark): the mark's own words, "red box"; '' for any other line. It is a
+   change of its row, as a cancel is, tagged by its words, its two states before and after (his D4135) */
+export const markWord = (r: ELogRow): string => { const m = r.key ? /^mark:(\w+):/.exec(r.pl || '')?.[1] : ''; return m ? MARKS[m as Mark]?.[0] ?? '' : '' }
+/* …and the same mark pressed on a row that came from an input, whose line is the input's own (state/changelines.ts) and keeps its whole
+   words: only the bubble asks for the mark's name, to say "red box off → on" there too */
+export const inputMarkWord = (r: ELogRow): string => { const m = r.iid ? /^inp:.*:(flag|info)$/.exec(r.pl || '')?.[1] : ''; return m ? MARKS[m as Mark][0] : '' }
+
 export function itemOf(r: ELogRow, day?: string | null): Item {
   const date = day || r.date || ''
   const k = String(r.key || '')
+  const mark = markWord(r)
+  if (mark) {
+    const name = r.lbl.slice(0, -mark.length), it = itemOf({ ...r, pl: '', lbl: name.replace(/ · (#\d+) · $/, ' · $1 ') }, day)
+    const jet = !k.startsWith('fr:') ? '' : posKey(k, DAYS) == null ? / · (#\d+) · $/.exec(name)?.[1] || '' : it.detail.replace(/(remarks|standby role)$/, '')
+    return { ...it, detail: `${jet.trim()} ${mark}`.trim() }
+  }
   /* a cancel is its row's, titled as the row's other changes are; its tag the jet where the line has two, never the box it
      is marked by. The row gone, both are as they stood when it was written */
   if (isCx(r)) {
@@ -211,7 +225,8 @@ export function itemOf(r: ELogRow, day?: string | null): Item {
   if (k) {
     const c = k.indexOf(':'), pfx = c < 0 ? '' : k.slice(0, c), parts = (c < 0 ? k : k.slice(c + 1)).split('.')
     if (pfx === 'iu') return inputItem(date, k.slice(3), inpById(k.slice(3)), r)
-    if (NOTE_LBL[pfx]) return { id: `${date}|N|${k}`, title: NOTE_LBL[pfx], detail: '' }
+    /* (a day note by its own id, never its place on the day, which another note takes when it moves) */
+    if (NOTE_LBL[pfx]) return { id: `${date}|N|${pfx === 'dn' && r.pl?.startsWith('note:') ? r.pl : k}`, title: NOTE_LBL[pfx], detail: '' }
     /* the row's live place — its positional address now (null when the row has gone) */
     const pk = posKey(k, DAYS)
     const pp = pk == null ? null : (pk.indexOf(':') < 0 ? pk : pk.slice(pk.indexOf(':') + 1)).split('.')
@@ -318,7 +333,7 @@ function ownWords(r: ELogRow, item: Item, day?: string | null): string {
 }
 function entryOf(l: CLine, r: ELogRow, day?: string | null): Entry {
   const item = itemOf(r, day)
-  const base = { line: l, row: r, item, title: item.title, detail: item.detail, key: r.key, t: r.t, seq: r.seq, date: r.date, ...(r.iid ? { iid: r.iid } : {}) }
+  const base = { line: l, row: r, item, title: item.title, detail: item.detail, key: lineKey(r), t: r.t, seq: r.seq, date: r.date, ...(r.iid ? { iid: r.iid } : {}) }
   const from = elogVal(r, 'from'), to = elogVal(r, 'to')
   if (r.key && isPersonKey(r.key)) {
     if ((r.from === '—' || !r.from) && r.to && r.to !== '—') return { ...base, text: `${to} put on`, from: '', to: '' }
@@ -432,6 +447,7 @@ export function chgDayHasLines(di: number): boolean {
     const v = new Set<string>(), days = weekDates(CURWEEK)
     const live = elogInputDays(days)
     for (const r of ELOG.rows) {
+      if (unlisted(r)) continue
       for (const d of days) if (rowTouches(r, d)) v.add(d)
       const input = inputDetail(r)
       if (input) for (const d of live.get(input) || []) v.add(d)
@@ -442,5 +458,6 @@ export function chgDayHasLines(di: number): boolean {
   return !!d && LINES.v.has(d)
 }
 
-/* the rows of the loaded week — whether the changes window's hint has any gold dot to point to */
-export const weekRows = () => elogWeekRows(CURWEEK)
+/* whether the changes window's hint has any gold dot to point to: a detail that wears one (the dots' own set, elogKeySet), or an
+   input's line of the loaded week, whose dot is on the input's row. A row or an input deleted since has none. */
+export const anyDot = (): boolean => [...elogKeySet()].some(k => posKey(k, DAYS) != null) || elogWeekRows(CURWEEK).some(r => lineIds(r).some(id => inpById(id)))

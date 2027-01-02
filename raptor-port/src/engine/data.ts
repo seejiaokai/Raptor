@@ -30,7 +30,7 @@ export const DAYS:any[]=[
              {label:'EP-6N',str:'1700',end:'1830',pax:['shaft','riddler','sufa'],rmks:'NIGHT EP // 3RD BODY = OBSERVER'}]},
   dutywaves:[{label:'1st wave',rows:[{role:'SDO',id:'mamba',str:'0700',end:'1300'},{role:'SXO',id:'razer',str:'0600',end:'1300'},{role:'OPS-O',id:'glass',str:'0600',end:'1400'}]},
              {label:'2nd wave',rows:[{role:'SDO',id:'chaps',str:'1300',end:'2130'},{role:'SXO',id:'yeti',str:'1300',end:'2130'},{role:'OPS-O',id:'stuff',str:'1400',end:'2130'}]}],
-  ground:[{prog:'HQ ENGAGEMENT',str:'0845',end:'1630',who:'dj'},{prog:'STAFF MTG @ HQ',str:'0930',end:'1100',who:'vegas'},{prog:'MEDICAL APPT',str:'1030',end:'1230',who:'fantom'},{prog:'DENTAL APPT',str:'1200',end:'1330',who:'krait'},{prog:'TRAINING CMD VISIT',str:'1630',end:'1800',who:'dj'},{prog:'OPS/LOGS @ EXT SQN',str:'1400',end:'1530',who:'slash'}]},
+  ground:[{prog:'HQ ENGAGEMENT',str:'0845',end:'1630',who:'dj'},{prog:'STAFF MTG @ HQ',str:'0930',end:'1100',who:'vegas'},{prog:'MEDICAL APPT',str:'1030',end:'1230',who:'fantom'},{prog:'DENTAL APPT',str:'1200',end:'1330',who:'krait'},{prog:'OPS/LOGS @ EXT SQN',str:'1400',end:'1530',who:'slash'},{prog:'TRAINING CMD VISIT',str:'1630',end:'1800',who:'dj'}]},
 
  {dow:'Tuesday',dt:'Jul 14',wc:'4 X 4 X 0',
   notes:[{t:'ORDERS: FLYING ORDERS SECTION 3'}],

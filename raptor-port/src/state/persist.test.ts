@@ -253,8 +253,8 @@ describe('persistAll and the hooks', () => {
        on the live days, which the app never carries from one boot to the next */
     resetSeedWorld(true)
     await boot(new MemoryBackend())
-    /* compared without the row ids and the landed rows' request ids — both minted per store, and these are two stores */
-    const plain = (d: any) => { const c = JSON.parse(JSON.stringify(d)); stripRowIds(c); for (const g of c.ground || []) delete g.src; return JSON.stringify(c) }
+    /* compared without the row ids and the landed rows' request ids and arrival numbers — all minted per store, and these are two stores */
+    const plain = (d: any) => { const c = JSON.parse(JSON.stringify(d)); stripRowIds(c); for (const g of c.ground || []) { delete g.src; delete g.arr } return JSON.stringify(c) }
     const untouched = DAYS.slice(1).map(plain)
     resetWorld()
     const be = new MemoryBackend()

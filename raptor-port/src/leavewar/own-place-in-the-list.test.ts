@@ -20,7 +20,8 @@ useMsqWorld()
 afterEach(() => { vi.restoreAllMocks() })
 /* two records of one place are told apart by their ids, which are the moment and a number drawn (engine/newid.ts). The moment stands still here, so
    a case that needs the ids in an order draws the numbers from low, or from high, up */
-const idsFrom = (low: number) => { let n = 0; vi.spyOn(Math, 'random').mockImplementation(() => low + ++n * 1e-6) }
+/* (an id stands in the order it was made, by the clock of the device that made it, D4882: so these come from devices whose clocks differ) */
+const idsFrom = (low: number) => { let n = 0; vi.spyOn(Date, 'now').mockImplementation(() => 1_783_900_000_000 + Math.round(low * 1e6) + ++n) }
 const R = 'bane', H = 'prowler'
 const D = (n: number) => `2026-07-${n}`
 const leaveOf = (p: string, day: number) => leaveInputsAt(p, D(day))[0] as any

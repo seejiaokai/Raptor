@@ -21,7 +21,7 @@ const desk = (rid: string) => ({ rid, ...times, role: 'SOF', id: 'holder', more:
 const block = (rid: string) => ({ rid, label: 'Duties', rows: [desk(rid + 'a'), desk(rid + 'b')] })
 const programme = (rid: string) => ({ rid, ...times, prog: 'Brief', who: ['bane', 'slash'], sub: 'Ops', rmks: 'Hall' })
 const day = (): Day => ({
-  dow: 'Wed', dt: 'Jul 15', wc: '', waves: [wave('w')], ground: [meeting('g')], gman: true,
+  dow: 'Wed', dt: 'Jul 15', wc: '', waves: [wave('w')], ground: [meeting('g')],
   allhands: [programme('a')], dutywaves: [], sims: { amt: [], oft: [] },
   notes: [{ rid: 'n', t: 'First' }, { rid: 'm', t: 'Last' }], simnotes: 'Private',
 })
@@ -670,24 +670,22 @@ it('D4165 equal words swapped add nothing beside a real note edit', () => {
   check(a, b, line('what', box('dn:2.2', 'Last', 'Last2')))
 })
 
-it.each([true, false])('D4165 retiming past a neighbour in automatic Ground order, input = %s', input => {
+it.each([true, false])('D4882 a new start is the start alone, the line left where it is or sorted past its neighbour, input = %s', input => {
   const a = busy()
-  delete a.gman
   if (!input) delete a.ground[0].src
   const b = structuredClone(a)
   b.ground[0].str = '10:00'
-  expect(canonicalDiff(a, b, 2)).toContainEqual({ kind: 'move', addr: 'mov:2.ground' })
+  expect(canonicalDiff(a, b, 2)).not.toContainEqual({ kind: 'move', addr: 'mov:2.ground' })
   check(a, b, line('when', box('gr:2.0.str', '08:00', '10:00')))
   check(b, a, line('when', box('gr:2.0.str', '10:00', '08:00')))
-  // Arranged by hand on the earlier day, the same picture: the flag is not read (D109).
-  a.gman = true
-  check(a, b, line('when', box('gr:2.0.str', '08:00', '10:00')))
+  b.ground.reverse()
+  expect(canonicalDiff(a, b, 2)).toContainEqual({ kind: 'move', addr: 'mov:2.ground' })
+  check(a, b, line('when', box('gr:2.1.str', '08:00', '10:00')))
   check(b, a, line('when', box('gr:2.0.str', '10:00', '08:00')))
 })
 
 it('D4167 Ground order still counts with unchanged starts or an independent swap beside a retiming', () => {
   const a = busy()
-  a.gman = false
   a.ground.push(meeting('k'))
   const b = structuredClone(a)
   b.ground.reverse()
@@ -1052,10 +1050,8 @@ it('D109 D4165 move into a new row or back to a surviving seat keeps the structu
     line('who', earlier('a:2.1.0', 'pike', ''), box(seat, '', 'pike')))
 })
 
-it('D4165 the ground list as displayed can change order with no row moved in storage', () => {
+it('D4882 a list out of time order, the same on both days, is no change', () => {
   const a = busy()
   a.ground[0].str = '10:00'
-  const b = structuredClone(a)
-  b.gman = false
-  check(a, b, order('mov:2.ground', ['g', 'h']))
+  check(a, structuredClone(a))
 })

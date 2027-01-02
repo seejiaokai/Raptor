@@ -3,7 +3,7 @@
    blank-space clear), with the state halves in src/state/view.ts and the
    repaint replaced by the store's notify() (the week re-renders and the
    highlight pass re-runs from ViewWeek's effect). */
-import { slotVal, acceptInput, unacceptInput, txtSet, acceptedDay, TIME_TXT, noteChange } from '../engine/slots'
+import { slotVal, acceptInput, txtSet, acceptedDay, TIME_TXT, noteChange } from '../engine/slots'
 import { CmdRefused } from '../command'
 import { rowElsewhere, isoDayWords } from '../engine/weekstash'
 import { standsOn } from '../engine/overlay'
@@ -11,13 +11,13 @@ import { isOD, INPUTS, DATES, inpId, inpLabel, defaultAllday, isLateInput, idsOf
 import { DAYS } from '../engine/data'
 import { PEOPLE, isSpecial, whoId, sansOn } from '../engine/people'
 import { hideDetail, hideKey, hideNote } from '../engine/warnhide'
-import { dayApproved, dayDelta, signClear, markEdit, markInTimes, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, rowsLeftOut, unpublishBackTo } from '../engine/publish'
+import { dayApproved, dayDelta, signClear, markEdit, markInTimes, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, unpublishBackTo } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { posKey } from '../engine/rowids'
 import { closePendList } from './pendlist'
 import { openChanges, doorTab } from './changesopen'
 import { weekDates } from '../engine/editlog'
-import { dayDrafts, loadVersionToWorkingCopy, LOADLEFT, loadMovedNow, ROWSLEFT, rowsLeftSentences, inputsLeftSaid, reconcileIssuedMarks } from '../engine/drafts'
+import { dayDrafts, loadVersionToWorkingCopy, ROWSLEFT, rowsLeftSentences, inputsLeftSaid, inputStands, inputsSince, versionInputs } from '../engine/drafts'
 import { HOOKS } from '../engine/hooks'
 import { canEditSched } from '../state/auth'
 import * as view from '../state/view'
@@ -30,20 +30,21 @@ import { askWarSwitch } from '../leavewar/ui/sheetask'
 import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoView } from './highlights'
 import { landChange } from './changeland'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
+import { storesValue } from '../engine/restore'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
 import { setDayPop, setAirKey, airWaves, setDrawer, setInpEdit } from './pops'
 import { noteWhileTyping } from './textedit'
 import { typedIn } from './dayswap'
 import { menuEscape, menuKeys, menuFirst } from './sheetfocus'
-import { oilPutBackWatch, oilNeedSaid } from './oilputback'
+import { leftOutNamed, leftOutWatch, shutLeftOut } from './leftout'
 import { iuParts } from '../engine/keys'
 import { rowInputOf } from '../engine/rowinput'
 import { howMany, reassignInput, rosterOptions, firstPersonalType, firstUnavailType, firstSansType, unfmt, commitInputEdit, draftOf, dryRun, oilGate, saveBatchX, inputWho, markMoved, protectedInput } from './inputedit'
 import { oilWaitThen, holdForOil } from './oilwait'
 import { openAvailWinFrom } from './availopen'
 import { withDaySnap, lateMates } from './html'
-import { openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, noteOilPlan, takeOilPlan, SBWOPEN } from './board'
+import { fileOnBoard, openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, SBWOPEN } from './board'
 import { findInputCell, hideHistBub, pinHistBubAt, findHistCell, findSeatRow, isSeatKey, onlyOn } from './histbubble'
 import { readOnlyDay, rowOfUndrawn } from './viewland'
 import { pickRosDay, hsSync } from './pan'
@@ -166,17 +167,16 @@ function showPlanControl(to: HTMLElement, surface: Element, di: number) {
 }
 
 /* Arming Load puts the keys on Keep editing, the safe answer, which returns them to Load (design guide §2).
-   Closing the look or its OIL list, or refusing a switch or load, returns them to the day's plans selector
+   Closing the look, or refusing a switch or load, returns them to the day's plans selector
    unless something else took focus. The board redraws after the week behind it, so wait on the surface pressed. */
-function keysAfterBanner(surface: Element | null, di: number, { button, refused, fromOilList }: {
+function keysAfterBanner(surface: Element | null, di: number, { button, refused }: {
   button?: 'restore' | 'restcancel'
   refused?: HTMLElement
-  fromOilList?: boolean
 } = {}) {
   if (!surface) return
-  // A redraw drops a missing plan or version. Closing the list leaves whichever selector is already there.
+  // A redraw drops a missing plan or version.
   const preview = refused && view.DPREV.get(di)
-  const face = fromOilList ? '' : preview && daySnapOf(di, preview) ? '.pv' : ':not(.pv)'
+  const face = preview && daySnapOf(di, preview) ? '.pv' : ':not(.pv)'
   const sel = button ? `.dprev-bar [data-${button}="${di}"]` : `[data-planmenu="${di}"]${face}`
   const nav = view.navGen()
   let tries = 0
@@ -192,14 +192,6 @@ function keysAfterBanner(surface: Element | null, di: number, { button, refused,
     } else if (++tries < 5) requestAnimationFrame(look)
   }
   requestAnimationFrame(look)
-}
-
-/* Only the list's own close actions come here. Leave keys already on the page behind it alone.
-   FloatWin gets first chance to restore its opener before the next frame's body check above. */
-export function keysAfterOilList() {
-  const back = takeOilPlan()
-  const at = document.activeElement
-  if (back && (at === document.body || at?.closest('[data-winid="oilday"]'))) keysAfterBanner(back.surface, back.di, { fromOilList: true })
 }
 
 /* THE REVERSE OF jumpToWarn (owner, 26 Aug 26 — "click a puck that has any
@@ -618,10 +610,9 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
        amendment mark the `st:` key stands for (stores.ts's storesText) */
     schedWrite(SCHED_TYPES.stores, () => {
       a.opts = a.opts || {}
-      const stWas = storesText(a.opts)
+      const stWas = storesText(a.opts), svWas = storesValue(a.opts)
       a.opts[key2] = !a.opts[key2]
-      markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
-      reconcileIssuedMarks()   // a chip put back as it went out keeps no waiting mark (D98; no epilogue follows to do it)
+      markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts), { pl: 'stores', pv: [svWas, storesValue(a.opts)] })
     })
     paint()
     keepOn(`[data-cfg="${key2}"]`)
@@ -1183,7 +1174,7 @@ export function routeClick(e: MouseEvent) {
   if (ab) {
     e.stopPropagation()
     if (!canEditSched()) { HOOKS.toast('Only a scheduler can accept inputs', 'warn'); return }
-    const di = +ab.dataset.accd!, dest = ab.dataset.acc!
+    const di = +ab.dataset.accd!, dest = ab.dataset.acc!, onWeek = !!ab.closest('#eWeek')
     /* one man's Unavailable row names him (html.ts iuWhoAtt): the input it stands for NOW — his own once a change on the
        held row cut it out, never the others' (engine/rowinput.ts; Fable's S2) — and everything below goes by ITS id */
     const inp = rowInputOf(INPUTS.find((x: any) => inpId(x) === ab.dataset.acck!), ab.dataset.iuw)
@@ -1252,25 +1243,21 @@ export function routeClick(e: MouseEvent) {
     /* (the answer is written first and the put-back second, and a batch whose body only ANSWERS false is still
        committed — so a put-back refused at that moment THROWS, after saying why: the answer is never kept without
        it. Fable's read of the finished code, F1 — the shape ui/inputedit.tsx ownPartSave keeps.) */
-    let ok = oil
+    const ok = oil
       ? saveBatchX(() => {
           const x = find()
           if (!x || !commitInputEdit(x, draftOf(x), undefined, undefined, { sched: true, oil })) return false
           if (!acceptInput(di, find(), dest)) { HOOKS.toast(refusalWords(find() || x), 'warn'); throw new CmdRefused('the put-back was refused') }
           /* a scheduler's move, marked in the same step (his D1388 — ui/inputedit.tsx markMoved) */
           markMoved(find())
-          /* …and the marks are settled inside the step: an issued row put back as it went out wears no "goes out" mark.
-             Every other Accept ends in afterSchedMutate, whose epilogue does this; this one is its own command and
-             has no such ending (the Opus read of the finished code, F1) */
-          reconcileIssuedMarks([di])
           return true
         }).ok
-      : dest === 'x' ? unacceptInput(di, inp) : acceptInput(di, inp, dest)
-    /* A SCHEDULER'S MOVE IS MARKED, before the command below records it (his D1388): from now on only a scheduler changes
-       where it stands — the member's window offers no Goes to, and his save leaves it here (ui/inputedit.tsx markMoved) */
-    if (ok && !oil) markMoved(inp)
+      : fileOnBoard(di, inp, dest)
     if (armWas && view.armedRowKey() !== armWas) view.disarmSlot()
     if (ok) {
+      /* accepted on Edit Schedule: its line wears the just-added ring there too, wherever the day draws it (D4884) */
+      const row: any = onWeek && dest === 'g' ? standsOn(DAYS[di], k, find()) : null
+      if (row?.rid) view.flashOnWeek(`gr:${di}.${row.rid}.prog`)
       /* SAID ONCE, to the scheduler and to the log, in the same words — the
          same shape as board.ts's act(). Accepting to the ground programme adds
          a real row to the day, which the board's own "+ Item" has always
@@ -1303,8 +1290,6 @@ export function routeClick(e: MouseEvent) {
          second writer here doubled it (Fable's final read, F1 — the test that pinned "one line" set its input up raw,
          which hid the double) */
       HOOKS.toast(said, 'ok')
-      /* (made with its answer, it was its own command already — a second one here would be a second Undo step) */
-      if (!oil) view.afterSchedMutate()
     } else {
       /* A REFUSED PRESS IS NEVER SILENT ([HUMAN-RETEST] walk W4-F3, 24 Sep 26): "→ Ground" on an
          input whose row is already on the programme, or on a locked week, used to do nothing at
@@ -1438,7 +1423,7 @@ export function routeClick(e: MouseEvent) {
        a change once typed over and back on a published day (23 Dec 26) */
     const line = intimeFold((t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText, callsignsOf(w))
     w.intimes = [...was, line]
-    markInTimes(di, gi, was)
+    markInTimes(di, gi, was, [...was.keys(), -1])
     view.afterSchedMutate(); notify()
     /* the repaint lands after React commits (LogicPage's own idiom) — then put
        the caret at the end of the new line so typing can start at once. Scoped
@@ -1479,7 +1464,7 @@ export function routeClick(e: MouseEvent) {
     const was = w.intimes
     const gone = String(w.intimes[ix])
     w.intimes = w.intimes.filter((_: any, i: number) => i !== ix)
-    markInTimes(di, gi, was)
+    markInTimes(di, gi, was, [...was.keys()].filter(i => i !== ix))
     view.afterSchedMutate(); notify()
     HOOKS.toast(`${REPORTING_LABEL} line removed — ${gone.length > 40 ? gone.slice(0, 40) + '…' : gone}`, 'ok')
     return
@@ -1815,7 +1800,7 @@ export function routeClick(e: MouseEvent) {
       keysAfterBanner(bannerSurface, di, { refused: dgo })
       return
     }
-    const switched = switchDraft(di, id, bannerSurface)
+    const switched = switchDraft(di, id)
     notify()
     if (switched) keysAfterBanner(bannerSurface, di)
     return
@@ -1827,6 +1812,13 @@ export function routeClick(e: MouseEvent) {
      discards edits, when the day has any it takes a confirming second tap
      (owner, 16 Aug 26 — the one deliberate confirm in the app): the first tap
      arms restArmed, the second on the same version loads. */
+  const lox = t.closest('button[data-leftoutx]') as HTMLElement | null
+  if (lox) {   // the box "Left out" closed, on both pages: nothing saved, no Undo step
+    e.stopPropagation()
+    shutLeftOut(+lox.dataset.leftoutx!); notify()
+    keysAfterBanner(bannerSurface, +lox.dataset.leftoutx!)
+    return
+  }
   const rst = t.closest('button[data-restore]') as HTMLElement | null
   if (rst) {
     e.stopPropagation()
@@ -1848,13 +1840,13 @@ export function routeClick(e: MouseEvent) {
        Captured HERE, before loadVersionToWorkingCopy swaps the day (and outside
        any withDaySnap that would zero it). */
     const nd = dayDiscardCount(di, ver)   // the hides half is counted against the version being loaded
-    /* already the current version with nothing diverging — close the preview
-       without a history step. NOT when the version holds a row the load must leave out (D175): the day then differs
-       from it by exactly that row, so "already at" would be untrue beside its "1 pending" — the load runs (nothing to
-       discard, so no confirm) and its sentence says which request stayed out and where it stands */
-    const vsnap = daySnapOf(di, ver)
-    if (String(dayCurVer(di)) === String(ver) && nd === 0 && !(vsnap && rowsLeftOut(di, vsnap.d).length)) {
+    /* already the current version with nothing diverging — close the preview without a history step. NOT when an input it had
+       is off the day now: "already at" would be untrue beside its "1 pending", so the load runs (nothing to discard, so no
+       confirm) and the box says which (ui/leftout.ts) */
+    const vsnap = daySnapOf(di, ver), current = String(dayCurVer(di)) === String(ver)
+    if (current && nd === 0 && versionInputs(vsnap?.d).every(x => inputStands(di, x.id))) {
       view.setDayPreview(di, null)
+      leftOutWatch(di)(verLabel(ver), vsnap?.d)   // (it leaves nothing out, so the box of an older version loaded before it goes)
       /* …and when all that is pending is a member's input, "already at" alone reads untrue beside its "1 pending": say
          the input stays pending (Fable F5; found by the host's walk, 26 Sep 26 — the load never ran, so its own
          sentence could not say it) */
@@ -1874,10 +1866,7 @@ export function routeClick(e: MouseEvent) {
     }
     view.setRestArm(null, null)   // consume the arm before loading
     if (view.ARM && view.ARM.di === di) view.disarmSlot()   // the load may remove the armed row
-    const replaced = nd   // working-copy changes about to be replaced
-    /* what the load PUTS BACK that still needs an OIL answer is read before it and told after it (owner D818, D862) —
-       the one reading the plan switch shares (ui/oilputback.ts — D865) */
-    const oilAfter = oilPutBackWatch(di)
+    const loaded = leftOutWatch(di)
     if (!loadVersionToWorkingCopy(di, ver)) {
       HOOKS.toast('That version is no longer available', 'warn')
       notify()
@@ -1891,39 +1880,22 @@ export function routeClick(e: MouseEvent) {
        line. It loads onto the WORKING COPY only: the issued schedule the view
        page shows is untouched (SCHED.cur unchanged) until a new AL is published,
        which is the whole point of the reword from the old instant rollback. */
-    /* the requests the load could not put back as that version had them — each also covers another published day,
-       or its row stands on another day (D98 applied without moving another day: AM1; Fable F3) — are named, so a
-       day that still reads pending says why */
-    const left = LOADLEFT.length
-    /* …and a request whose one row the version took away is off the programme on the other days it covers too — named,
-       never silent (walker B3) */
     /* THE NOTE IS SHORT PLAIN SENTENCES (owner D863, 15 Oct 26 — "Shorten it"): what the day is back to; what viewers
-       still see; what else came back or stayed out, each in a sentence of its own; and (below) how many inputs need an
-       OIL answer. The count of unpublished edits replaced is no longer said: the button just pressed to confirm the load
+       still see; what stays, each in a sentence of its own. How many inputs are left out stands in the first, their names in the
+       box (ui/leftout.ts) and in History, which keeps this note (his "Yes" of 1 Jan 27). The count of unpublished edits replaced is no longer said: the button just pressed to confirm the load
        said "Discard N edits & load". (The long form it replaced: "<day>: <version> loaded onto the working copy —
        viewers still see … until you publish · N unpublished edits replaced · …".) */
     const the = (v: any) => { const l = verLabel(v); return l === 'Original' ? 'the Original' : l }
-    const FULL: Record<string, string> = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' }
-    const dayList = (ds: string[]) => ds.map(d => FULL[d] || d).join(' and ')
-    const said = `${DAYS[di].dow} is back to ${the(ver)}.`
+    const off = loaded(the(ver), vsnap?.d), n = off.length
+    /* …an older version: how many inputs that it had not stay on (of the version that is out, inputsLeftSaid says which wait) */
+    const since = current ? 0 : inputsSince(di, vsnap?.d)
+    const said = `${DAYS[di].dow} is back to ${the(ver)}${n ? `, but ${n === 1 ? '1 input is' : `${n} inputs are`} left out` : ''}.`
       + (dayApproved(di) ? ` Viewers still see ${the(dayCurVer(di))}.` : '')
-      + (left ? ` ${left} request${left === 1 ? ' stays' : 's stay'} as filed because ${left === 1 ? 'it covers' : 'they cover'} another day.` : '')
-      /* each request that came back onto (or went off) the programme with its row, by its own name, and the other days
-         that read it too */
-      + loadMovedNow().map(m => { const x: any = (INPUTS as any[]).find((r: any) => String(inpId(r)) === m.id); const what = x ? inpLabel(x) : 'A request'
-          /* landed by the working-out on a day it never stood on ([LOAD-MOVES-ROW-DAY], a question for him): "now", not "again" */
-          return m.moved ? ` ${what} is on ${dayList(m.days)}'s programme now, pending there.` : m.on ? ` ${what} is on ${dayList(m.days)} again too.` : ` ${what} is off ${dayList(m.days)} too.` }).join('')
-      /* …and a row the version held for a request that now stands on another day stayed out — one request, one row (D175) */
       + rowsLeftSentences(ROWSLEFT)
       /* …and a member's input changed since the day was issued, which stays pending (a member's record is his — Fable F5) */
-      + inputsLeftSaid(di)
-    /* …AND HOW MANY OF THE INPUTS IT PUT BACK STILL NEED AN OIL ANSWER — with the one list of them opened for the days
-       that need it (owner D818, 13 Oct 26 — "B"; D862). The load is made, then says so: ui/oilputback.ts. */
-    const need = oilAfter()
-    if (need) noteOilPlan(bannerSurface, di)
-    const saidAll = said + oilNeedSaid(need)
-    logAction(di, saidAll)
-    HOOKS.toast(saidAll)
+      + inputsLeftSaid(di, since ? ` ${since === 1 ? '1 input' : `${since} inputs`} accepted or filed since ${the(ver)} ${since === 1 ? 'stays' : 'stay'} on the programme.` : '')
+    logAction(di, said + leftOutNamed(off))
+    HOOKS.toast(said)
     notify()
     keysAfterBanner(bannerSurface, di)
     return
@@ -2135,9 +2107,7 @@ export function routeClick(e: MouseEvent) {
        from it (state/changelines.ts) — the press wrote none, only its Undo and Redo did — and Undo's words read it */
     const detail = JSON.stringify({ note: k, public: !view.notePub(k) })
     const ndi = +k.slice(k.lastIndexOf(':') + 1)
-    /* …and the sweep every schedule edit runs, which drops the note's pending mark once it stands as it went out (the code
-       read of 3 Nov 26: pressed twice, or an empty note made public, it kept "Edited — goes out as AL1" with nothing waiting) */
-    const on = schedWriteValue(SCHED_TYPES.notePub, () => { const v = view.toggleNotePub(k); noteChange(k); reconcileIssuedMarks([ndi]); return v }, { key: detail })
+    const on = schedWriteValue(SCHED_TYPES.notePub, () => { const v = view.toggleNotePub(k); noteChange(k); return v }, { key: detail })
     HOOKS.histPush()
     /* ON A PUBLISHED DAY THE CHOICE WAITS (D1592; the bug check of 3 Nov 26): "Note now shows on the view-only schedule" was
        untrue there — the view-only schedule keeps the day as it went out until the amendment. While it waits, the note
@@ -2349,9 +2319,8 @@ export function routeClick(e: MouseEvent) {
        stays outside. */
     schedWrite(SCHED_TYPES.stores, () => {
       a.opts = a.opts || {}
-      const stWas = storesText(a.opts)                  // before the toggle — see the popup's own branch
-      a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
-      reconcileIssuedMarks()   // as the popup's own branch
+      const stWas = storesText(a.opts), svWas = storesValue(a.opts)   // before the toggle — see the popup's own branch
+      a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts), { pl: 'stores', pv: [svWas, storesValue(a.opts)] })
     })
     notify()
   }

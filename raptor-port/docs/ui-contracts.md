@@ -793,7 +793,8 @@ with the flying line exactly like the duty/sim/ground rows. There is no longer a
 `[ALLAVAIL-COMMON]`).** One rule, read off the row alone (`ui/html.ts onCommon`): a row that came from an input and holds
 ALL or ALL AVAIL among its people is drawn in the Common Programme, among the programme's own rows by start time
 (`commonOrder`: before the first of them that starts later — equal starts the programme's item first; a row of its own
-with no time keeps its place; the input's row with no start last); without them it is drawn on the Ground Programme, and
+with no time keeps its place; the input's row with no start last; those inputs of one start as filed, whatever is dragged
+or sorted on the Ground Programme, D4882); without them it is drawn on the Ground Programme, and
 back again. Only the drawing moves: the row stays the Ground Programme record it always was — its keys (`g:` / `gr:`), its
 landing on read, Reject, OIL, the clashes, the published compare — so a published day reads nothing pending and every
 reader of `d.ground` is untouched. Drawn by the Ground Programme's own row builder in each place (the week's `grRowHTML`,
@@ -957,7 +958,7 @@ time alone; a line that gives no in-time, nothing, so a mistyped name stays plai
 asks the one reader (`readLine`, `engine/intimeread.ts` by way of `engine/reporting.ts`), never a pattern of its own: of two times the one used, its H or L with
 it, and both in a row read as two lines (D4444); a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
 amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
-draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words shown,
+draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words as saved,
 never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
 letters typed straight after a bold time or name look bold until then. The markup holds tags at the start and in the middle of a line: read a box by `boxLines`, never by its first text node. Pins: `ui/intimelook.test.tsx`, `ui/intimesplit.test.tsx`.
 
@@ -968,7 +969,7 @@ its container the day and wave) and the drop is `engine/reorder.ts moveInTime` �
 published day a new order is a change waiting and the sign-offs fall; dragged back, it nets to nothing. Edit Schedule's week
 draws no grip and shows the board's order; View-only Sched shows it read only. Auto sort (the wave's own ⇅) and Sort all order
 the lines by `engine/reporting.ts reportingSortKeys` — earliest first, an evening-before clock (D503) before the same day's, a
-line with no clock last — Sort all writing ONE history line for the whole sort. "To go out" names the lines that differ
+line with no clock last — Sort all writing ONE history line for the whole sort, which keeps each list it moved. "To go out" names the lines that differ
 (`ui/pendlist.ts reportingLineWords`; a pure reorder reads "order changed"). **"All changes" writes a wave's lines with " / "
 between them (D4406, 23 Dec 26)**, before and after, whatever changed them, through the one writer `engine/publish.ts markInTimes`:
 with a comma, a line split at its comma read the same twice and got no line at all. Only where the lines hold " / " themselves
@@ -1586,6 +1587,86 @@ history).
   and the detail, so a rename since never loses it; an item listing several things names the newest — Fable P6, Astra
   03), **and for an input changed since the day went out** (a leave filed, edited, deleted, a request's filing — by the
   input's id), and sorts it by that time, newest first (Astra 02).
+- **The red box, information only and a new order have a history line** (28 Dec 26, [ASTRA-LOOK-BACK-FAULTS] R2-3; the words D4135,
+  D4078, one body `ui/rowlines.ts`). A mark is its ROW's change, as a cancel is (D4572): "VL BFM · #2 · red box off → on", "Ground · SODB
+  · information only no → yes"; a press goes to the row, whose box wears the dot, and the bubble, headed by the row's name, says "red
+  box off → on", on an input's own row too (`changesmodel.ts inputMarkWord`); that heading is the row's name TODAY, so a marked jet
+  dragged above its neighbour reads #1, whichever of its lines is the newest (a remark, a store or a seat of it too, "VL · #1 remarks"),
+  and the name written only once the row is gone (`histbubble.ts nameOf`; pin `ui/boxwords.test.tsx`). A row drag and a sort name each list whose DRAWN order changed, "AM · order changed" (a wave's flying
+  lines), under "The day"; an Auto sort says "Ground · Auto sorted", Sort all one line for the day. No list anyone sees moved: no line,
+  Sort all's included, and its note says "Already in order". Looking at the order changes nothing: a row is given an id only once something moved. An In-time line dragged keeps its own line. A new mover or mark calls `logOrders` or `logMark` BEFORE `afterSchedMutate`,
+  so the edit and its line are one Undo. Pins: `ui/marklines.test.tsx`, `ui/marktold.test.tsx`, `ui/orderwho.test.tsx`.
+- **Every list that can be put in another order is named once**, in `engine/orderplaces.ts` (28 Dec 26, after the day's notes and a sorted
+  wave's In-time lines were counted and written while "To go out" said "earlier"): the count (`units.ts`) and the
+  writer (`rowlines.ts`) take it from there. A new list goes there first; `ui/orderplaces.test.tsx` fails until it has a door and the record
+  of an act keeps it. Two notes with the same words that change places write no line: nothing anyone can see moved.
+- **"To go out" names whoever made the change that stands** (D99; redesigned 28 Dec 26, D4597), from what each act did to the day, never from
+  the history's sentences. Each step that changes a day that is out keeps what it changed there, before and after, on its first history line
+  (`did`; `state/changelines.ts elogDidNow`, from the command's own record, so no control says it). `engine/waiting.ts` compares as the
+  count does and names the newest act that made the change stand: a box part by part (a jet's stores each by itself), a new order PAIR BY
+  PAIR of the day that went out, so a row of your own dragged to the top never puts your name on two rows someone else swapped, two swaps
+  among lines alike are two, and a Ground pair its times alone turned is nobody's: a new time turns nothing, so whoever gives one is never named for an order (D4882); of lines that read the same, each is followed from press to press (D4780, below). A
+  version loaded names whoever loaded it for what it brought back, the warnings it hides or shows again too (the agent's reading of D4167), never for an input: a load leaves those as they are (D4885). Where something
+  changed and no act tells of it, nobody is named.
+  - **A plan switched in** names whoever switched for what stood on it as the day went out; what was changed on it since stays theirs who
+    changed it, however often somebody looks at another plan between, and in one change of several parts what was typed since wins over what
+    the plan brought (the agent's readings of D99). **"+ Alt Plan" brings nothing in, so it takes nobody's name** (D4780). The step that sets a
+    plan aside and the step that brings one in each say so on their history line (`park`, `put`), and `waiting.ts lineOf` only follows those:
+    never work out from plan ids or the order of presses which plan a change was made on (an id is used again after a delete). A link missing: "earlier".
+  - **One rule for every name (D4780, 29 Dec 26; said once in the code, at the head of `engine/waiting.ts`):** the name goes by what the change belongs to: its plan, the whole day, or the input or person it is about. A change to the whole day, an input or a person since the day went out keeps its maker's name whichever plan is picked, and where the app can't be sure it says "earlier". A line with parts of two kinds names the newest part. A hidden warning is the
+    whole day's; a SANS day or a posting names who last changed the answer for that day. Two notes, In-time or Traffic lines with the same words are each their own maker's: a control that changes one line of a
+    wave says which it touched (`markInTimes`, `markLines`, their last argument), and a new control must too, or lines alike read "earlier".
+  - **A row deleted** says only who still stood on it: a person moved off it before is theirs who moved them. A scheduler note's "Make
+    public" is told apart from its words, so clearing and typing them again takes nobody's name.
+  - **Lines and placeholders that read the same** (29 Dec 26, D4780, D4782). A wave's lines are followed in groups of words that have to do with each other, so a pair alike never
+    hides who took off the line beside it; a group that can have come in more than 64 ways says "earlier" until its lines read as they went out. A sort keeps lines alike in their own order, and
+    its history line names the In-time lists it moved, by which it is known for a sort; a drag says from where to where. ALL and ALL AVAIL go by the place they
+    stand in on the row: a place emptied stays empty and the others keep theirs. So a control that takes somebody off a row must empty the place, never close it up.
+  - **A person deleted** is off their days by the deletion, on any week, open or not: whoever deleted them, or set the posting out that did,
+    is named (`pendlist.ts deletedBy`). A posting out that runs by itself writes its seats' history lines with no name (`editlog.ts unsigned`,
+    D2808), never that of whoever is signed in as the day turns.
+  - **A posting out** names whoever set the date it runs on, on every day, and counts from that date beside another mark; one with "Delete", on the person's inputs too, though
+    another had moved an input first. Archived by hand: whoever did it. A SANS availability a posting hides or shows again: whoever changed that (29 Dec 26).
+  - **A meeting's line on another day** (2 Jan 27, D4780, D4782): a line saved with its day stays there while the meeting's dates hold that day; else it goes to the meeting's first
+    day. The step that changed the meeting says on its own history line which days the line left and reached, whatever week is open (`m|<input>`; `state/sched-commit.ts linesMoved`,
+    `state/changelines.ts rowsMoved`), and whoever moved it last is named, whoever filed it, its dates put back since or not; so is whoever brought it back into another order. Also of a
+    week that does not hold the line: every day of it reads "not on the programme", so each of those days that is out names whoever put the line in the other week, or brought it.
+  - **A posting out with Delete that runs by itself** (2 Jan 27, D4780, D2808) keeps what it did to each input on that input's own history lines, as a person's command does (taken out, cut short, deleted,
+    given a part of their own, where its line went), with no name and with whose posting it was (`ELogRow.po`; `state/deletiondid.ts`). "To go out" names whoever last set that posting, and it counts from when
+    it ran: newer than what was typed before that night, older than what is typed after (`pendlist.ts setOf`). Never work the cut out from how the meeting looks now: an edit before the night or after it makes
+    that guess wrong. Those lines belong in All changes, with no name (D263, D337), and are not shown there yet, nor in a dot or a bubble (`editlog.ts unlisted`): he sees a picture first, [POSTING-RUN-LINES]. A history kept before this: "earlier".
+  - **"till" comes back by itself** as a meeting of one day is made several again: whoever made it several (2 Jan 27).
+  - **A person in a meeting and elsewhere:** they left the meeting by the earliest of three things that still says so (taken out, the meeting moved or rejected), and came by the newest.
+  - **A change saved before its line was given** (words typed in the Traffic window, saved by something else before the box is left) waits for
+    its maker's next line; another's change to that day, an Undo or a publish ends the wait.
+  - **A new control needs nothing but its history line, in its command.** `src/testing/record-rule.ts`, beside every scheduler test, fails a
+    step that changes a published day and leaves no record.
+  - An input's own facts (a meeting's time, remark, red box, people, days, and its row coming or going) and a person's own part come from the input's lines, never from
+    these records or the plan (D4781); the row of an input since gone, which only an older save can hold (no load makes one now: D4885), is its loader's. A part deleted, rejected or moved off the day is whoever
+    did that, not whoever gave it (`partGone`); one handed on since is whoever handed it on; nobody where no line says who. A piece of a leave that
+    sick leave cut in two is no new filing: what waits on it is still whoever's it was before the cut (2 Jan 27; `historyFor`, `passedOn`).
+  - **A plan picked:** an input that came back onto the programme since the day went out did so on every plan, and the order it makes there is whoever's brought it back, whether the
+    pick wrote it on that plan or a copy made before it had; an order the plan held by itself is its picker's (2 Jan 27; `engine/waiting.ts turnOf`).
+  - **"earlier", never a blank (D4780, built 29 Dec 26).** Where nobody can be named the line says "earlier". No name at all only for what nobody did: a
+    warning that came or went; what the day earns, or who stands behind ALL or ALL AVAIL, where no OIL decision differs from the day that went out; a
+    meeting the app itself put on as a version went out or was taken back (`pendlist.ts byItself`); and the brief setting, for one saved before its name
+    was kept (D4205, D4293).
+  - **"What this day earns" names whoever pressed the OIL decision behind it (29 Dec 26, [OIL-DECISION-NAME]; D4780):** "No OIL earned", an event
+    switched, a person tapped on or off. The decisions stand on the day, so each plan has its own, and the step that changes one keeps it (`did`, `o|`).
+    A name only where the decisions are all there is to the line: with those the day went out with put back it would not be there, asked by the very body that
+    puts it there (`publish.ts oilLine`), or all that is left has an input's own line. Beside another cause, a leave that takes someone out of ALL AVAIL's
+    crowd, "earlier". A Logic change is a line of its own, with no name yet ([OIL-SETTING-HISTORY]).
+  Pins: `ui/whodid-oil.test.tsx`, `ui/whodid-shelves.test.tsx`, `ui/whodid-shelves-random.test.tsx`, `ui/whodid-inputs-people.test.tsx`, `ui/whodid-lines-alike.test.tsx`, `ui/whodid.test.tsx`, `ui/whodid-twohands.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `ui/whodid-plans.test.tsx`, `ui/whodid-plans-roads.test.tsx`, `ui/whodid-plans-random.test.tsx`,
+  `engine/waiting.test.ts`, `engine/waiting-plans.test.ts`, `ui/marklines.test.tsx`,
+  `ui/pendpart.test.tsx`.
+- **A day note's lines follow the note** (28 Dec 26): through a delete or a drag of another, an Undo, a day template and a switch of plans,
+  by the note's own id (`engine/editlog.ts lineKey`). A reader asks `lineKey(r)`, never `r.key`, where a line stands. The note gone, its
+  line is listed, is no button and wears no dot. Pins: `ui/notelines.test.tsx`.
+- **Nothing to go out** (28 Dec 26, D98): stores ticked and unticked back to what went out; a changed "Brief before take-off" on a day
+  whose flights print no suggested brief, one with no take-off included (D186, D4205). The four names fall with that setting where the
+  working copy alone prints one (`publish.ts briefBind`, D103). A store is said by its name, "2 TKS", and its hand is
+  found by the store's own key (`restore.ts storesValue`), whatever the squadron's store list is called or ordered since. Pins: `engine/storesback.test.ts`,
+  `engine/briefleadblank.test.ts`.
 - **A tap on an input's line** lands on its row wherever it is drawn NOW — the programme, Unavailable, or Personal Inputs
   (whose folded panel it opens on that day) — on the chosen day when it is drawn there, else the first day it is (a line
   shown on Monday by the day a leave LEFT goes to Tuesday, where it is — Astra's read of the fixes, 03); drawn on no day
@@ -1639,10 +1720,10 @@ its line lists each row on its own, each its own tap (Astra's code read, 25 Sep 
 places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113). Taking an accepted request off a published day (✕ on its row) — or
 accepting one onto it — is one change, one line naming the request ("Bane · Meeting: on the programme → taken off"),
 and the issued AL's line reads "1 item · 1 removal" (D114). A request DELETED on the Inputs page is named from its row
-(whose and what — the landing minted the row from the request) and reads "on the programme → deleted"; after a load puts its
-row back, the deletion stays one line of its own, named the same way (the D114 check, 25 Sep 26). Loading an older issued version that had such a row puts it back — that is what loading a version means (D363, 29 Sep 26, left as built). A request's row
-removed from this day while the request itself stands on ANOTHER day's programme (✕ here and Accept there, or a load /
-plan switch that left this day's copy out — D175) is named the same way and says where it stands now: "Bane · Meeting:
+(whose and what — the landing minted the row from the request) and reads "on the programme → deleted"; it stays that
+one line after a load, which never puts its row back (D4885). A request's row
+removed from this day while the request itself stands on ANOTHER day's programme (✕ here and Accept there, or its
+dates changed; no plan switch or load brings its row back here — D175, D4885) is named the same way and says where it stands now: "Bane · Meeting:
 on the programme → on Tuesday's programme"; the other day's added row is named too (Fable's code read F3, 25 Sep 26 —
 it read "Ground · MEETING · item → removed"). One naming body, `pendlist.ts requestName`, for every line that names a
 request.
@@ -1672,9 +1753,9 @@ onto a day of another, and deleting it left the other week's row behind with not
 week that is stored but not loaded is now read (`engine/weekstash.ts rowElsewhere`): Accept refuses and says where it
 stands ("Bane's Meeting is already on the programme — on Sun 19 Jul; load that week to change it"; a stored week that cannot
 be read: "Can't tell whether … already has a row on another week — load that week first"), the day's accept control on
-such a request says where it is instead ("On Sun 19 Jul"), a load or plan switch leaves such a row out and names the
-day; and a request whose row stands on a week that is not loaded can be edited or deleted from here, its row following when that week is read (the working copy follows the request; on a published day, what differs from the issued copy waits to go out; a row put back while its request stays rejected stands by itself; loading an older version can bring back the row of a deleted request without the request, D363). (The note's "load that week to change it" is older than that: [REQ-AWAY-WORDS].) A request taken off ('r') whose row still stands on
-a loaded day is adopted back rather than duplicated ("… is on the ground programme again — its row was already there").
+such a request says where it is instead ("On Sun 19 Jul"), a plan switch leaves such a row out and its note names the
+day, a load's box says "Now on Sun 19 Jul" (D4885); and a request whose row stands on a week that is not loaded can be edited or deleted from here, its row following when that week is read (the working copy follows the request; on a published day, what differs from the issued copy waits to go out). (The note's "load that week to change it" is older than that: [REQ-AWAY-WORDS].) A request taken off ('r') has no row on any
+day or plan (D4781), so its Accept always puts one down afresh, at its time (D4882).
 The button that takes an accepted request off — **"Reject" since 16 Oct 26** (owner D945; it read "Undo") — names its
 day when the row is on another loaded day ("Reject · Tue"; pressed: "… taken off Tuesday's programme"). On a phone an
 accepted input's Reject rides its puck's line (the board: one puck, plain "Reject" only; the week: under its name) —
@@ -1872,7 +1953,8 @@ Original without me publishing"). It installs the version's content on the
 working copy and rebases the pending set as the diff vs the still-issued
 document, **without touching `SCHED.cur`** — so `dayIssuedHTML`/the view page
 keep showing the issued AL until a new AL is published; the loaded-then-edited
-copy becomes that AL. Same shape as `draftSelect`'s published-day path.
+copy becomes that AL. Same shape as `draftSelect`'s published-day path. **The filed inputs stay as they are,
+and a box names those left out (D4885):** §The OIL question comes before the change, "Loading a published version".
 **CORRECTED 17 Sep 26:** `restoreDayVersion` (the old instant rollback that DID set
 `SCHED.cur`) was **REMOVED at Phase 2** — it is not in `src` at all, not even for the probe
 bridge, which exposes `loadVersionToWorkingCopy` instead. `engine/restore.ts` now holds only
@@ -1883,8 +1965,9 @@ day it takes a confirming second tap**: the first arms `RESTARM` (state/view.ts)
 the button becomes amber "Discard N edits — confirm" beside a "Keep editing"
 cancel (`data-restcancel`), and any navigation clears the arm (the clear lives in
 `setDayPreview`). *[To change: D4416, [ASK-TWICE-AMBER].]* This is the one deliberate confirm in the app. Loading the
-version the day is already issued at with nothing pending is a no-op toast, no
-history step. Under an ORIG/AL
+version the day is already issued at with nothing to bring back is a no-op toast, no
+history step, unless an input it had is off the day now: then the load runs, so that the box says which
+(D4885). "N" counts no change to an input, for a load discards none. Under an ORIG/AL
 preview the day-head chip still names the LIVE current version while the
 banner names the previewed one — deliberate ("live is at AL2, you're Under an ORIG/AL
 preview the day-head chip still names the LIVE current version while the
@@ -1914,17 +1997,19 @@ panel.
 
 **A pending mark means "differs from the issued document", not "was touched".**
 `noteChange` raises the mark on every edit (it runs before the value lands, so
-it cannot tell), and `reconcileIssuedMarks` (`engine/drafts.ts`, called from
-`afterSchedMutate` after the write) drops any pending FIELD key whose live value
-again equals the issued snapshot's, restoring the AL tint that field carried
-when issued. A writer that saves by a command of its own, with no
-`afterSchedMutate` in it, runs the sweep itself, AFTER its own mark is on (23 Dec
-26, `[INTIME-PUTBACK-MARK]`): `textedit.ts commitText` and the two store-chip
-presses in `interactions.ts`; `ui/putback-marks.test.tsx` presses every control
-there and back. A box that held nothing, typed in and cleared, is stored
-differently from what went out and still waits (`[PUTBACK-EMPTY-VALUES]`). So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it. It
-only ever REMOVES a stale mark (never adds one, so it cannot hide a real
-change); `del:`/`inp:` marks are left alone by name. Three refinements (16 Aug
+it cannot tell), and every command's ending (`state/sched-commit.ts applyEnd` →
+`engine/drafts.ts reconcileIssuedMarks`) makes the marks of each published day the
+command touched again from the day and the version that is out (since 1 Jan 27,
+[UNPUBLISH-MARKS]; `docs/engine-rules.md` §Drafts, "The one working-out"): a field
+back at its issued value loses its dots and wears the AL tint it carried when
+issued. No writer calls it by hand any more, `[INTIME-PUTBACK-MARK]`'s among them
+(23 Dec 26): only the raw epilogue outside a command (boot, the probes) does.
+`ui/putback-marks.test.tsx` presses every control there and back. The day's notes
+are marked by their words alone (D4964): dragged, swapped by typing or typed
+afresh word for word, a note wears no new mark. A box that held nothing, typed in and cleared, is stored
+differently from what went out and still waits (`[PUTBACK-EMPTY-VALUES]`). So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it.
+A removal or a move mark stands only while the removal or the new order does; `inp:`
+marks are left alone by name. Three refinements (16 Aug
 26, the owner's "swap the pucks and swap it back… it shouldn't register"):
 a pending field key present in NEITHER the live nor the issued walk is dropped
 too — a drop onto an occupied row parks a man at an overflow/append address
@@ -2042,8 +2127,8 @@ own** (owner, 10 Aug 26): typing a role into a blank cell used to reposition
 the whole block, and that is gone. Auto sort / Sort all are the only movers,
 and they order by start time, not role rank. `dwadd` opens a picker (which
 wave is this block for) rather than pushing a bare block, and the ROLE cell
-offers `DUTY_PICK` on click via `data-rolepick`. Ground rows render through
-`groundOrder` (see the blocks section below). `.pinp` rows themselves are
+offers `DUTY_PICK` on click via `data-rolepick`. Ground rows render as stored,
+through `drawnGround` (see the blocks section below). `.pinp` rows themselves are
 read-only (aircrew-submitted inputs have no funnel keys; they are edited on
 the Inputs page) — only the accept buttons act. Every control is pv-gated in
 markup AND guarded at runtime (DPREV check) like the rest of the board.
@@ -3259,19 +3344,13 @@ A day ends with three blocks, not the reference's five (owner request, Aug 26 �
 (Owner casing, Aug 26: `Ground Programme` / `Personal Inputs`, everywhere they
 are titled — both week surfaces, both board panels, and the Inputs page h1.)
 
-**Ground Programme rows read in start-time order** (owner, Aug 26), via
-`groundOrder` (`engine/order.ts`, moved out of `ui/html.ts` 8 Aug 26 so
-`engine/reorder.ts` can freeze a rendered order without the engine importing
-from `ui/`), used by the week AND the board panel. The sort
-is render-time only: `ri` is the slot key (`g:di.ri` / `gr:di.ri`) and pending
-marks, AL colouring and published amendments all address through it, so the
-model array is never reordered — each rendered row keeps its model index for
-every key it emits, which is why a delete or drag on a visually re-ordered row
-still hits the right model row. Time-less rows (all-day accepts, fresh
-`+ Item` blanks) sink to the bottom, which is also where the model appends
-them. `parseHM` reads both the seed's `'1020'` and accept's `'10:20'` forms.
-Version previews re-render through the same builders, so historical previews
-sort too — render-time by design.
+**The Ground Programme stands as it is stored, like every other list of the board (D4882; built 1 Jan 27).** Nothing
+sorts at drawing and nothing remembers a drag. `engine/order.ts drawnGround(day)` gives the rows, each with its place in
+the stored list (`ri`, the slot key `g:di.ri` / `gr:di.ri`), less an input's row that stands on the Common Programme; the
+week, the board, the peek, a look at a version and the counts all ask it. A new line stays at the foot, where it was added.
+What moves a line, and where an input that comes onto the list goes: "The Ground Programme's order", under §The OIL
+question comes before the change; the engine's half: `engine-rules.md`, "The Ground Programme's order". The old passage
+(the list in start-time order by itself): `docs/archive/ground-order-and-loads-2027-01-01.md`.
 
 The split is decided in ONE place, `isPersonal` / `isUnavail` in
 `engine/inputs.ts`; the week and the board both used to carry their own copy of
@@ -4292,11 +4371,9 @@ so only the drop itself (`onUp`) calls `notify()`.
 **▲/▼ target the neighbouring RENDERED row, never index ± 1.** `boardMbtn`
 reads the row's actual DOM siblings that carry `data-move`
 (`row.parentElement.children`, filtered to movable rows), not model-index
-arithmetic, because one list — Ground — renders time-sorted
-(`groundOrder`): "one place down" is a question about what the scheduler
-can currently see, and `engine/reorder.ts` is what translates that screen
-position back into model indices (the freeze described in
-`engine-rules.md` §Reordering a board list). A grip drag resolves its
+arithmetic, because one list — Ground — also stores the rows drawn on the
+Common Programme (`drawnGround`): "one place down" is a question about what
+the scheduler can currently see. A grip drag resolves its
 target the same way, off whichever row is currently marked `.rowdrop`, never
 an index.
 
@@ -4330,10 +4407,18 @@ happened to land in — so adding a section's sort behaviour never means
 teaching the click router a new location. The toast on a click that
 changed nothing is "Already in order", not silence — a scheduler reaching
 for the way-back control on a tidy section should hear that it IS tidy,
-not wonder whether the click landed; Ground's version of that toast is
-"Ground programme back to time order" instead, on the one path where
-clearing the manual flag was the only thing that happened (see
-`engine-rules.md` §Sorting a board section).
+not wonder whether the click landed.
+
+**On the Ground Programme the button also says when the times are out of
+order (D4883; built 1 Jan 27):** while a timed line stands under one that
+starts later (`order.ts timesAstray`; a line with no time is not asked, a
+cancelled one is), its words, its mark and its edge turn amber (`.astray`,
+never a filled button) and it reads "Auto sort?"; pointed at on a PC, "Times
+out of order. Sort this section." One press sorts, with no second ask. It is
+as wide as its longer words at all times, so it never moves. It stops no
+signing or publishing and is never pending. The Scheduler Board alone shows
+it, on this one button. It is put right in place while the caret is still in
+the list (`board-html.ts refreshSortSign`). Pin: `ui/ground-astray.test.tsx`.
 
 **`⇅ Sort all` is the one board control that is not per-row or
 per-section — it lives in the board's own top bar (`.sb-actions`,
@@ -4781,7 +4866,8 @@ highlights.ts — never `renderScheduler()` / `renderEditWeek()`. Those were ful
 `notify()`s, and a week load flashes every input it accepts into the ground
 programme, so a dozen full repaints (seven day strings rebuilt each time) ran
 back to back ~6 s after every load — a one-second stall, and on the phone a
-blank screen if a fling was landing just then. The week never draws the box.
+blank screen if a fling was landing just then. The week draws the box only for an
+input accepted there (D4884, below).
 Pinned `state/freshflash.test.ts`; `docs/performance.md` ledger 23.
 
 **Selection is the blue fill and nothing else (owner, 7 Aug 26).** `.puck.sel`
@@ -4881,6 +4967,18 @@ unguarded call throws out of the effect where no test assertion sees it.
 `trackStructuralAdd`+`noteChange` pair every other structural add left
 behind on 15 Aug 26 — see `docs/engine-rules.md` §Accepting a personal
 input for the key change (`g:di.ri` → `gr:di.ri.prog`) this needed.
+
+**Every input a person's press brings onto the programme wears the ring
+(D4882; built 1 Jan 27),** by whichever door and the first time or again:
+filed, accepted, moved there from another day or from Unavailable, or changed
+from ALL AVAIL to named people; one that was in the published version too; on
+the Common Programme for ALL or ALL AVAIL. A new time, a drag, a load, an
+Undo, a Redo or a look rings nothing. It is hung by the row, not its place
+(`state/sched-commit.ts`, `highlights.ts paintFreshAdds`). **On Edit Schedule
+only an input accepted there wears it (D4884),** the same cyan box for the
+same 6 seconds or so, for whoever accepted it (`interactions.ts`, `view.ts
+flashOnWeek`, `highlights.ts paintFreshWeek`); the page does not move to it,
+and View-only Sched never shows it. Pin: `ui/ground-ring-week.test.tsx`.
 
 **Silent actions now toast.** A tap that changes something and says nothing
 back reads as "did it register?" — closed on the Inputs page (save, delete,
@@ -5668,6 +5766,12 @@ branch ever calls `markEdit`:
   was deleted and retyped (fixed 8 Aug 26, `engine/stores.ts`'s `addStore`
   comment has the full account, `stores.test.ts`'s
   "re-adding a deleted standard store" block pins it).
+- **A store never takes the typed box's key** (28 Dec 26, two code reads). `opts.bombs` holds the words typed in a jet's bombs box, so a
+  store added as "BOMBS" is kept as `store_bombs` (`addStore`), a key no other name can be turned into, and a saved list naming `bombs` loads without that row: under the shared
+  key its chip read as ticked on every jet with typed bombs, and a press wiped them. A lone "—" typed in that box is an empty box, as in
+  every other text box (`txtSet`), and a store cannot be renamed to a name with no letter or number, nor added under a name another was renamed to. A store since taken off the list is
+  said in "To go out" by the name it went by (`goneStore`: "2 TKS"; one the squadron added by its key, "LGBKIT"), never `tk2`. Pins:
+  `ui/boxwords.test.tsx`.
 - **A single ✕ removes — no arm-step.** Edit quals arms its six engine-read
   flags before letting them go, because removing one changes what a rule
   sees. Nothing in `validate.ts` reads a store (the module comment in
@@ -5785,39 +5889,56 @@ Three things stay decided:
   "Restored" (the ⓘ mark: "This item is checked against the rules again and can earn OIL"). Changed meanwhile: "That
   input has changed — not un-cancelled" / "— left as it is". Where nothing is to be asked the mark comes off at once, as
   before. The words are one source: `ui/oilwait.ts WAIT_WORDS` / `CHANGED`, `ui/reqdoor.ts UNMARKED`.
-- **The four open points settled as recommended (owner D865, 15 Oct 26):** the ⓘ mark's words stay; the list a load opens is the day's whole open list; "Switch to this plan" gets the load's short note and list (built 15 Oct 26 — the bullet below); with the bar up, "Answer OIL" un-cancels at once where nothing is left to ask.
-- **"Switch to this plan" says what it left to answer, as a load does (owner D865; built 15 Oct 26, `[OIL-PLAN-SWITCH-UNASKED]`).**
-  The switch is made as before; its note is short plain sentences — "Saturday is now "Plan B".", a row left out
-  ("Ranger's Meeting is left out because it is on Tuesday's programme."), on a published day "2 differences from AL1
-  are pending." or "Nothing is pending: it matches the Original." — and ends "1 input needs an OIL answer." where an
-  input it put back has none, the day's one list opening for the days that need it (D862's reading too). Only a
-  PUBLISHED day can be brought to that: there a plan without an input's row unfiles it and nothing lands it again, so the
-  plan with the row brings it back; on a day not yet published a filed input lands by itself on whichever plan is live.
-  A request taken off by hand stays "taken off" through a switch (the settled design of 28 Sep 26) and Accept asks its
-  question. The load and the switch read it through one body, `ui/oilputback.ts`; the pins are `ui/oilwait.test.tsx` ON11, ON12.
-- **The load's note is short plain sentences (owner D863, 15 Oct 26 — "Shorten it").** "Friday is back to the Original.
-  Viewers still see the Original. Det prep is on Saturday again too. 1 input needs an OIL answer." — what the day is back
-  to; what viewers still see (only on a published day); each request that came back onto or went off the programme with
-  its row, by its own name and the days that read it too; a row left out ("Ranger's Meeting is left out because it is
-  on Tuesday's programme."); a member's change that stays pending ("1 change to a member's input stays pending. A load
-  never puts back a member's own input."); and the OIL count. The count of unpublished edits replaced is not said — the
-  confirming button just said "Discard N edits & load". "<day> is already at the Original." the same way. Built in
-  `ui/interactions.ts` and `engine/drafts.ts` (`rowsLeftSentences`, `inputsLeftSaid`); the plan switch's note uses the
-  same sentences since 15 Oct 26 (D865 — its older clauses, `rowsLeftSaid`, are gone). **And an input of several days is counted, and the
-  list opens for the day that needs the answer (owner D862 — "Ok keep").**
-- **A published version loaded back says what it left to answer (owner D818; built 14 Oct 26,
-  `[OIL-LOAD-VERSION-UNASKED]`).** The load is made as before; its note ends " · 1 input needs an OIL answer" (" · 3
-  inputs need an OIL answer") where an input it put back has none, and that day's one list opens — over the full-screen
-  Scheduler Board too, its buttons reachable — headed "Public holiday · <name>" on a holiday and with no such line on a
-  plain weekend. The list is the day's whole open list, so it may hold more lines than the note counts. Nothing is
-  added and no list opens where none needs an answer. Pictures: `docs/img/handpass/2026-10-14-oil-uncancel-load/`.
-  **Three edges, from the fresh read of the finished code (14 Oct 26):** an input of several days whose unanswered day
-  is not the day loaded is counted too, and the list then opens for the day that needs the answer (a Fri–Sat input
-  loaded back on Friday: "OIL — Sat 18 Jul"); a holiday with no name of its own is headed "Public holiday" alone,
-  never by the preset's word; and the list's foot says "What is left goes to the schedulers’ bells" only where a
-  scheduler's bell does carry a line for one of the days still unanswered — not on a plain weekend, and not on a
-  holiday made while nothing on it could earn. **And the flash** after "Don’t un-cancel" lands on the row the input
-  stands on at that moment (its button is found each time the question is put).
+- **Of the open points settled as recommended (owner D865, 15 Oct 26), two still act:** the ⓘ mark's words stay; with the bar up, "Answer OIL" un-cancels at once where nothing is left to ask. The two on the OIL list after a load or a switch of plans have nothing left to act on: neither puts an input back (D4781, D4885).
+- **The Ground Programme's order (D4882; built 1 Jan 27).** On the Ground Programme a new time never moves a line, a typed item's or an input's, whoever gives it and wherever. Only a drag, Auto sort or Sort all moves a line that stands there. A drag puts that one line anywhere, on its own plan only. Auto sort and Sort all put every line, a dragged one too, in start-time order: at one start typed items on top as typed, then inputs as filed; lines with no time last, in the same order. An input filed or accepted goes to its time, wearing the just-added ring (somebody else's, once the database is shared); so does one that comes any other way (accepted again, moved here from another day or from Unavailable, changed from ALL AVAIL to named people), with the ring, as a new one; the app keeps no place for a line that has left the list, and an Undo puts the list back as it was. **A day template put on a plan never changes the order of the day's inputs among themselves (D5001, built 2 Jan 27):** the template's lines keep the order they were saved in, and the two lists are fitted together by taking, each time, whichever next line starts earlier, the template's at one start; a line with no time goes in with the next line under it in its own list that has one, else last (`engine/order.ts fitInputs`). No input is written and nothing is remembered. Pin: `ui/ground-template.test.tsx`. While the programme's times are out of order its own Auto sort button on the Scheduler Board turns amber and reads "Auto sort?", the only sign of it; the sign stops nothing and is never pending (D4883, in the place of D4881). None on Edit Schedule or View-only Sched; a line with no time never brings it up. On Edit Schedule only an input accepted there wears the ring (D4884). One that came to a day of another week while this one was open wears it on the Board once that week is opened, for what is left of its six seconds (`state/sched-commit.ts ringCame`; 2 Jan 27). The Common Programme's inputs stand there by start, those of one start as filed. Pins: `ui/ground-order.test.tsx`, `ui/ground-arrive.test.tsx`, `ui/ground-dates.test.tsx`, `ui/ground-order-random.test.tsx` and the other `ui/ground-*.test.tsx`.
+- **An input is on every plan of its day, or on none (D4781, D4783; built 29 Dec 26), and each plan is a sheet of paper (D4785).** Picking a plan never
+  changes whether a meeting or any other input is on: filed or accepted, its row stands on the plan coming in, though the plan was parked before it; rejected,
+  deleted, under Unavailable or moved to another day, it stands on none. A plan is saved whole, its order with it, and a pick pastes it as it stands. What
+  changed of the inputs is written on every other plan at one moment, as the live plan is left by a pick or a copy (`engine/drafts.ts levelPlans`): the row whole, its
+  name, time, people and marks, under the same row id. The pick and the 👁 look at a plan share one body (`dayFromPlan`), so the look shows what the pick
+  leaves; a look saves nothing, and Undo of a pick puts the old plans back whole. Where a row stands (D4882): each plan keeps its own order and its
+  own lines never move. An input's row takes the live row's words there, its new time too, at the place it has on that plan; one that left and came
+  back since, or that the plan never held, stands where the time it came on with put it among that plan's lines, by the times they had then (D5000), so a
+  time given since turns nothing round; on a published day a pick can still show "1 pending" for an order dragged or sorted on one plan alone, or where the two
+  plans' lists differ and one is out of time order, so that a new input stands above another meeting on one and under it on the other: right, not a fault (D5002). No other plan takes an
+  order dragged by hand. A published day drawn alike with its rows at other stored places is judged on its own rows (`engine/validate.ts officialDiverges`),
+  for a kept warning carries its row's stored place. A plan signed before such a change is not signed for the day it now makes. "To go out" names the input's own
+  hand and never the picker's (`ui/pendlist.ts editRowOf`). **A load goes the same way** (D4885, the next bullet).
+  The row of an input deleted since that an older save may still hold goes when another plan is picked, and does not come back with the plan; what is
+  typed on it is a change of its own, with a line of its own (`engine/penditems.ts inputOfRow`).
+  So a switch puts nothing back and asks no OIL answer: its note is "Saturday is now "Plan B".", a row left out because its request stands on
+  another day (D175), and on a published day the count or "Nothing is pending: it matches the Original." (D863's short sentences). Its
+  "1 input needs an OIL answer." and the OIL list it opened (D865, D4004) went with it.
+  A new door that puts a whole day in place of another asks first which of the two it is. Pins: `ui/plan-inputs.test.tsx`, `ui/plan-sheets.test.tsx`, `ui/plan-place-random.test.tsx`, `ui/oilwait.test.tsx` ON12.
+- **Loading a published version leaves the filed inputs alone, and a box names those left out (D4885, his own design; built 1 Jan 27).** "Load onto
+  working copy", of the version that is out or an older one, never puts an input on a day's programme and never takes one off, on that day or any other.
+  One on the programme stays on as it now is, its time not changed back, nor its people, words or marks (the agent's reading); one accepted since stays on
+  too. One rejected, deleted, put under Unavailable or moved to another day since stays off. Everything else that version had comes back: typed lines,
+  flying, duties, notes and the order, the warnings it went out with hidden (D469, D471) and the day's OIL decisions. An input that version had stands at
+  its place in that order, though it was rejected and accepted again since, or moved away and back; one it never had, or had for ALL AVAIL and
+  now for named people, goes to the time it has at the load. None wears the ring. The version itself never changes, and the day still reads "N pending" for what differs from
+  the version that is out. The load and a plan's pick share one body (`engine/drafts.ts dayFromPlan`).
+  - **The box** (`ui/leftout.ts`): "Left out when the Original was loaded", then a line for each input that version had on its programme that day and
+    that is off it now: its name (its start too, where two would read the same), its people, and why, as it now stands: "Rejected", "Deleted", "Under
+    Unavailable", "Now on Thursday" (another week: "Now on Fri 24 Jul"); "Off the programme" where none fits. On Edit Schedule above the sign-off, on the
+    Scheduler Board first in the checks; never on View-only Sched, under a look at a version, or in print. Past about five lines it scrolls, "↓ N more" at
+    its foot. One that version already had off is not listed; one of several days is listed only on the day loaded.
+  - **Whose, and when it goes.** Only the scheduler who loaded sees it; it is never saved. It goes at ✕ (both pages, no Undo step), when the day is
+    published or unpublished, at another load or another plan picked of that day, at Undo of the load (Redo brings it back), at a reload or a sign-out.
+    A line goes once its input is on that day again, any way; one filed afresh is a new input, so the deleted one's line stays. With the last line the
+    box goes. "+ Alt Plan" keeps it.
+  - **The note is short plain sentences (D863):** "Friday is back to the Original, but 2 inputs are left out. Viewers still see the Original." (the second
+    only on a published day); of an older version also "1 input accepted or filed since the Original stays on the programme."; and what stays pending, a
+    member's change to an input, or on the version that is out an input filed since ("1 input filed since publishing stays on the programme, pending.").
+    The count of edits replaced is not said: the confirming button just said "Discard N edits & load". "Friday is already at the Original." only where
+    nothing is left out. History's line for the load ends with their names: "Left out: REVIEW (Nomad), rejected; …". Built in `ui/interactions.ts` and
+    `engine/drafts.ts` (`rowsLeftSentences`, `inputsLeftSaid`); a plan switch's note uses the same sentences (D865).
+  - **No load asks an OIL question or opens the OIL list** (D4885; until then D818, D862). The old bullets: `docs/archive/ground-order-and-loads-2027-01-01.md`.
+  Pins: `ui/leftout.test.tsx`, `ui/load-inputs.test.tsx`, `ui/load-inputs-random.test.tsx`, `e2e/oil-uncancel-load.spec.ts`.
+- **Of the one list and the un-cancel, from the fresh read of 14 Oct 26:** a holiday with no name of its own is headed "Public holiday" alone, never by the
+  preset's word, and a plain weekend has no such line; the list's foot says "What is left goes to the schedulers’ bells" only where a scheduler's bell does
+  carry a line for one of the days still unanswered, so not on a plain weekend, nor on a holiday made while nothing on it could earn. The flash after
+  "Don’t un-cancel" lands on the row the input stands on at that moment (its button is found each time the question is put).
 - **Not answered:** nothing is written. The places flash with the landing flash (`.lift-land` — the puck dropped on and
   the seat dragged from; the Unavailable row's person; the calendar's chip) and **the bar** appears: `.secdef-snack.oilbar`,
   the "Set as default" bar's look, at the foot of the screen, z-index 440 — over the full-screen Scheduler Board (400),
@@ -6001,7 +6122,7 @@ its OIL stands (his D4768; §The OIL answer, below).
   never whether and where the input stands, nor who was taken off it (D4663, D815, D4765, D4768). The same answer given for a day the input did not ask about
   just before is told too; given again for a day still asked about, it is no news. Whoever filed it
   and is taken off, or put in, by that save reads the OIL on his one line. The amount is never said, and a document tells nobody. Silent: the answers given in the
-  list that opens BY ITSELF as a day is made a holiday, or a version or a plan is loaded back (D781, D818, D865) — its opener marks it (`ui/pops.ts OILLIST`
+  list that opens BY ITSELF as a day is made a holiday (D781; a load opens none since 1 Jan 27, D4885) — its opener marks it (`ui/pops.ts OILLIST`
   `quiet`), its save notes its inputs on the running command (`state/notices.ts noteQuietOil`); the same list opened from the bell or a sign-off box tells, and so does
   an input opened from it and answered in its own window. A Yes ended by a scheduler's "information only" mark on the schedule is told too, and again when the mark is taken off (his D4763, D4766, built 29 Dec 26): to each person named whose OWN OIL it ends or brings back, by OIL Earn's switches too, and to whoever filed it where it is anybody's. A cancel taken off says how the OIL stands, by the same test (his D4765): "Un-cancelled, so it earns OIL again" / "Un-cancelled, but info only, so it earns no OIL", else the bare "Un-cancelled". So does its new date, where its days changed and an answer it had kept earns the reader OIL again (his D4767): "Now Sat 18 Jul, so it earns OIL again". So does an input put back on the programme, or a rejected one filed under Unavailable (his D4768): "Back on the programme, so it earns OIL again" / "…, but info only, so it earns no OIL", "Filed under Unavailable, and it earns OIL again" or "…, but info only, so it earns no OIL". A new date or kind that ends the reader's own OIL while no Yes ends, or another day's Yes stands, says "which earns no OIL" to him, and to whoever filed it where nobody earns any more or his own ends (in the words below while others earn on), though everybody in it was replaced by that save: on the date, where its days changed and its kind can still earn; else on the new kind, one that can earn too ("Duty changed to Meeting, which earns no OIL", the only one who earned taken off by the same save). An answer told in that save is said after it; a plain No is said alone; and where his own OIL goes against a plain answer, the answer is said first, then "but": "OIL answer changed to Yes, but now Sun 19 Jul, which earns no OIL", "OIL answered: No, but now Sat 18 Jul – Sun 19 Jul, so it earns OIL again" (`firstTwo` works the "but" out from the order of the two parts; nothing is saved for it). While a day waits for its answer, no ending is said; an answer given for another day, and a kept answer that earns again, are. Where a new date or kind ends a Yes (his D4769), the ending goes to each person named whom it then earns nothing, one switched off all along too, and to whoever filed it only where nobody earns any more or his own OIL ends, though that save replaced everybody in it; one who still earns by his own switch reads the date or the kind alone, and one it makes begin to earn "so it earns OIL again", as does whoever filed it where nobody earned just before or his own begins; in every other case whoever filed it reads the date or the kind alone. Whoever filed an input and is put into it by the save that files it under Unavailable reads "You were added, filed under Unavailable", every part named and none counted. Whoever filed it, where after the change he is named in it or it is for ALL AVAIL or ALL, and it earns others OIL and him none on any of its days, whether he is busy, away, never free, switched off or in it under a No with others switched on, reads any of these lines with the ending "for others, not you" (his D4863): "Un-cancelled, so it earns OIL again for others, not you", the info mark coming off, a put-back, a filing and a new date the same; and where a new date or kind ends his own, "Now Sat 18 Jul, which earns OIL for others, not you". Anyone named in it, and whoever filed it where it is his as above, who is told that the answer is now Yes and earns nothing from it, reads that ending on the answer, "OIL answer changed to Yes, which earns OIL for others, not you", or, moved by the same save, on the new date, "OIL answered: Yes, but now Sat 18 Jul, which earns OIL for others, not you"; and everyone told of that Yes reads "which earns no OIL" there where it earns nobody any. It is said once on a line: a cancel off, a put-back or a new kind beside that Yes says no more of the OIL, but the info mark coming off, where it brings a kept Yes back for others, says it itself. Who did not file it and is told no Yes reads as before; so does whoever filed it by name for other people only, but for a Yes that earns nobody any, "which earns no OIL" to him too. One pure function decides what is told of an answer
   (`state/notices.ts oilTold`), so every door that writes one tells by it; and since 30 Dec 26 one rule picks every word about the OIL on a line
@@ -10076,12 +10197,8 @@ is scoped `:not(.lift-frame)`.
   Leave War row are found by their stable key and re-MEASURED (keyed rows move,
   they do not remount). The one address that travels is an `ac` move where the
   whole formation goes: `to` then names a jet inside the target formation.
-- **Known gaps, recorded rather than fixed.** (1) The Ground Programme is drawn in
-  start-time order, so its FIRST manual move on an unsorted day freezes that order
-  into the model and re-indexes every row — on that one move the landed row is not
-  `to`, and the flash can land one row out. It is decorative, first-drag-of-a-day
-  only and self-corrects from the second drag on; closing it needs the movers to
-  report the index they landed on, which is an engine change, not string maths.
+- **Known gaps, recorded rather than fixed.** (1) *Gone 1 Jan 27: the Ground Programme stands as stored, so a landed row is
+  where the drop put it (D4882).*
   (2) A mark that has lit a node but is not yet spent can flash a second time if
   the day popover is closed and reopened inside its one second. (3) A flash can be
   cut short if the surface re-renders again inside the 600ms — inherent to a

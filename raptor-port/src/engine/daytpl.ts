@@ -4,7 +4,7 @@ import { keyDay } from './keys'
 import { store, HOOKS } from './hooks'
 import { validRoleSeeds } from './mission-role'
 import type { RoleSeeds } from './mission-role'
-import { SECTIONS } from './order'
+import { fitInputs, SECTIONS } from './order'
 import { stripRowIds } from './rowids'
 import { noteText } from './note'
 import type { Note } from './note'
@@ -151,7 +151,7 @@ function mintBlob(d: any): DayTplBlob {
     delete r.src
     /* …and what rides with the link: what the row was made from, and the holder's "kept" ([DB-READINESS] phase 6 (c) —
        Fable's round-3 F5): a template's row is nobody's request */
-    delete r.srcv; delete r.kept; delete r.srcg
+    delete r.srcv; delete r.arr; delete r.kept; delete r.srcg
     if (Array.isArray(r.more)) r.more = r.more.map(() => '')
   })
 
@@ -259,8 +259,11 @@ export function applyDayTpl(di: number, id: string): boolean {
      ids) — applying it must still mint fresh ids, never carry the source
      day's across, so strip here too rather than trust the stored blob */
   stripRowIds(nd)
+  // A template supplies the surrounding list, never the day an input belongs to nor the order the inputs stand in (D5001).
+  // This day's live lines are carried as they stand, even one accepted after its first day, and fitted in among the template's.
+  nd.ground = fitInputs(nd.ground, (cur.ground || []).filter((g: any) => g?.src && !g.kept))
   DAYS[di] = nd
-  reconcileDayFiling(di)   // every replacement (P2-QREV-07): a template's fresh rows carry no input src, so a dangling 'g' is unfiled
+  reconcileDayFiling(di)   // every replacement (P2-QREV-07)
   /* (a PUBLISHED day took the template as a working-draft edit rebased on the issued version until D96 refused it) */
   /* NEVER-PUBLISHED DAY: no issued baseline, so retire the day's WHOLE mark
      state — pending, added AND changes. Every address the old day's marks

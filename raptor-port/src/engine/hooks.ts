@@ -72,13 +72,12 @@ export const HOOKS = {
      (state/person-delete.ts stripDeletedFromDay): it strips every deleted man from the incoming day model and names
      them. Unset (no one ever deleted), nothing is stripped. */
   stripDeleted: (_di: number, _nd: any): string[] => [],
-  /* THE DAY A LOAD ONTO THE WORKING COPY WILL LEAVE, worked out ([DB-READINESS] phase 6 (c) — engine/drafts.ts
-     dayAsLoadLeaves installs it; publish.ts dayDiscardCount reads it — publish.ts cannot import drafts.ts at module level
-     without a loop). Null → the count measures the version's day with D175's leave-out only, as before. */
+  /* THE DAY A LOAD ONTO THE WORKING COPY WILL LEAVE (engine/drafts.ts dayAsLoadLeaves installs it; publish.ts dayDiscardCount
+     reads it — publish.ts cannot import drafts.ts at module level without a loop). Null → the version's own day. */
   dayAsLoadLeaves: null as null | ((di: number, snapDay: any) => any),
   /* EVERY ROW NAME THE SAVED WEEK HOLDS ([LW-LOAD-RELAND-RID], the code read's F1 — state/holderbase.ts installs it): the
      working-out names a landed row past every one of them (overlay.ts landedRid's `taken`), a dead row the screen drops
-     included, so → Ground and the load's count must too. `skip` leaves one day's names out. Null → none known. */
+     included, so → Ground must too. `skip` leaves one day's names out. Null → none known. */
   baseRowIds: null as null | ((skip?: number) => Set<string>),
   /* THE DAY'S WARNINGS AS ISSUED ([LEAVE-LATE-PUBLISHED], D179 — publish.ts): the validator lends publishing its
      judgement — at issue, the day's slice of the official warnings to keep (`issuedWarn`), and on every read today's
@@ -162,6 +161,9 @@ export const HOOKS = {
   /* the step (command number, as Undo knows it) a history line being kept belongs to — the state layer answers from the
      command running (state/store.ts); headless and outside any step: null ([DRAFT-COUNT-AFTER-UNDO]) */
   elogStep: (): number | null => null,
+  /* …and what that person did to each day that is out and no line has told yet, handed out once, to his next line (state/changelines.ts). `ran`: a line of a
+     posting out that ran by itself, about this input: where its line went */
+  elogDid: (_pid: string | null, _ran?: string): Record<string, import('./waiting').DayDid> | null => null,
   /* a history line was just kept, of this kind (engine/histclass.ts). The app does nothing with it: the tests' two standing
      rules read it, each handing it on to the one set before (testing/histstamp-guard.ts, testing/history-rule.ts) */
   elogKept: (_row: import('./editlog').ELogRow, _kind?: string): void => {},
@@ -197,7 +199,7 @@ export const HOOKS = {
      with no extra wiring and a restore / AL replay (which never calls it) does
      not flash. Purely a UI affordance: no-op headless, wired to
      state/view.ts's flashAdded by store.ts. */
-  flashAdded: (_key: any): void => {},
+  flashAdded: (_key: any, _ms?: number): void => {},
   /* THE LOADED WEEK JUST SWAPPED (state/store.ts loadWeek — every caller).
      ui/pan.ts wires this to drop its arrow-burst corridor: the corridor is
      keyed by the CURWEEK string alone, so a calendar round-trip AWAY from a

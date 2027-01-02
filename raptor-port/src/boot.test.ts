@@ -244,7 +244,9 @@ describe('in one process, a demo boot and a blank boot never leak into each othe
     wars: rawState().wars.map(w => ({ period: w.period, recs: Object.keys(w.recs).sort() })),
     ledger: rawState().ledger.map(e => e.id).sort(), openings: rawState().openings,
     accounts: ACCOUNTS_LIST,
-  }).replace(/"(iid|docId|src|rid)":"[^"]*"/g, '"$1":"·"')
+  }).replace(/"(iid|docId|src|rid|arr)":"[^"]*"/g, '"$1":"·"')
+    /* (an arrival's number is a fresh id too, D4882: where it stands by itself, and in the name of a neighbour) */
+    .replace(/"came":\{"t":"[^"]*"/g, '"came":{"t":"·"').replace(/"i[0-9a-z]+@[0-9a-z]*"/g, '"·@·"')
   it('demo → blank → demo, with the same module instances', async () => {
     await boot(new MemoryBackend(), DEMO_POLICY)
     const picture = demoPicture()

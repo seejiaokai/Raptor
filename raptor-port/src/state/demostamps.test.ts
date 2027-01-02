@@ -49,9 +49,11 @@ describe('the demo inputs say who placed them', () => {
     expect(read).toBeGreaterThan(0)
   })
   it('it stamps once: run again, nothing moves — and a record that already says who placed it is left alone', () => {
-    const before = JSON.stringify(INPUTS)
+    /* (but the number of each arrival on the programme, a fresh id at every start: D4882) */
+    const all = () => JSON.stringify(INPUTS).replace(/"came":\{"t":"[^"]*"/g, '"came":{"t":"·"').replace(/@[0-9a-z]+"/g, '@·"')
+    const before = all()
     seedDemoStamps(); initStore()
-    expect(JSON.stringify(INPUTS)).toBe(before)
+    expect(all()).toBe(before)
     const mine: any = INPUTS[0]
     mine.by = 'someone'; mine.at = 5
     seedDemoStamps()
