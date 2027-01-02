@@ -30,6 +30,10 @@ describe('D5012: the box', () => {
     await key('Escape'); expect(up()).toEqual(GRID); await press(tid(`person-${PID.ranger}`)); await box(14)
     const his = tid('person-window')!.querySelector('button')!; act(() => his.focus()); await key('Tab'); expect(document.activeElement).toBe(his)
   })
+  it('a box whose button cannot take the keys (its page is off the screen) leaves Tab alone', async () => {
+    await world([14, 'Camp']); await box(14); (tid('event-peek-move') as HTMLButtonElement).disabled = true   // no page is drawn here: a button that refuses the keys stands in for one on a hidden page
+    const help = $('#topnav a[data-page="help"]') as HTMLElement; act(() => help.focus()); let free = false; await act(async () => { free = fireEvent.keyDown(help, { key: 'Tab' }) }); expect([free, document.activeElement === help]).toEqual([true, true])
+  })
   it('a member’s has neither', async () => {
     await world([14, 'Camp']); await press($('#roleBadge')); expect(getState().role).toBe('member')
     await box(14); expect(tid('event-peek')!.querySelectorAll('button')).toHaveLength(0)
