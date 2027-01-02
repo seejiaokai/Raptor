@@ -104,10 +104,10 @@ describe('its control scrolled out of sight does not take it along (D4347, D1628
 
 /* the Leave War's sheets are moved by a transform and scroll, so they cut off a card that reaches past them */
 describe('inside a sheet that cuts off what reaches past it', () => {
-  async function inSheet(v: number, sheet: DOMRect, at: DOMRect, h: number) {
+  async function inSheet(v: number, sheet: DOMRect, at: DOMRect, h: number, stays = false) {
     size(568, v); control = at; tall = h
     const page = (card: boolean) => <div className="bidsheet" data-testid="sheet" data-stand-in="" style={{ transform: 'translateX(0px)', overflowY: 'auto' }}><button type="button" data-testid="pressed">Post out</button>
-      {card && <AskCard at={tid('pressed')} onCancel={() => {}} testid="ask" label="q" question="Delete Cinch?" sub="Days he flew keep his puck."><button type="button" className="abtn primary">Cancel</button></AskCard>}</div>
+      {card && <AskCard at={tid('pressed')} onCancel={() => {}} portal={stays} stays={stays} testid="ask" label="q" question="Delete Cinch?" sub="Days he flew keep his puck."><button type="button" className="abtn primary">Cancel</button></AskCard>}</div>
     await act(async () => { root.render(page(false)) })
     const el = tid('sheet'); el.getBoundingClientRect = () => sheet; Object.defineProperty(el, 'clientHeight', { value: sheet.height, configurable: true })
     await act(async () => { root.render(page(true)) })
@@ -127,6 +127,19 @@ describe('inside a sheet that cuts off what reaches past it', () => {
       await act(async () => { document.dispatchEvent(new Event('scroll')) })
       expect(stands()[0], `${top}`).toBeGreaterThanOrEqual(100); expect(stands()[1], `${top}`).toBeLessThanOrEqual(600)
     }
+  })
+  /* "DISCARD WHAT YOU TYPED?" ALONE, which no press beside it closes (his D4942): a window dragged until a strip of it is left hid both its answers, and on a phone
+     nothing got him out (a code read, 1 Jan 27). It is then drawn on the page, as over every other movable window */
+  it.each([
+    ['dragged to the foot', rect(12, 652, 544, 300), rect(500, 656, 44, 44), true],
+    ['dragged off to the left', rect(-496, 200, 544, 300), rect(-8, 204, 44, 44), true],
+    ['dragged off to the right', rect(520, 200, 544, 300), rect(1008, 204, 44, 44), true],
+    ['where the sheet shows it whole', rect(12, 300, 544, 300), rect(500, 304, 44, 44), false],
+  ])('the question that stays, its sheet %s: whole on the screen, holding the keys', async (_n, sheet, at, out) => {
+    await inSheet(700, sheet, at, 142, true)
+    const c = tid('ask'), x = parseFloat(c.style.left), y = stands()
+    expect([y[0] >= 8, y[1] <= 692, x >= 8, x + 320 <= 560, c.className.includes('ac-tall')]).toEqual([true, true, true, true, false])
+    expect([!tid('sheet').contains(c), c.contains(document.activeElement)]).toEqual([out, true])
   })
   it('where the sheet shows it whole it stands as it did', async () => {
     await inSheet(700, rect(12, 400, 544, 280), rect(25, 630, 87, 32), 142)

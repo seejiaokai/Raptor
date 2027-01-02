@@ -34,9 +34,9 @@ function SaEdit({ id, onDone }) {
   /* Prerequisites is a free-text override; left blank the row falls back to the chart
      links, so show those as the placeholder rather than a generic example. */
   const chartPre = ((core.byid[id] || {}).prereqs || []).join(', ');
-  /* Esc backs out without saving, the row brought into view first where a question will hang on it; Ctrl/Cmd+Enter saves from any field */
+  /* Esc backs out without saving, the row brought into view where a question comes to hang on it (ui/trackerdiscard.ts); Ctrl/Cmd+Enter saves from any field */
   const box = useRef(null);
-  useStands(box, true, () => { box.current?.scrollIntoView?.({ block: 'nearest' }); core.closeAsking('showAllOpen', null, onDone); }, { inPlace: true });
+  useStands(box, true, () => core.closeAsking('showAllOpen', null, onDone), { inPlace: true });
   const onKey = e => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !isComposing(e)) { e.preventDefault(); save(); }
   };

@@ -3048,7 +3048,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     watched.current = s
     const pid = l.work.row?.pid
     if (!pid || !s.forms.some(f => f.name === cs(pid))) return
-    void s.done.then(go => { const m = latest.current; if (!go && !discardStanding() && m && m.work.row?.pid === pid && m.rowHidden()) m.reveal(pid) })
+    void s.done.then(go => { const m = latest.current; if (!go && s.his && !discardStanding() && m && m.work.row?.pid === pid && m.rowHidden()) m.reveal(pid) })
   }), [])
   const latest = useRef<{
     work: OpenWork; openRow: (pid: string, at: string) => void; openGiveFor: (id: string) => void; canOpen: (pid: string, at: string) => boolean

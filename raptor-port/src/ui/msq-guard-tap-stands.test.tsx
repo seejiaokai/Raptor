@@ -30,6 +30,7 @@ import { setPage as doorSetPage, ownSquadronFirst } from '../state/store'
 import { INSTALLED, makeEntryChecker } from '../testing/entry-checker'
 import { BUG_CATS } from '../state/reports-model'
 import { discardStanding } from './discard'
+import { closeBellList } from './topstate'
 import { $, tid, app, press, settle, doing, guardTeardown, topPick, openAddForm, typeIn } from '../test-support/msq-guard-testkit'
 import { tapLine, line, askAccess, sansReminder } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -205,6 +206,21 @@ describe('G1-fix7 — a Leave War line and his SANS reminder from Help typed, th
       await press(tid('discard-go'), 'Discard')
       expect(helpKept(), 'Help and both fields kept for a line no longer in his bell').toEqual(HELP)
       expect(opened(), 'nothing opened').toBe(false)
+    })
+    it(`${name}: the line gone, then the whole list: the question stays on the page, and Keep editing answers it`, async () => {
+      await app('hunter')
+      await helpTyped()
+      const n = make()
+      await tapLine(n)
+      expect(discardStanding(), 'the premise: the card stands').not.toBeNull()
+      const was = n.to
+      restore = () => { (n as any).to = was }
+      await doing(() => { (n as any).to = PID.saber })
+      await act(async () => { closeBellList() })
+      await settle()
+      expect([tid('bell-list'), !!discardStanding(), !!tid('discard-card')], 'the list gone, the question in sight').toEqual([null, true, true])
+      await press(tid('discard-stay'), 'Keep editing')
+      expect([discardStanding(), tid('discard-card'), helpKept(), opened()]).toEqual([null, null, HELP, false])
     })
     it(`(control) ${name} still his: Discard — its page opens, the line read`, async () => {
       await app('hunter')

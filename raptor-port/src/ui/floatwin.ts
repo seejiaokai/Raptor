@@ -90,10 +90,13 @@ export const phoneLayout = () => typeof window !== 'undefined' && !!window.match
    itself: a swipe up or down that began on `n` is left alone while something INSIDE it can still move that way, and is
    otherwise taken by nobody. A native listener, not React's: only a non-passive one may stop a touch move. Sideways
    swipes are not its business. One body for every window that holds a finger (FloatWindow.tsx; the schedule's own input
-   window, inputedit.tsx — [SCHED-INPUT-WINDOW-PHONE], 18 Oct 26). Returns the clean-up. */
+   window, inputedit.tsx — [SCHED-INPUT-WINDOW-PHONE], 18 Oct 26). Returns the clean-up.
+   WHERE THE FINGER CAME DOWN IS HEARD AT THE WINDOW, before anything under it: a question card stops that event for what is
+   under it (ui/AskCard.tsx swallowRest), and the swipe was then measured from his last tap, so the list under "Discard what
+   you typed?", which stays up (D4942), would not scroll (a code read, 1 Jan 27). */
 export function holdPageScroll(n: HTMLElement): () => void {
   let x0 = 0, y0 = 0
-  const start = (e: TouchEvent) => { const t = e.touches && e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY } }
+  const start = (e: TouchEvent) => { const t = e.touches && e.touches[0]; if (t && n.contains(e.target as Node)) { x0 = t.clientX; y0 = t.clientY } }
   const move = (e: TouchEvent) => {
     const t = e.touches && e.touches[0]
     if (!t || e.touches.length !== 1 || !e.cancelable) return
@@ -109,9 +112,9 @@ export function holdPageScroll(n: HTMLElement): () => void {
     }
     e.preventDefault()
   }
-  n.addEventListener('touchstart', start, { passive: true })
+  window.addEventListener('touchstart', start, { capture: true, passive: true })
   n.addEventListener('touchmove', move, { passive: false })
-  return () => { n.removeEventListener('touchstart', start); n.removeEventListener('touchmove', move) }
+  return () => { window.removeEventListener('touchstart', start, { capture: true }); n.removeEventListener('touchmove', move) }
 }
 
 /* THE BOARD'S PREVIEW BAR — the one thing a floating window must never open over ([AVAILWIN-PREVIEW-BAR], 28 Sep 26;

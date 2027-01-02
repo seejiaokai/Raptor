@@ -10,6 +10,7 @@ import { markOrphans } from '../engine/markcheck'
    ([TEST-DIET], D3905: src/testing/fast-select.ts says why and how it is proved) */
 import './fast-select'
 import { installReactTraces } from './react-traces'
+import './held-moves' // a made-up move says its button, as a browser's does; no press outlives its test
 import './press-eaters' // a press a test left half eaten never eats the next test's first click
 
 installReactTraces() // React takes no stack trace for each element it makes (src/testing/react-traces.ts says all that changes)

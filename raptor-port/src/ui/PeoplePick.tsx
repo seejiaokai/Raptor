@@ -26,6 +26,7 @@ import { edgeAutoScroll, findScroller } from './edgescroll'
 import { pressCounts } from './toast'
 /* who the picker offers and what is wrong with the people picked live in ./peoplepick-model (moved whole, 6 Nov 26) */
 import { PLACEHOLDER_HEADING, PLACEHOLDER_IDS, cs, mayPickOthers, pickProblem, pickRoster, type PickPress } from './peoplepick-model'
+import { carried, holdOf } from './holds'
 
 const GROUPS: Array<{ k: string; label: string; has: (p: any) => boolean }> = [
   { k: 'pilots', label: 'Pilots', has: p => !p.san && !p.pers && p.seat !== 'RCP' },
@@ -132,10 +133,16 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
     id: string; on: boolean; x: number; y: number; active: boolean; touch: boolean; seen: Set<string>
     /** the edge scroll, from the moment the drag is the picker's; and where the pointer last was */
     auto?: ReturnType<typeof edgeAutoScroll>; lx?: number; ly?: number
+    /** it waits for no switch of window any more */
+    done: () => void
   } | null>(null)
   const swallow = useRef(0)
   /* the picker taken off the screen mid-drag (its window closed by a key): the edge scroll ends with it */
-  useEffect(() => () => { drag.current?.auto?.stop() }, [])
+  useEffect(() => () => { drag.current?.auto?.stop(); drag.current?.done() }, [])
+  /* THE DRAG IS OVER, by its let-go, or given up (another window, a let-go missed: his D4981, ui/holds.ts): the faces passed stay picked, and a free mouse
+     picks no more */
+  /* (ended by its own click, where no let-go was told: that click is the drag's) */
+  const over = () => { const d = drag.current; drag.current = null; if (d?.active) swallow.current = Date.now(); d?.auto?.stop(); d?.done() }
   const pass = (id: string) => {
     const d = drag.current
     if (!d || d.seen.has(id)) return
@@ -154,11 +161,19 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
   }
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const b = (e.target as HTMLElement).closest('[data-pp]') as HTMLElement | null
-    drag.current?.auto?.stop()
-    drag.current = null
+    over()
+    /* a new press ends the swallow: the click a drag leaves, if any, comes before it, and a finger's drag leaves none (it ate the next real tap) */
+    swallow.current = 0
     if (!b || e.button) return
     const id = b.getAttribute('data-pp')!
-    drag.current = { id, on: !live.current.includes(id), x: e.clientX, y: e.clientY, active: false, touch: e.pointerType === 'touch', seen: new Set() }
+    /* his let-go is heard wherever it is made: one just outside, before the drag was this picker's, left a free mouse picking faces later */
+    const pid = e.pointerId, off = carried(holdOf(e), over)
+    const up = (ev: PointerEvent) => { if (ev.pointerId === pid) over() }
+    const ENDS = ['pointerup', 'pointercancel'] as const
+    // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- taken off by the drag's own `done`, which its end, the next press and the picker's going all call
+    for (const t of ENDS) window.addEventListener(t, up)
+    drag.current = { id, on: !live.current.includes(id), x: e.clientX, y: e.clientY, active: false, touch: e.pointerType === 'touch', seen: new Set(),
+      done: () => { off(); for (const t of ENDS) window.removeEventListener(t, up) } }
   }
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current
@@ -166,7 +181,7 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
     if (!d.active) {
       const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y)
       if (Math.max(dx, dy) < 4) return
-      if (d.touch && dy > dx) { drag.current = null; return }           // up or down: the list is being scrolled
+      if (d.touch && dy > dx) { over(); return }           // up or down: the list is being scrolled
       d.active = true
       try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* jsdom */ }
       pass(d.id)
@@ -206,14 +221,14 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
   }
   const onUp = () => {
     if (drag.current && drag.current.active) swallow.current = Date.now()
-    drag.current?.auto?.stop()
-    drag.current = null
+    over()
   }
   return (
     <div className="inped-f pp" data-testid="pp">
       <span className="inped-k">{several ? 'People' : 'Person'}</span>
       {/* eslint-disable-next-line react-doctor/click-events-have-key-events -- not a control: the capture only swallows the one click that ends a finger's drag across the pucks; every puck inside is a button the keyboard reaches and presses */}
       <div className="pp-body" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+        onKeyDownCapture={() => { swallow.current = 0 /* a key's click is no drag's */ }}
         onClickCapture={e => {
           /* the click that follows a drag belongs to the drag — once, and only straight after it */
           if (swallow.current && Date.now() - swallow.current < 400 && (e.target as HTMLElement).closest('.pp-pucks')) { swallow.current = 0; e.stopPropagation(); e.preventDefault() }

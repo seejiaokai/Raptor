@@ -10313,3 +10313,17 @@ questions page `raptor-port/docs/mock/2026-11-17-trk-small/page.html` (question 
 **Both closed 1 Jan 27 (chat 713, pull request 1109).** Built whole: the Edit events window and its button gone, a bad chart or file never a blank app (D4822); a student one of the app's people, never typed or renamed in the Tracker (D4900), the Students card two to a row (D4901), an archived or deleted one's name greyed (D4960). The evidence: `raptor-port/docs/handpass/2026-12-30-trk-events-list.md`. What is left of Import is [TRK-IMPORT-REFUSE]; the list that brings the button back, [TRK-EVENT-LIST]. Their lines of the priority list, as they stood:
 - [TRK-EVENTS-LIST-UNCHECKED] — LIVE NOW, rare, HARM HIGH, found 29 Dec 26: one prerequisite typed without its brackets in the Tracker's Edit events, saved, and the whole app opens blank from then on. Recommended next. The same door takes other lists Import would refuse: two events with one code share one grade; a prerequisite that is no code makes the next full backup impossible to bring back.
 - [TRK-NO-TYPED-STUDENT] — IN HAND, chat 683's job: a Tracker student is one of the app's people, by his fixed id (his D4900, 31 Dec 26): picked from the roster, never typed, never renamed there; drawn and approved (D4901). Built on this job's branch, not live: D4960, the name greyed, no word; on the Students card his puck fades instead, as drawn and approved 1 Jan 27; in Copy to… and the marking window's title those still here are white (his "A"). Today it still adds a typed name, linked to nobody, and renames a student.
+
+*Moved here 2027-01-02 by backlog-archive.mjs ([G1-CARD-UNDER-POPUP-KEYS]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [G1-CARD-UNDER-POPUP-KEYS] "Discard what you typed?" stands behind a pop-up when a door is reached by the keys (filed 9 Dec 26, chat 332 — G1's finding 18, found by chat 325's walkers) — DONE 2 Jan 27: the question stands in front of every pop-up, shown in a real browser (run 53099309995), and no window can be brought in front of it (`raptor-port/docs/ui-contracts.md`, the question that stays; D4942)
+
+**What:** with a modal pop-up open (the Input window, a Calendar sheet), a door reached by the KEYS (a page tab by Tab and
+Enter, a shortcut) raises the card, but it stands behind the pop-up's backdrop, so it cannot be seen or answered until the
+pop-up is closed. Walkers W-C1 (C-A02, phone size) and W-C2 (C-E12, desktop) met it; a finger cannot reach those doors with the
+pop-up open (it covers the top bar), so only a keyboard reaches it — an iPad or a desktop with a keyboard. Not a phone route;
+nothing is lost (the card waits), but the person sees nothing happen. **To do:** the card drawn above any open pop-up, or the
+door's keys ignored while a modal pop-up stands — a design question for him with a picture first (D1625), then built red first.
+**Sources:** the G1 sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 finding 18, §7a (W-C1, W-C2);
+the order's §7.11 lesson 56.
+

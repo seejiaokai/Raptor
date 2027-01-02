@@ -12,7 +12,7 @@
    - THE LOOK: every question card's one style (his D4346; ui/scheduler/27-ask-card.css .ac-panel): this card has none of its own.
    - THE KEYS: Escape = Keep editing, heard before any other Escape (the menus' own — it is the newest of the app's Escape
      list, ui/sheetfocus.ts escCloses); Enter presses the button that holds the keys (Keep editing, never Discard by
-     default); Tab and Shift+Tab stay inside the card; a press off the card is Keep editing (AskCard, D3225).
+     default); Tab and Shift+Tab stay inside the card; a press beside the card does nothing (his D4942: AskCard `stays`).
    - KEEP EDITING (142 A; F2): the caret goes back to the box he typed or picked in last (ui/lastcaret.ts) where that box is
      in a form the card named; else the first box of the first form named (the brief's Revision 2 point 4 — ruled D3442, card 154's
      reading 3). The form is brought into view first when the box is out of view: its own part of Admin shown again where
@@ -30,7 +30,7 @@ import { discardStanding, discardStale } from './discard'
 import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
 import { scrollersOf, sightOf } from './sight'
-import { closeBellList } from './topstate'
+import { closeBellList, useBellVersion } from './topstate'
 import { bringForward } from './winorder'
 import { DRAWER, setDrawer } from './pops'
 
@@ -169,20 +169,24 @@ function NamesLine({ names }: { names: readonly string[] }) {
 
 export function DiscardCard() {
   useVersion()
+  useBellVersion()   // the bell's list tells its going to these alone, not the whole app
   const s = discardStanding()
-  /* read again on every change of the store: no longer standing for what it asked → Keep editing, dropped (ui/discard.ts) */
-  useEffect(() => { if (s && discardStale()) s.answer(false) })
+  const host = s?.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
+  /* read again on every change of the store: no longer standing for what it asked → Keep editing, dropped (ui/discard.ts). So is one whose menu has gone with
+     the card in it: left standing unseen, it held the text-undo keys and heard no press. Nothing is brought back into sight: he pressed no answer. ASKED OF THE
+     BOX IT IS DRAWN IN, NEVER OF THE LINE HE PRESSED: a line may leave a list that stays (read elsewhere, his right to 149 taken), and the question is then
+     still in sight and still his to answer (five older tests, 1 Jan 27). (The ☰ menu stays on the page while it is shut) */
+  useEffect(() => { if (s && (discardStale() || (host && (!host.isConnected || (!DRAWER && host.closest('#drawer')))))) s.answer(false) })
   /* (Escape is Keep editing: every question card's own, AskCard.tsx useQuestion) */
   /* NOTHING MOVES BEHIND IT BEFORE HIS ANSWER (G1-fix2 item 14): the text-undo keys are held while the card stands — since
      G1-fix3 item 6 by the card itself, as every question card holds them (AskCard.tsx useNoTextUndoBehind) */
   if (!s) return null
   /* (an answer pressed by a pointer: the second tap of the same double tap presses nothing that arrives under it — G1-fix2
-     item 13, and every question card's since 23 Dec 26, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */
-  const keep = () => { backToHisBox(s.forms.map(f => f.el()), s.at); s.answer(false) }
-  const go = () => s.answer(true)
-  const host = s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
+     item 13, and every question card's since 23 Dec 26, AskCard.tsx eatAnswerTwin; a press beside the card is eaten whole there) */
+  const keep = () => { backToHisBox(s.forms.map(f => f.el()), s.at); s.answer(false, true) }
+  const go = () => s.answer(true, true)
   const card = (
-    <AskCard at={s.at} onCancel={keep} portal={!host} testid="discard-card" label="Discard what you typed?"
+    <AskCard at={s.at} onCancel={keep} portal={!host} stays testid="discard-card" label="Discard what you typed?"
       question="Discard what you typed?" sub={<NamesLine names={s.forms.map(f => f.name)} />}>
       <button type="button" className="abtn danger" data-testid="discard-go" onClick={go}>Discard</button>
       <button type="button" className="abtn primary" data-testid="discard-stay" onClick={keep}>Keep editing</button>

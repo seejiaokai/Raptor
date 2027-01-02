@@ -20,6 +20,8 @@ import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trac
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 /* the app's one Escape list: what of this page is hidden, and an event's details he opened */
+import { holdNow } from '../../ui/holds';
+import { pressNow, pressOf } from '../../ui/presses';
 import { escCloses, escHeld, hidesPart } from '../../ui/sheetfocus';
 import { getPeople, personFor, puckFor, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
 import { setTrackerUndo, pingTrackerUndo } from '../undo-bridge.js';
@@ -3875,6 +3877,16 @@ function step(from, to, dir) {
 }
 /* (a press still held ends first, and never happened — cancelGestures, "a press never outlives its gesture"; the lists
    are read after it, since it puts them back as they stood before the press) */
+/* …AND SO DOES WHATEVER ELSE IS DONE WHILE A PRESS IS HELD: a key (Delete, a step of Font), a button pressed by the keys or by another finger. It ends the
+   press before its own work begins, so nothing it saves is a half-done drag (D4981; the reads of 2 Jan 27). Heard only while one is held. Escape puts back
+   by itself (escHeld), and the keys that change nothing leave it in the hand */
+const IDLE_KEYS = ['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'NumLock', 'ScrollLock', 'Fn'];
+function meanwhile(e) { if (e.type === 'keydown' ? !IDLE_KEYS.includes(e.key) : !tapBefore(e)) endPressForStep(); }
+/* the click of a tap on the chart that was over before this press began, heard late on a busy page: no new act, and the drag goes on. (A tap on a line picks it, and on a button outside the chart does its work: those put it back) */
+const tapBefore = e => {
+  const p = e.type === 'click' ? pressOf(e) : null;
+  return !!p && !!heldBy && p.n < heldBy.n && p.up !== null && p.up <= heldBy.down && !!e.target.closest?.('#board') && !e.target.closest('.edgehit, .linehit');
+};
 const endPressForStep = () => { if (cancelGestures()) { renderBoard(); notify(); } };
 export async function doUndo() { endPressForStep(); return step(undoStack, redoStack, 'undo'); }
 export async function doRedo() { endPressForStep(); return step(redoStack, undoStack, 'redo'); }
@@ -4434,12 +4446,25 @@ let firstFinger = null, fingerStop = null;
    AND ESCAPE GIVES IT UP (his D1581, D2112): while any press is held it is what is in the hand in the app's one Escape list, so it goes
    back before any window closes, and letting go does nothing. */
 const liveGestures = new Map();
-let pressSnap = null, inHand = null;
+/* (a double tap too: it bends a line, or opens an event's window) */
+const MEANWHILE = ['click', 'dblclick', 'input'];
+let pressSnap = null, inHand = null, heldBy = null;
 function gestureBegan(stop, el = null) {
-  if (!liveGestures.size) { inHand?.(); inHand = escHeld(() => { if (cancelGestures()) { renderBoard(); notify(); } }); }
+  if (!liveGestures.size) {
+    inHand?.(); inHand = escHeld(pressTaken);
+    const down = holdNow()?.down; heldBy = down ? pressOf(down) : pressNow();   /* (a second finger's own press too) */
+    window.addEventListener('keydown', meanwhile, true); for (const t of MEANWHILE) window.addEventListener(t, meanwhile, true);
+  }
   liveGestures.set(stop, el);
 }
-const handEmpty = () => { if (!liveGestures.size && inHand) { const off = inHand; inHand = null; off(); } };
+/* A PRESS TAKEN AWAY (Escape, another window, a call or another app on a phone: his D1581, D4981) never happened: a ball or a group held
+   half-way was saved where it was by the browser's cancel, which ended it as a let-go */
+function pressTaken() { if (cancelGestures()) { renderBoard(); notify(); } }
+const handEmpty = () => {
+  if (liveGestures.size || !inHand) return;
+  const off = inHand; inHand = null; off();
+  window.removeEventListener('keydown', meanwhile, true); for (const t of MEANWHILE) window.removeEventListener(t, meanwhile, true);
+};
 function gestureEnded(stop) { liveGestures.delete(stop); handEmpty(); }
 function notePress() {
   if (liveGestures.size) return;
@@ -4687,7 +4712,7 @@ function enablePinchZoom(el) {
   /* A key, or a press anywhere off the chart (or by a mouse), while the first
      finger is held is somebody doing something else — it ends the take-back
      window before it runs (walked: E20 Ctrl+Z, E20b a click on ↶). */
-  window.addEventListener('keydown', () => { if (firstFinger) releaseFirstFinger(); }, true);
+  window.addEventListener('keydown', e => { if (firstFinger && (e.key === 'Escape' || !IDLE_KEYS.includes(e.key))) releaseFirstFinger(); }, true);   /* (a key that does nothing ends nothing: a pinch after it still puts the ball back. Escape does something: it drops a half-made connection, which the pinch then brought back) */
   window.addEventListener('pointerdown', e => { if (firstFinger && (e.pointerType === 'mouse' || !el.contains(e.target))) releaseFirstFinger(); }, true);
 }
 /* Left/right scrolling for the flow board. */
@@ -5057,10 +5082,10 @@ function startGroupDrag(ev) {
   const els = new Map(); document.querySelectorAll('#flowSvg .ball').forEach(b => els.set(b.dataset.id, b));
   groupDrag = { els, px: p.x, py: p.y, start, moved: false, snap: { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }, pushed: false }; try { g.setPointerCapture(ev.pointerId); } catch (e) {}
   groupDrag.fe = followEdge(ev, moveGroup);
-  g.addEventListener('pointermove', onGroupDrag); g.addEventListener('pointerup', endGroupDrag); g.addEventListener('pointercancel', endGroupDrag);
+  g.addEventListener('pointermove', onGroupDrag); g.addEventListener('pointerup', endGroupDrag); g.addEventListener('pointercancel', pressTaken);
   /* (its own press by name, so a stop run late — by a redraw, after another press began — ends this one only) */
   const gd = groupDrag;
-  gd.stop = () => { gestureEnded(gd.stop); gd.fe.stop(); g.removeEventListener('pointermove', onGroupDrag); g.removeEventListener('pointerup', endGroupDrag); g.removeEventListener('pointercancel', endGroupDrag); if (groupDrag === gd) { groupDrag = null; perfOff(); } };
+  gd.stop = () => { gestureEnded(gd.stop); gd.fe.stop(); g.removeEventListener('pointermove', onGroupDrag); g.removeEventListener('pointerup', endGroupDrag); g.removeEventListener('pointercancel', pressTaken); if (groupDrag === gd) { groupDrag = null; perfOff(); } };
   gestureBegan(gd.stop, g);
   if (ev.pointerType !== 'mouse') fingerStop = groupDrag.stop;
 }
@@ -5079,7 +5104,7 @@ function moveGroup(ev) {
 }
 function endGroupDrag(ev) {
   if (!groupDrag) return; const g = ev.currentTarget; gestureEnded(groupDrag.stop); if (fingerStop === groupDrag.stop) fingerStop = null; groupDrag.fe.stop();
-  g.removeEventListener('pointermove', onGroupDrag); g.removeEventListener('pointerup', endGroupDrag); g.removeEventListener('pointercancel', endGroupDrag);
+  g.removeEventListener('pointermove', onGroupDrag); g.removeEventListener('pointerup', endGroupDrag); g.removeEventListener('pointercancel', pressTaken);
   const moved = groupDrag.moved; groupDrag = null; flushDragPaint(); perfOff(); if (moved) { saveLayout(); renderBoard(); }
 }
 function startDrag(ev) {
@@ -5087,10 +5112,10 @@ function startDrag(ev) {
   ev.preventDefault(); const g = ev.currentTarget, id = g.dataset.id, p = svgPt(ev), cur = nodePos(id);
   drag = { id, g, dx: p.x - cur.x, dy: p.y - cur.y, moved: false, snap: { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }, pushed: false }; perfOn(); try { g.setPointerCapture(ev.pointerId); } catch (e) {}
   drag.fe = followEdge(ev, moveBall);
-  g.addEventListener('pointermove', onDrag); g.addEventListener('pointerup', endDrag); g.addEventListener('pointercancel', endDrag);
+  g.addEventListener('pointermove', onDrag); g.addEventListener('pointerup', endDrag); g.addEventListener('pointercancel', pressTaken);
   /* only a finger's gesture is the pinch's to stop — a mouse drag carries on (Fable F4) */
   const d = drag;
-  d.stop = () => { gestureEnded(d.stop); d.fe.stop(); g.removeEventListener('pointermove', onDrag); g.removeEventListener('pointerup', endDrag); g.removeEventListener('pointercancel', endDrag); if (drag === d) { drag = null; alignGuides = []; perfOff(); } };
+  d.stop = () => { gestureEnded(d.stop); d.fe.stop(); g.removeEventListener('pointermove', onDrag); g.removeEventListener('pointerup', endDrag); g.removeEventListener('pointercancel', pressTaken); if (drag === d) { drag = null; alignGuides = []; perfOff(); } };
   gestureBegan(d.stop, g);
   if (ev.pointerType !== 'mouse') fingerStop = drag.stop;
 }
@@ -5116,7 +5141,7 @@ function drawGuides() {
 }
 function endDrag(ev) {
   if (!drag) return; const g = drag.g; gestureEnded(drag.stop); if (fingerStop === drag.stop) fingerStop = null; drag.fe.stop();
-  g.removeEventListener('pointermove', onDrag); g.removeEventListener('pointerup', endDrag); g.removeEventListener('pointercancel', endDrag);
+  g.removeEventListener('pointermove', onDrag); g.removeEventListener('pointerup', endDrag); g.removeEventListener('pointercancel', pressTaken);
   /* wired again for the lines the drag redrew — and only those (wireOnce, [TRK-WIREBOARD-REPEAT]) */
   const moved = drag.moved; drag = null; alignGuides = []; flushDragPaint(); const gl = document.getElementById('bandLayer'); if (gl) gl.innerHTML = ''; perfOff(); if (moved) { saveLayout(); wireBoard(); }
 }

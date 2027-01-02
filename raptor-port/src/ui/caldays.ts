@@ -10,6 +10,7 @@
 
    Never the event's target: a captured or a touch pointer keeps reporting the element it went down on. Where the page
    has no layout to ask (a unit test), `fallback` — the event's target — is all there is. */
+import { holdOf } from './holds'
 export function dayAtPoint(root: HTMLElement, x: number, y: number, fallback?: EventTarget | null): string | null {
   const doc = document as any
   const stack: unknown[] = typeof doc.elementsFromPoint === 'function' ? doc.elementsFromPoint(x, y) || []
@@ -68,9 +69,10 @@ export function heldOn(target: EventTarget | null, on: { move: (e: PointerEvent)
   }
 }
 /** a pointer cancel to set aside: Safari's, for a finger whose landed-on element the turn has drawn away — its touch events
- *  carry the gesture on, and a real cancel still comes as a touchcancel (its twin is never set aside) */
+ *  carry the gesture on, and a real cancel still comes as a touchcancel (its twin is never set aside). A pen's only where it has touch events too: then it is
+ *  held still (ui/holds.ts, asked first) */
 export const strayCancel = (e: PointerEvent, landed: Element | null, mouse: boolean): boolean =>
-  !mouse && !(e as any).isTouchTwin && !!landed && !landed.isConnected
+  !mouse && !(e as any).isTouchTwin && !!landed && !landed.isConnected && (e.pointerType !== 'pen' || !!holdOf(e))
 /** a handler that takes each event once, however many of the places it listens on the event reaches */
 export function once<E extends Event>(fn: (e: E) => void): (e: E) => void {
   let last: E | null = null

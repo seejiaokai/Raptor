@@ -217,7 +217,8 @@ it.each([0, 800])('the let-go heard %i ms late: the half second runs from when h
 
 /* (both readers: ONE press heard by the Filter and by a question card raised by the keys over it was eaten twice, and the second eating lost the
    Filter's half second) */
-describe('“Discard what you typed?” raised by the keys over the open panel: one press beside both shuts both, and its second half presses nothing', () => {
+/* (…and since his D4942, 1 Jan 27, a press beside that question does nothing at all: it stays, and the panel with it) */
+describe('“Discard what you typed?” raised by the keys over the open panel: a press beside both shuts neither, and presses nothing', () => {
   const typedIn = async () => {
     await kitPress(name(PID.ranger), 'his row'); await typeIn('#accEdName', 'another@mail'); await typeIn('#accEdRole', 'admin'); await filterOpen()
   }
@@ -226,22 +227,21 @@ describe('“Discard what you typed?” raised by the keys over the open panel: 
   it('his name, half behind the panel: neither asked again nor folded', async () => {
     await app('saber'); await goAdmin(); await typedIn(); place(PANEL, [() => name(PID.ranger), 465, 242, 386, 36]); clock()
     await raise($('#topnav [data-page="editsched"]')!)
-    await press(545, 255); expect([panel(), card(), openRow()]).toEqual([null, null, PID.ranger]); await later(110)
-    await press(560, 255); expect([card(), openRow()]).toEqual([null, PID.ranger])
+    for (const x of [545, 560]) { await press(x, 255); expect([!!panel(), !!card(), openRow()]).toEqual([true, true, PID.ranger]); await later(110) }
   })
-  it.each([false, true])('“Suspend” behind the panel’s foot: not suspended; pressed later, he is (the question up: %s)', async withCard => {
+  it.each([false, true])('“Suspend” behind the panel’s foot: not suspended; pressed later he is, but not while the question stands (up: %s)', async withCard => {
     await app('saber'); await goAdmin(); await typedIn(); place(PANEL, [() => $('#accEdOnOff'), 532, 330, 80, 36]); clock()
     const active = () => accountOfPid(PID.ranger)?.on !== false
     if (withCard) await raise($('#topnav [data-page="editsched"]')!)
-    await press(575, 353); expect([panel(), card(), active()]).toEqual([null, null, true]); await later(110)
+    await press(575, 353); expect([!!panel(), !!card(), active()]).toEqual([withCard, withCard, true]); await later(110)
     await press(575, 338); expect(active(), 'the second').toBe(true); await later(700)
-    await press(575, 338); expect(active(), 'a press of its own').toBe(false)
+    await press(575, 338); expect([!!card(), active()], 'a press of its own').toEqual([withCard, withCard])
   })
   it.each([false, true])('“Refuse” behind the panel’s edge: the request stands (the question up: %s)', async withCard => {
     signInAs('newface@mail'); expect(requestAccess({ cs: 'newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull()
     await app('saber'); await goAdmin(); await typedIn(); place(PANEL, [() => $('[data-decline]'), 862, 119, 68, 28]); clock()
     if (withCard) await raise(name(PID.hunter)!)
-    await press(935, 130); expect([panel(), card(), ACCESS_REQS.length]).toEqual([null, null, 1]); await later(80)
+    await press(935, 130); expect([!!panel(), !!card(), ACCESS_REQS.length]).toEqual([withCard, withCard, 1]); await later(80)
     await press(925, 130); expect(ACCESS_REQS.length).toBe(1)
   })
 })
@@ -552,8 +552,8 @@ describe('and by every other road to it (3A)', () => {
     await app('saber'); await goAdmin(); await kitPress(name(PID.ranger), 'his row'); await typeIn('#accEdName', 'another@mail'); await typeIn('#accEdRole', 'admin')
     place([own, 420, 600, 386, 32]); clock(); await pen(455, 615); await later(800)
     await enter($('#topnav [data-page="editsched"]')!); expect(card(), 'premise: the card').not.toBeNull(); await later(800)
-    place([sus, 420, 464, 386, 32]); const up = await penDown(455, 480); expect([card(), on()], 'only the card shut').toEqual([null, true]); await later(80)
-    await between(other); await later(80); await up(); expect(on(), 'the press off the card').toBe(true)
+    place([sus, 420, 464, 386, 32]); const up = await penDown(455, 480); expect([!!card(), on()], 'the card stays (D4942)').toEqual([true, true]); await later(80)
+    await between(other); await later(80); await up(); expect([!!card(), on()], 'the press beside the card').toEqual([true, true])
   })
 })
 /* THE CURE'S SECOND READER'S OWN (a fresh Opus, 30 Dec 26) */
@@ -580,19 +580,19 @@ describe('a tick’s late click, over what does harm, on another page, and besid
     const card = () => tid('discard-card'), find = () => $('#accFind'); place([find, 465, 69, 365, 36]); clock()
     const t = await down(500, 87, { type }); expect(await t.lift(0, true)).toBe(true); await later(60)
     await enter($('#topnav [data-page="editsched"]')!); expect(card(), 'premise: the card').not.toBeNull(); await later(60)
-    expect(await press(300, 700, { type })).toBe(false); expect(card()).toBeNull()
+    expect(await press(300, 700, { type })).toBe(false); expect(card(), 'it stays (D4942)').not.toBeNull()
     expect(await t.tap(find()!)).toEqual({ down: false, click: false })
   })
 })
 describe('two lines no test held before', () => {
-  it('a card raised by a press elsewhere inside the half second: the spot pressed again does not answer it', async () => {
+  it('a card raised by a press elsewhere inside the half second: the spot pressed again does not answer it, nor does any press beside it (D4942)', async () => {
     await app('saber'); await goAdmin(); await kitPress(name(PID.ranger), 'his row'); await typeIn('#accEdName', 'another@mail'); await typeIn('#accEdRole', 'admin'); await filterOpen()
     const card = () => tid('discard-card')
     place(PANEL, [() => name(PID.hunter), 465, 600, 386, 36]); clock()
     await press(300, 700); expect([panel(), card()]).toEqual([null, null]); await later(150)
     await press(600, 615); expect(card(), 'premise: the card').not.toBeNull(); await later(150)
     expect(await press(300, 700)).toBe(false); expect(card(), 'it stands').not.toBeNull()
-    await later(300); await press(300, 700); expect(card(), 'half a second on, a press off it').toBeNull()
+    await later(300); expect(await press(300, 700)).toBe(false); expect(card(), 'half a second on too').not.toBeNull()
   })
   it('another part of Admin within the half second: the spot is heard there', async () => {
     await app('saber'); await goAdmin(); await filterOpen()

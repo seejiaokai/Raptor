@@ -32,7 +32,7 @@ const ALIAS = /['"`]Esc['"`]|(?:keyCode|which)\s*===?\s*27|=\s*['"`]Escape['"`]\
 const NAMES: Table = {
   'leavewar/ui/BalancesPage.tsx': [1, 'a box: the phone\'s search, cleared and put away'],
   'leavewar/ui/apprmotion.ts': [2, '"Approve all" asking for its second tap asks no more, as at any press elsewhere (D4416); and it is one of the three keys that part two taps (D4890): nothing is closed, and the key goes on'],
-  'tracker/app/core.js': [1, 'a sliding list leaves the key alone'],
+  'tracker/app/core.js': [3, 'a sliding list leaves the key alone; a key pressed with an event of the chart in the hand puts that back first, never Escape (D4981); and a pinch after it brings back nothing it dropped: no key is taken'],
   'tracker/components/Header.jsx': [1, 'a box: the Tracker\'s search, cleared'],
   'ui/InputsCal.tsx': [1, 'a box: the day\'s title, put back'],
   'ui/SchedBoard.tsx': [1, 'a box: a quick cancel reason\'s name, put back'],
@@ -52,6 +52,7 @@ const CARRIES: Record<string, string> = {
   'leavewar/ui/Sheet.tsx': 'a window moved by its bar: it stays where it is let go, as any window',
   'leavewar/ui/select.ts': 'joins',
   'state/idle.ts': 'any sign that he is there',
+  'testing/held-moves.ts': 'the tests\' own set-up: a made-up move says its button',
   'tracker/App.jsx': 'the bar between the chart and the panel',
   'tracker/app/core.js': 'joins',
   'tracker/components/Modals.jsx': 'joins',
@@ -67,6 +68,7 @@ const CARRIES: Record<string, string> = {
   'ui/caldrag.ts': 'joins',
   'ui/calpick.ts': 'joins',
   'ui/drag.ts': 'joins',
+  'ui/holds.ts': 'carries nothing: the list of what is held down now, a mouse\'s buttons read at its moves (D4980, D4981)',
   'ui/pan.ts': 'the page slid sideways',
   'ui/rowdrag.ts': 'joins',
 }
@@ -78,7 +80,7 @@ const HEARS: Table = {
   'leavewar/ui/apprmotion.ts': [1, 'any key: Enter and Space, what each began on; the keys that scroll; at Escape "Approve all" stops asking, and no key is taken for it'],
   'state/doorwait.ts': [1, 'any key: he is not waiting'],
   'tracker/App.jsx': [1, 'the Tracker\'s own shortcuts'],
-  'tracker/app/core.js': [2, 'the Tracker\'s chart'],
+  'tracker/app/core.js': [3, 'the Tracker\'s chart; any key but Escape, only while something of the chart is in the hand, which goes back first (D4981): no key is taken or stopped'],
   'ui/AskCard.tsx': [4, 'any key: the press that raised a card is over; the text-undo keys'],
   'ui/DateBox.tsx': [1, 'Tab kept in the calendar'],
   'ui/LogicPage.tsx': [1, 'a setting\'s box'],
@@ -115,6 +117,12 @@ describe('Escape is decided in one place', () => {
     const follows = Object.keys(FILES).filter(f => /['"`]pointermove['"`]|onPointerMove=/.test(FILES[f]!)).sort()
     expect(follows).toEqual(Object.keys(CARRIES).sort())
     expect(follows.filter(f => /\bescHeld\(/.test(FILES[f]!)), 'those that join').toEqual(follows.filter(f => CARRIES[f] === 'joins'))
+  })
+  /* WHAT WAITS BEFORE IT LIFTS SAYS SO FROM THE PRESS (his D4981): another window, or a let-go missed, ends the wait; else the first move of a free mouse picks it up.
+     One that lifts at the press itself joins by `escHeld` alone, and a file here that is in neither list is one or the other: look */
+  it('every file whose carry waits for a move or a hold registers the wait (ui/holds.ts carried)', () => {
+    expect(Object.keys(FILES).filter(f => /import \{ carried\b/.test(FILES[f]!)).sort()).toEqual(['leavewar/ui/OpenDatesSheet.tsx', 'leavewar/ui/select.ts', 'tracker/components/Modals.jsx', 'ui/InputsCal.tsx',
+      'ui/PeoplePick.tsx', 'ui/caldrag.ts', 'ui/calpick.ts', 'ui/drag.ts', 'ui/sheetfocus.ts'])
   })
   it('nothing writes a box\'s layer by hand but the list\'s own file, and what is named here (ui/layers.ts)', () => {
     expect(count(FILES, /\bzIndex\b/g)).toEqual({ 'ui/layers.ts': 7,
