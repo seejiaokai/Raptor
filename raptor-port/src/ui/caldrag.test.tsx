@@ -324,6 +324,26 @@ describe('initCalDrag — the pointer machine', () => {
       expect(tapped, 'and the release is no tap').toBe(false)
     } finally { off() }
   })
+  it.each([true, false])('D4981: another window taking the keys gives a bar up, carried already = %s, and no move or let-go after it moves the input', carried => {
+    const row: any = { person: 'bane', date: 'Jul 20', allday: true, type: 'LL', remarks: '', mod: 'now' }
+    inpId(row)
+    INPUTS.unshift(row)
+    const { root, cellB, chip } = buildCalDom(row.iid)
+    EFP_TARGET = cellB
+    let tapped = false
+    const off = initCalDrag(root, { onTap: () => { tapped = true } })
+    try {
+      chip.dispatchEvent(ptr('pointerdown', 10, 10))
+      if (carried) chip.dispatchEvent(ptr('pointermove', 20, 10))
+      expect(document.body.classList.contains('ic-dragging'), 'the premise').toBe(carried)
+      window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus'))
+      expect(document.querySelector('.ic-ghost'), 'no copy in the hand').toBeFalsy()
+      for (const x of [40, 60]) chip.dispatchEvent(ptr('pointermove', x, 10))
+      expect(document.querySelector('.ic-ghost'), 'nor picked up again by a move').toBeFalsy()
+      chip.dispatchEvent(ptr('pointerup', 60, 10))
+      expect([row.date, tapped], '[the input, opened by the let-go]').toEqual(['Jul 20', false])
+    } finally { off() }
+  })
   it('D1581: Escape with nothing carried is not the drag machine’s', () => {
     const { root } = buildCalDom('esc-idle')
     const off = initCalDrag(root, { onTap: () => {} })

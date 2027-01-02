@@ -28,6 +28,7 @@
 import { dayAtPoint, heldOn, once, strayCancel } from './caldays'
 import { edgeTurn, TURN_SETTLE } from './edgescroll'
 import { escHeld } from './sheetfocus'
+import { carried, holdOf, type Hold } from './holds'
 
 /** how long a finger is held still before a pick begins — past a deliberate tap, short of a wait */
 export const PICK_HOLD = 400
@@ -55,7 +56,9 @@ export function initCalPick(el: HTMLElement, o: CalPick): () => void {
     /** the month's side turn, live from the moment the run begins to its release */
     turn: ReturnType<typeof edgeTurn> | null; settle: any; x: number; y: number
     /** the landed-on date's own ears for this press (caldays.ts heldOn — Safari, after a turn) */
-    off: () => void; letGo?: () => void } | null = null
+    off: () => void; letGo?: () => void
+    /** the press that draws it, and the end of its waiting to be given up (ui/holds.ts; his D4981) */
+    hold: Hold | null; done: () => void } | null = null
   let retire: (() => void) | null = null
   /** the date the press landed on — Safari's cancel for it, once a turn has drawn it away, is set aside (caldays.ts strayCancel) */
   let landed: Element | null = null
@@ -82,9 +85,10 @@ export function initCalPick(el: HTMLElement, o: CalPick): () => void {
     timer = setTimeout(offAll, 350)
     retire = offAll
   }
-  const drop = () => { if (st) { clearTimeout(st.timer); clearTimeout(st.settle); st.turn?.stop(); st.off(); st.letGo?.() } st = null }
+  const drop = () => { if (st) { clearTimeout(st.timer); clearTimeout(st.settle); st.turn?.stop(); st.off(); st.letGo?.(); st.done() } st = null }
+  const giveUp = () => { drop(); o.onPicking(null) }
   /** a run is lit: it is in the hand until `drop` */
-  const light = (s: NonNullable<typeof st>) => { s.letGo ??= escHeld(() => { drop(); o.onPicking(null) }); o.onPicking(run(s)) }
+  const light = (s: NonNullable<typeof st>) => { s.letGo ??= escHeld(giveUp, s.hold); o.onPicking(run(s)) }
   /* THE RUN CARRIED ACROSS A MONTH'S END (owner D897): held at the month's side, the month turns and the run goes on —
      its first date kept, though the month it is in is no longer drawn (a run is two dates, never a set of cells). Once
      the new month has slid in, the date now under the still pointer is read again, so what is lit is what a release
@@ -116,12 +120,14 @@ export function initCalPick(el: HTMLElement, o: CalPick): () => void {
     const iso = cell.dataset.icday!
     const mouse = e.pointerType === 'mouse'
     const rec: NonNullable<typeof st> = { iso, end: iso, mouse, armed: false, ranged: false, x0: e.clientX, y0: e.clientY, timer: 0 as any, id: e.pointerId,
-      turn: null as ReturnType<typeof edgeTurn> | null, settle: 0 as any, x: e.clientX, y: e.clientY, off: () => {} }
+      turn: null as ReturnType<typeof edgeTurn> | null, settle: 0 as any, x: e.clientX, y: e.clientY, off: () => {},
+      hold: holdOf(e), done: () => {} }
     if (o.canPick()) {
       if (mouse) { rec.armed = true; startTurn(rec) }   // a mouse needs no hold: its drag means nothing else here
       else rec.timer = setTimeout(() => { if (st === rec) { rec.armed = true; startTurn(rec); light(rec) } }, PICK_HOLD)
     }
     st = rec
+    rec.done = carried(rec.hold, giveUp)
     rec.off = heldOn(t, { move: onMove, up: onUp, cancel: onCancel, touchmove: onTouchMove }, mouse ? undefined : e.pointerId)
     landed = t
   }

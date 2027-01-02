@@ -27,6 +27,7 @@ import {
 import { closeDates, getState, openDates, setStretch, type OpenResult } from '../state/store'
 import { CalIcon } from '../../ui/icons'
 import { escHeld } from '../../ui/sheetfocus'
+import { carried, holdOf, type Hold } from '../../ui/holds'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
@@ -77,7 +78,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   }
 
   /* ---- the month buttons: a tap, or a held drag across them ---- */
-  const drag = useRef<{ start: number; cur: number; closing: boolean; armed: boolean; moved: boolean; x: number; y: number; timer: number | null } | null>(null)
+  const drag = useRef<{ start: number; cur: number; closing: boolean; armed: boolean; moved: boolean; x: number; y: number; timer: number | null; id: number; by: Hold | null; done: () => void } | null>(null)
   const swallowClick = useRef(false)
   const [span, setSpan] = useState<{ lo: number; hi: number; closing: boolean } | null>(null)
   const stripRef = useRef<HTMLDivElement>(null)
@@ -90,15 +91,19 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   const endDrag = () => {
     const d = drag.current
     if (d?.timer) window.clearTimeout(d.timer)
+    d?.done()
     drag.current = null
     letGo.current?.(); letGo.current = null
     setSpan(null)
   }
   const sweep = (d: NonNullable<typeof drag.current>, ix: number) => {
-    letGo.current ??= escHeld(endDrag)
+    letGo.current ??= escHeld(endDrag, d.by)
     setSpan({ lo: Math.min(d.start, ix), hi: Math.max(d.start, ix), closing: d.closing })
   }
-  useEffect(() => () => letGo.current?.(), [])
+  /* (the window closed by the keys with months in the hand: letting go then opens or closes none) */
+  const ends = useRef(endDrag)
+  useLayoutEffect(() => { ends.current = endDrag })
+  useEffect(() => () => ends.current(), [])
   /* an armed drag owns the finger: the page must not scroll under it (a listener that can cancel, so not React's) */
   useEffect(() => {
     const el = stripRef.current
@@ -115,17 +120,20 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     if (!admin || e.button !== 0 || isPast(ix)) return
     const closing = monthState(shown, live(months[ix]!)) === 'open'
     const touch = e.pointerType === 'touch'
-    const d = { start: ix, cur: ix, closing, armed: !touch, moved: false, x: e.clientX, y: e.clientY, timer: null as number | null }
+    const d = { start: ix, cur: ix, closing, armed: !touch, moved: false, x: e.clientX, y: e.clientY, timer: null as number | null, id: e.pointerId, by: holdOf(e), done: () => {} }
     if (touch) d.timer = window.setTimeout(() => { if (drag.current === d && !d.moved) { d.armed = true; sweep(d, ix) } }, HOLD_MS)
     drag.current = d
     /* NO POINTER CAPTURE: captured, a mouse's click went to the strip and never reached the month pressed (the test
        helper's read, 22 Oct 26). The moves bubble to the strip; a release anywhere ends the drag. */
     const end = () => { window.removeEventListener('pointerup', end); if (drag.current === d) onUpRef.current() }
     window.addEventListener('pointerup', end)
+    /* (from the press: another window, or a let-go missed, ends it before it has swept too: his D4981, ui/holds.ts) */
+    const off = carried(d.by, endDrag)
+    d.done = () => { off(); window.removeEventListener('pointerup', end) }
   }
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current
-    if (!d) return
+    if (!d || e.pointerId !== d.id) return       // another finger's is not this sweep's
     if (!d.armed) {
       const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y)
       if (dx <= 8 && dy <= 8) return

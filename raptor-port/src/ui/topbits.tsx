@@ -14,6 +14,7 @@ import { notify } from '../state/store'
 import { useStands } from './sheetfocus'
 import { useMoreBelow } from './morebelow'
 import { BELLLIST, BELLAT } from './pops'
+import { discardIn } from './discard'
 import { me } from '../state/perms'
 import { noticesFor, noticeWords, noticeAge, type Notice } from '../state/notices'
 import { isUnread, unreadFor, markAllNoticesRead } from '../state/noticeseen'
@@ -84,23 +85,25 @@ export function BellList() {
     const down = (e: PointerEvent) => {
       const inside = e.target instanceof Element && !!e.target.closest(bell)
       pressedInside = inside && e.button === 0 && e.isPrimary
-      if (!inside) closeBellList()
+      if (!inside && !discardIn(ref.current)) closeBellList()
     }
     const cancel = () => { pressedInside = false }
+    /* (a question hung in it uses its own keys, End and the arrows for long names: the list they shut took it along unanswered, 1 Jan 27) */
     const used = (e: Event) => {
       const t = e.target
+      if (discardIn(ref.current)) return
       if (!(t instanceof Element) || pageOrBell(t) || t.closest(timing)) return
       if (e instanceof KeyboardEvent && passiveKeys.has(e.key)) return
       closeBellList()
     }
     const taken = (e: KeyboardEvent) => {
-      if (!e.defaultPrevented || e.repeat || passiveKeys.has(e.key)) return
+      if (!e.defaultPrevented || e.repeat || passiveKeys.has(e.key) || discardIn(ref.current)) return
       if (e.target instanceof Element && pageOrBell(e.target)) closeBellList()
     }
     const click = (e: MouseEvent) => {
       const fromBell = pressedInside
       pressedInside = false
-      if (fromBell || !(e.target instanceof Element)) return
+      if (fromBell || !(e.target instanceof Element) || discardIn(ref.current)) return
       if (!e.target.closest(`${bell}, ${timing}, a[download], input[type=file]`)) closeBellList()
     }
     document.addEventListener('pointerdown', down, true)

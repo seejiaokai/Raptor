@@ -52,9 +52,11 @@ function standIn(win: string, over: Element | null): HTMLElement | null {
 export function trackerAsk(win: string, over: Element | null): Promise<boolean> | null {
   const risk = formsAtRisk([], row => row.id === 'trk').filter(f => trackerFormWindow(f.count) === win)
   if (!risk.length) return null
-  const at = standIn(win, over)
+  /* (only once the question is coming: with something held it is not, and the list must not move: his D4980) */
+  let at: HTMLElement | null = null
+  const ready = () => { if (!over && win === 'showAllOpen') winOf(win)?.scrollIntoView?.({ block: 'nearest' }); return (at = standIn(win, over)) }
   const forms = risk.map(f => ({ name: discardName(f), open: () => trackerFormWindow(f.count) === win, el: () => winOf(win) }))
-  const p = askDiscard({ forms, at })
+  const p = askDiscard({ forms, at: ready })
   const gone = () => { at?.remove() }
   p.then(gone, gone)
   return p

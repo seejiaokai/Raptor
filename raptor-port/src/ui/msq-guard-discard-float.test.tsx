@@ -150,12 +150,12 @@ describe('G1-6b (1) — a floating window\'s ✕ asks at two boxes (his D3413 14
     expect(tid('win-inputsset'), 'the window still open').not.toBeNull()
     expect(val('[data-testid="iset-lead"]')).toBe('10')
   })
-  it('the ✕ pressed again while the card stands is a press off it: Keep editing, nothing closes (his D3225, D3286)', async () => {
+  it('the ✕ pressed again while the card stands is a press beside it: nothing happens, the card stays (his D4942)', async () => {
     await insetTwo()
     await press(tid('win-inputsset-x'), 'the window\'s ✕')
     expect(card()).not.toBeNull()
     await pointerPress(tid('win-inputsset-x'), 'the ✕ again')
-    expect(card(), 'the card gone').toBeNull()
+    expect(card(), 'the card stays').not.toBeNull()
     expect(tid('win-inputsset'), 'the window still open').not.toBeNull()
   })
   it('the window closed by another road while the card stands: the card dropped, nothing left on screen', async () => {

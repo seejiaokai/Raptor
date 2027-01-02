@@ -33,9 +33,12 @@
    limit above: a press already down when what it would answer had not yet been seen, or one the app ate as it landed (`ate`). Whoever heard a refused
    press go down hears it end, as a press taken away: a lift that never came left a puck in the air, and a window's drag held.
 
-   COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; nothing on a move, a scroll or a drag
+   WHAT IS HELD DOWN NOW is not asked here: a record of sixteen presses, ended by their clicks, cannot say it (ui/holds.ts).
+
+   COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; nothing on a move or a scroll
    (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the lines of Approvals (leavewar/ui/apprmotion.ts), the question cards (AskCard.tsx), the schedule's text boxes (textedit.ts), the app's one Escape
    list (sheetfocus.ts, which press closed a thing), the windows' own moment (opened.ts: a press begun before he could see a window presses nothing in it). */
+import { clickHeard, onPutBack, resetHolds } from './holds'
 import { madeAt } from './madeat'
 
 export interface Press {
@@ -64,6 +67,8 @@ export interface Press {
   click: 'waits' | 'none' | 'heard'
   /** refused (`refuse`): is this event of it? */
   refused?: (e: MouseEvent) => boolean
+  /** put back with the mouse still down: where its click falls is not known (the button may come up while another is held, which is no lift here) */
+  anywhere?: boolean
   /** the page never heard it go down: the app ate it as it landed (`ate`), or kept its down from the page (`unheard`) */
   eaten?: boolean
   /** its click was heard and a guard gave it to nothing (`ignore`) */
@@ -151,8 +156,8 @@ function owner(e: MouseEvent): Press | null {
   const made = e.timeStamp > 0 && e.timeStamp <= t ? e.timeStamp : null
   const named = (p: Press) => names(e, p), byName = ring.some(p => isFinger(p) && named(p))
   /* 1. whose it can be, the oldest first. Each of these is a fact of the click; none is a choice between presses that may both be owed one */
-  let of = ring.filter(p => p.click !== 'heard' && t - p.heard <= KEEP_MS && (made === null || made >= p.down)
-    && (byName ? named(p) : p.click === 'waits' && away(p, e) <= CLICK_PX))
+  let of = ring.filter(p => p.click !== 'heard' && (t - p.heard <= KEEP_MS || (p.anywhere && p.up === null)) && (made === null || made >= p.down)
+    && (byName ? named(p) : p.click === 'waits' && ((p.anywhere && p.up === null) || away(p, e) <= CLICK_PX)))
   const only = (is: (p: Press) => boolean) => { const yes = of.filter(is); if (yes.length) of = yes }
   only(p => p.click === 'waits')
   only(named)
@@ -178,6 +183,8 @@ function click(e: MouseEvent): void {
   /* (a key's click, `detail` 0, is no press's) */
   const p = whose.get(e) ?? (e.detail > 0 ? owner(e) : null)
   if (p) {
+    /* (a click of a press still down: its let-go never reached the page) */
+    if (p.up === null) clickHeard(d => whose.get(d) === p)
     p.click = 'heard'
     whose.set(e, p)
     /* (a finger's own name says nothing of the others: they may be named out of their order) */
@@ -190,6 +197,10 @@ function click(e: MouseEvent): void {
 /* the mouse press and release a browser makes of a tap, just before its click: refused with it, so a box come under the finger takes no keys. A mouse's own
    are its own */
 function mouse(e: MouseEvent): void {
+  /* (a button gone down again is a press of its own, though another is held and the page hears no `pointerdown`: the press put back before it is over.
+     Not the one a browser makes of a finger's tap, beside a mouse still held) */
+  const newest = ring.at(-1), tap = !!newest && isFinger(newest) && newest.click === 'waits'
+  if (e.type === 'mousedown' && e.button === 0 && !tap) for (const q of ring) if (q.anywhere) { q.anywhere = false; if (q.up === null) noClick(q) }
   if (!ring.some(p => p.refused && p.click !== 'heard')) return
   const last = ring.at(-1)
   if (last?.kind === 'mouse' && last.click !== 'heard' && !last.refused) return
@@ -242,6 +253,9 @@ export function refuse(p: Press, spare?: (e: MouseEvent) => boolean): void {
   const before = p.refused
   p.refused = e => !!before?.(e) || !spare?.(e)
 }
+/** the thing this press carried was put back (Escape, or ui/holds.ts): its click presses nothing. Its lift and its cancel are heard as ever */
+export const pressesNothing = (down: PointerEvent): void => { const p = whose.get(down); if (p) { refuse(p, e => e.type !== 'click'); p.anywhere = p.kind === 'mouse' } }
+onPutBack(pressesNothing)
 /** the app ate it as it landed, and its touch: nothing of it is anybody's. A PEN'S OLDER PRESSES GO WITH IT, refused and owed no click (his Questions 4 and 5,
  *  30 and 31 Dec 26): a pen that hovers keeps one number and, on a computer, clicks though its down was refused, and a greyed control sends no click, so a tap
  *  on one waits still. The eaten press's click was given to that tap, and where another pointer had gone down before the pen was lifted, nobody was left
@@ -269,4 +283,4 @@ export function ageOf(e: Event, before: number): number {
   return p && p.n <= before ? Infinity : Math.max(0, performance.now() - (p ? p.down : madeAt(e)))
 }
 /** for the tests alone: module state outlives a page, and one test follows another inside the same moment */
-export function resetPresses(): void { after(); ring = []; whose = new WeakMap(); setNow(null) }
+export function resetPresses(): void { after(); resetHolds(); ring = []; whose = new WeakMap(); setNow(null) }

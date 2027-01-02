@@ -127,6 +127,13 @@ describe('G1-6c (2) — a half-typed "Add a holiday", then another Calendar form
 })
 
 describe('G1-6c (2) — "Every Friday" changed in two boxes, then another Calendar form in its place: asked first (his D3446)', () => {
+  it('…the question taken away unanswered (a second one, a sign-out): the Calendar he pressed stays in front, no form is brought over it', async () => {
+    await fridayTwo()
+    await press(tid('days-wd-0'))
+    expect(cardSub(), 'the premise').toBe('Every Friday')
+    await doing(() => { discardStanding()?.answer(false) })
+    expect([card(), frontWin()]).toEqual([null, 'days'])
+  })
   it('another weekday\'s heading (Monday): the card from Monday\'s heading, naming "Every Friday"; Keep editing — Every Friday as picked', async () => {
     await fridayTwo()
     const mon = tid('days-wd-0')

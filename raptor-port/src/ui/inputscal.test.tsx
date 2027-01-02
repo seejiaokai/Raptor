@@ -578,6 +578,46 @@ describe('one lift, every drag — the day popover (6 Sep 26)', () => {
     }
   })
 
+  /* another window takes the keys and gives them back while one is in the hand: back where it was, and letting go after it does nothing (his D4981) */
+  const away = () => act(async () => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')) })
+  it('another window in the middle of a carry puts a section back, and letting go moves nothing', async () => {
+    const iso = '2026-07-08'
+    await act(async () => { addPlanPuck(iso, 'away one'); addPlanPuck(iso, 'away two'); notify() })
+    const [top, below] = dayIds(iso)
+    try {
+      await openPop(iso)
+      document.elementFromPoint = () => $(`[data-sec="${top}"]`)
+      await act(async () => { $(`[data-sechandle="${below}"]`)!.dispatchEvent(ptr('pointerdown', 10, 60)) })
+      await win('pointermove', 10, 20)
+      expect($(`[data-sec="${below}"]`)!.className, 'the premise: in the hand').toMatch(/\bdragging\b/)
+      await away()
+      expect($(`[data-sec="${below}"]`)!.className).not.toMatch(/\bdragging\b/)
+      await win('pointermove', 10, 20); await win('pointerup', 10, 20)
+      expect($$('.ic-secs .ic-sec').map(e => e.dataset.sec!)).toEqual([top, below])
+    } finally {
+      if ($('[data-testid="win-inputsday-x"]')) await click($('[data-testid="win-inputsday-x"]'))
+      await wipe(iso)
+    }
+  })
+  it('another window in the middle of a carry puts a person back on the note, and letting go off it takes nobody out', async () => {
+    const iso = '2026-07-09', { rowId, a, b } = await seatTwo(iso)
+    try {
+      await openPop(iso)
+      const slot = (i: number) => $(`[data-secpucks="${rowId}"] .ic-secpk[data-pkidx="${i}"]`)!
+      document.elementFromPoint = () => document.body
+      await act(async () => { slot(0).dispatchEvent(ptr('pointerdown', 10, 10)) })
+      await win('pointermove', 30, 90)
+      expect(slot(0).className, 'the premise: in the hand').toMatch(/\bpk-drag\b/)
+      await away()
+      expect(slot(0).className).not.toMatch(/\bpk-drag\b/)
+      await win('pointermove', 30, 90); await win('pointerup', 30, 90)
+      expect((PLANPUCKS.find((p: any) => p.id === rowId) as any).ids).toEqual([a, b])
+    } finally {
+      if ($('[data-testid="win-inputsday-x"]')) await click($('[data-testid="win-inputsday-x"]'))
+      await wipe(iso)
+    }
+  })
+
   /* A COMMITTED DROP WITH A TARGET FLASHES WHERE THE THING ENDED UP, MOVED OR
      NOT (ruling, 7 Sep 26, on the owner's own words — "once I drop the item it
      should flash to show where the new item ended up", and in place IS where it

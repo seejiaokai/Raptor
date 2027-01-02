@@ -189,13 +189,13 @@ describe('G1-6a (1) — a Leave War window\'s ✕ asks at two boxes (his D3413 1
     expect(closed, 'closed once').toBe(1)
     expect(stored(), 'nothing stored').toBe(before)
   })
-  it('the ✕ pressed again by a pointer while the card stands: Keep editing, nothing closes (a press off the card — D3225)', async () => {
+  it('the ✕ pressed again by a pointer while the card stands: nothing happens, the card stays (D4942)', async () => {
     let closed = 0
     manningTwo(() => { closed++ })
     await twoBoxes()
     await click(tid('manning-info-close'), 'the ✕')
     await pointerPress(tid('manning-info-close')!, 'the ✕ again')
-    expect(card(), 'the card gone').toBeNull()
+    expect(card(), 'the card stays').not.toBeNull()
     expect(closed, 'nothing closed').toBe(0)
   })
   it('the window gone by another road while the card stands: no card left on screen', async () => {

@@ -306,6 +306,16 @@ describe('a drag across the pucks picks every one it passes (D685)', () => {
     expect(got.people).toEqual([wsos()[0], row[1], row[2], row[3], row[4]])
     expect(tid('pp-count')!.textContent).toBe('5 picked')
   })
+  it('another window taking the keys ends the drag: the faces passed stay picked, and neither the free mouse nor one still held picks more (his D4981)', async () => {
+    await mount({ people: [wsos()[0]], several: true }); lay()
+    const start = puckBtn(row[1])
+    await ptr('pointerdown', start, at(1), 5); await ptr('pointermove', start, at(1) + 4, 5); await ptr('pointermove', start, at(2), 5)
+    expect(got.people, 'the premise: two faces passed').toEqual([wsos()[0], row[1], row[2]])
+    await act(async () => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')) })
+    for (const i of [3, 4]) await ptr('pointermove', start, at(i), 5)
+    await ptr('pointerup', start, at(4), 5)
+    expect(got.people).toEqual([wsos()[0], row[1], row[2]])
+  })
   it('dragged back the other way it picks those too', async () => {
     await mount({ people: [wsos()[0]], several: true }); lay()
     await drag(4, 2)

@@ -1,0 +1,189 @@
+﻿// @vitest-environment jsdom
+import { beforeAll, afterAll, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { render, fireEvent, act } from '@testing-library/react'
+import Header from '../tracker/components/Header.jsx'
+import * as core from '../tracker/app/core.js'
+import { storage } from '../tracker/storage.js'
+import { storeBackend } from '../engine/hooks'
+import { initStore, resetSession, notify } from '../state/store'
+import { accountsLoad, signIn, sessionFor } from '../state/accounts'
+import { setUnitSeeds, unitsLoad } from '../state/units'
+
+const C: any = core
+const board = document.createElement('div')
+const tick = () => new Promise(resolve => setTimeout(resolve, 0))
+beforeAll(async () => {
+  const mem = new Map<string, string>()
+  storeBackend.impl = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => { mem.set(k, v) }, keys: () => [...mem.keys()] }
+  setUnitSeeds(true)
+  initStore()
+  accountsLoad()
+  unitsLoad()
+  resetSession(sessionFor(signIn('ad2', 'a2')))
+  notify()
+  board.id = 'board'
+  document.body.append(board)
+  await C.init()
+  await C.whenLoaded()
+  if (C.sylDirty) await C.saveChangesClick()
+  if (!C.arrangeMode) C.toggleArrange()
+})
+afterAll(() => { board.remove(); storeBackend.impl = null })
+function point(target: EventTarget, type: string, x: number, y: number, id = 1) {
+  const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y,
+    button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1 })
+  Object.defineProperties(ev, { pointerId: { value: id }, pointerType: { value: id === 1 ? 'mouse' : 'touch' },
+    isPrimary: { value: id !== 10 } })
+  target.dispatchEvent(ev)
+}
+const svg = () => board.querySelector('#flowSvg')!
+const positions = (l: any) => structuredClone(Object.fromEntries(Object.entries(l).filter(([k]) => !k.startsWith('__'))))
+async function stored() {
+  await tick()
+  return JSON.parse((await storage.get('v3:master:lay:' + C.curSylId()))!.value)
+}
+function key(key: string, code: string) {
+  for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, {
+    key, code, bubbles: true, cancelable: true, shiftKey: key === 'Shift' && type === 'keydown',
+  }))
+}
+async function draw(start: number) {
+  if (!C.arrangeMode) C.toggleArrange()
+  C.setTool('line')
+  for (const xy of [start, start + 120]) {
+    point(svg(), 'pointerdown', xy, xy)
+    point(svg(), 'pointerup', xy, xy)
+  }
+  await C.saveChangesClick()
+  if (!C.arrangeMode) C.toggleArrange()
+  C.setTool('editlines')
+  expect(C.canUndo()).toBe(false)
+  const before = structuredClone(C.layout.__lines)
+  expect((await stored()).__lines).toEqual(before)
+  return before
+}
+for (const [i, selector] of ['.lend', '.lvert'].entries()) {
+  it('one undo restores a dropped ' + selector, async () => {
+    const start = 300 + i * 200
+    const before = await draw(start)
+    const h = board.querySelector(selector)!
+    expect(h).toBeTruthy()
+    point(h, 'pointerdown', start, start)
+    point(h, 'pointermove', start + 175, start + 38)
+    point(h, 'pointerup', start + 175, start + 38)
+    expect(C.layout.__lines).not.toEqual(before)
+    expect((await stored()).__lines).toEqual(C.layout.__lines)
+    expect(await C.doUndo()).toBe(true)
+    expect.soft(C.layout.__lines).toEqual(before)
+    expect.soft((await stored()).__lines).toEqual(before)
+    expect(C.canUndo()).toBe(false)
+  })
+}
+async function ready() {
+  if (!C.arrangeMode) C.toggleArrange()
+  C.setTool('move')
+  C.setFont(C.currentFont() === 12 ? 11 : 12)
+  await C.saveChangesClick()
+  if (!C.arrangeMode) C.toggleArrange()
+  C.setTool('move')
+  expect(C.canUndo()).toBe(false)
+  const before = positions(C.layout)
+  expect(positions(await stored())).toEqual(before)
+  return before
+}
+for (const shift of [false, true]) {
+  it('pinch restores a dragged ball ' + (shift ? 'with Shift' : 'without a key'), async () => {
+    const before = await ready()
+    const ball = board.querySelector('.ball')!
+    point(ball, 'pointerdown', 300, 300, 9)
+    point(ball, 'pointermove', 475, 338, 9)
+    expect(positions(C.layout)).not.toEqual(before)
+    if (shift) key('Shift', 'ShiftLeft')
+    point(svg(), 'pointerdown', 180, 200, 10)
+    expect(C.isPinching()).toBe(true)
+    point(board, 'pointermove', 140, 170, 10)
+    point(board, 'pointerup', 140, 170, 10)
+    point(board, 'pointerup', 475, 338, 9)
+    expect(C.isPinching()).toBe(false)
+    expect.soft(positions(C.layout)).toEqual(before)
+    expect.soft(C.canUndo()).toBe(false)
+    C.setFont(C.currentFont() === 12 ? 11 : 12)
+    expect.soft(positions(await stored())).toEqual(before)
+    expect(await C.doUndo()).toBe(true)
+    expect.soft(positions(C.layout)).toEqual(before)
+  })
+}
+
+for (const modifier of ['CapsLock', 'NumLock', 'AltGraph']) {
+  it('drop through ' + modifier + ' and undo once', async () => {
+    const before = await ready()
+    const ball = board.querySelector('.ball')!
+    point(ball, 'pointerdown', 300, 300)
+    point(ball, 'pointermove', 404, 326)
+    const moved = positions(C.layout)
+    expect(moved).not.toEqual(before)
+    key(modifier, modifier === 'AltGraph' ? 'AltRight' : modifier)
+    point(ball.isConnected ? ball : board, 'pointerup', 404, 326)
+    expect.soft(positions(C.layout)).toEqual(moved)
+    expect.soft(positions(await stored())).toEqual(moved)
+    expect.soft(await C.doUndo()).toBe(true)
+    expect.soft(positions(await stored())).toEqual(before)
+  })
+}
+
+it('a touch drag does not save a still held mouse drag on another ball', async () => {
+  const before = await ready()
+  const [a, b] = board.querySelectorAll('.ball')
+  point(a!, 'pointerdown', 300, 300)
+  point(a!, 'pointermove', 410, 347)
+  const carried = positions(C.layout)
+  const changed = Object.keys(carried).filter(k => JSON.stringify(carried[k]) !== JSON.stringify(before[k]))
+  expect(changed).toHaveLength(1)
+  const first = changed[0]!
+  point(b!, 'pointerdown', 220, 190, 9)
+  point(b!, 'pointermove', 343, 258, 9)
+  point(b!, 'pointerup', 343, 258, 9)
+  await tick()
+  window.dispatchEvent(new Event('blur'))
+  window.dispatchEvent(new Event('focus'))
+  point(board, 'pointerup', 410, 347)
+  const saved = positions(await stored())
+  expect.soft(positions(C.layout)[first]).toEqual(before[first])
+  expect.soft(saved[first]).toEqual(before[first])
+  expect.soft(saved).toEqual(positions(C.layout))
+})
+
+it('picking a Find result with the mouse during a touch drag leaves no move to save', async () => {
+  const before = await ready()
+  const query = String(C.SYL[0].id)
+  expect(C.runSearch(query, false)).toBe(true)
+  const bar = render(createElement(Header))
+  try {
+    const input = bar.container.querySelector<HTMLInputElement>('#hSearch')!
+    act(() => input.focus())
+    const result = bar.container.querySelector<HTMLElement>('.findrow')!
+    expect(result).toBeTruthy()
+    const ball = board.querySelector('.ball')!
+    point(ball, 'pointerdown', 300, 300, 9)
+    point(ball, 'pointermove', 475, 338, 9)
+    expect(positions(C.layout)).not.toEqual(before)
+    expect(document.activeElement).toBe(input)
+    expect(result.isConnected).toBe(true)
+    point(result, 'pointerdown', 725, 98)
+    expect(fireEvent.mouseDown(result, { button: 0, buttons: 1, clientX: 725, clientY: 98, detail: 1 })).toBe(false)
+    expect(result.isConnected).toBe(false)
+    point(bar.container, 'pointerup', 725, 98)
+    fireEvent.mouseUp(bar.container, { button: 0, buttons: 0, clientX: 725, clientY: 98, detail: 1 })
+    window.dispatchEvent(new Event('blur'))
+    window.dispatchEvent(new Event('focus'))
+    point(board, 'pointerup', 475, 338, 9)
+    expect.soft(positions(C.layout)).toEqual(before)
+    expect.soft(C.canUndo()).toBe(false)
+    C.setFont(C.currentFont() === 12 ? 11 : 12)
+    expect.soft(positions(await stored())).toEqual(before)
+  } finally {
+    bar.unmount()
+    C.clearSearch()
+  }
+})
