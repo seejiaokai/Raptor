@@ -252,7 +252,7 @@ On his PC, one file a run: the tests of each mend green (chat 729's notes).
 
 | Still to come | Result |
 |---|---|
-| The unit suite, on `08e4c4c91b` | 9,853 passed, **12 failed, all by one cause:** the first mend of find 46 (`Came.at`), which waited for his A or B ([PLAN-ORDER-THIRD]). **With his "A" built, on `68c19ad7ad`: 9,924 passed, none failed** (2 Jan, GitHub, five parts). Three test files were changed after it, tests alone: 113 of 113 there |
+| The unit tests that touch the programme, the plans or the loads (362 of the app's 1,827 test files, `histjump` left out), on `08e4c4c91b` | 9,853 passed, **12 failed, all by one cause:** the first mend of find 46 (`Came.at`), which waited for his A or B ([PLAN-ORDER-THIRD]). **With his "A" built, on `68c19ad7ad`: 9,924 passed, none failed** (2 Jan, GitHub, five parts; the same 362 files, not the whole suite: that is the full check's). Three test files were changed after it, tests alone: 113 of 113 there |
 | The break lists (§8) | all 93 caught on `08e4c4c91b` and the test added after it; all 93 again on `68c19ad7ad`, his answer built |
 | The last reads | Round 7, two Astras and an Opus, on everything since `fc31ad2457`: the posting's redesign is right; its finds mended, filed (lines 23 to 27 of [LOOKBACK-WALK-FINDS]) or stopped for him. Round 8, two Astras, on the two small mends after it: both hold; one older fault, on the live app too, filed: [DELETED-BACK-BY-DATES]. **Round 9, on what his "A" changes, two Astras and an Opus, blind: no fault in the app.** Both Astras found tests that could pass on nothing; mended (§12, 54) |
 | The second walk (§5) | 11 cases, 9 right, two with one line wrong, both filed. TO FILL: A3 and A4 |
