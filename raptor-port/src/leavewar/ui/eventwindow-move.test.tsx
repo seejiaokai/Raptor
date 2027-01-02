@@ -54,6 +54,7 @@ describe('the card’s words: every change named, by what Save would write', () 
     ['…in capitals alone', Camp, () => name('CAMP'), 'The new name isn’t saved yet.'],
     ['…and the letters the app works out from it are no change of his', Camp, () => name('Visit'), 'The new name isn’t saved yet.'],
     ['…and letters typed for it, then rubbed out', Camp, () => { name('Visit'); grid('XY', '') }, 'The new name isn’t saved yet.'],
+    ['…and letters typed for it, the very ones it opened with', Camp, () => { name('Visit'); grid('CAM') }, 'The new name and On grid letters aren’t saved yet.'],
     ['the name emptied under “Other…”', Camp, () => name(''), 'Your change to the name isn’t saved yet.'],
     ['a preset’s name emptied, nothing lit: no kind and no pick', PH, () => name(''), 'Your change to the name isn’t saved yet.'],
     ['the kind', Camp, () => tap('event-tag-work'), 'The new kind isn’t saved yet.'],
