@@ -35,8 +35,9 @@
 .ac-lose{position:sticky;bottom:0;background:var(--panel,#14181d)}
 /* THE ANSWERS FILL THE ROW, sharing the words' margins: two alike in width, three by the length of their words; their order, their
    words and their height as they were (36, a finger's 44 on a phone). Counted without :has(): the first of exactly two, and the other (their
-   side padding only a least one: at 320 wide "Discard and close" would else take more than its half) */
-.askcard-btns{display:flex;gap:8px}
+   side padding only a least one: at 320 wide "Discard and close" would else take more than its half). Three that do not fit one row: the
+   safe answer on a row of its own (the event window's "Move…", his D4994) */
+.askcard-btns{display:flex;flex-wrap:wrap;gap:8px}
 .askcard-btns .abtn{flex:1 1 auto;min-height:36px;padding:6px 10px;font-size:12px;white-space:nowrap}
 .askcard-btns .abtn:first-child:nth-last-child(2),.askcard-btns .abtn:first-child:nth-last-child(2) ~ .abtn{flex-basis:0;padding-inline:6px}
 @media (max-width:620px){.askcard-btns .abtn{min-height:44px}}

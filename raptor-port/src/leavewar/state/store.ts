@@ -5104,7 +5104,7 @@ export interface EventSave {
   /** no row was tapped (a new event from the Events list): the first one free across its dates, `line` not read */
   anyRow?: boolean
 }
-export type EventSaveFail = 'forbidden' | 'short' | 'noshort' | 'label' | 'dates' | 'backwards' | 'outside' | 'full'
+export type EventSaveFail = 'forbidden' | 'short' | 'noshort' | 'label' | 'dates' | 'backwards' | 'outside' | 'full' | 'refused'
 export type EventSaveResult = { ok: true } | { ok: false; reason: EventSaveFail; message: string }
 
 /** ONE EVENT IN THE WAY of another, on the days asked for */
@@ -5129,7 +5129,7 @@ const rowsFull = () => state.eventRows >= MAX_EVENT_ROWS
  *  The days of one event may store different things: one its kind (the Holidays form's), one its letters, one neither, looking both up. (One that carries both stands on its
  *  own, as one left behind by its preset does, engine/presetkeep.ts, and is never one event with those: his D4971.) The window hands in what he changed and nothing else, so each day keeps what it stores; where several become one bar, the bar keeps what any of them
  *  carried. Judged by the presets of the moment instead, a new preset of the old name reached the old event three ways. */
-function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { ok: true }> | (EventLanding & { run: () => void }) {
+function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { ok: true }> | (EventLanding & { run: () => string }) {
   const fail = (reason: EventSaveFail, message: string) => ({ ok: false as const, reason, message })
   if (state.role !== 'admin') return fail('forbidden', 'Only an admin can edit events.')
   if (!state.wars.some(w => w.period.id === state.currentId)) return fail('outside', NOT_SAVED)
@@ -5218,7 +5218,8 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   const note = JSON.stringify({ text: text || oldText, from, to })
   const gone = (b: EventBand) => b === ownBand || (line === e.line && takenIn.has(b))
   const bar: EventBand | null = e.scope === 'merge' ? { line, from, to, text, kind: barKind, ...(barShort ? { short: barShort } : {}) } : null
-  const run = () => { gesture(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => ({
+  /* ('' where it was saved; else why the command's last step took it back: told as done, the window closed on a change that was never kept) */
+  const run = () => { const answer = gestureAnswer(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => ({
     ...w,
     period: {
       ...w.period,
@@ -5233,14 +5234,14 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
         return writeDayEvent(left, line, nameKept && mine(d) ? d.events[e.line]! : text, dayKind(d), shortKept && mine(d) ? dayEventShort(d, e.line) : short)
       }),
     },
-  })), { note }) }
+  })), { note }); return answer.saved ? '' : notSavedWhy(answer.message) }
   return { line, days, holidays, moves, inWay, run }
 }
 export function saveEvent(e: EventSave): EventSaveResult {
   const plan = eventPlan(e)
   if ('ok' in plan) return plan
-  plan.run()
-  return { ok: true }
+  const why = plan.run()
+  return why ? { ok: false, reason: 'refused', message: why } : { ok: true }
 }
 /** WHERE SAVE WOULD PUT IT — null where the writer itself would refuse, whatever the reason but the short form: the event window's amber line, its green words and
  *  the row the Events list rings are read from this alone, so they and Save can never part (an Event row taken away by Undo was still named, 28 Dec 26). */

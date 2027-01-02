@@ -9104,6 +9104,11 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   event and the presets as they stand now. So what is put back is no change, nor is what the app fills in or the presets bring; letters put back to what the box showed are not handed in to Save either. Its
   "Edit presets" is a second form of the same window (`parts`), asked about from two boxes. The question names each: as the window reads on the Leave War, in full from another page ("Leave War event: Camp,
   14 Jul"), read as it is asked. Pins: `ui/eventwindow-asks.test.tsx`, `src/ui/eventwindow-ways-out.test.tsx`.
+- **"Move…" in the event window asks first where anything in it is not saved (his D4993, D4994);** nothing changed, it moves at once. An ordinary question card hung from the button, in the window itself (`EventSheet.tsx
+  MoveCard`; a press beside it is Keep editing), its words `eventmovewords.ts`: the saved name, then every part not saved. "Save and move" is Save itself, then the move from where the event was SAVED: its row as worked out
+  before the save, its days as they stand after it. Not offered where the save leaves a word repeated on several days. Refused, the window stays and says why, and nothing moves; a save taken back at the store's last step is told
+  so by Save too. Two Undo steps, the move first (an answer saved in the OIL list between them is a third). The answers of a question card go onto a second row where they do not fit on one (`27-ask-card.css`). Pins:
+  `ui/eventwindow-move.test.tsx`, `src/ui/eventwindow-move.test.tsx`, `src/ui/eventwindow-move-quick.test.tsx`.
 - **A Save with nothing changed writes nothing and gives no Undo step,** in the event window and, for one day or one bar, in the Holidays form (`holidayPlan`); a bar saved again keeps its place in the list
   (the calendars name the first of two holidays). The green words name the days by the kind written on each (`EventLanding.holidays`). The dot is what the grid prints for want of letters: refused where typed
   (`engine/eventshort.ts typedShort`), taken by the Holidays form and its sheet for a name with no letter or digit alone. Pins: `eventpreset-runs.test.ts`, `eventpreset-alone.test.ts`.

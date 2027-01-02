@@ -289,7 +289,7 @@ const FRAMES: Record<string, string[]> = {
   'leavewar/ui/ClosedNoteSheet.tsx': ['row lwsheet'],
   'leavewar/ui/CounterForm.tsx': ['row lwsheet'],
   'leavewar/ui/DayList.tsx': ['row lwsheet'],
-  'leavewar/ui/EventSheet.tsx': ['row lwsheet', 'row lwsheet'],
+  'leavewar/ui/EventSheet.tsx': ['row lwsheet', 'row lwsheet', 'in lwsheet'],
   'leavewar/ui/EventsSheet.tsx': ['row lwsheet'],
   'leavewar/ui/FlyRows.tsx': ['no the flying working-out — a peek a press outside closes (§3.2 (f))'],
   'leavewar/ui/GradesSheet.tsx': ['row lwsheet'],
