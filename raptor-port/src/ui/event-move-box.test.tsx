@@ -111,6 +111,13 @@ it('D5012: on a phone its own day tapped says so at once, with no Confirm that c
   })
 })
 
+it('D5012: on a phone a merged bar’s own first day, tapped on the other Event row, offers no Confirm either, and the bar stays', async () => {
+  await asPhone(async () => {
+    await world([14, 'Camp', bar]); await move(14); await rest(); await one(tid(`event-1-${a}`)!, 'touch', 310)
+    expect([up(), tid('event-move-confirm'), document.querySelectorAll('.mvland').length, on(a)]).toEqual([MOVING, null, 0, ['Camp', 'free', a, day(16)]])
+  })
+})
+
 /* the box hangs from the event's own edge, below it or above it, so no height of its own (taller buttons, a name on two lines) can push it over the event or off the screen */
 it.each([['low', 652, 'above'], ['high', 200, 'below']] as const)('D5012: an event %s on the screen: the box stands clear of it', async (_, bottom, side) => {
   await world([14, 'Camp']); const cell = tid(`event-0-${a}`)!, top = bottom - 24

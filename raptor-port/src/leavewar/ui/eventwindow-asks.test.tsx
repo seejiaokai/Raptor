@@ -182,3 +182,15 @@ describe('a save the store’s last step takes back is told as refused: the wind
     setConflictChecker(null); expect(saveEvent({ line: 0, date: a, scope: 'day', text: '' })).toEqual({ ok: true })
   })
 })
+
+/* a name that gives no letters ("!!!", a holiday of Inputs) prints a dot on the grid, and its "On grid" box stands blank: the dot typed there is a change, and no letters at all */
+describe('a dot pasted into an "On grid" box that stood blank', () => {
+  const dotted = () => { hol('!!!'); return () => { expect((el('event-short') as HTMLInputElement).value, 'the box stood blank').toBe(''); grid('\u2022') } }
+  it('asks on the way out', () => { expect(left(dotted())).toBe('asked') })
+  it('is refused at Save, the holiday kept as it was', () => {
+    const typed = dotted(), kind = () => getState().period.days.find(d => d.date === a)!.eventKinds?.[0]; let closed = 0
+    render(<EventSheet line={0} date={a} onClose={() => { closed++ }} />); typed(); tap('event-tag-work', 'event-apply')
+    expect([kind(), closed, screen.queryByTestId('event-problem')?.textContent]).toEqual(['off', 0, 'The short form is one to three letters or digits, with no space.'])
+  })
+  it('untouched, or typed and taken out again, it closes without asking', () => { const typed = dotted(); expect(left(nothing)).toBe('closed'); cleanup(); expect(left(() => { typed(); grid('') })).toBe('closed') })
+})

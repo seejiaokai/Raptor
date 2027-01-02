@@ -413,7 +413,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      Untouched while its name stands, put back to what the box showed, or emptied where that changes nothing it shows, it is not
      handed in: written, the letters of its own preset made it an event that no longer follows it (his D4971). */
   const own = !orig ? null : sameText ? orig.short : (carry || null)
-  const letters = gridTyped ? grid.trim() || hint : own ?? hint, openLetters = orig?.short ?? shortOf(defs, openName, null)
+  /* (the dot is no letters, and the box never shows it: blank there, blank here) */
+  const openHint = shortOf(defs, openName, null)
+  const letters = gridTyped ? grid.trim() || suggestion : own ?? suggestion, openLetters = orig?.short ?? (openHint === '•' ? '' : openHint)
   const lettersAsIs = !gridTyped || (sameText && letters === openLetters) || (grid.trim() === '' && (!own || own === hint))
   const short: string | null | undefined = !lettersAsIs ? grid : sameText ? undefined : own
   /* WHAT CLOSING IT WOULD LOSE: ONE CHANGE ASKS (his D4992, for this window alone), and it is a yes or no, never a count of boxes: the count missed a name in
