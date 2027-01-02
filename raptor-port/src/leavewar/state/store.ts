@@ -156,7 +156,16 @@ import {
   AVAIL_P,
   AVAIL_W,
   AVAIL_DELETE_MSG,
+  classifyEvent,
+  derivedShort,
+  typedShort as lettersTyped,
+  dayStored,
+  eventAt,
+  sameEvent,
+  standsAlone,
+  type EventStored,
   writeDayEvent,
+  keepsEvents,
   freeEventLine,
   holidayEventKind,
   withHoliday,
@@ -1737,9 +1746,12 @@ export const lwStore: CmdEnlistableStore = {
       // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the same as the world's clone above: the record lands as saving would store it, keys set to undefined dropped
       applyLwRecord(next, (val && typeof val === 'object') ? { ...e, value: JSON.parse(JSON.stringify(val)) } : e)
     }
+    const was = state
     state = withCurrent(next)
     LW_BASELINE = state
-    cmdDeferEffect(() => { locked(() => rawPersist()); notify() })
+    /* (told only once the step has gone through: a refused one drops what was deferred, and the save gate's asking is such a one) */
+    const events = eventsSig(was.period, was.eventRows, was.eventDefs) !== eventsSig(state.period, state.eventRows, state.eventDefs)
+    cmdDeferEffect(() => { if (events) eventEpoch++; locked(() => rawPersist()); notify() })
   },
 }
 
@@ -2002,6 +2014,26 @@ export function lwHistEpoch(): number {
    seam, which does NOT run historyApply, so the undo consumer bumps it explicitly
    (in the restore epilogue) to get the same "drop the gesture" signal. */
 export function bumpLwHistEpoch(): void { historyEpoch++ }
+
+/* HIS UNDO OR REDO CHANGED THE EVENTS (his word of 2 Jan 27, "A": the open event window then closes by itself). The events are what an event window stands on:
+   of the period on screen, each day's words with their kinds and letters, the merged bars and the number of Event rows; and the presets. What a step CHANGES is
+   compared, never whether the war's record was written: a leave bid's step writes that record too. Asked of a step before it lands (`stepChangesEvents`: the question
+   "Discard what you typed?", ui/guard.ts) and told once it has (`eventsEpoch`, moved by `lwStore.write`), by the one reading, so the two cannot part. */
+const eventsSig = (p: Period | undefined, rows: number, defs: EventDef[]): string => JSON.stringify([
+  rows, defs, (p?.bands ?? []).map(b => [b.line, b.from, b.to, b.text, b.kind ?? null, b.short ?? null]),
+  (p?.days ?? []).map(d => d.events.flatMap((text, l) => (text ? [[d.date, l, text, d.eventKinds?.[l] ?? null, d.eventShorts?.[l] ?? null]] : []))),
+])
+let eventEpoch = 0
+export function eventsEpoch(): number { return eventEpoch }
+/** would these changes, a step's own in the direction taken, change the events an open event window stands on? */
+export function stepChangesEvents(changes: readonly { collection: string; id: unknown; op?: string; after?: unknown }[]): boolean {
+  let p: Period | undefined = state.period, rows = state.eventRows, defs = state.eventDefs
+  for (const c of changes) {
+    if (c.collection === 'lw.war' && c.id === state.currentId) p = c.op === 'delete' ? undefined : c.after as Period
+    if (c.collection === 'lw.config' && c.after) { const v = c.after as LwConfigRecord; rows = v.eventRows; defs = v.eventDefs }
+  }
+  return eventsSig(p, rows, defs) !== eventsSig(state.period, state.eventRows, state.eventDefs)
+}
 
 /** Restore snapshot `i`. Locked across the whole apply so neither the restore
  *  itself nor the sync reconcilers `notify()` wakes push a new step; the
@@ -4963,7 +4995,7 @@ export function setDayEvent(date: string, line: number, text: string, kind: Even
    writer below that makes or re-makes an event. None typed (null, or an empty box) is not a breach: the event then
    prints its preset's short form, or one derived from its name. */
 function badShort(short: string | null | undefined): boolean {
-  return typeof short === 'string' && short.trim() !== '' && !normShort(short)
+  return typeof short === 'string' && short.trim() !== '' && !lettersTyped(short)
 }
 
 /* (`writeEventLine` and `writeDayEvent` — the one place a day's events are mutated — moved whole to engine/period.ts on
@@ -5051,75 +5083,154 @@ export interface EventSave {
   from?: string
   to?: string
   text: string
-  kind: EventKind | null
-  /** what the grid prints; '' or absent = none of its own */
+  /** WHAT HE DID NOT CHANGE IS LEFT OUT (his D4970): absent, each day of its own event keeps the kind it stores; null = none of its own, a note or its preset's */
+  kind?: EventKind | null
+  /** what the grid prints: absent, left as each day stores it; '' or null = none of its own */
   short?: string | null
+  /** the name of the event the window was opened on: null for a new one, which owns nothing on the row; absent, whatever stands on the cell is its own */
+  was?: string | null
+  /** the first and last day that event stood on as the window opened: with them its own event is those days that still carry its name. Absent (the Events list's ✕),
+   *  the run standing on the cell now */
+  wasFrom?: string
+  wasTo?: string
+  /** the kind and letters written on it as the window opened (null, none): what a day takes where the day it was opened on is gone by Save. They are no change of his, so they are
+   *  never handed in as `kind` and `short`: that wrote a new event's nothing over an old public holiday which Undo had put back (his D4970) */
+  wasKind?: EventKind | null
+  wasShort?: string | null
+  /** no row was tapped (a new event from the Events list): the first one free across its dates, `line` not read */
+  anyRow?: boolean
 }
-export type EventSaveFail = 'forbidden' | 'short' | 'noshort' | 'label' | 'dates' | 'backwards' | 'outside' | 'overlap'
+export type EventSaveFail = 'forbidden' | 'short' | 'noshort' | 'label' | 'dates' | 'backwards' | 'outside' | 'full'
 export type EventSaveResult = { ok: true } | { ok: false; reason: EventSaveFail; message: string }
 
-/** WHAT A SAVE OF THIS EVENT WOULD DO, nothing written: why it is refused, or the days it writes and the write itself. `placeOnly`: asked of its row and dates
- *  alone, the boxes still to put right (a name, a short form) passed over. */
-function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { ok: true }> | { days: string[]; run: () => void } {
+/** ONE EVENT IN THE WAY of another, on the days asked for */
+export interface EventInWay { text: string; from: string; to: string }
+/** WHERE A SAVE PUTS THE EVENT: its row, the days it writes, which of those it makes a public holiday (each by its own kind: days of one event may store different
+ *  ones), whether it leaves the row it stood on, and what made it */
+export interface EventLanding { line: number; days: string[]; holidays: string[]; moves: boolean; inWay: EventInWay[] }
+/** no Event row is free: another can be added, or there are as many as there can be (his D4951) — the Holidays form's words too */
+const rowsFull = () => state.eventRows >= MAX_EVENT_ROWS
+  ? 'All six Event rows on the Leave War are already used on those dates. Delete an event there, or pick other dates.'
+  : 'Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.'
+
+/** WHAT A SAVE OF THIS EVENT WOULD DO, nothing written: why it is refused, or where it lands and the write itself. `placeOnly`: the short form, a box still to
+ *  put right, is passed over.
+ *
+ *  A SAVE NEVER DELETES ANOTHER EVENT AND NEVER SKIPS A DAY (his D4950). Its own event is the one the window was opened on, the merged bar or its days (`was`,
+ *  `wasFrom`, `wasTo`), and is never in its way. Another event on that row, on the days asked for, is — unless it is the same event already there (engine/eventlist.ts
+ *  sameEvent: one standing on its own and one that follows a preset never are, his D4971): a repeat leaves that as it stands; a bar takes it in, save a bar that reaches outside the days asked for. With one in the way
+ *  the whole event goes on the first row free on all its days, from the top, leaving its old row on those days; with none free nothing is written.
+ *
+ *  A SAVE NEVER TURNS WHAT AN EVENT CARRIES INTO WHAT ITS NAME LOOKS UP (his D4970; a fresh Fable's redesign, 1 Jan 27: docs/superpowers/briefs/2027-01-01-preset-keep-redesign-fable.md).
+ *  The days of one event may store different things: one its kind (the Holidays form's), one its letters, one neither, looking both up. (One that carries both stands on its
+ *  own, as one left behind by its preset does, engine/presetkeep.ts, and is never one event with those: his D4971.) The window hands in what he changed and nothing else, so each day keeps what it stores; where several become one bar, the bar keeps what any of them
+ *  carried. Judged by the presets of the moment instead, a new preset of the old name reached the old event three ways. */
+function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { ok: true }> | (EventLanding & { run: () => void }) {
   const fail = (reason: EventSaveFail, message: string) => ({ ok: false as const, reason, message })
   if (state.role !== 'admin') return fail('forbidden', 'Only an admin can edit events.')
   if (!state.wars.some(w => w.period.id === state.currentId)) return fail('outside', NOT_SAVED)
   if (!e || typeof e !== 'object' || !Number.isInteger(e.line) || e.line < 0 || e.line >= state.eventRows)
     return fail('dates', 'That Event row is no longer there.')
   const p = state.period
-  const line = e.line
   const text = typeof e.text === 'string' ? e.text.trim() : ''
   if (!placeOnly && badShort(e.short)) return fail('short', SHORT_RULE)
-  const short = normShort(e.short)
+  const typedShort = normShort(e.short)
   const from = e.scope === 'day' ? e.date : e.from, to = e.scope === 'day' ? e.date : e.to
   if (!from || !to) return fail('dates', 'Pick the dates first.')
   if (to < from) return fail('backwards', 'The end date is before the start date.')
   if (from < p.start || to > p.end) return fail('outside', 'Those dates leave this leave war.')
-  /* the event already on the cell — the band covering it, or the day's own word */
-  const old = bandAt(p.bands, line, e.date)
-  const oldText = old ? old.text : (p.days.find(d => d.date === e.date)?.events[line] ?? '')
+  /* its own event: the bar on the cell, if it is still the one the window was opened on; else the days the window was opened on that still carry its name. Never their extent
+     worked out again from the run standing there now: that is read by the presets, which are changed inside the same window (the re-walk of 1 Jan 27) */
+  const here = e.anyRow ? null : eventAt(p, e.line, e.date, state.eventDefs)
+  const live = e.was === undefined || (e.was !== null && !!here && defKey(e.was) === defKey(here.text)) ? here : null
+  const ownBand = live?.band ?? null, { was, wasFrom, wasTo } = e
+  const named = p.days.filter(d => (
+    ownBand || !was || !wasFrom || !wasTo || e.anyRow ? !!live && live.from <= d.date && d.date <= live.to
+      : wasFrom <= d.date && d.date <= wasTo && !!d.events[e.line] && defKey(d.events[e.line]!) === defKey(was) && !bandAt(p.bands, e.line, d.date)
+  ))
+  /* WHAT THE EVENT IS, in what it stores: the bar; else the day it was opened on, if that still carries the name; else as the window opened on it */
+  const opened: EventStored | null = was && (e.wasKind !== undefined || e.wasShort !== undefined) ? { text: was, kind: e.wasKind ?? null, short: normShort(e.wasShort) } : null
+  const tapped = named.find(d => d.date === e.date)
+  const event: EventStored | null = ownBand ?? (tapped ? dayStored(tapped, e.line) : opened ?? (named[0] ? dayStored(named[0], e.line) : null))
+  /* …and of the days it was opened on, one that an Undo made another event is not its own: one standing on its own where this one does not, or the other way about (his D4971).
+     (No more is asked of a day's own kind or letters: a preset changed in the very window writes them too, and its own day was taken for another event. That an Undo changed
+     them behind it is answered by the window, which closes: his D4990.) For one merged bar, nor is one that by now shows another kind, or other letters, where he changed neither: the bar has one of each, and that day's would go */
+  const shownKind = (s: EventStored) => s.kind ?? classifyEvent(state.eventDefs, s.text), shownShort = (s: EventStored) => shortOf(state.eventDefs, s.text, s.short)
+  const stillIts = (s: EventStored): boolean => !event || !!ownBand || (standsAlone(s) === standsAlone(event) && (e.scope !== 'merge'
+    || ((e.kind !== undefined || shownKind(s) === shownKind(event)) && (e.short !== undefined || shownShort(s) === shownShort(event)))))
+  const ownDays = new Set(named.filter(d => stillIts(dayStored(d, e.line))).map(d => d.date))
+  const ownDay = (iso: string) => ownDays.has(iso)
+  const oldText = ownDays.size ? (live?.text ?? was ?? '') : ''
+  if (e.scope === 'merge' && !text) return fail('label', 'A merged event needs a name.')
+  /* WHAT ITS OWN EVENT CARRIES, where its name stands: a day it did not have takes what the event does (`event`, above). Under another name nothing is left as it was */
+  const sameName = !!event && defKey(event.text) === defKey(text)
+  const mine = (d: Period['days'][number]) => sameName && !ownBand && ownDay(d.date)
+  /* (its name too, as each day spells it, "PH" and "ph" being one event: unless he changed it, capitals alone included) */
+  const nameKept = !!event && text === event.text
+  const anchor = sameName ? { kind: event.kind ?? null, short: normShort(event.short) } : null
+  const asSaid = { kind: EVENT_KINDS.find(k => k === e.kind) ?? null, short: typedShort }
+  const kindKept = e.kind === undefined && !!anchor, shortKept = e.short === undefined && !!anchor
+  const kind = kindKept ? anchor!.kind : asSaid.kind, short = shortKept ? anchor!.short : asSaid.short
   /* A NEW name with no letter or digit in it has nothing the grid could print: one must be typed. An OLD event of
-     such a name is left alone — saved again unchanged it keeps its name and kind, and prints a dot. */
+     such a name is left alone — saved again unchanged it keeps its name and kind, and prints a dot; gone from under the window, it goes back with the letters it had. */
   if (!placeOnly && text && !short && text !== oldText && shortOf(state.eventDefs, text, null) === '•')
     return fail('noshort', 'Type what the grid should print for this event — its name has no letter or digit.')
-  if (e.scope === 'merge') {
-    if (!placeOnly && !text) return fail('label', 'A merged event needs a name.')
-    /* against every OTHER band on the line: the one being replaced does not clash with itself */
-    if (bandOverlaps(p.bands.filter(b => b !== old), line, from, to)) return fail('overlap', 'Those dates already carry a merged event on this line.')
+  const range = p.days.map(d => d.date).filter(iso => iso >= from && iso <= to)
+  /* the other events on that row on those days: in the way; or the same event, left as it stands (a repeat) or taken in (a bar) */
+  const inWay: EventInWay[] = [], stays = new Set<string>(), takenIn = new Set<EventBand>()
+  if (text && !e.anyRow) for (let i = 0; i < range.length; i++) {
+    if (ownDay(range[i]!)) continue
+    const x = eventAt(p, e.line, range[i]!, state.eventDefs)
+    if (!x) continue
+    /* (to the day before one of its own, where the presets have made the two look one event) */
+    const a = range[i]!, next = x.band ? undefined : range.find(iso => iso > a && ownDay(iso)), z = range.filter(iso => iso <= x.to && (!next || iso < next)).pop()!
+    const same = sameEvent(state.eventDefs, x, { text, kind, short })
+    const whole = !x.band || (from <= x.from && x.to <= to)
+    if (same && e.scope !== 'merge') for (const iso of range) { if (iso >= a && iso <= z) stays.add(iso) }
+    else if (same && whole) { if (x.band) takenIn.add(x.band) }
+    else inWay.push({ text: x.text, from: a, to: z })
+    while (i + 1 < range.length && range[i + 1]! <= z) i++
   }
-  const kind = EVENT_KINDS.includes(e.kind as EventKind) ? e.kind : null
+  const line = e.anyRow || inWay.length ? freeEventLine(p, state.eventRows, from, to) : e.line
+  if (line < 0) return fail('full', rowsFull())
+  /* it moves where nothing of it stays behind: a repeated event tapped on one day is that day (D4920), and its days outside those picked stay where they are */
+  const moves = ownDays.size > 0 && line !== e.line && (!!ownBand || [...ownDays].every(iso => from <= iso && iso <= to))
+  if (line !== e.line) stays.clear()
+  /* an empty word takes its own event's days away and touches nothing else */
+  const days = range.filter(iso => (text ? !stays.has(iso) : ownDay(iso))), written = new Set(days)
+  /* SEVERAL RECORDS BECOME ONE BAR: its own days, and the same event taken in on the row it stays on. What any of them carries stays on the bar, where that is what the bar is and
+     prints anyway: so one left behind by its preset, or made in the Holidays form, is out of a new preset's reach still, and the whole bar with it */
+  const absorbed = e.scope !== 'merge' ? [] : [
+    ...(anchor ? [anchor] : []),
+    ...p.days.filter(d => written.has(d.date) && (mine(d) || (line === e.line && !!d.events[line] && defKey(d.events[line]!) === defKey(text) && !bandAt(p.bands, line, d.date)))).map(d => dayStored(d, e.line)),
+    ...(line === e.line ? [...takenIn].map(b => ({ kind: b.kind ?? null, short: normShort(b.short) })) : []),
+  ]
+  const barKind = kind ?? absorbed.find(r => r.kind && r.kind === classifyEvent(state.eventDefs, text))?.kind ?? null
+  const barShort = short ?? absorbed.find(r => r.short && r.short === shortOf(state.eventDefs, text, null))?.short ?? null
+  /* WHAT A DAY IS WRITTEN AS: read by the write below and by what the window says of it, so the two cannot part */
+  const dayKind = (d: Period['days'][number]) => (e.scope === 'merge' ? barKind : kindKept && mine(d) ? dayEventKind(d, e.line) : kind)
+  const holidays = !text ? [] : p.days.filter(d => written.has(d.date) && (dayKind(d) ?? classifyEvent(state.eventDefs, text)) === 'off').map(d => d.date)
   /* the note Undo's words are made from (undo/describe.ts eventLabel) and its landing reads (state/undo-wire.ts) */
   const note = JSON.stringify({ text: text || oldText, from, to })
-  /* a repeat writes only the free days: a day under another band keeps the band */
-  const others = old ? p.bands.filter(b => b !== old) : p.bands
-  const days = p.days.map(d => d.date).filter(iso => iso >= from && iso <= to && !(e.scope === 'repeat' && bandCoversDate(others, line, iso)))
-  return { days, run: () => { gesture(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => {
-    const bands = old ? w.period.bands.filter(b => b !== old) : w.period.bands
-    if (e.scope === 'merge') {
-      return {
-        ...w,
-        period: {
-          ...w.period,
-          bands: [...bands, { line, from, to, text, kind, ...(short ? { short } : {}) }],
-          /* the single words under the new bar go, as addEventBand clears them — their short forms with them */
-          days: w.period.days.map(d => (d.date < from || d.date > to || !d.events[line] ? d : writeDayEvent(d, line, '', null))),
-        },
-      }
-    }
-    return {
-      ...w,
-      period: {
-        ...w.period,
-        bands,
-        days: w.period.days.map(d => {
-          if (d.date < from || d.date > to) return d
-          /* a repeat writes only the free days: a day under another band keeps the band */
-          if (e.scope === 'repeat' && bandCoversDate(bands, line, d.date)) return d
-          return writeDayEvent(d, line, text, kind, short)
-        }),
-      },
-    }
-  }), { note }) } }
+  const gone = (b: EventBand) => b === ownBand || (line === e.line && takenIn.has(b))
+  const bar: EventBand | null = e.scope === 'merge' ? { line, from, to, text, kind: barKind, ...(barShort ? { short: barShort } : {}) } : null
+  const run = () => { gesture(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => ({
+    ...w,
+    period: {
+      ...w.period,
+      /* (a bar saved again keeps its place in the list: of two holidays on one day the calendars name the first, and a Save with nothing changed writes nothing) */
+      bands: [...w.period.bands.flatMap(b => (b === ownBand && bar ? [bar] : gone(b) ? [] : [b])), ...(bar && !ownBand ? [bar] : [])],
+      days: w.period.days.map(d => {
+        if (!written.has(d.date)) return d
+        /* on another row, its own word leaves the old one on the days written: never a day he did not pick */
+        const left = line !== e.line && !ownBand && ownDay(d.date) ? writeDayEvent(d, e.line, '', null) : d
+        /* the single words under a new bar go, as addEventBand clears them — their short forms with them */
+        if (e.scope === 'merge') return left.events[line] ? writeDayEvent(left, line, '', null) : left
+        return writeDayEvent(left, line, nameKept && mine(d) ? d.events[e.line]! : text, dayKind(d), shortKept && mine(d) ? dayEventShort(d, e.line) : short)
+      }),
+    },
+  })), { note }) }
+  return { line, days, holidays, moves, inWay, run }
 }
 export function saveEvent(e: EventSave): EventSaveResult {
   const plan = eventPlan(e)
@@ -5127,13 +5238,13 @@ export function saveEvent(e: EventSave): EventSaveResult {
   plan.run()
   return { ok: true }
 }
-/** where an event is to stand, before its name and kind */
-export type EventPlace = Omit<EventSave, 'text' | 'kind' | 'short'>
-/** THE DAYS a Save at that place writes — null where the writer itself would refuse the place, whatever the reason: the event window names a published day only
- *  from this, so its line and Save can never part (an Event row taken away by Undo was still named, 28 Dec 26). */
-export function eventDays(place: EventPlace | null): string[] | null {
-  const plan = place && eventPlan({ ...place, text: '', kind: null }, true)
-  return plan && 'days' in plan ? plan.days : null
+/** WHERE SAVE WOULD PUT IT — null where the writer itself would refuse, whatever the reason but the short form: the event window's amber line, its green words and
+ *  the row the Events list rings are read from this alone, so they and Save can never part (an Event row taken away by Undo was still named, 28 Dec 26). */
+export function eventLanding(e: EventSave | null): EventLanding | null {
+  const plan = e && (typeof e.text === 'string' && e.text.trim() ? eventPlan(e, true) : null)
+  if (!plan || 'ok' in plan) return null
+  const { line, days, holidays, moves, inWay } = plan
+  return { line, days, holidays, moves, inWay }
 }
 
 /** Take away the event on a cell — the merged band covering it, or the day's own word — text, kind and short form
@@ -5216,12 +5327,15 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
     if (!source || !cleared) return holFail('gone', 'That holiday is no longer there — it was changed on the Leave War.')
   }
   const typed = typeof h.name === 'string' ? h.name.trim().replace(/\s+/g, ' ') : ''
-  if (typed.length > MAX_HOLIDAY_NAME) return holFail('bad', `A holiday's name is at most ${MAX_HOLIDAY_NAME} letters.`)
+  const nameAsIs = !!replacing?.name && h.name === replacing.name
+  if (typed.length > MAX_HOLIDAY_NAME && !nameAsIs) return holFail('bad', `A holiday's name is at most ${MAX_HOLIDAY_NAME} letters.`)
   /* no name typed: the squadron's own word for the kind (its first event type of that kind), else the standard one */
   const kind = h.kind === 'ph' ? 'off' : 'free'
-  const name = typed || state.eventDefs.find(d => d.kind === kind)?.name || (h.kind === 'ph' ? 'PH' : 'Off day')
-  /* its short form ("On grid" — the plan §3.12, D652): one typed must be a short form; none typed stores none */
-  if (badShort(h.short)) return holFail('bad', SHORT_RULE)
+  /* (the name as the form opened with it is the holiday's own, its spaces and its length too, which the event window does not limit: nothing of his to tidy) */
+  const name = nameAsIs ? h.name : typed || state.eventDefs.find(d => d.kind === kind)?.name || (h.kind === 'ph' ? 'PH' : 'Off day')
+  /* its short form ("On grid" — the plan §3.12, D652): one typed must be a short form; none typed stores none. (The dot, for a name with no letter or digit alone:
+     the app's own sheet writes it, and it prints that anyway) */
+  if (badShort(h.short) && (derivedShort(name) || !normShort(h.short))) return holFail('bad', SHORT_RULE)
   let short = normShort(h.short)
 
   if (replacing && source) {
@@ -5235,9 +5349,27 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
           ? dayEventShort(source.period.days.find(d => d.date === replacing.from) ?? { date: '', events: [], blocked: false, blockedReason: '', ph: false }, line)
           : null
       short = normShort(own)
+      /* …or, a run of days made one bar: the letters any of its days carries, where they are what it prints anyway (as `eventPlan` has it, his D4970) */
+      if (!short && replacing.src === 'day' && line != null) {
+        const prints = shortOf(state.eventDefs, name, null)
+        short = source.period.days.filter(d => d.date >= replacing.from && d.date <= replacing.to && defKey(d.events[line] ?? '') === defKey(name))
+          .map(d => dayEventShort(d, line)).find(s => s === prints) ?? null
+      }
     }
   }
   const draft: HolidayDraft = { kind: h.kind, name, from: h.from, to: h.to, ...(short ? { short } : {}) }
+  /* WHAT HE LEFT ALONE IS NOT WRITTEN, as the event window has it (his D4970). The form hands its kind in always, and a PH that followed its preset was given one of
+     its own by a Save with nothing changed: it stood on its own from then on, and the preset's next change passed it by. */
+  let own: EventKind | null | undefined
+  if (replacing && source && replacing.line != null && replacing.src !== 'flag' && h.kind === replacing.kind && defKey(name) === defKey(replacing.name)) {
+    const at = replacing.line, stored: EventStored[] = replacing.src === 'band'
+      ? source.period.bands.filter(b => b.line === at && b.from === replacing.from && b.to === replacing.to)
+      : source.period.days.filter(d => d.date >= replacing.from && d.date <= replacing.to).map(d => dayStored(d, at))
+    /* nothing changed at all: nothing to write. (A run of several days is still made the one bar it is listed as: [EVENT-WINDOW-LEADS] 53) */
+    if ((replacing.src === 'band' || replacing.from === replacing.to) && name === replacing.name && h.from === replacing.from && h.to === replacing.to && stored.length && stored.every(s => h.short === undefined || normShort(s.short) === short))
+      return { writes: [], draft, made: { ...replacing } }
+    own = stored.find(s => s.kind)?.kind ?? (classifyEvent(state.eventDefs, name) === holidayEventKind(h.kind) ? null : undefined)
+  }
   const target = warHolding(wars, draft.from)
   if (!target) {
     /* a period that starts inside the dates: no period made later can take them whole, so they are never "not yet" */
@@ -5254,14 +5386,18 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   if (draft.to > target.period.end) return holFail('crosses', `Those dates run past ${holDate(target.period.end)}, the end of the leave period "${target.period.name}" — add each part to its own period.`)
   const base = source && source === target ? cleared! : target.period
   const line = freeEventLine(base, state.eventRows, draft.from, draft.to)
-  if (line < 0) return holFail('full', 'Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.')
+  if (line < 0) return holFail('full', rowsFull())
   const writes: Array<[string, Period]> = []
   if (source && source !== target) writes.push([source.period.id, cleared!])
-  writes.push([target.period.id, withHoliday(base, line, draft)])
+  /* (a bar changed stays where it stood in the list, as in the event window: of two holidays on one day the calendars name the first) */
+  const stood = replacing?.src === 'band' && source === target
+    ? target.period.bands.findIndex(b => b.line === replacing.line && b.from === replacing.from && b.to === replacing.to) : -1
+  writes.push([target.period.id, withHoliday(base, line, draft, own, stood)])
   return { writes, draft, made: { warId: target.period.id, src: draft.from === draft.to ? 'day' : 'band', line, from: draft.from, to: draft.to, kind: draft.kind, name: draft.name, ...(draft.short ? { short: draft.short } : {}) } }
 }
 function holidayRun(type: string, op: 'add' | 'change' | 'remove', writes: Array<[string, Period]>, what: { kind: string; from: string; to: string }): HolidayResult {
   /* the note Undo's words are made from (undo/describe.ts lwLabel) and its landing reads (state/undo-wire.ts) */
+  if (!writes.length) return { ok: true }
   const note = JSON.stringify({ op, kind: what.kind, from: what.from, to: what.to })
   gesture(type, () => { for (const [id, period] of writes) updateWar(id, w => ({ ...w, period })) }, { warId: writes[writes.length - 1]![0], note })
   return { ok: true }
@@ -5356,6 +5492,8 @@ export function moveEventProblem(line: number, from: string, to: string, dayDelt
   if (band) {
     // the shifted span must not overlap ANOTHER band on this line (itself excluded)
     if (state.period.bands.some(b => b !== band && b.line === line && nFrom <= b.to && b.from <= nTo)) return { reason: 'overlap' }
+    // …nor an event of one day, which the landing would wipe (his D4950)
+    if (state.period.days.some(d => d.date >= nFrom && d.date <= nTo && (d.date < from || d.date > to) && !!d.events[line])) return { reason: 'overlap' }
   } else {
     // a plain single-day event: there must be one to move, and its one landing
     // day must be free of a band and of another day's event on this line
@@ -5475,11 +5613,16 @@ export function removeEventRow(): RemoveEventRowResult {
 /* THE EVENT-TYPE LIBRARY writers. Admin-only, squadron-wide, persisted under
    the `eventdefs` key. Each wraps a pure helper from engine/eventdefs.ts and
    returns its error sentence unchanged so the sheet can show it; a successful
-   edit republishes state, saves and notifies like every other write. */
+   edit republishes state, saves and notifies like every other write.
+
+   Every one of them goes through here, and a name that goes leaves its events what they were, in every year of the squadron (his D4970:
+   engine/presetkeep.ts), in the same write: one Undo takes both back. */
 
 function commitEventDefs(result: EventDef[] | string): string | null {
   if (typeof result === 'string') return result
-  state = withCurrent({ ...state, eventDefs: result })
+  const keep = keepsEvents(state.eventDefs, result)
+  const wars = !keep ? state.wars : state.wars.map(w => { const period = keep(w.period); return period === w.period ? w : { ...w, period } })
+  state = withCurrent({ ...state, wars: wars.some((w, i) => w !== state.wars[i]) ? wars : state.wars, eventDefs: result })
   persistNotify()
   return null
 }
@@ -5498,15 +5641,13 @@ export function removeEventType(index: number): boolean {
   if (state.role !== 'admin') return false
   const next = removeEventDef(state.eventDefs, index)
   if (next === state.eventDefs) return false
-  state = withCurrent({ ...state, eventDefs: next })
-  persistNotify()
+  commitEventDefs(next)
   return true
 }
 
 export function resetEventTypes(): void {
   if (state.role !== 'admin') return
-  state = withCurrent({ ...state, eventDefs: seedEventDefs() })
-  persistNotify()
+  commitEventDefs(seedEventDefs())
 }
 
 /* THE OIL TRACKER writers (owner, 2 Sep 26 — "admin can only edit the list,

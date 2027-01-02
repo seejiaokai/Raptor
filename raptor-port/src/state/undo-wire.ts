@@ -386,7 +386,9 @@ function warDestination(entry: UndoEntry, land: Landing | null, from: string, di
   if (page === 'approvals' && !landing) return null
   // A shared weekday rule has no single day on the grid (D670).
   const date = landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar')
-  const ctx = entry.contexts?.find(c => c.kind === 'war')
+  /* a change of the squadron's own settings lies in no one year, though it wrote on events in several (a preset renamed, its events kept as they were:
+     D4970): he stays on the year he is on, as before it wrote any */
+  const ctx = entry.forward.some(c => c.collection === 'lw.config') ? undefined : entry.contexts?.find(c => c.kind === 'war')
   const war = (date && warHolding(state.wars, date)) || (ctx && state.wars.find(w => w.period.id === ctx.warId))
   // Undo of New period names the period it removes. It cannot be a landing.
   if (war && (dir === 'undo' ? entry.inverse : entry.forward)?.some(c =>

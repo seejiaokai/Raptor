@@ -3705,3 +3705,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** a throwaway script broke a line, ran the test and restored the line in a `finally`. It ran under a shell time limit and a `head`; the limit killed the script itself, so the `finally` never ran, and the broken line was committed and pushed with the next save. The size of the diff was printed and looked right; only the strengthened test, run elsewhere, showed it.
 **Suggested improvement:** break a copy, never the working code, or send breaks to the project's own runner. If the working code must be broken by hand, commit first, and after the run compare the file with that commit (`git diff --exit-code <file>`) before anything else; never put a time limit or a pipe that closes early round a script that restores.
 **Principle:** a clean-up step inside a process does not survive the process being killed; check the state from outside it.
+
+### Observation 1693: A test named for a state never proved it was in that state
+
+**Status:** OPEN
+**Date:** 2027-01-02
+**Session context:** chat 728, the plan's checker on [EVENT-WINDOW-LEADS]; numbered past every branch's log
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** RED, writing the failing test
+
+**Issue:** Four tests said "the old item there again by Undo". Their shared setup ran into the very rule the change had just added, so the new item had gone elsewhere and Undo brought nothing back. They passed, and had failed before the build for another reason, so "watched it fail" did not catch it. A reader found it by printing the state.
+**Suggested improvement:** In RED, where a test's name claims a starting state, assert that state (each part of it) before the action, and check that the test fails for the reason its name gives.
+**Principle:** A failing test proves only what it reached: prove the setup, then the action.

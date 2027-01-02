@@ -215,8 +215,8 @@ describe('opening an event that exists never changes it', () => {
     }))
   it('two presets of one kind: only the one whose NAME matches', () =>
     untouched(() => { addEventType('Xmas', 'off', 'XM'); setDayEvent(D, 0, 'Xmas') }, 'event-quick-4', () => expect(lit('event-quick-0')).toBe(false)))
-  it('a preset RENAMED since: "Other…" — a note now, as the grid already shows it', () =>
-    untouched(() => { setDayEvent(D, 0, 'SC'); updateEventType(3, { name: 'Sqn Conf' }) }, 'event-other', () => expect(lit('event-tag-note')).toBe(true)))
+  it('a preset RENAMED since: "Other…" — still the working event it was (his D4970; a note until then)', () =>
+    untouched(() => { setDayEvent(D, 0, 'SC'); updateEventType(3, { name: 'Sqn Conf' }) }, 'event-other', () => expect(lit('event-tag-work')).toBe(true)))
   it('a preset RE-KINDED since: an untagged event follows it and lights it…', () =>
     untouched(() => { setDayEvent(D, 0, 'SC'); updateEventType(3, { kind: 'nolv' }) }, 'event-quick-3'))
   it('…a tagged one keeps its own kind and opens on "Other…"', () =>

@@ -250,6 +250,8 @@ function writeEventLine(events: string[], line: number, text: string): string[] 
  *  yesterday's tag would silently colour today's different word.
  *  (Moved here from state/store.ts, 7 Oct 26 — the store's writers and engine/holidays.ts share it.) */
 export function writeDayEvent(d: DayInfo, line: number, text: string, kind: EventKind | null, short: string | null = null): DayInfo {
+  /* (as it stands already: the day itself, its lists not grown by an empty place either, so a Save with nothing changed writes nothing) */
+  if (text && d.events[line] === text && (d.eventKinds?.[line] ?? null) === kind && (d.eventShorts?.[line] ?? null) === normShort(short)) return d
   const kinds = [...(d.eventKinds ?? [])]
   while (kinds.length <= line) kinds.push(null)
   kinds[line] = text ? kind : null // a cleared event keeps no tag behind
