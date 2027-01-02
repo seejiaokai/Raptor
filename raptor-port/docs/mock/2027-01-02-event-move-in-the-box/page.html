@@ -36,29 +36,31 @@ details summary{cursor:pointer;padding:12px 0;font-weight:700}
 </style></head><body>
 <section>
 <h1>Leave War events: where "Move" goes</h1>
-<ul class="top"><li><a href="#q">One question</a>: should "Move" go beside "Edit", and out of the event window? I recommend A: yes.</li></ul>
-<p>The yellow boxes show where to press, or where to look.</p>
+<ul class="top"><li><a href="#q">Question 4</a>: should "Move" go beside "Edit", and out of the event window? I recommend A: yes.</li></ul>
 </section>
 <section id="q">
-<h2>Should "Move" go beside "Edit", and out of the event window?</h2>
+<h2>Question 4: should "Move" go beside "Edit", and out of the event window?</h2>
 <p><b>When it happens:</b> each time you move an event on the Leave War.</p>
-<p>Today "Move…" is in the same window where you change the event. So you can press it with changes not saved, and the app has to ask what to do with them. That question is what went wrong, and what took so long.</p>
+<p>Today "Move…" is in the window where you change the event. Press it with changes not saved, and they are lost. You wanted the app to ask first. Building that question is what took so long.</p>
+<h3>Today</h3>
+<button class="pic"><img src="m0.png" width="804" height="368" alt="The foot of the event window today: Move…, Save and Delete. Move… is marked"></button>
 <div class="box yes"><span class="tag">A: recommended</span>
 <h3>Yes. "Move" only moves, "Edit" only changes</h3>
-<ol class="steps"><li><p><span class="n">1</span><span>Tap the event. Press "Move".</span></p><button class="pic"><img src="m1.png" width="804" height="420" alt="The small box of Camp, 16 July, with two buttons, Move and Edit. The event and Move are marked"></button></li>
+<ol class="steps"><li><p><span class="n">1</span><span>Tap the event. Press "Move".</span></p><button class="pic"><img src="m1.png" width="804" height="420" alt="The small box of Camp, 16 July, with two buttons, ⇄ Move and Edit. The event and Move are marked"></button></li>
 <li><p><span class="n">2</span><span>Tap the new day, then "Confirm".</span></p><button class="pic"><img src="m2.png" width="804" height="394" alt="The grid with the 20th marked, and the bar at the foot: Move this event here? Confirm is marked"></button></li>
 <li><p><span class="n">3</span><span>Moved.</span></p><button class="pic"><img src="m3.png" width="670" height="190" alt="CAM on 20 July, marked"></button></li></ol>
-<p style="margin-top:16px">"Edit" opens the window as today, without "Move…":</p>
-<button class="pic"><img src="m4.png" width="804" height="588" alt="The event window with Save and Delete at its foot, and no Move…. Save is marked"></button>
-<p style="margin-top:16px"><b>What you gain:</b> four taps to move an event, where it is five today. There is never anything unsaved when you move, so the app asks nothing.</p>
-<p><b>What it costs you:</b> to change an event and move it, you press "Save", tap it again and press "Move".</p>
-<p><b>It changes your rule:</b> you chose "Save and move" for that question. The question goes, and its three buttons with it.</p>
-<p><b>An event of several days</b> moves whole, as today. You also ruled that one day of it can be moved alone. That is not built yet. Where its "Move" goes, I will draw for you with that job.</p></div>
+<p style="margin-top:16px">"Edit" opens the window, without "Move…":</p>
+<button class="pic"><img src="m4.png" width="804" height="368" alt="The foot of the event window with Save and Delete alone. The empty place where Move… stood is marked"></button>
+<p style="margin-top:16px"><b>What you gain:</b> one tap fewer to move an event. Nothing is ever unsaved when you move, so that question is never needed.</p>
+<p><b>What it costs you:</b> to change an event and move it, you press "Save", tap it again and press "Move". And you can no longer move an event from the Events list. You tap it on the grid.</p>
+<p><b>It changes your rule:</b> you chose "Save and move" for that question. The question goes, with its three buttons.</p>
+<p><b>An event of several days in one bar</b> moves whole, as today. You also ruled that one day of it can be moved alone. That is not built yet. I will draw where its "Move" goes with that job.</p></div>
 <div class="box"><span class="tag">B</span>
-<h3>No. It stays in the window, and asks</h3>
-<p>That is the earlier page, its questions 1 and 2. It takes longer to build and check.</p></div>
-<p style="margin-top:20px"><b>Answer in the chat: "A" or "B".</b></p>
-<p class="soft">The pictures are the real app on a phone, cut to the part that matters. Two are partly drawn: "Move" was added to the small box, and "Move…" taken out of the window. On a desktop the same small box opens.</p>
+<h3>No. "Move…" stays in the window, and the app asks first</h3>
+<button class="pic"><img src="b1.png" width="804" height="518" alt="The question with three buttons: Save and move, Discard and move, Keep editing. Save and move is marked"></button>
+<p style="margin-top:12px">Then I need your answers to questions 1 and 2 of <a href="https://claude.ai/artifact/YRva2HTdmAfDghiJt3BJJr">the earlier page</a>. It takes longer to build and check.</p></div>
+<p style="margin-top:20px"><b>Answer in the chat: "4A" or "4B".</b></p>
+<p class="soft">The pictures are the real app on a phone, cut to the part that matters. Two are partly drawn: "Move" was added to the small box, and "Move…" taken out of the window. A desktop is the same, without "Confirm".</p>
 </section>
 <dialog id="big" aria-label="Picture, enlarged"><button id="shut">Close</button><img id="bigpic" alt=""></dialog>
 <script>{
@@ -68,10 +70,11 @@ document.getElementById('shut').addEventListener('click',()=>d.close());p.addEve
 }</script>
 </body></html>
 <!--
-D853, D1512: follows
+D853, D334: follows
+D1512: does not touch this
 D4993, D4994: differs: you chose "Save and move" for that question
-D4920: differs: Where its "Move" goes, I will draw for you with that job
-D4747: differs: "Edit" opens the window as today, without "Move…"
-D4992, D4822, D4332, D4991, D4821, D4360, D1514, D4416, D4812, D4980, D4276, D1500, D4942, D4990, D2627, D4824, D4751, D4411: does not touch this
-Gone through for 6d6c5bb6: first version
+D4920: differs: I will draw where its "Move" goes with that job
+D4747: differs: "Edit" opens the window, without "Move…"
+D4992, D4822, D4332, D4991, D4821, D4360, D1514, D4416, D4812, D4980, D4276, D1500, D4942, D4990, D2627, D4824, D4751, D4411, D4950, D4240: does not touch this
+Gone through for 5500a68d: its number, today's window and B shown, the Events list's loss told, the app's own ⇄ Move
 -->
