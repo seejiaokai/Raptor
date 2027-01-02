@@ -1,0 +1,12 @@
+/* b8. "Move…" from the Events list, over another page of the Leave War. Saber, P and D */
+import { run } from './ev-lib.mjs'
+const tab = k => k.p.evaluate(() => ['grid', 'balances', 'approvals'].filter(t => { const e = document.querySelector(`[data-testid="lw-tab-${t}"]`); return e && (/true/.test(e.getAttribute('aria-selected') || e.getAttribute('aria-pressed') || '') || /\bon\b/.test(e.className)) }))
+const state = async (k, lab) => k.say(lab, '| tab', await tab(k), '| up', await k.up(), '| bar', await k.text('event-move-banner'), '| grid', await k.grid(), '| undo', await k.arrow())
+const open = async (k, t) => { await k.camp(); await k.press('lw-tab-' + t, 800); await k.pic('the-' + t); await k.list(); await k.press('evedit-0-2026-07-14', 900, 'pencil'); await state(k, 'opened by the pencil'); await k.press('event-tag-work', 300) }
+const jobs = []
+for (const S of ['P', 'D']) for (const t of ['balances', 'approvals']) {
+  jobs.push(['b8save-' + t, S, async k => { await open(k, t); await k.press('event-move', 600, 'card'); k.say('CARD', await k.card()); await k.press('event-move-save', 900, 'save-and-move'); await state(k, 'after Save and move'); k.say('14 Jul on the grid in sight', await k.over(['event-0-2026-07-14', 'event-0-2026-07-22'])); await k.land(22); await k.pic('landed'); await state(k, 'landed'); await k.reload(); await k.war(); await state(k, 'RELOADED') }])
+  jobs.push(['b8disc-' + t, S, async k => { await open(k, t); await k.press('event-move', 600); await k.press('event-move-discard', 900, 'discard-and-move'); await state(k, 'after Discard and move'); await k.press('event-move-cancel', 700, 'cancelled'); await state(k, 'after Cancel'); await k.open(14); k.say('its kind', await k.p.evaluate(() => [...document.querySelectorAll('[data-testid^="event-tag-"]')].filter(e => /true/.test(e.getAttribute('aria-pressed') || '') || /\bon\b/.test(e.className)).map(e => e.textContent))) }])
+}
+for (const S of ['P', 'D']) jobs.push(['b8keep', S, async k => { await open(k, 'approvals'); await k.press('event-move', 600); await k.press('event-move-keep', 500, 'keep'); await state(k, 'Keep editing'); await k.press('event-cancel', 600, 'x'); k.say('card', await k.card()); await k.press('discard-go', 900, 'discarded'); await state(k, 'discarded'); if (await k.has('events-close')) { await k.press('events-close', 700, 'list-closed'); await state(k, 'the list closed') } }])
+await run(jobs, +(process.env.MOST || 2))

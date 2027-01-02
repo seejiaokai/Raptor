@@ -1,0 +1,1264 @@
+GRANTED 2 places, port 4601
+
+===== b2b-P (36 s, 6 pictures)
+set up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Save and move | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+BAR Tap a day to move this event Cancel | note no note
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-22=CA"] | undo Undo — the war’s dates or name
+Undo 1 | up [] | boxes {"on":[]} | keys undoBtn | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+Undo 2 | up [] | boxes {"on":[]} | keys undoBtn | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+RELOADED ["0-07-22=CA"]
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+opened {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+DONE
+
+===== b2a-P (45 s, 16 pictures)
+set up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"} | html Move “Camp” with or without your changes?
+The new name and kind aren’t saved yet.
+Save and move
+Discard and move
+Keep editing
+after Keep editing | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Escape | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+over ["event-apply: FREE","event-1-2026-07-22: off screen","#undoBtn: FREE","#topnav: not there","#notifyBell: FREE"]
+after a press on Save beside the card | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after a press on the grid | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after a press on the bell | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Discard and move | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+BAR Tap a day to move this event Cancel | note no note
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+note no note
+one Undo | up [] | boxes {"on":[]} | keys undoBtn | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+RELOADED ["0-07-22=CAM"]
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+opened {"name":"Camp","grid":"CAM","on":["other","tag-free"]}
+DONE
+
+===== b2c-P (24 s, 5 pictures)
+untouched: after Move… | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+typed back | up ["event-sheet"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-free"]} | keys event-text | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+typed back: after Move… | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+landed | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-23=CAM"] | undo Undo — the war’s dates or name
+DONE
+
+===== b2g-P (40 s, 5 pictures)
+GREY letters :: ["Move “Camp” with or without your changes?","The new On grid letters aren’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"XY","on":["other","tag-free"]}
+GREY kind :: ["Move “Camp” with or without your changes?","The new kind isn’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-work"]}
+GREY date :: ["Move “Camp” with or without your changes?","The new day isn’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-free"],"days":"16 Jul 26"}
+GREY range :: ["Move “Camp” with or without your changes?","The new days aren’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-free"],"days":"14 Jul 26 – 16 Jul 26"}
+GREY ph-other :: ["Move “Camp” with or without your changes?","The new kind isn’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-off"]}
+at the end ["0-07-14=CAM"]
+DONE
+
+===== b2a-D (41 s, 16 pictures)
+set up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"} | html Move “Camp” with or without your changes?
+The new name and kind aren’t saved yet.
+Save and move
+Discard and move
+Keep editing
+after Keep editing | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Escape | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+over ["event-apply: FREE","event-1-2026-07-22: under bidsheet-hd","#undoBtn: under sheet-scrim","#topnav: under sheet-scrim","#notifyBell: under sheet-scrim"]
+after a press on Save beside the card | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after a press on the grid | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after a press on the bell | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Discard and move | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+BAR Tap a day to move this event Cancel | note no note
+landed | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+note no note
+one Undo | up [] | boxes {"on":[]} | keys undoBtn | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+RELOADED ["0-07-22=CAM"]
+opened {"name":"Camp","grid":"CAM","on":["other","tag-free"]}
+DONE
+
+===== b2b-D (35 s, 6 pictures)
+set up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Save and move | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+BAR Tap a day to move this event Cancel | note no note
+landed | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-22=CA"] | undo Undo — the war’s dates or name
+Undo 1 | up [] | boxes {"on":[]} | keys undoBtn | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+Undo 2 | up [] | boxes {"on":[]} | keys undoBtn | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+RELOADED ["0-07-22=CA"]
+opened {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+DONE
+
+===== b2c-D (22 s, 5 pictures)
+untouched: after Move… | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+landed | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+typed back | up ["event-sheet"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-free"]} | keys event-text | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+typed back: after Move… | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+landed | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-23=CAM"] | undo Undo — the war’s dates or name
+DONE
+
+===== b2g-D (42 s, 5 pictures)
+GREY letters :: ["Move “Camp” with or without your changes?","The new On grid letters aren’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"XY","on":["other","tag-free"]}
+GREY kind :: ["Move “Camp” with or without your changes?","The new kind isn’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-work"]}
+GREY date :: ["Move “Camp” with or without your changes?","The new day isn’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-free"],"days":"16 Jul 26"}
+GREY range :: ["Move “Camp” with or without your changes?","The new days aren’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-free"],"days":"14 Jul 26 – 16 Jul 26"}
+GREY ph-other :: ["Move “Camp” with or without your changes?","The new kind isn’t saved yet.","Save and move","Discard and move","Keep editing"] | boxes {"name":"Camp","grid":"CAM","on":["other","tag-off"]}
+at the end ["0-07-14=CAM"]
+DONE
+
+===== b2d-D (45 s, 8 pictures)
+set up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+the cursor event-text
+Tab from the Name box ["event-short","event-tag-off","event-tag-free","event-tag-nolv","event-tag-work","event-tag-note","event-scope-day","event-scope-range","event-move"]
+card by Enter {"asks":"Move “Camp” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+Tab x6 ["event-move-save","event-move-discard","event-move-keep","event-move-save","event-move-discard","event-move-keep"]
+Shift+Tab x6 ["event-move-discard","event-move-save","event-move-keep","event-move-discard","event-move-save","event-move-keep"]
+event-move-save
+event-move-discard
+Enter on Keep editing | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+on event-move-discard
+Enter on Discard and move | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+Escape, the move over | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+on event-move-save
+Enter on Save and move | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+taken back | up [] | boxes {"on":[]} | keys undoBtn | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+Space on Keep editing | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+on event-move-discard
+Space on Discard and move | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+Escape, the move over | up [] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+on event-move-save
+Space on Save and move | up ["event-move-banner"] | boxes {"on":[]} | keys on nothing | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+taken back | up [] | boxes {"on":[]} | keys undoBtn | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+a real click on Move…: the keys event-move-keep | then Tab event-move-save
+DONE
+
+===== b2e-D (18 s, 3 pictures)
+set up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+Control+Z | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+Control+Y | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+Control+Shift+Z | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+Control+Z | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+Control+Z | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+then Keep editing | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+DONE
+
+===== b2e-P (18 s, 3 pictures)
+set up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+Control+Z | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+Control+Y | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+Control+Shift+Z | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+Control+Z | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+Control+Z | up ["event-sheet","event-move-ask"] | keys event-move-keep | grid ["0-07-14=CAM"] | note no note | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]}
+then Keep editing | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+DONE
+
+===== b2f-P (16 s, 2 pictures)
+set up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+over the Undo ["#undoBtn: FREE"]
+Undo pressed with the card up | up ["event-sheet"] | boxes {"name":"Camp A","grid":"CA","on":["other","tag-work"]} | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+note no note
+DONE
+GRANTED 2 places, port 4601
+
+===== b3b-P (38 s, 14 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new On grid letters aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-sheet"] | red The short form is one to three letters or digits, with no space. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places before {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,464,378,396]}
+places after  {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":[25,768.8,352,36.3],"otherrow":null,"sheet":[12,418,378,442]}
+in sight ["event-problem: FREE","event-apply: FREE","event-move: FREE","event-delete: FREE"]
+grid as it was: true
+the same made afresh | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+refused a second time | up ["event-sheet"] | red The short form is one to three letters or digits, with no space. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+PUT RIGHT | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,418,378,442]}
+CARD {"asks":"Move “Camp” with or without your changes? The new On grid letters aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+saved, the bar | up ["event-move-banner"] | red null | amber null | keys on nothing | grid ["0-07-14=CP"] | undo Undo — the event “Camp” on 14 Jul
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | up [] | red null | amber null | keys on nothing | grid ["0-07-22=CP"] | undo Undo — the war’s dates or name
+RELOADED ["0-07-22=CP"]
+DONE
+
+===== b3a-P (46 s, 14 pictures)
+   (brought into sight: event-0-2026-07-15; before, "stage" was there)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-day-2026-07-16 | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new days aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-sheet"] | red Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. | amber null | keys event-move | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+places before {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,58,378,802]}
+places after  {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":[25,768.8,352,36.3],"otherrow":null,"sheet":[12,58,378,802]}
+in sight ["event-problem: FREE","event-apply: FREE","event-move: FREE","event-delete: FREE"]
+grid as it was: true
+the same made afresh | up ["event-sheet"] | red null | amber null | keys event-day-2026-07-16 | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+refused a second time | up ["event-sheet"] | red Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. | amber null | keys event-move | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+PUT RIGHT | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+places {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,418,378,442]}
+CARD {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+saved, the bar | up ["event-move-banner"] | red null | amber null | keys on nothing | grid ["0-07-14=CA","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Camp A” on 14 Jul
+landed | up [] | red null | amber null | keys on nothing | grid ["0-07-15=RES","0-07-22=CA","1-07-15=VIS"] | undo Undo — the war’s dates or name
+RELOADED ["0-07-15=RES","0-07-22=CA","1-07-15=VIS"]
+DONE
+
+===== b3c-P (35 s, 14 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-sheet"] | red Type what the grid should print for this event — its name has no letter or digit. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places before {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,464,378,396]}
+places after  {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":[25,768.8,352,36.3],"otherrow":null,"sheet":[12,418,378,442]}
+in sight ["event-problem: FREE","event-apply: FREE","event-move: FREE","event-delete: FREE"]
+grid as it was: true
+the same made afresh | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+refused a second time | up ["event-sheet"] | red Type what the grid should print for this event — its name has no letter or digit. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+PUT RIGHT | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,418,378,442]}
+CARD {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+saved, the bar | up ["event-move-banner"] | red null | amber null | keys on nothing | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | up [] | red null | amber null | keys on nothing | grid ["0-07-22=CA"] | undo Undo — the war’s dates or name
+RELOADED ["0-07-22=CA"]
+DONE
+
+===== b3d-P (35 s, 14 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? Your change to the name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-sheet"] | red Type a name for it. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places before {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,464,378,396]}
+places after  {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":[25,786.9,352,18.1],"otherrow":null,"sheet":[12,436,378,424]}
+in sight ["event-problem: FREE","event-apply: FREE","event-move: FREE","event-delete: FREE"]
+grid as it was: true
+the same made afresh | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+refused a second time | up ["event-sheet"] | red Type a name for it. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+PUT RIGHT | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,436,378,424]}
+CARD {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+saved, the bar | up ["event-move-banner"] | red null | amber null | keys on nothing | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | up [] | red null | amber null | keys on nothing | grid ["0-07-22=CA"] | undo Undo — the war’s dates or name
+RELOADED ["0-07-22=CA"]
+DONE
+
+===== b3e-P (27 s, 6 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-move-banner","win-oilday"] | red null | amber null | keys win-oilday | grid ["0-07-14=PH"] | undo Undo — the event “PH” on 14 Jul
+places before {"move":[140,816,82.8,31],"apply":[228.8,816,66,31],"delete":[300.8,816,76.2,31],"problem":null,"otherrow":null,"sheet":[12,559,378,301]}
+places after  {"move":null,"apply":null,"delete":null,"problem":null,"otherrow":null,"sheet":null}
+in sight ["event-problem: not there","event-apply: not there","event-move: not there","event-delete: not there"]
+grid as it was: false
+NOT REFUSED
+reloaded ["0-07-14=PH"]
+what it holds ["PH","PH","EVENT 1 14 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… Public holiday · work on it earns OIL NAME ON GRID This day A range Move… Save Delete"]
+DONE
+
+===== b3a-D (42 s, 14 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-day-2026-07-16 | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new days aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-sheet"] | red Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. | amber null | keys event-move | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+places before {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,58,560,792]}
+places after  {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":[501,758.8,531,36.3],"otherrow":null,"sheet":[488,58,560,792]}
+in sight ["event-problem: FREE","event-apply: FREE","event-move: FREE","event-delete: FREE"]
+grid as it was: true
+the same made afresh | up ["event-sheet"] | red null | amber null | keys event-day-2026-07-16 | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+refused a second time | up ["event-sheet"] | red Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. | amber null | keys event-move | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+PUT RIGHT | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+places {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,446,560,404]}
+CARD {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+saved, the bar | up ["event-move-banner"] | red null | amber null | keys on nothing | grid ["0-07-14=CA","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Camp A” on 14 Jul
+landed | up [] | red null | amber null | keys on nothing | grid ["0-07-15=RES","0-07-22=CA","1-07-15=VIS"] | undo Undo — the war’s dates or name
+RELOADED ["0-07-15=RES","0-07-22=CA","1-07-15=VIS"]
+DONE
+
+===== b3b-D (34 s, 14 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new On grid letters aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-sheet"] | red The short form is one to three letters or digits, with no space. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places before {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,492,560,358]}
+places after  {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":[501,776.9,531,18.1],"otherrow":null,"sheet":[488,464,560,386]}
+in sight ["event-problem: FREE","event-apply: FREE","event-move: FREE","event-delete: FREE"]
+grid as it was: true
+the same made afresh | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+refused a second time | up ["event-sheet"] | red The short form is one to three letters or digits, with no space. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+PUT RIGHT | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,464,560,386]}
+CARD {"asks":"Move “Camp” with or without your changes? The new On grid letters aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+saved, the bar | up ["event-move-banner"] | red null | amber null | keys on nothing | grid ["0-07-14=CP"] | undo Undo — the event “Camp” on 14 Jul
+landed | up [] | red null | amber null | keys on nothing | grid ["0-07-22=CP"] | undo Undo — the war’s dates or name
+RELOADED ["0-07-22=CP"]
+DONE
+
+===== b3c-D (34 s, 14 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-sheet"] | red Type what the grid should print for this event — its name has no letter or digit. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places before {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,492,560,358]}
+places after  {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":[501,776.9,531,18.1],"otherrow":null,"sheet":[488,464,560,386]}
+in sight ["event-problem: FREE","event-apply: FREE","event-move: FREE","event-delete: FREE"]
+grid as it was: true
+the same made afresh | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+refused a second time | up ["event-sheet"] | red Type what the grid should print for this event — its name has no letter or digit. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+PUT RIGHT | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,464,560,386]}
+CARD {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+saved, the bar | up ["event-move-banner"] | red null | amber null | keys on nothing | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+landed | up [] | red null | amber null | keys on nothing | grid ["0-07-22=CA"] | undo Undo — the war’s dates or name
+RELOADED ["0-07-22=CA"]
+DONE
+
+===== b3d-D (34 s, 14 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? Your change to the name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-sheet"] | red Type a name for it. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places before {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,492,560,358]}
+places after  {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":[501,776.9,531,18.1],"otherrow":null,"sheet":[488,464,560,386]}
+in sight ["event-problem: FREE","event-apply: FREE","event-move: FREE","event-delete: FREE"]
+grid as it was: true
+the same made afresh | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+refused a second time | up ["event-sheet"] | red Type a name for it. | amber null | keys event-move | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+PUT RIGHT | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+places {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,464,560,386]}
+CARD {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+saved, the bar | up ["event-move-banner"] | red null | amber null | keys on nothing | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+landed | up [] | red null | amber null | keys on nothing | grid ["0-07-22=CA"] | undo Undo — the war’s dates or name
+RELOADED ["0-07-22=CA"]
+DONE
+
+===== b3e-D (28 s, 6 pictures)
+made wrong | up ["event-sheet"] | red null | amber null | keys event-text | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+AFTER Save and move | up ["event-move-banner","win-oilday"] | red null | amber null | keys win-oilday | grid ["0-07-14=PH"] | undo Undo — the event “PH” on 14 Jul
+places before {"move":[795,806,82.8,31],"apply":[883.8,806,66,31],"delete":[955.8,806,76.2,31],"problem":null,"otherrow":null,"sheet":[488,549,560,301]}
+places after  {"move":null,"apply":null,"delete":null,"problem":null,"otherrow":null,"sheet":null}
+in sight ["event-problem: not there","event-apply: not there","event-move: not there","event-delete: not there"]
+grid as it was: false
+NOT REFUSED
+reloaded ["0-07-14=PH"]
+what it holds ["PH","PH","EVENT 1 14 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… Public holiday · work on it earns OIL NAME ON GRID This day A range Move… Save Delete"]
+DONE
+
+===== b3z-P (32 s, 1 pictures)
+   (brought into sight: event-0-2026-07-15; before, "stage" was there)
+refused | up ["event-sheet"] | red Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. | amber null | keys event-move | grid ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"] | undo Undo — the event “Visit” on 15 Jul
+card {"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+RELOADED after a refusal ["0-07-14=CAM","0-07-15=RES","1-07-15=VIS"]
+DONE
+GRANTED 2 places, port 4601
+
+===== b4b-P (28 s, 5 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+over | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+Camp after holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+one Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+Camp after one Undo holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4a-P (29 s, 6 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+over | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+Camp after holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+one Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+Camp after one Undo holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4c-P (27 s, 6 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+after the empty press | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+STILL WAITING: Cancel pressed
+over | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+Camp after holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+one Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+Camp after one Undo holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4d-P (31 s, 6 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+on Inputs []
+back | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+over | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+Camp after holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+one Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+Camp after one Undo holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4e-P (24 s, 5 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+Undo before a day | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+22 Jul tapped | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+a window opened: ["event-sheet"]
+   (brought into sight: event-0-2026-07-14; before, "who" was there)
+Camp holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4f-P (32 s, 6 pictures)
+   (brought into sight: event-0-2026-07-16; before, "off screen" was there)
+   (brought into sight: event-0-2026-07-08; before, "who" was there)
+made ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"]
+its-own-day | up ["event-move-banner"] | bar Move this event here? Confirm Cancel | grid ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+its-own-day confirmed | up ["event-move-banner"] | bar Nothing to move. Cancel | grid ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+a-day-with-an-event | up ["event-move-banner"] | bar Those days already carry an event on this line. Cancel | grid ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+21 staged | up ["event-move-banner"] | bar Move this event here? Confirm Cancel | grid ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+then 22 staged | up ["event-move-banner"] | bar Move this event here? Confirm Cancel | grid ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+landed | up [] | bar null | grid ["band-0-07-08=Long","0-07-16=RES","0-07-22=CAM"] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note no note
+DONE
+
+===== b4f2-P (27 s, 2 pictures)
+made ["band-0-07-08=Long"]
+   (brought into sight: event-0-2026-12-31; before, "off screen" was there)
+31 Dec | up ["event-move-banner"] | bar That would run off this leave war. Cancel | grid [] | undo Undo — the event “Long” on 8–10 Jul | redo GREY: Nothing to redo. | note no note
+a free day | up [] | bar null | grid [] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note no note
+December ["0-12-25=PH","band-0-12-28=Long"]
+DONE
+
+===== b4a-D (25 s, 6 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+over | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+Camp after holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+one Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+Camp after one Undo holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4g-P (48 s, 12 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | up [] | bar null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note no note
+undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the war’s dates or name | note Undid: the war’s dates or name
+   (brought into sight: event-0-2026-07-14; before, "who" was there)
+undo 14 holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+undo 14 holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+redo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the war’s dates or name | note Redid: the event “Camp” on 14 Jul
+redo 14 holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+redo | up [] | bar null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note Redid: the war’s dates or name
+redo 22 holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+RELOADED | up [] | bar null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo. | redo GREY: Nothing to redo. | note no note
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+reloaded holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+DONE
+
+===== b4b-D (25 s, 5 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+over | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+Camp after holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+one Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+Camp after one Undo holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4c-D (25 s, 6 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+after the empty press | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+over | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+Camp after holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+one Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+Camp after one Undo holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4d-D (28 s, 6 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+on Inputs []
+back | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+over | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+Camp after holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+one Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+Camp after one Undo holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4e-D (23 s, 5 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+Undo before a day | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+22 Jul tapped | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+a window opened: ["event-sheet"]
+Camp holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+DONE
+
+===== b4f2-D (21 s, 2 pictures)
+made ["band-0-07-08=Long"]
+31 Dec | up ["event-move-banner"] | bar That would run off this leave war. Cancel | grid ["band-0-07-08=Long"] | undo Undo — the event “Long” on 8–10 Jul | redo GREY: Nothing to redo. | note no note
+a free day | up [] | bar null | grid [] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note no note
+December ["0-12-25=PH","band-0-12-28=Long"]
+DONE
+
+===== b4f-D (28 s, 3 pictures)
+made ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"]
+its-own-day | up ["event-move-banner"] | bar Nothing to move. Cancel | grid ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+a-day-with-an-event | up ["event-move-banner"] | bar Those days already carry an event on this line. Cancel | grid ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+landed | up [] | bar null | grid ["band-0-07-08=Long","0-07-16=RES","0-07-22=CAM"] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note no note
+DONE
+GRANTED 1 places, port 4600
+
+===== b4c2-toolbar-P (27 s, 2 pictures)
+what lies at the spot ["DIV","filters lw-gridbar",null,"▸ Manning\nBidding closed\nLegend"]
+pressed at toolbar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+THE MOVE STILL WAITS
+Camp is ["Work"]
+after one Undo ["Off day"]
+DONE
+GRANTED 1 places, port 4600
+
+===== b9-D (285 s, 99 pictures)
+--- step 1
+browser 159.0.8154.112
+pressed "Leave War" at 628,28 (1 alike) → b9-D-02-leavewar.png ; note: no note
+142 TALON @73,28 | Edit Schedule @201,28 | View-only Sched @322,28 | Inputs @421,28 | Quals @486,28 | Logic @549,28 | Leave War @627,28 | Tracker @711,28 | Help @777,28 | Admin @840,28 | ↶ @1088,28 | ↷ @1128,28 | Toggle 1-second sync (for publishing / meetings) @1169,28 | Notifications @1209,28 | Insights @1270,28 | Logout @1348,28 | SABER · ADMIN @1453,28 | Grid @62,89 | Approvals 13 @177,89 | Balances @308,89 | OIL @399,89 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @561,89 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @1319,89 | Settings @1494,89 | ▾ Manning @76,162 | Bidding closed @179,162 | Legend @1468,162 | JAN @52,204 | FEB @96,204 | MAR @141,204 | APR @187,204 | MAY @234,204 | JUN @280,204 | JUL @324,204 | AUG @369,204 | SEP @414,204 | OCT @459,204 | NOV @506,204 | DEC @551,204 | WED 15 @225,254 | CREW SETS @85,287 | IP @85,309 | IWSO @85,331 | OPSP @85,353 | OPSW @85,375 | SXO @85,397 | REQUIRED P @79,419 | REQUIRED W @81,441 | AVAILABLE P @81,463 | AVAILABLE W @83,485 | ▾ SXO · 12 @116,556 | Reaper IR @85,582 | Anvil IP @85,604 | Cinch IP @85,626 | Piston IP @85,648 | Ranger IP @85,670 | Saber IP @85,693 | Sidewinder IP @85,715 | Warden IP @85,737 | Drifter A @85,759 | Ridge C @85,781 | Basher IW @85,803 | Echo IW @85,825
+where the heads stand ["2026CS/Name@80,254","+LVE@175,254","TUE07@21,254","WED08@47,254","THU09@73,254","FRI10@98,254","SAT11@122,254","SUN12@147,254","MON13@173,254","TUE14@199,254","WED15@225,254","THU16@251,254","FRI17@277,254","SAT18@302,254","SUN19@327,254","MON20@352,254","TUE21@378,254","WED22@403,254","THU23@429,254","FRI24@454,254","SAT25@478,254","SUN26@502,254","MON27@528,254","TUE28@554,254","WED29@579,254","THU30@604,254","FRI31@629,254","AUGSAT01@655,254","SUN02@681,254","MON03@707,254","TUE04@732,254","WED05@757,254","THU06@783,254","FRI07@807,254","SAT08@832,254","SUN09@857,254","MON10@883,254","TUE11@909,254","WED12@934,254","THU13@959,254"]
+--- step 2
+up ["event-sheet"]
+NT 1 ¦ 22 Jul 26 – 24 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ This day ¦ A range ¦ One merged bar ¦ Repeat each day ¦ July ¦ 2026 ¦ › ¦ 15 ¦ ‹ ¦ › ¦ MON ¦ TUE ¦ WED ¦ THU ¦ FRI ¦ SAT ¦ SUN ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5 ¦ 6 ¦ 7 ¦ 8 ¦ 9 ¦ 10 ¦ 11 ¦ 12 ¦ 13 ¦ 14 ¦ 15 ¦ 16 ¦ 17 ¦ 18 ¦ 19 ¦ 20 ¦ 21 ¦ 22 ¦ 23 ¦ 24 ¦ 25 ¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ 22 Jul 26 – 24 Jul 26 ¦ Save
+keys on nothing
+pressed "Save" at 999,822 (1 alike) → b9-D-07-fair-saved.png ; note: no note
+thu16: pressed 250,505 → b9-D-08-thu16.png ; note: no note
+keys on nothing
+!! STOPPED :: Error: nothing in sight reads "Work"
+--- step 3
+up []
+pressed "Type a name…" at 720,292 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-11-fair-saved2.png ; note: no note
+thu16-again: pressed 250,505 → b9-D-12-thu16-again.png ; note: no note
+keys after a plain press on an empty day event-text
+pressed "Work" at 785,714 (1 alike) → b9-D-14-visit-work.png ; note: no note
+after Enter with the keys on Work: up ["event-sheet"]
+pressed "Save" at 999,822 (1 alike) → b9-D-16-visit-saved.png ; note: no note
+mon20: pressed 352,505 → b9-D-17-mon20.png ; note: no note
+pressed "Off day" at 578,669 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-19-off-saved.png ; note: no note
+["0-07-16=VIS","0-07-20=OFF","band-0-07-22=Fair"]
+pressed "Settings" at 1494,89 (1 alike) → b9-D-21-gear.png ; note: no note
+pressed "Events…" at 713,249 (1 alike) → b9-D-23-events.png ; note: no note
+pressed "＋ Event" at 257,568 (1 alike) → b9-D-25-plus.png ; note: no note
+Edit presets @886,200 | ✕ @1023,200 | PH @520,266 | Off day @578,266 | No Leave @654,266 | SC @717,266 | Other… @775,266 | NAME @720,299 | ON GRID @990,299 | [box ""] Type a name…  @720,329 | [box ""]   @990,329 | One merged bar @571,369 | Repeat each day @719,369 | July 2026 › @595,417 | 15 @703,417 | ‹ @778,417 | › @822,417 | 1 @629,483 | 2 @676,483 | 3 @723,483 | 4 @771,483 | 5 @818,483 | 6 @534,527 | 7 @581,527 | 8 @629,527 | 9 @676,527 | 10 @723,527 | 11 @771,527 | 12 @818,527 | 13 @534,571 | 14 @581,571 | 15 @629,571 | 16 @676,571 | 17 @723,571 | 18 @771,571 | 19 @818,571 | 20 @534,615 | 21 @581,615 | 22 @629,615 | 23 @676,615 | 24 @723,615 | 25 @771,615 | 26 @818,615 | 27 @534,659 | 28 @581,659 | 29 @629,659 | 30 @676,659 | 31 @723,659 | Save @999,822
+--- step 4
+pressed "Type a name…" at 720,329 (1 alike) →  ; note: no note
+pressed "27" at 534,659 (1 alike) →  ; note: no note
+pressed "28" at 581,659 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-27-trip-saved.png ; note: no note
+pressed "＋ Event" at 257,568 (1 alike) →  ; note: no note
+pressed "No Leave" at 654,266 (1 alike) →  ; note: no note
+pressed "30" at 676,659 (1 alike) →  ; note: no note
+a press outside with something not saved {"asks":"Discard what you typed? New event Discard Keep editing","keys":"discard-stay"}
+pressed "Keep editing" at 947,282 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-30-noleave-saved.png ; note: no note
+ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Thu 16 Jul ¦ Visit ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 Dec ¦ PH ¦ Public holiday ¦ ✕
+pressed "Edit Visit, Thu 16 Jul" at 699,643 (1 alike) → b9-D-32-pencil.png ; note: no note
+keys event-text
+[box "Visit"] Type a name…  @720,655 
+--- step 5
+pressed "Save" at 917,822 (1 alike) → b9-D-34-renamed.png ; note: no note
+pressed "✕" at 1306,529 (10 alike) → b9-D-36-list-shut.png ; note: no note
+up []
+tap-trip: pressed 529,505 → b9-D-37-tap-trip.png ; note: no note
+pressed "Edit" at 714,603 (1 alike) →  ; note: no note
+pressed "Move…" at 836,822 (1 alike) → b9-D-39-trip-bar.png ; note: no note
+Tap a day to move this event Cancel
+pressed "Cancel" at 837,822 (1 alike) → b9-D-41-trip-cancel.png ; note: no note
+after Cancel ["0-07-16=SV","0-07-20=OFF","band-0-07-22=Fair","band-0-07-27=Trip","0-07-30=NL"]
+tap-trip2: pressed 529,505 → b9-D-42-tap-trip2.png ; note: no note
+pressed "Edit" at 714,603 (1 alike) →  ; note: no note
+pressed "Move…" at 836,822 (1 alike) →  ; note: no note
+trip-on-18: pressed 301,505 → b9-D-43-trip-on-18.png ; note: no note
+up [] ["0-07-16=SV","band-0-07-18=Trip","0-07-20=OFF","band-0-07-22=Fair","0-07-30=NL"]
+tap-fair: pressed 428,505 → b9-D-44-tap-fair.png ; note: no note
+pressed "Edit" at 589,603 (1 alike) →  ; note: no note
+pressed "Work" at 785,280 (1 alike) →  ; note: no note
+pressed "Move…" at 836,822 (1 alike) → b9-D-46-fair-card.png ; note: no note
+{"asks":"Move “Fair” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+pressed "Save and move" at 639,720 (1 alike) → b9-D-48-fair-saved-bar.png ; note: no note
+fair-4-aug: pressed 732,505 → b9-D-49-fair-4-aug.png ; note: no note
+up [] ["0-07-16=SV","band-0-07-18=Trip","0-07-20=OFF","0-07-30=NL"] ["band-0-08-04=Fete","0-08-09=PH"]
+tap-sv: pressed 250,505 → b9-D-50-tap-sv.png ; note: no note
+pressed "Edit" at 437,603 (1 alike) →  ; note: no note
+pressed "Move…" at 836,822 (1 alike) → b9-D-52-sv-card.png ; note: no note
+{"asks":"Move “Site visit” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+pressed "Discard and move" at 788,720 (1 alike) → b9-D-54-sv-bar.png ; note: no note
+sv-on-24: pressed 453,505 → b9-D-55-sv-on-24.png ; note: no note
+up [] ["band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"]
+--- step 6
+tap-trip3: pressed 301,505 → b9-D-56-tap-trip3.png ; note: no note
+pressed "Edit" at 489,603 (1 alike) →  ; note: no note
+pressed "Delete" at 994,822 (1 alike) → b9-D-58-delete-pressed.png ; note: no note
+up [] {"asks":null,"keys":"on nothing"} 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 
+up [] ["0-07-20=OFF","0-07-24=SV","0-07-30=NL"]
+note no note 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 
+["0-07-20=OFF","0-07-24=SV","0-07-30=NL"] note no note
+--- step 7
+pressed "↶" at 1088,28 (1 alike) → b9-D-61-undo-arrow.png ; note: Undid: removing the event “Trip” on 18–19 Jul
+["band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"] note Undid: removing the event “Trip” on 18–19 Jul
+pressed "Settings" at 1494,89 (1 alike) →  ; note: Undid: removing the event “Trip” on 18–19 Jul
+pressed "Events…" at 713,249 (1 alike) →  ; note: Undid: removing the event “Trip” on 18–19 Jul
+x-once: pressed 735,686 → b9-D-62-x-once.png ; note: no note
+x-twice: pressed 735,686 → b9-D-63-x-twice.png ; note: no note
+pressed "Undo" at 826,821 (1 alike) → b9-D-65-note-undo.png ; note: Undid: removing the event “Site visit” on 24 Jul
+note Undid: removing the event “Site visit” on 24 Jul ["band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"]
+pressed "Edit presets" at 1268,568 (1 alike) → b9-D-67-presets.png ; note: Undid: removing the event “Site visit” on 24 Jul
+how "Reset to standard" is drawn ["rgb(107, 107, 107)","rgb(255, 255, 255)","2px outset rgb(255, 255, 255)","auto"]
+PH | PH | Off day | OFF | No Leave | NL | Duty | SC |  | 
+PH | PH | Off day | OFF | No Leave | NL | Duty | SC | Sortie |  |  | 
+‹ @1029,534 | [box "PH"]  Name of event type 1 @595,578 | [box "PH"] PH What the grid prints for PH @721,578 | PH @774,578 | Off day @830,578 | No leave @902,578 | Work @969,578 | ✕ @1018,578 | [box "Off day"]  Name of event type 2 @595,616 | [box "OFF"] OD What the grid prints for Off day @721,616 | PH @774,616 | Off day @830,616 | No leave @902,616 | Work @969,616 | ✕ @1018,616 | [box "No Leave"]  Name of event type 3 @595,654 | [box "NL"] NL What the grid prints for No Leave @721,654 | PH @774,654 | Off day @830,654 | No leave @902,654 | Work @969,654 | ✕ @1018,654 | [box "Duty"]  Name of event type 4 @595,692 | [box "SC"] DUT What the grid prints for Duty @721,692 | PH @774,692 | Off day @830,692 | No leave @902,692 | Work @969,692 | ✕ @1018,692 | [box "Sortie"]  Name of event type 5 @595,730 | [box ""] SOR What the grid prints for Sortie @721,730 | PH @774,730 | Off day @830,730 | No leave @902,730 | Work @969,730 | ✕ @1018,730 | [box ""] New preset… New preset name @595,775 | [box ""]  What the grid prints for the new preset @721,775 | PH @774,775 | Off day @830,775 | No leave @902,775 | Work @969,775 | ＋ @1018,775 | Reset to standard @577,821 | Done @693,821
+--- step 8
+sortie-x: pressed 1018,730 → b9-D-69-sortie-x.png ; note: no note
+PH | PH | Off day | OFF | No Leave | NL | Duty | SC |  | 
+pressed "Reset to standard" at 577,821 (1 alike) → b9-D-71-reset.png ; note: no note
+PH | PH | Off day | OFF | No Leave | NL | SC | SC |  | 
+pressed "‹" at 1029,572 (1 alike) → b9-D-73-back.png ; note: no note
+up ["events-sheet"]
+pressed "✕" at 1306,529 (10 alike) → b9-D-75-shut.png ; note: no note
+up []
+pressed "Leave War" at 627,28 (1 alike) → b9-D-77-war-again.png ; note: no note
+fri17: pressed 277.296875,507 → b9-D-78-fri17.png ; note: no note
+pressed "PH" at 520,669 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-80-ph-saved.png ; note: no note
+⠿ OIL — Fri 17 Jul Public holiday ✕ Fri 17 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all All day NomadOD Overseas duty — exercise, off island Yes · FO No 06:00–18:00 BladeMEETING Brief By Saber Yes · FO No What is left goes to the schedulers’ bells Later Save
+pressed "No" at 1477,267 (2 alike) → b9-D-82-one-answered.png ; note: no note
+⠿ OIL — Fri 17 Jul Public holiday ✕ Fri 17 Jul is now a public holiday. 1 OF 2 ANSWERED Yes to all No to all All day NomadOD Overseas duty — exercise, off island Yes · FO No 06:00–18:00 BladeMEETING Brief By Saber Yes · FO No What is left goes to the schedulers’ bells Later Save
+pressed "Later" at 1417,375 (1 alike) → b9-D-84-later-pressed.png ; note: no note
+up [] {"asks":null,"keys":"on nothing"} note no note
+BELL Public holidayFri 17 Jul 2 inputs need an OIL answer · Saber now Show 142 149 Mark all read
+--- step 9
+⠿ OIL — Fri 17 Jul Public holiday ✕ 2 TO ANSWER Yes to all No to all All day NomadOD Overseas duty — exercise, off island Yes · FO No 06:00–18:00 BladeMEETING Brief By Saber Yes · FO No What is left goes to the schedulers’ bells Later Save
+pressed "No" at 1477,228 (2 alike) →  ; note: no note
+pressed "Save" at 1480,336 (1 alike) → b9-D-88-one-saved.png ; note: OIL answered for 1 input
+up [] note OIL answered for 1 input null
+BELL Public holidayFri 17 Jul 1 input needs an OIL answer · Saber now Show 142 149
+⠿ OIL — Fri 17 Jul Public holiday ✕ 1 TO ANSWER Yes to all No to all 06:00–18:00 BladeMEETING Brief By Saber Yes · FO No What is left goes to the schedulers’ bells Later Save
+pressed "Yes · FO" at 1416,228 (1 alike) →  ; note: no note
+pressed "Save" at 1480,274 (1 alike) → b9-D-91-rest-saved.png ; note: OIL answered for 1 input
+up [] note OIL answered for 1 input
+BELL Nothing new Show 142 149
+up false
+pressed "Logout" at 1348,28 (1 alike) → b9-D-93-signed-out.png ; note: no note
+pressed "Leave War" at 628,28 (1 alike) →  ; note: no note
+saber ["0-07-17=PH","band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"] ["band-0-08-04=Fete","0-08-09=PH"]
+pressed "Settings" at 1494,89 (1 alike) →  ; note: no note
+pressed "Events…" at 713,249 (1 alike) → b9-D-96-saber-events.png ; note: no note
+EVENTS JAN - DEC 26 ✕ ＋ Event Edit presets SQUADRON EVENTS · 4 Sat 18 – Sun 19 Jul Trip ✕ Fri 24 Jul Site visit ✕ Thu 30 Jul No Leave No leave ✕ Tue 4 – Thu 6 Aug Fete Working event ✕ HOLIDAYS · 6 Thu 1 Jan PH Public holiday ✕ Tue 17 – Wed 18 Feb PH Public holiday ✕ Fri 17 Jul PH Public holiday ✕ Mon 20 Jul Off day Off day ✕ Sun 9 Aug PH Public holiday ✕ Fri 25 Dec PH Public holiday ✕
+pressed "✕" at 1306,487 (11 alike) →  ; note: no note
+pressed "Logout" at 1348,28 (1 alike) →  ; note: no note
+pressed "Leave War" at 517,28 (1 alike) →  ; note: no note
+ranger ["0-07-17=PH","band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"] ["band-0-08-04=Fete","0-08-09=PH"]
+ranger-taps-trip: pressed 302,505 → b9-D-98-ranger-taps-trip.png ; note: no note
+up ["event-peek"] Trip 18 Jul 26 – 19 Jul 26
+ranger-taps-empty: pressed 403,505 → b9-D-99-ranger-taps-empty.png ; note: no note
+up []
+ranger View-only Sched @211,28 | Inputs @310,28 | Quals @375,28 | Logic @438,28 | Leave War @516,28 | Tracker @600,28 | Help @666,28 | ↶ @1063,28 | ↷ @1103,28 | Toggle 1-second sync (for publishing / meetings) @1143,28 | Notifications @1184,28 | Insights @1245,28 | Logout @1322,28 | Grid @62,89 | Balances @157,89 | OIL @248,89 | [box "y2026"]  JAN - DEC 26 JAN - DEC 27 @410,89 | MY LEAVE LVE 12.5 · OIL 0 · 5 pending › @1374,89 | ▾ Manning @76,162 | Bidding closed @179,162 | Legend @1468,162 | JAN @52,204 | FEB @96,204 | MAR @141,204 | APR @187,204 | MAY @234,204 | JUN @280,204 | JUL @324,204 | AUG @369,204 | SEP @414,204 | OCT @459,204 | NOV @506,204 | DEC @551,204 | WED 15 @225,254 | CREW SETS @85
+DONE
+GRANTED 1 places, port 4600
+
+===== b9-P (431 s, 178 pictures)
+--- step 1
+browser 26.5 app width 402x874 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15
+b9-P-01-start.png
+142 ¦ TALON ¦ Sync · slow ¦ ⋯ ¦ Legend — colours & flags ¦ Monday ¦ Jul 13 · Today ¦ DRAFT ¦ 4 X 4 ¦ i ¦ ⚠ 17 issues ¦ · 6 warnings ¦ ▼ ¦ Common Programme ¦ EP: ENGINE FIRE ON TAKE OFF ¦ ORDERS: FLYING ORDERS SECTION 2 ¦ Name ¦ People ¦ Rmks ¦ SODB ¦ 07:45 ¦ 08:15 ¦ MET + NOTAM BRIEF ¦ 08:15 ¦ 08:30 ¦ Warden ¦ IP ¦ FLIGHT SAFETY STAND-DOWN ¦ 08:30 ¦ 09:00 ¦ C ¦ Ranger ¦ IP ¦ WPNS & TACTICS SYNC ¦ 11:30 ¦ 12:00 ¦ Trident ¦ IP ¦ STANDARDISATION MEETING ¦ 13:30 ¦ 14:30 ¦ C ¦ Piston ¦ IP ¦ OCU PROGRESS REVIEW ¦ 14:45 ¦ 15:30 ¦ CP ¦ Wildcard ¦ O ¦ INTEL UPDATE ¦ 16:00 ¦ 16:20 ¦ Rebel ¦ B ¦ OPS SHARING + NAV SYS BRIEF ¦ 17:55 ¦ 18:55 ¦ C ¦ Saber ¦ IP ¦ DINNER WITH CMD ¦ 18:30 ¦ 19:30 ¦ CMD ENGAGEMENT @ CREW ROOM (ALL) ¦ 21:30 ¦ 22:30 ¦ WAVE 1 ¦ Traffic ¦ 09:40H ¦ : FIRST WAVE ¦ VL ¦ IN TIME + WX/NOTAMS ¦ 10:40H ¦ : FIRST WAVE ¦ RU ¦ IN TIME + WX/NOTAMS ¦ CS ¦ MSN ¦ R ¦ B ¦ TO ¦ LD ¦ FCP / RCP ¦ RMKS ¦ VL ¦ BFM ¦ 10:20 ¦ 12:40 ¦ 14:05 ¦ C ¦ Saber ¦ IP ¦ DT ¦ Echo ¦ IW ¦ 1B: BFM-6 ¦ TPOD
+Menu @30,24 | 142 TALON @100,24 | Sync · slow @303,24 | Notifications @371,24 | Jump to a date @29,69 | Highlight filters @66,69 | ⋯ @101,69 | [box ""] name / callsign Search by name or callsign @333,69 | LEGEND — COLOURS & FLAGS @125,107 | i @354,174 | Warden IP @241,377 | C Ranger IP @241,419 | Trident IP @241,461 | C Piston IP @241,503 | CP Wildcard O @241,545 | Rebel B @241,587 | C Saber IP @241,629 | Traffic @101,772 | C Saber IP @175,866 | DT Echo IW @252,866
+--- step 2
+pressed "Menu" at 30,24 (1 alike) → b9-P-03-menu.png ; note: no note
+142 ¦ TALON ¦ 142 ¦ · ¦ Your squadron ¦ Menu ¦ Edit Schedule ¦ View-only Sched ¦ Inputs ¦ Quals ¦ Logic ¦ Leave War ¦ Tracker ¦ Help ¦ Admin ¦ Account ¦ Signed in as ¦ Saber ¦ · ¦ Admin ¦ Switch to the member view ¦ Logout
+pressed "Leave War" at 170,306 (1 alike) → b9-P-05-leavewar.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ THU ¦ 09 ¦ WED ¦ 15 ¦ THU ¦ 16 ¦ FRI ¦ 17 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ OL ¦ OIL ¦ OIL ¦ OML ¦ OD ¦ OD ¦ OD ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Ranger ¦ IP ¦ 12.5 ¦ 7.5 ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ Warden ¦ IP ¦ 13 ¦ Drifter ¦ A ¦ 24 ¦ Ridge ¦ C ¦ 32.5 ¦ Basher ¦ IW ¦ 16.5 ¦ Echo ¦ IW ¦ 13.5 ¦ ▾ ¦ IP ¦ · ¦ 8 ¦ Blade ¦ IP ¦ 31.5 ¦ 1.5 ¦ Cobra ¦ IP ¦ 29 ¦ 1 ¦ Comet ¦ IP ¦ 15 ¦ Forge ¦ IP ¦ – ¦ Havoc ¦ IP ¦ 33 ¦ Hunter ¦ IP ¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @118,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A @43,483 | Ridge C @43,501 | Basher IW @43,518 | Echo IW @43,536 | Blade IP @43,578 | Cobra IP @43,596 | Comet IP @43,614 | Forge IP @43,631 | Havoc IP @43,649 | Hunter IP @43,666 | Trident IP @43,684 | Vandal IP @43,702 | Ace A @43,743 | Saint B @43,761 | Gambit C @43,779 | Nomad C @43,797 | Outlaw C @43,815 | Diesel D @43,833 | Vapor D @43,850
+--- step 3
+tap-event1-thu16: pressed 191,284 → b9-P-06-tap-event1-thu16.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ THU ¦ 09 ¦ WED ¦ 15 ¦ THU ¦ 16 ¦ FRI ¦ 17 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Ranger ¦ IP ¦ 12.5 ¦ 7.5 ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ Warden ¦ IP ¦ 13 ¦ Drifter ¦ A ¦ 24 ¦ Ridge ¦ C ¦ 32.5 ¦ Basher ¦ IW ¦ 16.5 ¦ Echo ¦ IW ¦ 13.5 ¦ ▾ ¦ IP ¦ · ¦ 8 ¦ Blade ¦ IP ¦ 31.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 19 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ This day ¦ A range ¦ Save
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @118,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A @43,483 | Ridge C @43,501 | Basher IW @43,518 | Echo IW @43,536 | Blade IP @43,578 | Edit presets @265,613 | ✕ @368,612 | PH @44,679 | Off day @102,679 | No Leave @178,679 | SC @241,679 | Other… @299,679 | NAME @154,712 | ON GRID @335,712 | [box ""] Type a name…  @154,742 | [box ""]   @335,742 | This day @70,782 | A range @165,782 | Save @344,832
+--- step 4
+pressed "✕" at 368,612 (1 alike) → b9-P-08-close-wrong-day.png ; note: no note
+thu16: pressed 139,283 → b9-P-09-thu16.png ; note: no note
+pressed "Other…" at 299,679 (1 alike) → b9-P-11-other.png ; note: no note
+keys on nothing
+O ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Ranger ¦ IP ¦ 12.5 ¦ 7.5 ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ 13 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 16 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ Kind ¦ Public holiday ¦ Off day ¦ No leave ¦ Work ¦ Note ¦ Just a note · no colour ¦ This day ¦ A range ¦ Save
+--- step 5
+pressed "Type a name…" at 154,627 (1 alike) →  ; note: no note
+pressed "Work" at 309,686 (1 alike) → b9-P-13-visit-work.png ; note: no note
+pressed "Save" at 201,832 (2 alike) → b9-P-15-visit-saved.png ; note: no note
+mon20: pressed 222,283 → b9-P-16-mon20.png ; note: no note
+pressed "Off day" at 102,564 (2 alike) → b9-P-18-offday-preset.png ; note: no note
+pressed "Save" at 201,832 (2 alike) → b9-P-20-offday-saved.png ; note: no note
+wed22: pressed 264,283 → b9-P-21-wed22.png ; note: no note
+pressed "Type a name…" at 154,627 (1 alike) →  ; note: no note
+pressed "A range" at 165,782 (1 alike) → b9-P-23-fair-range.png ; note: no note
+7 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Saber ¦ IP ¦ Sidewinder ¦ IP ¦ 12 ¦ 13 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 16 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ Kind ¦ Public holiday ¦ Off day ¦ No leave ¦ Work ¦ Note ¦ A working commitment ¦ This day ¦ A range ¦ Save ¦ Discard what you typed? ¦ Event 1 ¦ Discard ¦ Keep editing
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @118,252 | Saber IP @43,430 | Sidewinder IP @43,448 | Edit presets @265,498 | ✕ @368,497 | PH @44,564 | Off day @102,564 | No Leave @178,564 | SC @241,564 | Other… @299,564 | NAME @154,597 | ON GRID @335,597 | [box "Visit"] Type a name…  @154,627 | [box "VIS"] VIS  @335,627 | Public holiday @77,686 | Off day @166,686 | No leave @241,686 | Work @309,686 | Note @50,724 | This day @70,782 | A range @165,782 | Save @344,832 | Discard @94,390 | Keep editing @243,390
+--- step 6
+pressed "Keep editing" at 243,390 (1 alike) → b9-P-25-keep.png ; note: no note
+pressed "Save" at 201,832 (2 alike) → b9-P-27-visit-saved.png ; note: no note
+mon20: pressed 222,283 → b9-P-28-mon20.png ; note: no note
+pressed "Off day" at 102,564 (2 alike) → b9-P-30-offday-preset.png ; note: no note
+pressed "Save" at 201,832 (2 alike) → b9-P-32-offday-saved.png ; note: no note
+wed22: pressed 264,283 → b9-P-33-wed22.png ; note: no note
+pressed "Type a name…" at 154,627 (1 alike) →  ; note: no note
+pressed "A range" at 165,782 (1 alike) → b9-P-35-fair-range.png ; note: no note
+7 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Saber ¦ IP ¦ Sidewinder ¦ IP ¦ 12 ¦ 13 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 16 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ Kind ¦ Public holiday ¦ Off day ¦ No leave ¦ Work ¦ Note ¦ A working commitment ¦ This day ¦ A range ¦ Save ¦ Discard what you typed? ¦ Event 1 ¦ Discard ¦ Keep editing
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @118,252 | Saber IP @43,430 | Sidewinder IP @43,448 | Edit presets @265,498 | ✕ @368,497 | PH @44,564 | Off day @102,564 | No Leave @178,564 | SC @241,564 | Other… @299,564 | NAME @154,597 | ON GRID @335,597 | [box "Visit"] Type a name…  @154,627 | [box "VIS"] VIS  @335,627 | Public holiday @77,686 | Off day @166,686 | No leave @241,686 | Work @309,686 | Note @50,724 | This day @70,782 | A range @165,782 | Save @344,832 | Discard @94,390 | Keep editing @243,390
+--- step 7
+pressed "Keep editing" at 243,390 (1 alike) → b9-P-37-keep.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-39-visit-saved.png ; note: no note
+mon20: pressed 222,283 → b9-P-40-mon20.png ; note: no note
+pressed "Off day" at 102,679 (1 alike) → b9-P-42-offday-preset.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-44-offday-saved.png ; note: no note
+wed22: pressed 264,283 → b9-P-45-wed22.png ; note: no note
+pressed "Type a name…" at 154,742 (1 alike) →  ; note: no note
+pressed "A range" at 165,782 (1 alike) → b9-P-47-fair-range.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ THU ¦ 09 ¦ WED ¦ 29 ¦ ＋ ¦ ＋ ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 22 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ Kind ¦ Public holiday ¦ Off day ¦ No leave ¦ Work ¦ Note ¦ Just a note · no colour ¦ This day ¦ A range ¦ One merged bar ¦ Repeat each day ¦ July ¦ 2026 ¦ › ¦ 15 ¦ ‹ ¦ › ¦ MON ¦ TUE ¦ WED ¦ THU ¦ FRI ¦ SAT ¦ SUN ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5 ¦ 6 ¦ 7 ¦ 8 ¦ 9 ¦ 10 ¦ 11 ¦ 12 ¦ 13 ¦ 14 ¦ 15 ¦ 16 ¦ 17 ¦ 18 ¦ 19 ¦ 20 ¦ 21 ¦ 22 ¦ 23 ¦ 24 ¦ 25 ¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ 22 Jul 26 ¦ Save
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Edit presets @304,99 | ✕ @368,91 | PH @44,173 | Off day @102,173 | No Leave @178,173 | SC @241,173 | Other… @299,173 | NAME @154,206 | ON GRID @335,206 | [box "Fair"] Type a name…  @154,236 | [box "FAI"] FAI  @335,236 | Public holiday @77,295 | Off day @166,295 | No leave @241,295 | Work @309,295 | Note @50,333 | This day @70,391 | A range @165,391 | One merged bar @95,428 | Repeat each day @243,428 | July 2026 › @119,476 | 15 @227,476 | ‹ @302,476 | › @346,476 | 1 @153,542 | 2 @200,542 | 3 @247,542 | 4 @295,542 | 5 @342,542 | 6 @58,586 | 7 @105,586 | 8 @153,586 | 9 @200,586 | 10 @247,586 | 11 @295,586 | 12 @342,586 | 13 @58,630 | 14 @105,630 | 15 @153,630 | 16 @200,630 | 17 @247,630 | 18 @295,630 | 19 @342,630 | 20 @58,674 | 21 @105,674 | 22 @153,674 | 23 @200,674 | 24 @247,674 | 25 @295,674 | 26 @342,674 | 27 @58,718 | 28 @105,718 | 29 @153,718 | 30 @200,718 | 31 @247,718 | Save @344,832
+--- step 8
+pressed "24" at 247,674 (1 alike) → b9-P-49-fair-to24.png ; note: no note
+¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ 22 Jul 26 – 24 Jul 26 ¦ Save
+pressed "Save" at 344,832 (1 alike) → b9-P-51-fair-saved.png ; note: no note
+pressed "Settings" at 368,75 (1 alike) → b9-P-53-gear.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ THU ¦ 09 ¦ WED ¦ 29 ¦ ＋ ¦ ＋ ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ SETTINGS ¦ ✕ ¦ Year ¦ Calendar… ¦ Events… ¦ Manning ¦ ＋ Counter ¦ ＋ Event row ¦ Order ¦ Rearrange the grid ¦ Reset order ¦ Groups ¦ ⠿ ¦ SXO ¦ cat ¦ 12 ¦ ✕ ¦ ⠿ ¦ IP ¦ cat ¦ 8 ¦ ✕ ¦ ⠿ ¦ OPS P ¦ cat ¦ 8 ¦ ✕ ¦ ⠿ ¦ IWSO ¦ cat ¦ 5 ¦ ✕ ¦ ⠿ ¦ OPS W ¦ cat ¦ 11 ¦ ✕ ¦ ⠿ ¦ OCU ¦ cat ¦ 3 ¦ ✕ ¦ ⠿ ¦ Personnel ¦ cat ¦ 3 ¦ ✕ ¦ Everyone else ¦ last ¦ 0 ¦ Add a group ¦ + SANS ¦ + ¦ Management ¦ + ¦ Scheduler ¦ + ¦ SC DAY ¦ + ¦ SC NIGHT ¦ + ¦ DAAR ¦ + ¦ NAAR ¦ + ¦ NVG ¦ + ¦ IMC ¦ + ¦ TF ¦ ▸ ¦ Who wins when someone fits two ¦ follows the page ¦ Back to the standard groups
+pressed "Events…" at 237,224 (1 alike) → b9-P-55-events-list.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 2 ¦ Thu 16 Jul ¦ Visit ¦ Working event ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 Dec ¦ PH ¦ Public holiday ¦ ✕
+✕ @381,29 | ＋ Event @48,68 | Edit presets @343,68 | Edit Visit, Thu 16 Jul @329,144 | ✕ @365,144 | Edit Fair, Wed 22 – Fri 24 Jul @329,189 | ✕ @365,189 | Edit PH, Thu 1 Jan @329,275 | ✕ @365,275 | Edit PH, Tue 17 – Wed 18 Feb @329,320 | ✕ @365,320 | Edit Off day, Mon 20 Jul @329,365 | ✕ @365,365 | Edit PH, Sun 9 Aug @329,410 | ✕ @365,410 | Edit PH, Fri 25 Dec @329,455 | ✕ @365,455
+--- step 9
+pressed "＋ Event" at 48,68 (1 alike) → b9-P-57-list-plus.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ THU ¦ 09 ¦ WED ¦ 29 ¦ ＋ ¦ ＋ ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ NEW EVENT ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ One merged bar ¦ Repeat each day ¦ July ¦ 2026 ¦ › ¦ 15 ¦ ‹ ¦ › ¦ MON ¦ TUE ¦ WED ¦ THU ¦ FRI ¦ SAT ¦ SUN ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5 ¦ 6 ¦ 7 ¦ 8 ¦ 9 ¦ 10 ¦ 11 ¦ 12 ¦ 13 ¦ 14 ¦ 15 ¦ 16 ¦ 17 ¦ 18 ¦ 19 ¦ 20 ¦ 21 ¦ 22 ¦ 23 ¦ 24 ¦ 25 ¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ Pick a start date ¦ Save
+0,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | Edit presets @307,186 | ✕ @368,178 | PH @44,260 | Off day @102,260 | No Leave @178,260 | SC @241,260 | Other… @299,260 | NAME @154,293 | ON GRID @335,293 | [box ""] Type a name…  @154,323 | [box ""]   @335,323 | One merged bar @95,363 | Repeat each day @243,363 | July 2026 › @119,411 | 15 @227,411 | ‹ @302,411 | › @346,411 | 1 @153,477 | 2 @200,477 | 3 @247,477 | 4 @295,477 | 5 @342,477 | 6 @58,521 | 7 @105,521 | 8 @153,521 | 9 @200,521 | 10 @247,521 | 11 @295,521 | 12 @342,521 | 13 @58,565 | 14 @105,565 | 15 @153,565 | 16 @200,565 | 17 @247,565 | 18 @295,565 | 19 @342,565 | 20 @58,609 | 21 @105,609 | 22 @153,609 | 23 @200,609 | 24 @247,609 | 25 @295,609 | 26 @342,609 | 27 @58,653 | 28 @105,653 | 29 @153,653 | 30 @200,653 | 31 @247,653 | Save @344,832
+--- step 10
+pressed "Type a name…" at 154,323 (1 alike) →  ; note: no note
+pressed "27" at 58,681 (1 alike) →  ; note: no note
+pressed "28" at 105,681 (1 alike) → b9-P-59-trip-27-28.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-61-trip-saved.png ; note: no note
+list after EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 3 ¦ Thu 16 Jul ¦ Visit ¦ Working event ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 Dec ¦ PH ¦ Public holiday ¦ ✕
+pressed "＋ Event" at 48,68 (1 alike) → b9-P-63-plus2.png ; note: no note
+pressed "No Leave" at 178,260 (1 alike) →  ; note: no note
+pressed "30" at 200,653 (1 alike) → b9-P-65-noleave-30.png ; note: no note
+pressed "✕" at 368,158 (1 alike) → b9-P-67-changed-my-mind.png ; note: no note
+after ✕  24 ¦ 25 ¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ 30 Jul 26 ¦ Save ¦ Discard what you typed? ¦ New event ¦ Discard ¦ Keep editing
+pressed "Keep editing" at 292,264 (1 alike) → b9-P-69-kept.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-71-noleave-saved.png ; note: no note
+list after EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Thu 16 Jul ¦ Visit ¦ Working event ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 Dec ¦ PH ¦ Public holiday ¦ ✕
+pressed "Edit Visit, Thu 16 Jul" at 329,144 (1 alike) → b9-P-73-pencil-visit.png ; note: no note
+IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Edit presets @265,498 | ✕ @368,497 | PH @44,564 | Off day @102,564 | No Leave @178,564 | SC @241,564 | Other… @299,564 | NAME @154,597 | ON GRID @335,597 | [box "Visit"] Type a name…  @154,627 | [box "VIS"] VIS  @335,627 | Public holiday @77,686 | Off day @166,686 | No leave @241,686 | Work @309,686 | Note @50,724 | This day @70,782 | A range @165,782 | Move… @181,832 | Save @262,832 | Delete @339,832
+--- step 11
+pressed "Visit" at 139,283 (1 alike) →  ; note: no note
+pressed "Save" at 262,832 (1 alike) → b9-P-75-renamed.png ; note: no note
+list 142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦
+pressed "✕" at 368,497 (1 alike) → b9-P-77-list-closed.png ; note: no note
+where ["event-sheet","discard-card"]
+tap-trip: pressed 368,283 → b9-P-78-tap-trip.png ; note: no note
+ing commitment ¦ This day ¦ A range ¦ Move… ¦ Save ¦ Delete ¦ Discard what you typed? ¦ Event 1 ¦ Discard ¦ Keep editing
+!! STOPPED :: Error: nothing in sight reads "Edit"
+--- step 12
+pressed "Keep editing" at 291,603 (1 alike) → b9-P-81-kept2.png ; note: no note
+pressed "Save" at 262,832 (1 alike) → b9-P-84-renamed2.png ; note: no note
+list EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Thu 16 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Mo
+pressed "✕" at 381,29 (10 alike) → b9-P-86-list-closed2.png ; note: no note
+up []
+tap-trip: pressed 368,283 → b9-P-87-tap-trip.png ; note: no note
+4 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ Trip ¦ 27 Jul 26 – 28 Jul 26 ¦ Edit
+pressed "Edit" at 355,376 (1 alike) → b9-P-89-trip-open.png ; note: no note
+pressed "Move…" at 181,832 (1 alike) → b9-P-91-trip-move.png ; note: no note
+bar Tap a day to move this event Cancel
+pressed "Cancel" at 335,831 (1 alike) → b9-P-93-trip-cancelled.png ; note: no note
+--- step 13
+tap-fair: pressed 284,283 → b9-P-94-tap-fair.png ; note: no note
+pressed "Edit" at 355,376 (1 alike) → b9-P-96-fair-open.png ; note: no note
+keys event-text
+pressed "Work" at 309,295 (1 alike) → b9-P-98-fair-changed-two.png ; note: no note
+pressed "Move…" at 181,832 (1 alike) → b9-P-100-fair-card.png ; note: no note
+card {"asks":"Move “Fair” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+pressed "Save and move" at 148,718 (1 alike) → b9-P-102-fair-save-and-move.png ; note: no note
+bar Tap a day to move this event Cancel note no note
+pressed "AUG" at 253,213 (1 alike) → b9-P-104-august-with-bar.png ; note: no note
+bar Tap a day to move this event Cancel
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ SUN ¦ 26 ¦ AUG ¦ SAT ¦ 01 ¦ SUN ¦ 02 ¦ MON ¦ 03 ¦ TUE ¦ 04 ¦ WED ¦ 05 ¦ THU ¦ 06 ¦ FRI ¦ 07 ¦ SAT ¦ 08 ¦ SUN ¦ 09 ¦ MON ¦ 10 ¦ TUE ¦ 11 ¦ WED ¦ 12 ¦ THU ¦ 13 ¦ FRI ¦ 14 ¦ SAT ¦ 15 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ PH ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Range
+--- step 14
+tap-aug-day: pressed 180,283 → b9-P-105-tap-aug-day.png ; note: no note
+bar Move this event here? Confirm Cancel
+e IP @43,631 | Havoc IP @43,649 | Hunter IP @43,666 | Trident IP @43,684 | Vandal IP @43,702 | Ace A @43,743 | Saint B @43,761 | Gambit C @43,779 | Nomad C @43,797 | Confirm @243,831 | Cancel @335,831
+pressed "Confirm" at 243,831 (1 alike) → b9-P-107-landed-aug.png ; note: no note
+up []
+pressed "JUL" at 222,213 (1 alike) → b9-P-109-july.png ; note: no note
+Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ OL ¦ OIL ¦ OD ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch
+tap-sitevisit: pressed 139,283 → b9-P-110-tap-sitevisit.png ; note: no note
+!! STOPPED :: Error: nothing in sight reads "Edit"
+--- step 15
+pressed "✕" at 368,612 (1 alike) →  ; note: no note
+slid ["mx-wrap",3894]
+pressed "SV" at 130,283 (1 alike) → b9-P-114-tap-sv.png ; note: no note
+pressed "Edit" at 318,376 (1 alike) →  ; note: no note
+pressed "Move…" at 181,832 (1 alike) → b9-P-116-sv-card.png ; note: no note
+{"asks":"Move “Site visit” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+pressed "Discard and move" at 297,718 (1 alike) → b9-P-118-sv-discard-and-move.png ; note: no note
+--- step 16
+sv-18-staged: pressed 172,283 → b9-P-119-sv-18-staged.png ; note: no note
+bar Move this event here? Confirm Cancel
+pressed "Confirm" at 243,831 (1 alike) → b9-P-121-sv-landed.png ; note: no note
+pressed "Settings" at 368,75 (1 alike) →  ; note: no note
+pressed "Events…" at 237,224 (1 alike) → b9-P-123-list-again.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Pu
+✕ @381,29 | ＋ Event @48,68 | Edit presets @343,68 | Edit Site visit, Sat 18 Jul @329,144 | ✕ @365,144 | Edit Trip, Mon 27 – Tue 28 Jul @329,189 | ✕ @365,189 | Edit No Leave, Thu 30 Jul @329,234 | ✕ @365,234 | Edit Fete, Tue 4 – Thu 6 Aug @329,279 | ✕ @365,279 | Edit PH, Thu 1 Jan @329,365 | ✕ @365,365 | Edit PH, Tue 17 – Wed 18 Feb @329,410 | ✕ @365,410 | Edit Off day, Mon 20 Jul @329,455 | ✕ @365,455 | Edit PH, Sun 9 Aug @329,500 | ✕ @365,500 | Edit PH, Fri 25 Dec @329,545 | ✕ @365,545
+Trip row ["329","189"]
+trip-x-once: pressed 365,189 → b9-P-124-trip-x-once.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ Delete — sure? ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕
+trip-x-twice: pressed 365,189 → b9-P-125-trip-x-twice.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 3 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 De
+✕ @381,29 | ＋ Event @48,68 | Edit presets @343,68 | Edit Site visit, Sat 18 Jul @329,144 | ✕ @365,144 | Edit No Leave, Thu 30 Jul @329,189 | ✕ @365,189 | Edit Fete, Tue 4 – Thu 6 Aug @329,234 | ✕ @365,234 | Edit PH, Thu 1 Jan @329,320 | ✕ @365,320 | Edit PH, Tue 17 – Wed 18 Feb @329,365 | ✕ @365,365 | Edit Off day, Mon 20 Jul @329,410 | ✕ @365,410 | Edit PH, Sun 9 Aug @329,455 | ✕ @365,455 | Edit PH, Fri 25 Dec @329,500 | ✕ @365,500 | Undo @245,831
+--- step 17
+the note after a while true
+pressed "Undo" at 245,831 (1 alike) → b9-P-127-delete-taken-back.png ; note: Undid: removing the event “Trip” on 27–28 Jul
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Pu
+pressed "Edit presets" at 343,68 (1 alike) → b9-P-129-presets.png ; note: Undid: removing the event “Trip” on 27–28 Jul
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ FRI ¦ 10 ¦ WED ¦ 15 ¦ THU ¦ 16 ¦ FRI ¦ 17 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ THU ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ SV ¦ ＋ ¦ OFF ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Trip ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ PRESETS ¦ name · on grid · kind ¦ ‹ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Reaper IR @43,342 | Anvil IP @43,359 | ‹ @371,392 | [box "PH"]  Name of event type 1 @171,436 | [box "PH"] PH What the grid prints for PH @349,436 | PH @46,474 | Off day @102,474 | No leave @174,474 | Work @241,474 | ✕ @290,474 | [box "Off day"]  Name of event type 2 @171,512 | [box "OFF"] OD What the grid prints for Off day @349,512 | PH @46,550 | Off day @102,550 | No leave @174,550 | Work @241,550 | ✕ @290,550 | [box "No Leave"]  Name of event type 3 @171,588 | [box "NL"] NL What the grid prints for No Leave @349,588 | PH @46,626 | Off day @102,626 | No leave @174,626 | Work @241,626 | ✕ @290,626 | [box "SC"]  Name of event type 4 @171,664 | [box "SC"] SC What the grid prints for SC @349,664 | PH @46,702 | Off day @102,702 | No leave @174,702 | Work @241,702 | ✕ @290,702 | [box ""] New preset… New preset name @171,747 | [box ""]  What the grid prints for the new preset @349,747 | PH @46,785 | Off day @102,785 | No leave @174,785 | Work @241,785 | ＋ @290,785 | Reset to standard @101,831 | Done @217,831
+--- step 18
+boxes PH | PH | Off day | OFF | No Leave | NL | Duty | SC |  | 
+SO ¦ · ¦ 5 ¦ PRESETS ¦ name · on grid · kind ¦ ‹ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to standard ¦ Done | note no note
+pressed "＋" at 290,785 (1 alike) → b9-P-133-preset-added.png ; note: no note
+boxes PH | PH | Off day | OFF | No Leave | NL | Duty | SC | Sortie |  |  | 
+ · kind ¦ ‹ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to standard ¦ Done | note no note
+grid prints for PH @349,425 | PH @46,463 | Off day @102,463 | No leave @174,463 | Work @241,463 | ✕ @290,463 | [box "Off day"]  Name of event type 2 @171,501 | [box "OFF"] OD What the grid prints for Off day @349,501 | PH @46,539 | Off day @102,539 | No leave @174,539 | Work @241,539 | ✕ @290,539 | [box "No Leave"]  Name of event type 3 @171,577 | [box "NL"] NL What the grid prints for No Leave @349,577 | PH @46,615 | Off day @102,615 | No leave @174,615 | Work @241,615 | ✕ @290,615 | [box "Duty"]  Name of event type 4 @171,653 | [box "SC"] DUT What the grid prints for Duty @349,653 | PH @46,691 | Off day @102,691 | No leave @174,691 | Work @241,691 | ✕ @290,691 | [box "Sortie"]  Name of event type 5 @171,729 | [box ""] SOR What the grid prints for Sortie @349,729 | PH @46,767 | Off day @102,767 | No leave @174,767 | Work @241,767 | ✕ @290,767 | Reset to standard @101,831 | Done @217,831
+--- step 19
+how "Reset to standard" is drawn ["dchip","rgb(192, 192, 192)","rgb(255, 255, 255)","2px outset rgb(192, 192, 192)","auto"]
+sortie-x-once: pressed 290,767 → b9-P-134-sortie-x-once.png ; note: no note
+boxes PH | PH | Off day | OFF | No Leave | NL | Duty | SC |  | 
+day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to standard ¦ Done
+pressed "Reset to standard" at 101,831 (1 alike) → b9-P-136-reset-once.png ; note: no note
+boxes PH | PH | Off day | OFF | No Leave | NL | SC | SC |  | 
+day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to standard ¦ Done
+note no note {"asks":null,"keys":"types-reset"}
+--- step 20
+pressed "Done" at 217,831 (1 alike) → b9-P-138-presets-done.png ; note: no note
+up ["events-sheet"]
+pressed "✕" at 381,29 (10 alike) → b9-P-140-list-closed3.png ; note: no note
+up []
+fri17: pressed 151,283 → b9-P-141-fri17.png ; note: no note
+pressed "PH" at 44,679 (1 alike) → b9-P-143-ph.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-145-ph-saved.png ; note: no note
+up ["win-oilday"]
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ FRI ¦ 10 ¦ WED ¦ 15 ¦ THU ¦ 16 ¦ FRI ¦ 17 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ THU ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ PH ¦ SV ¦ ＋ ¦ OFF ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Trip ¦ ＋ ¦ ＋ ¦ ＋ ¦ OL ¦ OIL ¦ OIL ¦ OML ¦ OD ¦ OD ¦ OD ¦ Blade ¦ IP ¦ 1.5 ¦ Cobra ¦ IP ¦ 29 ¦ 1 ¦ Comet ¦ IP ¦ 15 ¦ Forge ¦ IP ¦ – ¦ Havoc ¦ IP ¦ 33 ¦ Hunter ¦ IP ¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ ⠿ ¦ OIL — Fri 17 Jul ¦ Public holiday ¦ ✕ ¦ Fri 17 Jul is now a public holiday. ¦ 1 to answer ¦ Yes to all ¦ No to all ¦ All day ¦ Nomad ¦ OD ¦ Overseas duty — exercise, off island ¦ Yes · ¦ FO ¦ No ¦ What is left goes to the schedulers’ bells ¦ Later ¦ Save
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Blade IP @43,578 | Cobra IP @43,596 | Comet IP @43,614 | Forge IP @43,631 | Havoc IP @43,649 | Hunter IP @43,666 | Trident IP @43,684 | Vandal IP @43,702 | Ace A @43,743 | Saint B @43,761 | Gambit C @43,779 | Nomad C @43,797 | Outlaw C @43,815 | Diesel D @43,833 | Vapor D @43,850 | ✕ @361,328 | Yes to all @272,421 | No to all @345,421 | Nomad @67,460 | Yes · FO @287,501 | No @347,501 | Later @287,547 | Save @350,547
+--- step 21
+pressed "No" at 347,501 (1 alike) → b9-P-147-oil-no-then-mind-changed.png ; note: no note
+pressed "Later" at 287,547 (1 alike) → b9-P-149-oil-later.png ; note: no note
+up [] {"asks":null,"keys":"on nothing"}
+ ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ Warden ¦ IP ¦ 13 ¦ Drifter ¦ A ¦ 24 ¦ Ridge ¦ C ¦ 32.5 ¦ Basher ¦ IW ¦ 16.5 ¦ Echo ¦ IW ¦ 13.5 ¦ ▾ ¦ IP ¦ · ¦ 8 ¦ Blade ¦ IP ¦ 31.5 ¦ 1.5 ¦ Cobra ¦ IP ¦ 29 ¦ 1 ¦ Comet ¦ IP ¦ 15 ¦ Forge ¦ IP ¦ – ¦ Havoc ¦ IP ¦ 33 ¦ Hunter ¦ IP ¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5
+pressed "Notifications" at 371,24 (1 alike) → b9-P-152-bell.png ; note: no note
+¦ ＋ ¦ PH ¦ SV ¦ ＋ ¦ OFF ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Trip ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ OL ¦ OIL ¦ OIL ¦ OML ¦ OD ¦ OD ¦ OD ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Ranger ¦ IP ¦ 12.5 ¦ 7.5 ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ Warden ¦ IP ¦ 13 ¦ Drifter ¦ A ¦ 24 ¦ Ridge ¦ C ¦ 32.5 ¦ Basher ¦ IW ¦ 16.5 ¦ Echo ¦ IW ¦ 13.5 ¦ ▾ ¦ IP ¦ · ¦ 8 ¦ Blade ¦ IP ¦ 31.5 ¦ 1.5 ¦ Cobra ¦ IP ¦ 29 ¦ 1 ¦ Comet ¦ IP ¦ 15 ¦ Forge ¦ IP ¦ – ¦ Havoc ¦ IP ¦ 33 ¦ Hunter ¦ IP ¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ Public holiday ¦ Fri 17 Jul ¦ 1 input needs an OIL answer ¦ · Saber ¦ now ¦ Show ¦ 142 ¦ 149 ¦ Mark all read
+ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A @43,483 | Ridge C @43,501 | Basher IW @43,518 | Echo IW @43,536 | Blade IP @43,578 | Cobra IP @43,596 | Comet IP @43,614 | Forge IP @43,631 | Havoc IP @43,649 | Hunter IP @43,666 | Trident IP @43,684 | Vandal IP @43,702 | Ace A @43,743 | Saint B @43,761 | Gambit C @43,779 | Nomad C @43,797 | Outlaw C @43,815 | Diesel D @43,833 | Vapor D @43,850 | Public holidayFri 17 Jul 1 input needs an OIL answer · Saber @201,77 | 142 @84,128 | 149 @134,128 | Mark all read @338,128
+--- step 22
+bell-line: pressed 201,77 → b9-P-153-bell-line.png ; note: no note
+up ["win-oilday"] where page-leavewar
+andal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ ⠿ ¦ OIL — Fri 17 Jul ¦ Public holiday ¦ ✕ ¦ 1 to answer ¦ Yes to all ¦ No to all ¦ All day ¦ Nomad ¦ OD ¦ Overseas duty — exercise, off island ¦ Yes · ¦ FO ¦ No ¦ What is left goes to the schedulers’ bells ¦ Later ¦ Save
+pressed "Yes · FO" at 287,481 (1 alike) → b9-P-155-answered.png ; note: no note
+pressed "Save" at 350,528 (1 alike) → b9-P-157-answer-saved.png ; note: OIL answered for 1 input
+up []
+bell-after: pressed 371,24 → b9-P-158-bell-after.png ; note: OIL answered for 1 input
+¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ Nothing new ¦ Show ¦ 142 ¦ 149
+up []
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+!! STOPPED :: Error: nothing in sight reads "Logout"
+--- step 23
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+pressed "Logout" at 49,537 (1 alike) → b9-P-162-signed-out.png ; note: no note
+TALON ¦ T ¦ raining · ¦ A ¦ vailability ¦ L ¦ eave & ¦ O ¦ ps ¦ N ¦ exus ¦ Username ¦ Password ¦ Sign in ¦ build ¦ 29JUL·B55
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+pressed "Leave War" at 170,306 (1 alike) →  ; note: no note
+pressed "JUL" at 222,213 (1 alike) → b9-P-165-saber-july-start.png ; note: no note
+saber ["0-07-17=PH","0-07-18=SV","0-07-20=OFF","band-0-07-27=Trip","0-07-30=NL"]
+pressed "AUG" at 253,213 (1 alike) → b9-P-168-saber-august.png ; note: no note
+saber August ["band-0-08-04=Fete","0-08-09=PH"]
+pressed "Settings" at 368,75 (1 alike) →  ; note: no note
+pressed "Events…" at 237,224 (1 alike) → b9-P-170-saber-events.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 6 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 17 Jul ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦
+pressed "✕" at 381,29 (11 alike) →  ; note: no note
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+pressed "Logout" at 49,537 (1 alike) →  ; note: no note
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+pressed "Leave War" at 170,267 (1 alike) →  ; note: no note
+pressed "JUL" at 222,213 (1 alike) → b9-P-172-ranger-july-start.png ; note: no note
+ranger ["0-07-17=PH","0-07-18=SV","0-07-20=OFF","band-0-07-27=Trip","0-07-30=NL"]
+pressed "AUG" at 253,213 (1 alike) → b9-P-175-ranger-august.png ; note: no note
+ranger August ["band-0-08-04=Fete","0-08-09=PH"]
+pressed "JUL" at 222,213 (1 alike) →  ; note: no note
+pressed "PH" at 151,283 (1 alike) → b9-P-177-ranger-taps-ph.png ; note: no note
+up ["event-peek"]  7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ PH ¦ Public holiday ¦ Fri 17 Jul 26
+ranger-taps-empty: pressed 130,300 → b9-P-178-ranger-taps-empty.png ; note: no note
+up []
+ranger sees Menu @30,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @73,75 | Balances @204,75 | OIL @332,75 | [box "y2026"]  JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 12.5 · OIL 0 · 5 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A
+DONE
+--- plain round P, step 01
+browser 26.5 app width 402x874 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15
+b9-P-01-start.png
+142 ¦ TALON ¦ Sync · slow ¦ ⋯ ¦ Legend — colours & flags ¦ Monday ¦ Jul 13 · Today ¦ DRAFT ¦ 4 X 4 ¦ i ¦ ⚠ 17 issues ¦ · 6 warnings ¦ ▼ ¦ Common Programme ¦ EP: ENGINE FIRE ON TAKE OFF ¦ ORDERS: FLYING ORDERS SECTION 2 ¦ Name ¦ People ¦ Rmks ¦ SODB ¦ 07:45 ¦ 08:15 ¦ MET + NOTAM BRIEF ¦ 08:15 ¦ 08:30 ¦ Warden ¦ IP ¦ FLIGHT SAFETY STAND-DOWN ¦ 08:30 ¦ 09:00 ¦ C ¦ Ranger ¦ IP ¦ WPNS & TACTICS SYNC ¦ 11:30 ¦ 12:00 ¦ Trident ¦ IP ¦ STANDARDISATION MEETING ¦ 13:30 ¦ 14:30 ¦ C ¦ Piston ¦ IP ¦ OCU PROGRESS REVIEW ¦ 14:45 ¦ 15:30 ¦ CP ¦ Wildcard ¦ O ¦ INTEL UPDATE ¦ 16:00 ¦ 16:20 ¦ Rebel ¦ B ¦ OPS SHARING + NAV SYS BRIEF ¦ 17:55 ¦ 18:55 ¦ C ¦ Saber ¦ IP ¦ DINNER WITH CMD ¦ 18:30 ¦ 19:30 ¦ CMD ENGAGEMENT @ CREW ROOM (ALL) ¦ 21:30 ¦ 22:30 ¦ WAVE 1 ¦ Traffic ¦ 09:40H ¦ : FIRST WAVE ¦ VL ¦ IN TIME + WX/NOTAMS ¦ 10:40H ¦ : FIRST WAVE ¦ RU ¦ IN TIME + WX/NOTAMS ¦ CS ¦ MSN ¦ R ¦ B ¦ TO ¦ LD ¦ FCP / RCP ¦ RMKS ¦ VL ¦ BFM ¦ 10:20 ¦ 12:40 ¦ 14:05 ¦ C ¦ Saber ¦ IP ¦ DT ¦ Echo ¦ IW ¦ 1B: BFM-6 ¦ TPOD
+Menu @30,24 | 142 TALON @100,24 | Sync · slow @303,24 | Notifications @371,24 | Jump to a date @29,69 | Highlight filters @66,69 | ⋯ @101,69 | [box ""] name / callsign Search by name or callsign @333,69 | LEGEND — COLOURS & FLAGS @125,107 | i @354,174 | Warden IP @241,377 | C Ranger IP @241,419 | Trident IP @241,461 | C Piston IP @241,503 | CP Wildcard O @241,545 | Rebel B @241,587 | C Saber IP @241,629 | Traffic @101,772 | C Saber IP @175,866 | DT Echo IW @252,866
+--- plain round P, step 02
+pressed "Menu" at 30,24 (1 alike) → b9-P-03-menu.png ; note: no note
+142 ¦ TALON ¦ 142 ¦ · ¦ Your squadron ¦ Menu ¦ Edit Schedule ¦ View-only Sched ¦ Inputs ¦ Quals ¦ Logic ¦ Leave War ¦ Tracker ¦ Help ¦ Admin ¦ Account ¦ Signed in as ¦ Saber ¦ · ¦ Admin ¦ Switch to the member view ¦ Logout
+pressed "Leave War" at 170,306 (1 alike) → b9-P-05-leavewar.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ THU ¦ 09 ¦ WED ¦ 15 ¦ THU ¦ 16 ¦ FRI ¦ 17 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ OL ¦ OIL ¦ OIL ¦ OML ¦ OD ¦ OD ¦ OD ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Ranger ¦ IP ¦ 12.5 ¦ 7.5 ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ Warden ¦ IP ¦ 13 ¦ Drifter ¦ A ¦ 24 ¦ Ridge ¦ C ¦ 32.5 ¦ Basher ¦ IW ¦ 16.5 ¦ Echo ¦ IW ¦ 13.5 ¦ ▾ ¦ IP ¦ · ¦ 8 ¦ Blade ¦ IP ¦ 31.5 ¦ 1.5 ¦ Cobra ¦ IP ¦ 29 ¦ 1 ¦ Comet ¦ IP ¦ 15 ¦ Forge ¦ IP ¦ – ¦ Havoc ¦ IP ¦ 33 ¦ Hunter ¦ IP ¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @118,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A @43,483 | Ridge C @43,501 | Basher IW @43,518 | Echo IW @43,536 | Blade IP @43,578 | Cobra IP @43,596 | Comet IP @43,614 | Forge IP @43,631 | Havoc IP @43,649 | Hunter IP @43,666 | Trident IP @43,684 | Vandal IP @43,702 | Ace A @43,743 | Saint B @43,761 | Gambit C @43,779 | Nomad C @43,797 | Outlaw C @43,815 | Diesel D @43,833 | Vapor D @43,850
+--- plain round P, step 03
+tap-event1-thu16: pressed 191,284 → b9-P-06-tap-event1-thu16.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ THU ¦ 09 ¦ WED ¦ 15 ¦ THU ¦ 16 ¦ FRI ¦ 17 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Ranger ¦ IP ¦ 12.5 ¦ 7.5 ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ Warden ¦ IP ¦ 13 ¦ Drifter ¦ A ¦ 24 ¦ Ridge ¦ C ¦ 32.5 ¦ Basher ¦ IW ¦ 16.5 ¦ Echo ¦ IW ¦ 13.5 ¦ ▾ ¦ IP ¦ · ¦ 8 ¦ Blade ¦ IP ¦ 31.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 19 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ This day ¦ A range ¦ Save
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @118,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A @43,483 | Ridge C @43,501 | Basher IW @43,518 | Echo IW @43,536 | Blade IP @43,578 | Edit presets @265,613 | ✕ @368,612 | PH @44,679 | Off day @102,679 | No Leave @178,679 | SC @241,679 | Other… @299,679 | NAME @154,712 | ON GRID @335,712 | [box ""] Type a name…  @154,742 | [box ""]   @335,742 | This day @70,782 | A range @165,782 | Save @344,832
+--- plain round P, step 04
+pressed "✕" at 368,612 (1 alike) → b9-P-08-close-wrong-day.png ; note: no note
+thu16: pressed 139,283 → b9-P-09-thu16.png ; note: no note
+pressed "Other…" at 299,679 (1 alike) → b9-P-11-other.png ; note: no note
+keys on nothing
+O ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Ranger ¦ IP ¦ 12.5 ¦ 7.5 ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ 13 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 16 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ Kind ¦ Public holiday ¦ Off day ¦ No leave ¦ Work ¦ Note ¦ Just a note · no colour ¦ This day ¦ A range ¦ Save
+--- plain round P, step 05
+pressed "Type a name…" at 154,627 (1 alike) →  ; note: no note
+pressed "Work" at 309,686 (1 alike) → b9-P-13-visit-work.png ; note: no note
+pressed "Save" at 201,832 (2 alike) → b9-P-15-visit-saved.png ; note: no note
+mon20: pressed 222,283 → b9-P-16-mon20.png ; note: no note
+pressed "Off day" at 102,564 (2 alike) → b9-P-18-offday-preset.png ; note: no note
+pressed "Save" at 201,832 (2 alike) → b9-P-20-offday-saved.png ; note: no note
+wed22: pressed 264,283 → b9-P-21-wed22.png ; note: no note
+pressed "Type a name…" at 154,627 (1 alike) →  ; note: no note
+pressed "A range" at 165,782 (1 alike) → b9-P-23-fair-range.png ; note: no note
+7 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Saber ¦ IP ¦ Sidewinder ¦ IP ¦ 12 ¦ 13 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 16 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ Kind ¦ Public holiday ¦ Off day ¦ No leave ¦ Work ¦ Note ¦ A working commitment ¦ This day ¦ A range ¦ Save ¦ Discard what you typed? ¦ Event 1 ¦ Discard ¦ Keep editing
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @118,252 | Saber IP @43,430 | Sidewinder IP @43,448 | Edit presets @265,498 | ✕ @368,497 | PH @44,564 | Off day @102,564 | No Leave @178,564 | SC @241,564 | Other… @299,564 | NAME @154,597 | ON GRID @335,597 | [box "Visit"] Type a name…  @154,627 | [box "VIS"] VIS  @335,627 | Public holiday @77,686 | Off day @166,686 | No leave @241,686 | Work @309,686 | Note @50,724 | This day @70,782 | A range @165,782 | Save @344,832 | Discard @94,390 | Keep editing @243,390
+--- plain round P, step 06
+pressed "Keep editing" at 243,390 (1 alike) → b9-P-25-keep.png ; note: no note
+pressed "Save" at 201,832 (2 alike) → b9-P-27-visit-saved.png ; note: no note
+mon20: pressed 222,283 → b9-P-28-mon20.png ; note: no note
+pressed "Off day" at 102,564 (2 alike) → b9-P-30-offday-preset.png ; note: no note
+pressed "Save" at 201,832 (2 alike) → b9-P-32-offday-saved.png ; note: no note
+wed22: pressed 264,283 → b9-P-33-wed22.png ; note: no note
+pressed "Type a name…" at 154,627 (1 alike) →  ; note: no note
+pressed "A range" at 165,782 (1 alike) → b9-P-35-fair-range.png ; note: no note
+7 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Saber ¦ IP ¦ Sidewinder ¦ IP ¦ 12 ¦ 13 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 16 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ Kind ¦ Public holiday ¦ Off day ¦ No leave ¦ Work ¦ Note ¦ A working commitment ¦ This day ¦ A range ¦ Save ¦ Discard what you typed? ¦ Event 1 ¦ Discard ¦ Keep editing
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @118,252 | Saber IP @43,430 | Sidewinder IP @43,448 | Edit presets @265,498 | ✕ @368,497 | PH @44,564 | Off day @102,564 | No Leave @178,564 | SC @241,564 | Other… @299,564 | NAME @154,597 | ON GRID @335,597 | [box "Visit"] Type a name…  @154,627 | [box "VIS"] VIS  @335,627 | Public holiday @77,686 | Off day @166,686 | No leave @241,686 | Work @309,686 | Note @50,724 | This day @70,782 | A range @165,782 | Save @344,832 | Discard @94,390 | Keep editing @243,390
+--- plain round P, step 07
+pressed "Keep editing" at 243,390 (1 alike) → b9-P-37-keep.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-39-visit-saved.png ; note: no note
+mon20: pressed 222,283 → b9-P-40-mon20.png ; note: no note
+pressed "Off day" at 102,679 (1 alike) → b9-P-42-offday-preset.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-44-offday-saved.png ; note: no note
+wed22: pressed 264,283 → b9-P-45-wed22.png ; note: no note
+pressed "Type a name…" at 154,742 (1 alike) →  ; note: no note
+pressed "A range" at 165,782 (1 alike) → b9-P-47-fair-range.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ THU ¦ 09 ¦ WED ¦ 29 ¦ ＋ ¦ ＋ ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ EVENT 1 ¦ 22 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ Kind ¦ Public holiday ¦ Off day ¦ No leave ¦ Work ¦ Note ¦ Just a note · no colour ¦ This day ¦ A range ¦ One merged bar ¦ Repeat each day ¦ July ¦ 2026 ¦ › ¦ 15 ¦ ‹ ¦ › ¦ MON ¦ TUE ¦ WED ¦ THU ¦ FRI ¦ SAT ¦ SUN ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5 ¦ 6 ¦ 7 ¦ 8 ¦ 9 ¦ 10 ¦ 11 ¦ 12 ¦ 13 ¦ 14 ¦ 15 ¦ 16 ¦ 17 ¦ 18 ¦ 19 ¦ 20 ¦ 21 ¦ 22 ¦ 23 ¦ 24 ¦ 25 ¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ 22 Jul 26 ¦ Save
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Edit presets @304,99 | ✕ @368,91 | PH @44,173 | Off day @102,173 | No Leave @178,173 | SC @241,173 | Other… @299,173 | NAME @154,206 | ON GRID @335,206 | [box "Fair"] Type a name…  @154,236 | [box "FAI"] FAI  @335,236 | Public holiday @77,295 | Off day @166,295 | No leave @241,295 | Work @309,295 | Note @50,333 | This day @70,391 | A range @165,391 | One merged bar @95,428 | Repeat each day @243,428 | July 2026 › @119,476 | 15 @227,476 | ‹ @302,476 | › @346,476 | 1 @153,542 | 2 @200,542 | 3 @247,542 | 4 @295,542 | 5 @342,542 | 6 @58,586 | 7 @105,586 | 8 @153,586 | 9 @200,586 | 10 @247,586 | 11 @295,586 | 12 @342,586 | 13 @58,630 | 14 @105,630 | 15 @153,630 | 16 @200,630 | 17 @247,630 | 18 @295,630 | 19 @342,630 | 20 @58,674 | 21 @105,674 | 22 @153,674 | 23 @200,674 | 24 @247,674 | 25 @295,674 | 26 @342,674 | 27 @58,718 | 28 @105,718 | 29 @153,718 | 30 @200,718 | 31 @247,718 | Save @344,832
+--- plain round P, step 08
+pressed "24" at 247,674 (1 alike) → b9-P-49-fair-to24.png ; note: no note
+¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ 22 Jul 26 – 24 Jul 26 ¦ Save
+pressed "Save" at 344,832 (1 alike) → b9-P-51-fair-saved.png ; note: no note
+pressed "Settings" at 368,75 (1 alike) → b9-P-53-gear.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ THU ¦ 09 ¦ WED ¦ 29 ¦ ＋ ¦ ＋ ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ SETTINGS ¦ ✕ ¦ Year ¦ Calendar… ¦ Events… ¦ Manning ¦ ＋ Counter ¦ ＋ Event row ¦ Order ¦ Rearrange the grid ¦ Reset order ¦ Groups ¦ ⠿ ¦ SXO ¦ cat ¦ 12 ¦ ✕ ¦ ⠿ ¦ IP ¦ cat ¦ 8 ¦ ✕ ¦ ⠿ ¦ OPS P ¦ cat ¦ 8 ¦ ✕ ¦ ⠿ ¦ IWSO ¦ cat ¦ 5 ¦ ✕ ¦ ⠿ ¦ OPS W ¦ cat ¦ 11 ¦ ✕ ¦ ⠿ ¦ OCU ¦ cat ¦ 3 ¦ ✕ ¦ ⠿ ¦ Personnel ¦ cat ¦ 3 ¦ ✕ ¦ Everyone else ¦ last ¦ 0 ¦ Add a group ¦ + SANS ¦ + ¦ Management ¦ + ¦ Scheduler ¦ + ¦ SC DAY ¦ + ¦ SC NIGHT ¦ + ¦ DAAR ¦ + ¦ NAAR ¦ + ¦ NVG ¦ + ¦ IMC ¦ + ¦ TF ¦ ▸ ¦ Who wins when someone fits two ¦ follows the page ¦ Back to the standard groups
+pressed "Events…" at 237,224 (1 alike) → b9-P-55-events-list.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 2 ¦ Thu 16 Jul ¦ Visit ¦ Working event ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 Dec ¦ PH ¦ Public holiday ¦ ✕
+✕ @381,29 | ＋ Event @48,68 | Edit presets @343,68 | Edit Visit, Thu 16 Jul @329,144 | ✕ @365,144 | Edit Fair, Wed 22 – Fri 24 Jul @329,189 | ✕ @365,189 | Edit PH, Thu 1 Jan @329,275 | ✕ @365,275 | Edit PH, Tue 17 – Wed 18 Feb @329,320 | ✕ @365,320 | Edit Off day, Mon 20 Jul @329,365 | ✕ @365,365 | Edit PH, Sun 9 Aug @329,410 | ✕ @365,410 | Edit PH, Fri 25 Dec @329,455 | ✕ @365,455
+--- plain round P, step 09
+pressed "＋ Event" at 48,68 (1 alike) → b9-P-57-list-plus.png ; note: no note
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ THU ¦ 09 ¦ WED ¦ 29 ¦ ＋ ¦ ＋ ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ NEW EVENT ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ One merged bar ¦ Repeat each day ¦ July ¦ 2026 ¦ › ¦ 15 ¦ ‹ ¦ › ¦ MON ¦ TUE ¦ WED ¦ THU ¦ FRI ¦ SAT ¦ SUN ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5 ¦ 6 ¦ 7 ¦ 8 ¦ 9 ¦ 10 ¦ 11 ¦ 12 ¦ 13 ¦ 14 ¦ 15 ¦ 16 ¦ 17 ¦ 18 ¦ 19 ¦ 20 ¦ 21 ¦ 22 ¦ 23 ¦ 24 ¦ 25 ¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ Pick a start date ¦ Save
+0,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | Edit presets @307,186 | ✕ @368,178 | PH @44,260 | Off day @102,260 | No Leave @178,260 | SC @241,260 | Other… @299,260 | NAME @154,293 | ON GRID @335,293 | [box ""] Type a name…  @154,323 | [box ""]   @335,323 | One merged bar @95,363 | Repeat each day @243,363 | July 2026 › @119,411 | 15 @227,411 | ‹ @302,411 | › @346,411 | 1 @153,477 | 2 @200,477 | 3 @247,477 | 4 @295,477 | 5 @342,477 | 6 @58,521 | 7 @105,521 | 8 @153,521 | 9 @200,521 | 10 @247,521 | 11 @295,521 | 12 @342,521 | 13 @58,565 | 14 @105,565 | 15 @153,565 | 16 @200,565 | 17 @247,565 | 18 @295,565 | 19 @342,565 | 20 @58,609 | 21 @105,609 | 22 @153,609 | 23 @200,609 | 24 @247,609 | 25 @295,609 | 26 @342,609 | 27 @58,653 | 28 @105,653 | 29 @153,653 | 30 @200,653 | 31 @247,653 | Save @344,832
+--- plain round P, step 10
+pressed "Type a name…" at 154,323 (1 alike) →  ; note: no note
+pressed "27" at 58,681 (1 alike) →  ; note: no note
+pressed "28" at 105,681 (1 alike) → b9-P-59-trip-27-28.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-61-trip-saved.png ; note: no note
+list after EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 3 ¦ Thu 16 Jul ¦ Visit ¦ Working event ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 Dec ¦ PH ¦ Public holiday ¦ ✕
+pressed "＋ Event" at 48,68 (1 alike) → b9-P-63-plus2.png ; note: no note
+pressed "No Leave" at 178,260 (1 alike) →  ; note: no note
+pressed "30" at 200,653 (1 alike) → b9-P-65-noleave-30.png ; note: no note
+pressed "✕" at 368,158 (1 alike) → b9-P-67-changed-my-mind.png ; note: no note
+after ✕  24 ¦ 25 ¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ 30 Jul 26 ¦ Save ¦ Discard what you typed? ¦ New event ¦ Discard ¦ Keep editing
+pressed "Keep editing" at 292,264 (1 alike) → b9-P-69-kept.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-71-noleave-saved.png ; note: no note
+list after EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Thu 16 Jul ¦ Visit ¦ Working event ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 Dec ¦ PH ¦ Public holiday ¦ ✕
+pressed "Edit Visit, Thu 16 Jul" at 329,144 (1 alike) → b9-P-73-pencil-visit.png ; note: no note
+IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Edit presets @265,498 | ✕ @368,497 | PH @44,564 | Off day @102,564 | No Leave @178,564 | SC @241,564 | Other… @299,564 | NAME @154,597 | ON GRID @335,597 | [box "Visit"] Type a name…  @154,627 | [box "VIS"] VIS  @335,627 | Public holiday @77,686 | Off day @166,686 | No leave @241,686 | Work @309,686 | Note @50,724 | This day @70,782 | A range @165,782 | Move… @181,832 | Save @262,832 | Delete @339,832
+--- plain round P, step 11
+pressed "Visit" at 139,283 (1 alike) →  ; note: no note
+pressed "Save" at 262,832 (1 alike) → b9-P-75-renamed.png ; note: no note
+list 142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦
+pressed "✕" at 368,497 (1 alike) → b9-P-77-list-closed.png ; note: no note
+where ["event-sheet","discard-card"]
+tap-trip: pressed 368,283 → b9-P-78-tap-trip.png ; note: no note
+ing commitment ¦ This day ¦ A range ¦ Move… ¦ Save ¦ Delete ¦ Discard what you typed? ¦ Event 1 ¦ Discard ¦ Keep editing
+!! STOPPED :: Error: nothing in sight reads "Edit"
+b9-P-79-step11-stopped.png
+--- plain round P, step 12
+pressed "Keep editing" at 291,603 (1 alike) → b9-P-81-kept2.png ; note: no note
+pressed "Save" at 262,832 (1 alike) → b9-P-84-renamed2.png ; note: no note
+list EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Thu 16 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Mo
+pressed "✕" at 381,29 (10 alike) → b9-P-86-list-closed2.png ; note: no note
+up []
+tap-trip: pressed 368,283 → b9-P-87-tap-trip.png ; note: no note
+4 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ Trip ¦ 27 Jul 26 – 28 Jul 26 ¦ Edit
+pressed "Edit" at 355,376 (1 alike) → b9-P-89-trip-open.png ; note: no note
+pressed "Move…" at 181,832 (1 alike) → b9-P-91-trip-move.png ; note: no note
+bar Tap a day to move this event Cancel
+pressed "Cancel" at 335,831 (1 alike) → b9-P-93-trip-cancelled.png ; note: no note
+--- plain round P, step 13
+tap-fair: pressed 284,283 → b9-P-94-tap-fair.png ; note: no note
+pressed "Edit" at 355,376 (1 alike) → b9-P-96-fair-open.png ; note: no note
+keys event-text
+pressed "Work" at 309,295 (1 alike) → b9-P-98-fair-changed-two.png ; note: no note
+pressed "Move…" at 181,832 (1 alike) → b9-P-100-fair-card.png ; note: no note
+card {"asks":"Move “Fair” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+pressed "Save and move" at 148,718 (1 alike) → b9-P-102-fair-save-and-move.png ; note: no note
+bar Tap a day to move this event Cancel note no note
+pressed "AUG" at 253,213 (1 alike) → b9-P-104-august-with-bar.png ; note: no note
+bar Tap a day to move this event Cancel
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ SUN ¦ 26 ¦ AUG ¦ SAT ¦ 01 ¦ SUN ¦ 02 ¦ MON ¦ 03 ¦ TUE ¦ 04 ¦ WED ¦ 05 ¦ THU ¦ 06 ¦ FRI ¦ 07 ¦ SAT ¦ 08 ¦ SUN ¦ 09 ¦ MON ¦ 10 ¦ TUE ¦ 11 ¦ WED ¦ 12 ¦ THU ¦ 13 ¦ FRI ¦ 14 ¦ SAT ¦ 15 ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ PH ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Range
+--- plain round P, step 14
+tap-aug-day: pressed 180,283 → b9-P-105-tap-aug-day.png ; note: no note
+bar Move this event here? Confirm Cancel
+e IP @43,631 | Havoc IP @43,649 | Hunter IP @43,666 | Trident IP @43,684 | Vandal IP @43,702 | Ace A @43,743 | Saint B @43,761 | Gambit C @43,779 | Nomad C @43,797 | Confirm @243,831 | Cancel @335,831
+pressed "Confirm" at 243,831 (1 alike) → b9-P-107-landed-aug.png ; note: no note
+up []
+pressed "JUL" at 222,213 (1 alike) → b9-P-109-july.png ; note: no note
+Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ OL ¦ OIL ¦ OD ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch
+tap-sitevisit: pressed 139,283 → b9-P-110-tap-sitevisit.png ; note: no note
+!! STOPPED :: Error: nothing in sight reads "Edit"
+b9-P-111-step14-stopped.png
+--- plain round P, step 15
+pressed "✕" at 368,612 (1 alike) →  ; note: no note
+slid ["mx-wrap",3894]
+pressed "SV" at 130,283 (1 alike) → b9-P-114-tap-sv.png ; note: no note
+pressed "Edit" at 318,376 (1 alike) →  ; note: no note
+pressed "Move…" at 181,832 (1 alike) → b9-P-116-sv-card.png ; note: no note
+{"asks":"Move “Site visit” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+pressed "Discard and move" at 297,718 (1 alike) → b9-P-118-sv-discard-and-move.png ; note: no note
+--- plain round P, step 16
+sv-18-staged: pressed 172,283 → b9-P-119-sv-18-staged.png ; note: no note
+bar Move this event here? Confirm Cancel
+pressed "Confirm" at 243,831 (1 alike) → b9-P-121-sv-landed.png ; note: no note
+pressed "Settings" at 368,75 (1 alike) →  ; note: no note
+pressed "Events…" at 237,224 (1 alike) → b9-P-123-list-again.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Pu
+✕ @381,29 | ＋ Event @48,68 | Edit presets @343,68 | Edit Site visit, Sat 18 Jul @329,144 | ✕ @365,144 | Edit Trip, Mon 27 – Tue 28 Jul @329,189 | ✕ @365,189 | Edit No Leave, Thu 30 Jul @329,234 | ✕ @365,234 | Edit Fete, Tue 4 – Thu 6 Aug @329,279 | ✕ @365,279 | Edit PH, Thu 1 Jan @329,365 | ✕ @365,365 | Edit PH, Tue 17 – Wed 18 Feb @329,410 | ✕ @365,410 | Edit Off day, Mon 20 Jul @329,455 | ✕ @365,455 | Edit PH, Sun 9 Aug @329,500 | ✕ @365,500 | Edit PH, Fri 25 Dec @329,545 | ✕ @365,545
+Trip row ["329","189"]
+trip-x-once: pressed 365,189 → b9-P-124-trip-x-once.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ Delete — sure? ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕
+trip-x-twice: pressed 365,189 → b9-P-125-trip-x-twice.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 3 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 De
+✕ @381,29 | ＋ Event @48,68 | Edit presets @343,68 | Edit Site visit, Sat 18 Jul @329,144 | ✕ @365,144 | Edit No Leave, Thu 30 Jul @329,189 | ✕ @365,189 | Edit Fete, Tue 4 – Thu 6 Aug @329,234 | ✕ @365,234 | Edit PH, Thu 1 Jan @329,320 | ✕ @365,320 | Edit PH, Tue 17 – Wed 18 Feb @329,365 | ✕ @365,365 | Edit Off day, Mon 20 Jul @329,410 | ✕ @365,410 | Edit PH, Sun 9 Aug @329,455 | ✕ @365,455 | Edit PH, Fri 25 Dec @329,500 | ✕ @365,500 | Undo @245,831
+--- plain round P, step 17
+the note after a while true
+pressed "Undo" at 245,831 (1 alike) → b9-P-127-delete-taken-back.png ; note: Undid: removing the event “Trip” on 27–28 Jul
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Pu
+pressed "Edit presets" at 343,68 (1 alike) → b9-P-129-presets.png ; note: Undid: removing the event “Trip” on 27–28 Jul
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ FRI ¦ 10 ¦ WED ¦ 15 ¦ THU ¦ 16 ¦ FRI ¦ 17 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ THU ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ ＋ ¦ SV ¦ ＋ ¦ OFF ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Trip ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ PRESETS ¦ name · on grid · kind ¦ ‹ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Reaper IR @43,342 | Anvil IP @43,359 | ‹ @371,392 | [box "PH"]  Name of event type 1 @171,436 | [box "PH"] PH What the grid prints for PH @349,436 | PH @46,474 | Off day @102,474 | No leave @174,474 | Work @241,474 | ✕ @290,474 | [box "Off day"]  Name of event type 2 @171,512 | [box "OFF"] OD What the grid prints for Off day @349,512 | PH @46,550 | Off day @102,550 | No leave @174,550 | Work @241,550 | ✕ @290,550 | [box "No Leave"]  Name of event type 3 @171,588 | [box "NL"] NL What the grid prints for No Leave @349,588 | PH @46,626 | Off day @102,626 | No leave @174,626 | Work @241,626 | ✕ @290,626 | [box "SC"]  Name of event type 4 @171,664 | [box "SC"] SC What the grid prints for SC @349,664 | PH @46,702 | Off day @102,702 | No leave @174,702 | Work @241,702 | ✕ @290,702 | [box ""] New preset… New preset name @171,747 | [box ""]  What the grid prints for the new preset @349,747 | PH @46,785 | Off day @102,785 | No leave @174,785 | Work @241,785 | ＋ @290,785 | Reset to standard @101,831 | Done @217,831
+--- plain round P, step 18
+boxes PH | PH | Off day | OFF | No Leave | NL | Duty | SC |  | 
+SO ¦ · ¦ 5 ¦ PRESETS ¦ name · on grid · kind ¦ ‹ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to standard ¦ Done | note no note
+pressed "＋" at 290,785 (1 alike) → b9-P-133-preset-added.png ; note: no note
+boxes PH | PH | Off day | OFF | No Leave | NL | Duty | SC | Sortie |  |  | 
+ · kind ¦ ‹ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to standard ¦ Done | note no note
+grid prints for PH @349,425 | PH @46,463 | Off day @102,463 | No leave @174,463 | Work @241,463 | ✕ @290,463 | [box "Off day"]  Name of event type 2 @171,501 | [box "OFF"] OD What the grid prints for Off day @349,501 | PH @46,539 | Off day @102,539 | No leave @174,539 | Work @241,539 | ✕ @290,539 | [box "No Leave"]  Name of event type 3 @171,577 | [box "NL"] NL What the grid prints for No Leave @349,577 | PH @46,615 | Off day @102,615 | No leave @174,615 | Work @241,615 | ✕ @290,615 | [box "Duty"]  Name of event type 4 @171,653 | [box "SC"] DUT What the grid prints for Duty @349,653 | PH @46,691 | Off day @102,691 | No leave @174,691 | Work @241,691 | ✕ @290,691 | [box "Sortie"]  Name of event type 5 @171,729 | [box ""] SOR What the grid prints for Sortie @349,729 | PH @46,767 | Off day @102,767 | No leave @174,767 | Work @241,767 | ✕ @290,767 | Reset to standard @101,831 | Done @217,831
+--- plain round P, step 19
+how "Reset to standard" is drawn ["dchip","rgb(192, 192, 192)","rgb(255, 255, 255)","2px outset rgb(192, 192, 192)","auto"]
+sortie-x-once: pressed 290,767 → b9-P-134-sortie-x-once.png ; note: no note
+boxes PH | PH | Off day | OFF | No Leave | NL | Duty | SC |  | 
+day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to standard ¦ Done
+pressed "Reset to standard" at 101,831 (1 alike) → b9-P-136-reset-once.png ; note: no note
+boxes PH | PH | Off day | OFF | No Leave | NL | SC | SC |  | 
+day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ✕ ¦ PH ¦ Off day ¦ No leave ¦ Work ¦ ＋ ¦ Reset to standard ¦ Done
+note no note {"asks":null,"keys":"types-reset"}
+--- plain round P, step 20
+pressed "Done" at 217,831 (1 alike) → b9-P-138-presets-done.png ; note: no note
+up ["events-sheet"]
+pressed "✕" at 381,29 (10 alike) → b9-P-140-list-closed3.png ; note: no note
+up []
+fri17: pressed 151,283 → b9-P-141-fri17.png ; note: no note
+pressed "PH" at 44,679 (1 alike) → b9-P-143-ph.png ; note: no note
+pressed "Save" at 344,832 (1 alike) → b9-P-145-ph-saved.png ; note: no note
+up ["win-oilday"]
+142 ¦ TALON ¦ ↶ ¦ ↷ ¦ Grid ¦ Approvals ¦ 13 ¦ Balances ¦ OIL ¦ View ¦ My leave ¦ LVE ¦ 17.5 ¦ · ¦ OIL ¦ 0 ¦ · ¦ 0 ¦ pending ¦ › ¦ ▸ ¦ Manning ¦ Bidding closed ¦ Legend ¦ JAN ¦ FEB ¦ MAR ¦ APR ¦ MAY ¦ JUN ¦ JUL ¦ AUG ¦ SEP ¦ OCT ¦ NOV ¦ DEC ¦ 2026 ¦ CS/Name ¦ +LVE ¦ FRI ¦ 10 ¦ WED ¦ 15 ¦ THU ¦ 16 ¦ FRI ¦ 17 ¦ SAT ¦ 18 ¦ SUN ¦ 19 ¦ MON ¦ 20 ¦ TUE ¦ 21 ¦ WED ¦ 22 ¦ THU ¦ 23 ¦ FRI ¦ 24 ¦ SAT ¦ 25 ¦ SUN ¦ 26 ¦ MON ¦ 27 ¦ TUE ¦ 28 ¦ WED ¦ 29 ¦ THU ¦ Event ¦ 1 ¦ ＋ ¦ ＋ ¦ PH ¦ SV ¦ ＋ ¦ OFF ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Trip ¦ ＋ ¦ ＋ ¦ ＋ ¦ OL ¦ OIL ¦ OIL ¦ OML ¦ OD ¦ OD ¦ OD ¦ Blade ¦ IP ¦ 1.5 ¦ Cobra ¦ IP ¦ 29 ¦ 1 ¦ Comet ¦ IP ¦ 15 ¦ Forge ¦ IP ¦ – ¦ Havoc ¦ IP ¦ 33 ¦ Hunter ¦ IP ¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ ⠿ ¦ OIL — Fri 17 Jul ¦ Public holiday ¦ ✕ ¦ Fri 17 Jul is now a public holiday. ¦ 1 to answer ¦ Yes to all ¦ No to all ¦ All day ¦ Nomad ¦ OD ¦ Overseas duty — exercise, off island ¦ Yes · ¦ FO ¦ No ¦ What is left goes to the schedulers’ bells ¦ Later ¦ Save
+Menu @30,24 | 142 TALON @100,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @43,75 | Approvals 13 @135,75 | Balances @241,75 | OIL @310,75 | Settings @368,75 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Blade IP @43,578 | Cobra IP @43,596 | Comet IP @43,614 | Forge IP @43,631 | Havoc IP @43,649 | Hunter IP @43,666 | Trident IP @43,684 | Vandal IP @43,702 | Ace A @43,743 | Saint B @43,761 | Gambit C @43,779 | Nomad C @43,797 | Outlaw C @43,815 | Diesel D @43,833 | Vapor D @43,850 | ✕ @361,328 | Yes to all @272,421 | No to all @345,421 | Nomad @67,460 | Yes · FO @287,501 | No @347,501 | Later @287,547 | Save @350,547
+--- plain round P, step 21
+pressed "No" at 347,501 (1 alike) → b9-P-147-oil-no-then-mind-changed.png ; note: no note
+pressed "Later" at 287,547 (1 alike) → b9-P-149-oil-later.png ; note: no note
+up [] {"asks":null,"keys":"on nothing"}
+ ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ Warden ¦ IP ¦ 13 ¦ Drifter ¦ A ¦ 24 ¦ Ridge ¦ C ¦ 32.5 ¦ Basher ¦ IW ¦ 16.5 ¦ Echo ¦ IW ¦ 13.5 ¦ ▾ ¦ IP ¦ · ¦ 8 ¦ Blade ¦ IP ¦ 31.5 ¦ 1.5 ¦ Cobra ¦ IP ¦ 29 ¦ 1 ¦ Comet ¦ IP ¦ 15 ¦ Forge ¦ IP ¦ – ¦ Havoc ¦ IP ¦ 33 ¦ Hunter ¦ IP ¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5
+pressed "Notifications" at 371,24 (1 alike) → b9-P-152-bell.png ; note: no note
+¦ ＋ ¦ PH ¦ SV ¦ ＋ ¦ OFF ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ Trip ¦ ＋ ¦ Event ¦ 2 ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ ＋ ¦ OL ¦ OIL ¦ OIL ¦ OML ¦ OD ¦ OD ¦ OD ¦ ▾ ¦ SXO ¦ · ¦ 12 ¦ Reaper ¦ IR ¦ 22 ¦ Anvil ¦ IP ¦ 19 ¦ Cinch ¦ IP ¦ 23.5 ¦ Piston ¦ IP ¦ – ¦ Ranger ¦ IP ¦ 12.5 ¦ 7.5 ¦ Saber ¦ IP ¦ 17.5 ¦ Sidewinder ¦ IP ¦ 12 ¦ Warden ¦ IP ¦ 13 ¦ Drifter ¦ A ¦ 24 ¦ Ridge ¦ C ¦ 32.5 ¦ Basher ¦ IW ¦ 16.5 ¦ Echo ¦ IW ¦ 13.5 ¦ ▾ ¦ IP ¦ · ¦ 8 ¦ Blade ¦ IP ¦ 31.5 ¦ 1.5 ¦ Cobra ¦ IP ¦ 29 ¦ 1 ¦ Comet ¦ IP ¦ 15 ¦ Forge ¦ IP ¦ – ¦ Havoc ¦ IP ¦ 33 ¦ Hunter ¦ IP ¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ Public holiday ¦ Fri 17 Jul ¦ 1 input needs an OIL answer ¦ · Saber ¦ now ¦ Show ¦ 142 ¦ 149 ¦ Mark all read
+ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A @43,483 | Ridge C @43,501 | Basher IW @43,518 | Echo IW @43,536 | Blade IP @43,578 | Cobra IP @43,596 | Comet IP @43,614 | Forge IP @43,631 | Havoc IP @43,649 | Hunter IP @43,666 | Trident IP @43,684 | Vandal IP @43,702 | Ace A @43,743 | Saint B @43,761 | Gambit C @43,779 | Nomad C @43,797 | Outlaw C @43,815 | Diesel D @43,833 | Vapor D @43,850 | Public holidayFri 17 Jul 1 input needs an OIL answer · Saber @201,77 | 142 @84,128 | 149 @134,128 | Mark all read @338,128
+--- plain round P, step 22
+bell-line: pressed 201,77 → b9-P-153-bell-line.png ; note: no note
+up ["win-oilday"] where page-leavewar
+andal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ ⠿ ¦ OIL — Fri 17 Jul ¦ Public holiday ¦ ✕ ¦ 1 to answer ¦ Yes to all ¦ No to all ¦ All day ¦ Nomad ¦ OD ¦ Overseas duty — exercise, off island ¦ Yes · ¦ FO ¦ No ¦ What is left goes to the schedulers’ bells ¦ Later ¦ Save
+pressed "Yes · FO" at 287,481 (1 alike) → b9-P-155-answered.png ; note: no note
+pressed "Save" at 350,528 (1 alike) → b9-P-157-answer-saved.png ; note: OIL answered for 1 input
+up []
+bell-after: pressed 371,24 → b9-P-158-bell-after.png ; note: OIL answered for 1 input
+¦ 20.5 ¦ Trident ¦ IP ¦ 12 ¦ Vandal ¦ IP ¦ 29.5 ¦ ▾ ¦ OPS P ¦ · ¦ 7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ Nothing new ¦ Show ¦ 142 ¦ 149
+up []
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+!! STOPPED :: Error: nothing in sight reads "Logout"
+b9-P-160-step22-stopped.png
+--- plain round P, step 23
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+pressed "Logout" at 49,537 (1 alike) → b9-P-162-signed-out.png ; note: no note
+TALON ¦ T ¦ raining · ¦ A ¦ vailability ¦ L ¦ eave & ¦ O ¦ ps ¦ N ¦ exus ¦ Username ¦ Password ¦ Sign in ¦ build ¦ 29JUL·B55
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+pressed "Leave War" at 170,306 (1 alike) →  ; note: no note
+pressed "JUL" at 222,213 (1 alike) → b9-P-165-saber-july-start.png ; note: no note
+saber ["0-07-17=PH","0-07-18=SV","0-07-20=OFF","band-0-07-27=Trip","0-07-30=NL"]
+pressed "AUG" at 253,213 (1 alike) → b9-P-168-saber-august.png ; note: no note
+saber August ["band-0-08-04=Fete","0-08-09=PH"]
+pressed "Settings" at 368,75 (1 alike) →  ; note: no note
+pressed "Events…" at 237,224 (1 alike) → b9-P-170-saber-events.png ; note: no note
+EVENTS ¦ JAN - DEC 26 ¦ ✕ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Sat 18 Jul ¦ Site visit ¦ Working event ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Tue 4 – Thu 6 Aug ¦ Fete ¦ Working event ¦ ✕ ¦ Holidays ¦ · ¦ 6 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 17 Jul ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦
+pressed "✕" at 381,29 (11 alike) →  ; note: no note
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+pressed "Logout" at 49,537 (1 alike) →  ; note: no note
+pressed "Menu" at 30,24 (1 alike) →  ; note: no note
+pressed "Leave War" at 170,267 (1 alike) →  ; note: no note
+pressed "JUL" at 222,213 (1 alike) → b9-P-172-ranger-july-start.png ; note: no note
+ranger ["0-07-17=PH","0-07-18=SV","0-07-20=OFF","band-0-07-27=Trip","0-07-30=NL"]
+pressed "AUG" at 253,213 (1 alike) → b9-P-175-ranger-august.png ; note: no note
+ranger August ["band-0-08-04=Fete","0-08-09=PH"]
+pressed "JUL" at 222,213 (1 alike) →  ; note: no note
+pressed "PH" at 151,283 (1 alike) → b9-P-177-ranger-taps-ph.png ; note: no note
+up ["event-peek"]  7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C ¦ 17.5 ¦ 1.5 ¦ Nomad ¦ C ¦ 14 ¦ Outlaw ¦ C ¦ 4.5 ¦ 0.5 ¦ Diesel ¦ D ¦ 28 ¦ Vapor ¦ D ¦ 10.5 ¦ ▾ ¦ IWSO ¦ · ¦ 5 ¦ PH ¦ Public holiday ¦ Fri 17 Jul 26
+ranger-taps-empty: pressed 130,300 → b9-P-178-ranger-taps-empty.png ; note: no note
+up []
+ranger sees Menu @30,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @73,75 | Balances @204,75 | OIL @332,75 | [box "y2026"]  JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 12.5 · OIL 0 · 5 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A
+--- plain round D, step 01
+browser 159.0.8154.112
+pressed "Leave War" at 628,28 (1 alike) → b9-D-02-leavewar.png ; note: no note
+142 TALON @73,28 | Edit Schedule @201,28 | View-only Sched @322,28 | Inputs @421,28 | Quals @486,28 | Logic @549,28 | Leave War @627,28 | Tracker @711,28 | Help @777,28 | Admin @840,28 | ↶ @1088,28 | ↷ @1128,28 | Toggle 1-second sync (for publishing / meetings) @1169,28 | Notifications @1209,28 | Insights @1270,28 | Logout @1348,28 | SABER · ADMIN @1453,28 | Grid @62,89 | Approvals 13 @177,89 | Balances @308,89 | OIL @399,89 | [box "y2026"]  + New period JAN - DEC 26 JAN - DEC 27 @561,89 | MY LEAVE LVE 17.5 · OIL 0 · 0 pending › @1319,89 | Settings @1494,89 | ▾ Manning @76,162 | Bidding closed @179,162 | Legend @1468,162 | JAN @52,204 | FEB @96,204 | MAR @141,204 | APR @187,204 | MAY @234,204 | JUN @280,204 | JUL @324,204 | AUG @369,204 | SEP @414,204 | OCT @459,204 | NOV @506,204 | DEC @551,204 | WED 15 @225,254 | CREW SETS @85,287 | IP @85,309 | IWSO @85,331 | OPSP @85,353 | OPSW @85,375 | SXO @85,397 | REQUIRED P @79,419 | REQUIRED W @81,441 | AVAILABLE P @81,463 | AVAILABLE W @83,485 | ▾ SXO · 12 @116,556 | Reaper IR @85,582 | Anvil IP @85,604 | Cinch IP @85,626 | Piston IP @85,648 | Ranger IP @85,670 | Saber IP @85,693 | Sidewinder IP @85,715 | Warden IP @85,737 | Drifter A @85,759 | Ridge C @85,781 | Basher IW @85,803 | Echo IW @85,825
+where the heads stand ["2026CS/Name@80,254","+LVE@175,254","TUE07@21,254","WED08@47,254","THU09@73,254","FRI10@98,254","SAT11@122,254","SUN12@147,254","MON13@173,254","TUE14@199,254","WED15@225,254","THU16@251,254","FRI17@277,254","SAT18@302,254","SUN19@327,254","MON20@352,254","TUE21@378,254","WED22@403,254","THU23@429,254","FRI24@454,254","SAT25@478,254","SUN26@502,254","MON27@528,254","TUE28@554,254","WED29@579,254","THU30@604,254","FRI31@629,254","AUGSAT01@655,254","SUN02@681,254","MON03@707,254","TUE04@732,254","WED05@757,254","THU06@783,254","FRI07@807,254","SAT08@832,254","SUN09@857,254","MON10@883,254","TUE11@909,254","WED12@934,254","THU13@959,254"]
+--- plain round D, step 02
+up ["event-sheet"]
+NT 1 ¦ 22 Jul 26 – 24 Jul 26 ¦ Edit presets ¦ ✕ ¦ Presets ¦ PH ¦ Off day ¦ No Leave ¦ SC ¦ Other… ¦ Name ¦ On grid ¦ This day ¦ A range ¦ One merged bar ¦ Repeat each day ¦ July ¦ 2026 ¦ › ¦ 15 ¦ ‹ ¦ › ¦ MON ¦ TUE ¦ WED ¦ THU ¦ FRI ¦ SAT ¦ SUN ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5 ¦ 6 ¦ 7 ¦ 8 ¦ 9 ¦ 10 ¦ 11 ¦ 12 ¦ 13 ¦ 14 ¦ 15 ¦ 16 ¦ 17 ¦ 18 ¦ 19 ¦ 20 ¦ 21 ¦ 22 ¦ 23 ¦ 24 ¦ 25 ¦ 26 ¦ 27 ¦ 28 ¦ 29 ¦ 30 ¦ 31 ¦ 22 Jul 26 – 24 Jul 26 ¦ Save
+keys on nothing
+pressed "Save" at 999,822 (1 alike) → b9-D-07-fair-saved.png ; note: no note
+thu16: pressed 250,505 → b9-D-08-thu16.png ; note: no note
+keys on nothing
+!! STOPPED :: Error: nothing in sight reads "Work"
+b9-D-09-step2-stopped.png
+--- plain round D, step 03
+up []
+pressed "Type a name…" at 720,292 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-11-fair-saved2.png ; note: no note
+thu16-again: pressed 250,505 → b9-D-12-thu16-again.png ; note: no note
+keys after a plain press on an empty day event-text
+pressed "Work" at 785,714 (1 alike) → b9-D-14-visit-work.png ; note: no note
+after Enter with the keys on Work: up ["event-sheet"]
+pressed "Save" at 999,822 (1 alike) → b9-D-16-visit-saved.png ; note: no note
+mon20: pressed 352,505 → b9-D-17-mon20.png ; note: no note
+pressed "Off day" at 578,669 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-19-off-saved.png ; note: no note
+["0-07-16=VIS","0-07-20=OFF","band-0-07-22=Fair"]
+pressed "Settings" at 1494,89 (1 alike) → b9-D-21-gear.png ; note: no note
+pressed "Events…" at 713,249 (1 alike) → b9-D-23-events.png ; note: no note
+pressed "＋ Event" at 257,568 (1 alike) → b9-D-25-plus.png ; note: no note
+Edit presets @886,200 | ✕ @1023,200 | PH @520,266 | Off day @578,266 | No Leave @654,266 | SC @717,266 | Other… @775,266 | NAME @720,299 | ON GRID @990,299 | [box ""] Type a name…  @720,329 | [box ""]   @990,329 | One merged bar @571,369 | Repeat each day @719,369 | July 2026 › @595,417 | 15 @703,417 | ‹ @778,417 | › @822,417 | 1 @629,483 | 2 @676,483 | 3 @723,483 | 4 @771,483 | 5 @818,483 | 6 @534,527 | 7 @581,527 | 8 @629,527 | 9 @676,527 | 10 @723,527 | 11 @771,527 | 12 @818,527 | 13 @534,571 | 14 @581,571 | 15 @629,571 | 16 @676,571 | 17 @723,571 | 18 @771,571 | 19 @818,571 | 20 @534,615 | 21 @581,615 | 22 @629,615 | 23 @676,615 | 24 @723,615 | 25 @771,615 | 26 @818,615 | 27 @534,659 | 28 @581,659 | 29 @629,659 | 30 @676,659 | 31 @723,659 | Save @999,822
+--- plain round D, step 04
+pressed "Type a name…" at 720,329 (1 alike) →  ; note: no note
+pressed "27" at 534,659 (1 alike) →  ; note: no note
+pressed "28" at 581,659 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-27-trip-saved.png ; note: no note
+pressed "＋ Event" at 257,568 (1 alike) →  ; note: no note
+pressed "No Leave" at 654,266 (1 alike) →  ; note: no note
+pressed "30" at 676,659 (1 alike) →  ; note: no note
+a press outside with something not saved {"asks":"Discard what you typed? New event Discard Keep editing","keys":"discard-stay"}
+pressed "Keep editing" at 947,282 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-30-noleave-saved.png ; note: no note
+ ¦ ＋ Event ¦ Edit presets ¦ Squadron events ¦ · ¦ 4 ¦ Thu 16 Jul ¦ Visit ¦ ✕ ¦ Wed 22 – Fri 24 Jul ¦ Fair ¦ ✕ ¦ Mon 27 – Tue 28 Jul ¦ Trip ¦ ✕ ¦ Thu 30 Jul ¦ No Leave ¦ No leave ¦ ✕ ¦ Holidays ¦ · ¦ 5 ¦ Thu 1 Jan ¦ PH ¦ Public holiday ¦ ✕ ¦ Tue 17 – Wed 18 Feb ¦ PH ¦ Public holiday ¦ ✕ ¦ Mon 20 Jul ¦ Off day ¦ Off day ¦ ✕ ¦ Sun 9 Aug ¦ PH ¦ Public holiday ¦ ✕ ¦ Fri 25 Dec ¦ PH ¦ Public holiday ¦ ✕
+pressed "Edit Visit, Thu 16 Jul" at 699,643 (1 alike) → b9-D-32-pencil.png ; note: no note
+keys event-text
+[box "Visit"] Type a name…  @720,655 
+--- plain round D, step 05
+pressed "Save" at 917,822 (1 alike) → b9-D-34-renamed.png ; note: no note
+pressed "✕" at 1306,529 (10 alike) → b9-D-36-list-shut.png ; note: no note
+up []
+tap-trip: pressed 529,505 → b9-D-37-tap-trip.png ; note: no note
+pressed "Edit" at 714,603 (1 alike) →  ; note: no note
+pressed "Move…" at 836,822 (1 alike) → b9-D-39-trip-bar.png ; note: no note
+Tap a day to move this event Cancel
+pressed "Cancel" at 837,822 (1 alike) → b9-D-41-trip-cancel.png ; note: no note
+after Cancel ["0-07-16=SV","0-07-20=OFF","band-0-07-22=Fair","band-0-07-27=Trip","0-07-30=NL"]
+tap-trip2: pressed 529,505 → b9-D-42-tap-trip2.png ; note: no note
+pressed "Edit" at 714,603 (1 alike) →  ; note: no note
+pressed "Move…" at 836,822 (1 alike) →  ; note: no note
+trip-on-18: pressed 301,505 → b9-D-43-trip-on-18.png ; note: no note
+up [] ["0-07-16=SV","band-0-07-18=Trip","0-07-20=OFF","band-0-07-22=Fair","0-07-30=NL"]
+tap-fair: pressed 428,505 → b9-D-44-tap-fair.png ; note: no note
+pressed "Edit" at 589,603 (1 alike) →  ; note: no note
+pressed "Work" at 785,280 (1 alike) →  ; note: no note
+pressed "Move…" at 836,822 (1 alike) → b9-D-46-fair-card.png ; note: no note
+{"asks":"Move “Fair” with or without your changes? The new name and kind aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+pressed "Save and move" at 639,720 (1 alike) → b9-D-48-fair-saved-bar.png ; note: no note
+fair-4-aug: pressed 732,505 → b9-D-49-fair-4-aug.png ; note: no note
+up [] ["0-07-16=SV","band-0-07-18=Trip","0-07-20=OFF","0-07-30=NL"] ["band-0-08-04=Fete","0-08-09=PH"]
+tap-sv: pressed 250,505 → b9-D-50-tap-sv.png ; note: no note
+pressed "Edit" at 437,603 (1 alike) →  ; note: no note
+pressed "Move…" at 836,822 (1 alike) → b9-D-52-sv-card.png ; note: no note
+{"asks":"Move “Site visit” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+pressed "Discard and move" at 788,720 (1 alike) → b9-D-54-sv-bar.png ; note: no note
+sv-on-24: pressed 453,505 → b9-D-55-sv-on-24.png ; note: no note
+up [] ["band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"]
+--- plain round D, step 06
+tap-trip3: pressed 301,505 → b9-D-56-tap-trip3.png ; note: no note
+pressed "Edit" at 489,603 (1 alike) →  ; note: no note
+pressed "Delete" at 994,822 (1 alike) → b9-D-58-delete-pressed.png ; note: no note
+up [] {"asks":null,"keys":"on nothing"} 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 
+up [] ["0-07-20=OFF","0-07-24=SV","0-07-30=NL"]
+note no note 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 18 ¦ 
+["0-07-20=OFF","0-07-24=SV","0-07-30=NL"] note no note
+--- plain round D, step 07
+pressed "↶" at 1088,28 (1 alike) → b9-D-61-undo-arrow.png ; note: Undid: removing the event “Trip” on 18–19 Jul
+["band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"] note Undid: removing the event “Trip” on 18–19 Jul
+pressed "Settings" at 1494,89 (1 alike) →  ; note: Undid: removing the event “Trip” on 18–19 Jul
+pressed "Events…" at 713,249 (1 alike) →  ; note: Undid: removing the event “Trip” on 18–19 Jul
+x-once: pressed 735,686 → b9-D-62-x-once.png ; note: no note
+x-twice: pressed 735,686 → b9-D-63-x-twice.png ; note: no note
+pressed "Undo" at 826,821 (1 alike) → b9-D-65-note-undo.png ; note: Undid: removing the event “Site visit” on 24 Jul
+note Undid: removing the event “Site visit” on 24 Jul ["band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"]
+pressed "Edit presets" at 1268,568 (1 alike) → b9-D-67-presets.png ; note: Undid: removing the event “Site visit” on 24 Jul
+how "Reset to standard" is drawn ["rgb(107, 107, 107)","rgb(255, 255, 255)","2px outset rgb(255, 255, 255)","auto"]
+PH | PH | Off day | OFF | No Leave | NL | Duty | SC |  | 
+PH | PH | Off day | OFF | No Leave | NL | Duty | SC | Sortie |  |  | 
+‹ @1029,534 | [box "PH"]  Name of event type 1 @595,578 | [box "PH"] PH What the grid prints for PH @721,578 | PH @774,578 | Off day @830,578 | No leave @902,578 | Work @969,578 | ✕ @1018,578 | [box "Off day"]  Name of event type 2 @595,616 | [box "OFF"] OD What the grid prints for Off day @721,616 | PH @774,616 | Off day @830,616 | No leave @902,616 | Work @969,616 | ✕ @1018,616 | [box "No Leave"]  Name of event type 3 @595,654 | [box "NL"] NL What the grid prints for No Leave @721,654 | PH @774,654 | Off day @830,654 | No leave @902,654 | Work @969,654 | ✕ @1018,654 | [box "Duty"]  Name of event type 4 @595,692 | [box "SC"] DUT What the grid prints for Duty @721,692 | PH @774,692 | Off day @830,692 | No leave @902,692 | Work @969,692 | ✕ @1018,692 | [box "Sortie"]  Name of event type 5 @595,730 | [box ""] SOR What the grid prints for Sortie @721,730 | PH @774,730 | Off day @830,730 | No leave @902,730 | Work @969,730 | ✕ @1018,730 | [box ""] New preset… New preset name @595,775 | [box ""]  What the grid prints for the new preset @721,775 | PH @774,775 | Off day @830,775 | No leave @902,775 | Work @969,775 | ＋ @1018,775 | Reset to standard @577,821 | Done @693,821
+--- plain round D, step 08
+sortie-x: pressed 1018,730 → b9-D-69-sortie-x.png ; note: no note
+PH | PH | Off day | OFF | No Leave | NL | Duty | SC |  | 
+pressed "Reset to standard" at 577,821 (1 alike) → b9-D-71-reset.png ; note: no note
+PH | PH | Off day | OFF | No Leave | NL | SC | SC |  | 
+pressed "‹" at 1029,572 (1 alike) → b9-D-73-back.png ; note: no note
+up ["events-sheet"]
+pressed "✕" at 1306,529 (10 alike) → b9-D-75-shut.png ; note: no note
+up []
+pressed "Leave War" at 627,28 (1 alike) → b9-D-77-war-again.png ; note: no note
+fri17: pressed 277.296875,507 → b9-D-78-fri17.png ; note: no note
+pressed "PH" at 520,669 (1 alike) →  ; note: no note
+pressed "Save" at 999,822 (1 alike) → b9-D-80-ph-saved.png ; note: no note
+⠿ OIL — Fri 17 Jul Public holiday ✕ Fri 17 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all All day NomadOD Overseas duty — exercise, off island Yes · FO No 06:00–18:00 BladeMEETING Brief By Saber Yes · FO No What is left goes to the schedulers’ bells Later Save
+pressed "No" at 1477,267 (2 alike) → b9-D-82-one-answered.png ; note: no note
+⠿ OIL — Fri 17 Jul Public holiday ✕ Fri 17 Jul is now a public holiday. 1 OF 2 ANSWERED Yes to all No to all All day NomadOD Overseas duty — exercise, off island Yes · FO No 06:00–18:00 BladeMEETING Brief By Saber Yes · FO No What is left goes to the schedulers’ bells Later Save
+pressed "Later" at 1417,375 (1 alike) → b9-D-84-later-pressed.png ; note: no note
+up [] {"asks":null,"keys":"on nothing"} note no note
+BELL Public holidayFri 17 Jul 2 inputs need an OIL answer · Saber now Show 142 149 Mark all read
+--- plain round D, step 09
+⠿ OIL — Fri 17 Jul Public holiday ✕ 2 TO ANSWER Yes to all No to all All day NomadOD Overseas duty — exercise, off island Yes · FO No 06:00–18:00 BladeMEETING Brief By Saber Yes · FO No What is left goes to the schedulers’ bells Later Save
+pressed "No" at 1477,228 (2 alike) →  ; note: no note
+pressed "Save" at 1480,336 (1 alike) → b9-D-88-one-saved.png ; note: OIL answered for 1 input
+up [] note OIL answered for 1 input null
+BELL Public holidayFri 17 Jul 1 input needs an OIL answer · Saber now Show 142 149
+⠿ OIL — Fri 17 Jul Public holiday ✕ 1 TO ANSWER Yes to all No to all 06:00–18:00 BladeMEETING Brief By Saber Yes · FO No What is left goes to the schedulers’ bells Later Save
+pressed "Yes · FO" at 1416,228 (1 alike) →  ; note: no note
+pressed "Save" at 1480,274 (1 alike) → b9-D-91-rest-saved.png ; note: OIL answered for 1 input
+up [] note OIL answered for 1 input
+BELL Nothing new Show 142 149
+up false
+pressed "Logout" at 1348,28 (1 alike) → b9-D-93-signed-out.png ; note: no note
+pressed "Leave War" at 628,28 (1 alike) →  ; note: no note
+saber ["0-07-17=PH","band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"] ["band-0-08-04=Fete","0-08-09=PH"]
+pressed "Settings" at 1494,89 (1 alike) →  ; note: no note
+pressed "Events…" at 713,249 (1 alike) → b9-D-96-saber-events.png ; note: no note
+EVENTS JAN - DEC 26 ✕ ＋ Event Edit presets SQUADRON EVENTS · 4 Sat 18 – Sun 19 Jul Trip ✕ Fri 24 Jul Site visit ✕ Thu 30 Jul No Leave No leave ✕ Tue 4 – Thu 6 Aug Fete Working event ✕ HOLIDAYS · 6 Thu 1 Jan PH Public holiday ✕ Tue 17 – Wed 18 Feb PH Public holiday ✕ Fri 17 Jul PH Public holiday ✕ Mon 20 Jul Off day Off day ✕ Sun 9 Aug PH Public holiday ✕ Fri 25 Dec PH Public holiday ✕
+pressed "✕" at 1306,487 (11 alike) →  ; note: no note
+pressed "Logout" at 1348,28 (1 alike) →  ; note: no note
+pressed "Leave War" at 517,28 (1 alike) →  ; note: no note
+ranger ["0-07-17=PH","band-0-07-18=Trip","0-07-20=OFF","0-07-24=SV","0-07-30=NL"] ["band-0-08-04=Fete","0-08-09=PH"]
+ranger-taps-trip: pressed 302,505 → b9-D-98-ranger-taps-trip.png ; note: no note
+up ["event-peek"] Trip 18 Jul 26 – 19 Jul 26
+ranger-taps-empty: pressed 403,505 → b9-D-99-ranger-taps-empty.png ; note: no note
+up []
+ranger View-only Sched @211,28 | Inputs @310,28 | Quals @375,28 | Logic @438,28 | Leave War @516,28 | Tracker @600,28 | Help @666,28 | ↶ @1063,28 | ↷ @1103,28 | Toggle 1-second sync (for publishing / meetings) @1143,28 | Notifications @1184,28 | Insights @1245,28 | Logout @1322,28 | Grid @62,89 | Balances @157,89 | OIL @248,89 | [box "y2026"]  JAN - DEC 26 JAN - DEC 27 @410,89 | MY LEAVE LVE 12.5 · OIL 0 · 5 pending › @1374,89 | ▾ Manning @76,162 | Bidding closed @179,162 | Legend @1468,162 | JAN @52,204 | FEB @96,204 | MAR @141,204 | APR @187,204 | MAY @234,204 | JUN @280,204 | JUL @324,204 | AUG @369,204 | SEP @414,204 | OCT @459,204 | NOV @506,204 | DEC @551,204 | WED 15 @225,254 | CREW SETS @85
