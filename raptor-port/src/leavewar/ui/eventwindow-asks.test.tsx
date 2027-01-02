@@ -195,7 +195,8 @@ describe('a dot pasted into an "On grid" box that stood blank', () => {
   it('a box that does show the dot (an event its preset left), emptied: Save would write nothing, so it closes without asking', () => {
     act(() => { addEventType('\u2605', 'off', 'ST') }); put('\u2605'); act(() => { updateEventType(row('\u2605'), { short: '' }); updateEventType(row('\u2605'), { name: 'Star' }) })
     expect(getState().period.days.find(d => d.date === a)!.eventShorts?.[0]).toBe('\u2022')
-    expect(left(() => { expect((el('event-short') as HTMLInputElement).value).toBe('\u2022'); grid('') })).toBe('closed'); cleanup(); expect(left(() => grid('Q', '\u2022'))).toBe('closed')
+    expect(left(() => { expect((el('event-short') as HTMLInputElement).value).toBe('\u2022'); grid('') })).toBe('closed'); cleanup(); expect(left(() => grid('Q', '\u2022'))).toBe('closed'); cleanup()
+    const day = () => JSON.stringify(getState().period.days.find(d => d.date === a)), was = day(); render(<EventSheet line={0} date={a} onClose={nothing} />); grid(''); tap('event-apply'); expect(day(), 'Save writes nothing').toBe(was)
   })
   it('untouched, or typed and taken out again, it closes without asking', () => { const typed = dotted(); expect(left(nothing)).toBe('closed'); cleanup(); expect(left(() => { typed(); grid('') })).toBe('closed') })
 })
