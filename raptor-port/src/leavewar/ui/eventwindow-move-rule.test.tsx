@@ -149,3 +149,18 @@ describe('the rule, case by case', () => {
     expect([closed, sig(getState().period), moves]).toEqual([1, sig(now), [{ line, from: saved?.from ?? first, to: saved?.to ?? first }]])
   })
 })
+
+/* (the days were named as the reason, and he was sent to change the wrong box: a fresh reader, 2 Jan 27) */
+describe('what Save itself would refuse, over days that hold the same event: the reason is Save’s own, and put right it goes through', () => {
+  it.each<[string, () => void, () => void, () => void, number]>([
+    ['letters that are none, another day of the word repeated', () => rep(14, 16), () => grid('N L'), () => grid('NL'), 0],
+    ['letters that are none, the same event apart', () => { Camp(); at(16, 'Camp', { kind: 'free' }) }, () => grid('N L'), () => grid('NL'), 1],
+    ['…as one merged bar', () => { Camp(); at(17, 'Camp', { kind: 'free' }) }, () => { grid('N L'); range(16, 16); days(18) }, () => grid('NL'), 1],
+  ])('%s', (_what, before, wrong, right, lands) => {
+    before(); const start = sig(getState().period)
+    open(); wrong(); if (!q('event-picker')) range(16, 16)
+    tap('event-apply'); const why = el('event-problem').textContent; expect(why).toContain('The short form is one to three letters')
+    tap('event-move', 'event-move-save'); expect([moves, closed, el('event-problem').textContent, sig(getState().period)]).toEqual([[], 0, why, start])
+    right(); tap('event-move', 'event-move-save'); expect([moves.map(m => [m.line, m.from]), closed]).toEqual([[[lands, day(16)]], 1])
+  })
+})

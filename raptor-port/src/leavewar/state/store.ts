@@ -5242,13 +5242,13 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
     return answer.saved ? '' : notSavedWhy(answer.message)
   }
   /* (the event opened: the bar, else the one day tapped, never the whole run of a repeated word, his D4920. The same event: as it shows, whether it stands on its own left out, since
-     a bar takes its kind and letters from several) */
+     a bar takes its kind and letters from several. Letters or a name Save would refuse: its own words say why, so no day is `taken`) */
   const next = savedInto(p)
   const standsOn = (per: Period, iso: string): EventStored | null => bandAt(per.bands, line, iso)
     ?? per.days.filter(d => d.date === iso && !!d.events[line]).map(d => dayStored(d, line))[0] ?? null
   const looks = (s: EventStored) => JSON.stringify([defKey(s.text), shownKind(s), shownShort(s)])
   const openedOn = (iso: string) => (ownBand ? ownBand.from <= iso && iso <= ownBand.to : iso === e.date && ownDay(iso))
-  const taken = !text ? [] : range.filter(iso => {
+  const taken = !text || badShort(e.short) || noShort ? [] : range.filter(iso => {
     const was = openedOn(iso) ? null : standsOn(p, iso), is = was && standsOn(next, iso)
     return !!was && !!is && looks(was) === looks(is)
   })
