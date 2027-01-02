@@ -99,18 +99,24 @@ given its neighbours' name: "Save and move" shows (D4993, D4920)?
 
 ## Carried by a test
 Part 2 (commit 6a33e02cb6): 96 new tests, run again by the host: `src/ui/eventwindow-holiday.test.tsx` (67), `src/leavewar/holidays-eventwindow.test.ts` (27), `src/ui/eventwindow-otherpage.test.tsx` (2). Its neighbours on GitHub, by the builder: 179 files, 5,075 passed, 9 skipped.
+Part 3 (commit 74711e3495): 97 new tests: `src/leavewar/ui/eventwindow-move.test.tsx` (60, run again by the host), `src/ui/eventwindow-move.test.tsx` (14) and `src/ui/eventwindow-move-quick.test.tsx` (23), run again on GitHub by the host with the roll-call and part 2's 67, split into three files.
+Its neighbours on GitHub, by the builder: 106 files, all passed but the roll-call's list of windows, put right (one card more) and passed since.
 
 ## Break tests
 Part 2, each put back: the signal taken out (8 tests), not put off to the end (4), the question skipped at Save, "Save and add another", Delete, Add and the wait (1 or more each), the short name (1), a hidden page not left out (3), the Events list's place not kept (4).
+Part 3, each put back: the card skipped, the move from the day or the row opened, the days from the landing, a refusal ignored or moved on from, a programmer's words let through, "Save and move" offered for a repeated word, the kind or the letters left out of the grey line, letters counted that none would save,
+the keys not given back, "Discard and move" saving, the row not wrapping, a second press on "Move…" or on an answer let through: each caught by one test or more. The last was missed at first (only a day of the grid lay under the finger); "Cancel" and Undo under it were added.
 
 ## Older tests that now expect something else (D4503)
 Part 1: the plan's table, and `msq-guard-discard-oil` "…the add row two boxes: it asks on its own" (one number for the window, now the two forms apart; D4992). Part 2: none.
+Part 3: none changed its answer; `msq-guard-rollcall` lists one card more in `EventSheet.tsx` (D4993).
 
 ## Errors seen
 
 ## What was not walked, and why
 
 ## What the walk found, and what became of each
+**Before the walk, from the scenario designers, shown in tests:** a waiting move takes another event put in its place (older than this job; it can move the wrong public holiday). Being mended: `../superpowers/plans/2027-01-02-event-window-asks-plan-2.md`, part A.
 
 ## What the code reads found, and what became of each
 
