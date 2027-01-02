@@ -20,41 +20,41 @@ Something new he will see: the two cards, both shown to him before they were bui
 ## Roll-call 1: everything that changes a holiday (does the event window close, is the question asked first)
 | Door | Closes the window | Asks first | Keys and page after Keep editing | Proved by |
 |---|---|---|---|---|
-| Holidays form, Save, a new one | | | | |
-| Save, one changed | | | | |
-| "Save and add another" | | | | |
-| Delete | | | | |
-| "Import sheet", Add | | | | |
-| The save that waited for a new leave period | | | | |
-| The same form, the Calendar opened from the Leave War's ⚙ | | | | |
-| The event window itself, its "Edit presets", a move | | | | |
-| Undo, Redo (D4990, as before) | | | | |
-| Any other writer of a holiday found | | | | |
+| Holidays form, Save, a new one | yes | yes, before anything is written | the form as it was; keys on Save | walk a1, a3; `eventwindow-holiday.test.tsx` |
+| Save, one changed | yes; saved unchanged or refused: no | yes; unchanged or refused: no | the same | walk a1, a6; `eventwindow-holiday.test.tsx` |
+| "Save and add another" | yes | yes, once only for two in a row | the form stays in front | walk a2; `eventwindow-holiday.test.tsx` |
+| Delete | yes | yes | the form as it was; keys on Delete | walk a1, c2; `eventwindow-holiday.test.tsx` |
+| "Import sheet", Add | yes where a row falls in the period on screen; read only, or 2027 rows alone: no | yes, at Add; Cancel never | the sheet stays, nothing added | walk a5; `eventwindow-holiday.test.tsx` |
+| The save that waited for a new leave period | yes | yes, once, at Create | the holiday never saves itself after Keep editing (waited, and Redo); keys in the event's Name box, out of sight (to him, question 1) | walk a4; `eventwindow-holiday.test.tsx` |
+| The same form, the Calendar opened from the Leave War's ⚙ | yes; the form or the Calendar stays in front | yes | keys on the form's button (to him, question 1) | walk a3, c (i); `eventwindow-holiday.test.tsx` |
+| The event window itself, its "Edit presets", a move | its own Save and Delete close it as before; presets: must not, they change no event; a move starts from it | must not, it is the window's own act; "Move…": roll-call 3 | n/a | walk a9, b8; `eventwindow-move.test.tsx` |
+| Undo, Redo (D4990, as before) | yes | yes with one change; untouched: no | nothing undone; keys in the Name box where the Calendar lies over it (to him, question 1) | walk a7, a8, c3; `eventwindow-undo.test.tsx` |
+| Any other writer of a holiday found | none found by the walks; a squadron picked or a sign-out ends the window by its own road (below) | as below | n/a | walk c4, c5; the code readers are asked for this list again |
 
 ## Roll-call 2: every way out of the event window
 | Way out | Untouched or put back | One change | Two forms named apart | Proved by |
 |---|---|---|---|---|
-| ✕ | | | | |
-| Escape | | | | |
-| A tap outside | | | | |
-| Undo, Redo | | | | |
-| Logout | | | | |
-| A squadron picked | | | | |
-| A period picked | | | | |
-| A holiday changed elsewhere | | | | |
-| "Move…" | | | | |
-| Save, Delete (no question, by design) | | | | |
-| "‹" and "Done" of "Edit presets" | | | | |
+| ✕ | quiet | asks, each of 14 changes | must not: no other form can stand with it at its own ✕ | walk a7, a8; `eventwindow-asks.test.tsx` |
+| Escape | quiet | asks | the front form first | walk a7, a8; `eventwindow-asks.test.tsx` |
+| A tap outside | quiet | asks | the same | walk a7; `eventwindow-asks.test.tsx` |
+| Undo, Redo | quiet, one step, closed | asks, then one step | not met | walk a7, a8, c3; `eventwindow-undo.test.tsx` |
+| Logout | quiet | asks | yes, one card names both | walk a7, c4 |
+| A squadron picked | quiet | asks; Keep editing: keys on "142 ▾" | yes | walk a7, c4; `eventwindow-holiday.test.tsx` |
+| A period picked | quiet | asks; the press that asked must be made again after Discard | not met | walk a7 |
+| A holiday changed elsewhere | closed, quiet | asks | yes | walk a1 to a6; roll-call 1 |
+| "Move…" | no card, the move starts | the card | must not: it is the window's own button | roll-call 3 |
+| Save, Delete (no question, by design) | no question | no question; Delete: one Undo brings the event back as it was saved (to him, question 2) | must not | walk b (ii), c (ii) |
+| "‹" and "Done" of "Edit presets" | quiet | from two boxes, as before (D4992); "Done" drops a half-typed preset (D4622, another branch) | must not | walk a9 |
 
 ## Roll-call 3: the "Move…" card
 | Case | Buttons and words | After each button | Proved by |
 |---|---|---|---|
-| Three buttons | | | |
-| Two buttons (a word repeated on several days) | | | |
-| Nothing changed: no card | | | |
-| A save refused | | | |
-| A press beside it, Escape | | | |
-| A phone: a grey line of three lines or more | | | |
+| Three buttons | "Save and move", "Discard and move", "Keep editing"; the grey line by what is not saved, 21 cases | saved and the bar; not saved and the bar; the window as it was, keys back on "Move…" | walk pc b1, b2, b4, b5; `eventwindow-move.test.tsx` |
+| Two buttons (a word repeated on several days) | "Discard and move", "Keep editing" | the same | walk pc b1, b6; `eventwindow-move.test.tsx` |
+| Nothing changed: no card | none | the bar at once | walk b2; `eventwindow-move.test.tsx` |
+| A save refused | the window's red words, its buttons unmoved; **MISSING until mended: the days picked already holding the same event** | nothing saved, nothing moves; put right, it works | walk b3, b6 (c); `eventwindow-move-walk.test.tsx` |
+| A press beside it, Escape | the card stays; Escape as Keep editing | nothing under it pressed | walk b2; `eventwindow-move-quick.test.tsx` |
+| A phone: a grey line of three lines or more | whole, the buttons under it in reach, 320 wide and the phone turned too | each pressed | walk pc |
 
 ## The sizing lines
 1. **Type:** C (new buttons, and a question at presses that had none), B (the "Move…" card), G (when a holiday is written; Undo steps; reloads).
@@ -123,8 +123,13 @@ Part 1: the plan's table, and `msq-guard-discard-oil` "…the add row two boxes:
 Part 3: none changed its answer; `msq-guard-rollcall` lists one card more in `EventSheet.tsx` (D4993).
 
 ## Errors seen
+None: no page error in a, b or c. Each walker's stopped runs were its own scripts' slips, walked again.
 
 ## What was not walked, and why
+- A real iPhone: its keys rising, its own taps, a finger's slide, the list at VIEW opening. Nothing here has one. His look is the first.
+- The cloud's phone for c (OIL, leave, Undo) ran in Chrome with touch; the chief of them are pressed again in WebKit on this PC (order r, below).
+- The event window brought in front of the Calendar over it (a3 (e)): no press does it. The Calendar's Month half with the event window open; "Import sheet" by c; the move bar's Cancel under a double press (the button moves from under the finger).
+- Redo after "Save and move" (c5 (h)): the save empties Redo, so there is none.
 
 ## What the walk found, and what became of each
 **pc, 1. A name of 40 wide letters with no space ran out of the "Move…" card** (every size): MENDED, `overflow-wrap: anywhere` on a question card's question (`27-ask-card.css`); its browser test, in `e2e/eventfoot-leavewar.spec.ts`, failed first on phone and computer; the whole file passed after the mend (33 passed, 13 meant for the other screen).
