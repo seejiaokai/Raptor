@@ -646,6 +646,95 @@ Apr 2028 ["0-2028-04-03=CAM"]
 Jul 2026 []
 DONE
 
+===== a4a-L (69 s, 12 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+moved to 2028: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+Save => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+waiting: FORM name "Camp" grid "CAM" ::  4 Jan 28 No leave period covers 4 Jan 28 yet. It is kept only while this window stays open, and saved by itself as soon as a leave period covers it. Create the 2028 leave period Delete Cancel Save
+words No leave period covers 4 Jan 28 yet. It is kept only while this window stays open, and saved by itself as soon as a leave period covers it. Create the 2028 leave period | buttons Create the 2028 leave period null
+Create => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+kept: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+kept: Undo — a new Leave War period || GREY: Nothing to redo.
+kept: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Tue 14 Jul Camp OFF","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+3 s on => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+3 s on: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+undo Undid: a new Leave War period
+undo => NO QUESTION | up event-sheet,win-days,win-holiday | page-leavewar | keys: undoBtn | note: Undid: a new Leave War period
+undo: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+undo: Undo — the event “Camp” on 14 Jul || Redo — a new Leave War period
+redo Redid: a new Leave War period
+redo => NO QUESTION | up event-sheet,win-days,win-holiday | page-leavewar | keys: redoBtn | note: Redid: a new Leave War period
+redo: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+redo: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Tue 14 Jul Camp OFF","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+redo, later: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+Save again => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-leavewar | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-leavewar | keys: on nothing | note: no note
+Discard: no holiday form
+list: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+VIEW offers ["+ New period","*JAN - DEC 26","JAN - DEC 27","2028"]
+July 2026 []
+Jan 2028 ["0-2028-01-04=CAM"] Apr 2028 []
+end: Undo — a change to the Off day on 4 Jan || GREY: Nothing to redo.
+VIEW offers ["+ New period","*JAN - DEC 26","JAN - DEC 27","2028"]
+after reload: Jan 2028 ["0-2028-01-04=CAM"] Apr 2028 []
+DONE
+
+===== a4a-P (77 s, 12 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+moved to 2028: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+Save => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+waiting: FORM name "Camp" grid "CAM" ::  4 Jan 28 No leave period covers 4 Jan 28 yet. It is kept only while this window stays open, and saved by itself as soon as a leave period covers it. Create the 2028 leave period Delete Cancel Save
+words No leave period covers 4 Jan 28 yet. It is kept only while this window stays open, and saved by itself as soon as a leave period covers it. Create the 2028 leave period | buttons Create the 2028 leave period null
+Create => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+kept: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+kept: Undo — a new Leave War period || GREY: Nothing to redo.
+kept: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Tue 14 Jul Camp OFF","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+3 s on => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+3 s on: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+undo Undid: a new Leave War period
+undo => NO QUESTION | up event-sheet,win-days,win-holiday | page-leavewar | keys: undoBtn | note: Undid: a new Leave War period
+undo: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+undo: Undo — the event “Camp” on 14 Jul || Redo — a new Leave War period
+redo Redid: a new Leave War period
+redo => NO QUESTION | up event-sheet,win-days,win-holiday | page-leavewar | keys: redoBtn | note: Redid: a new Leave War period
+redo: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+redo: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Tue 14 Jul Camp OFF","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+redo, later: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+Save again => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-leavewar | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-leavewar | keys: on nothing | note: no note
+Discard: no holiday form
+list: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+VIEW offers ["+ New period","*JAN - DEC 26","JAN - DEC 27","2028"]
+July 2026 []
+Jan 2028 ["0-2028-01-04=CAM"] Apr 2028 []
+end: Undo — a change to the Off day on 4 Jan || GREY: Nothing to redo.
+VIEW offers ["+ New period","*JAN - DEC 26","JAN - DEC 27","2028"]
+after reload: Jan 2028 ["0-2028-01-04=CAM"] Apr 2028 []
+DONE
+
+===== a4b-P (65 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+moved to 2028: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
+Save => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+waiting: FORM name "Camp" grid "CAM" ::  4 Jan 28 No leave period covers 4 Jan 28 yet. It is kept only while this window stays open, and saved by itself as soon as a leave period covers it. Create the 2028 leave period Delete Cancel Save
+words No leave period covers 4 Jan 28 yet. It is kept only while this window stays open, and saved by itself as soon as a leave period covers it. Create the 2028 leave period | buttons Create the 2028 leave period null
+Create => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+Discard: no holiday form
+list: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+VIEW offers ["+ New period","*JAN - DEC 26","JAN - DEC 27","2028"]
+July 2026 []
+Jan 2028 ["0-2028-01-04=CAM"] Apr 2028 []
+end: Undo — a change to the Off day on 4 Jan || GREY: Nothing to redo.
+VIEW offers ["+ New period","*JAN - DEC 26","JAN - DEC 27","2028"]
+after reload: Jan 2028 ["0-2028-01-04=CAM"] Apr 2028 []
+DONE
+
 ===== a5a-P (39 s, 6 pictures)
 AWAY ["page-inputs",["event-sheet"]]
 exported holidays-2026.csv ﻿"From","To","Name","Kind","On grid"
@@ -855,6 +944,59 @@ end: list []
 end: Undo — an Off day on 21 Jul || Redo — Blade’s Brief
    (brought into sight: locator('[id$="set-x"], [data-testid$="set-x"]').filter({ visible: true }).first(); before, "discard-stay" was there)
 !! STOPPED after locator('[id$="set-x"], [data-testid$="set-x"]').filter({ visible: true }).first() :: Error: COVERED: locator('[id$="set-x"], [data-testid$="set-x"]').filter({ visible: true }).first() by discard-stay
+
+===== a6d2-P (47 s, 3 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+grid ["0-07-14=CAM","0-07-21=FAI","1-07-21=VIS"]
+AWAY ["page-inputs",["event-sheet"]]
+rows-full => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+rows-full: FORM name "Fest" grid "FES" ::  21 Jul 26 Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. Cancel Save and add another Save
+end: list ["Tue 14 Jul Camp OFF"]
+war => NO QUESTION | up event-sheet | page-leavewar | keys: burger | note: no note
+event window: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== a6d3-P (53 s, 3 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+before: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF","Tue 21 Jul Visit PH"]
+rows-full => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+rows-full: FORM name "Fest" grid "FES" ::  21 Jul 26 Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. Cancel Save and add another Save
+end: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF","Tue 21 Jul Visit PH"]
+war => NO QUESTION | up event-sheet | page-leavewar | keys: burger | note: no note
+event window: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== a6b-into2-P (56 s, 5 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+pressed once: FORM name "Fest" grid "FES" ::  23 Jul 26 Delete Cancel Save
+moved: FORM name "Fest" grid "FES" ::  23 Jul 26 Delete Cancel Save
+asked => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+asked: FORM name "Fest" grid "FES" ::  23 Jul 26 Delete Cancel Save Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+year 2027
+year shown: list []
+2026: list ["Tue 14 Jul Camp OFF","Thu 23 Jul Fest OFF"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+event window: event window not in sight
+grid ["0-07-14=CAM","0-07-23=FES"]
+DONE
+
+===== a6g2-P (42 s, 7 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+grid ["0-07-14=CAM","0-07-21=FAI"]
+AWAY ["page-inputs",["event-sheet"]]
+sheet two: "2 to add · 0 already here · 0 not read" | err "null" | button "Add 2 holidays" | a6g2-P-two.csv 2 to add · 0 already here · 0 not read Tue 21 Jul Visit new Tue 21 Jul Fest new Cancel Add 2 holidays
+Add => NO QUESTION | up event-sheet,win-days | page-inputs | keys: hol-pv-add | note: no note
+preview a6g2-P-two.csv 2 to add · 0 already here · 0 not read Tue 21 Jul Visit new Tue 21 Jul Fest new Row 3: Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. Cancel Add 2 holidays | counts 2 to add · 0 already here · 0 not read | err Row 3: Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again. | added null
+end: list []
+end: Undo — the event “Fair” on 21 Jul || Redo — Blade’s Brief
+Add again => NO QUESTION | up event-sheet,win-days | page-inputs | keys: hol-pv-add | note: no note
+err Row 3: Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.
+list: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Tue 14 Jul Camp OFF","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+war => NO QUESTION | up event-sheet | page-leavewar | keys: burger | note: no note
+event window: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-21=FAI"]
+DONE
 
 ===== a7a-undo-P (34 s, 6 pictures)
    (brought into sight: event-0-2026-07-15; before, "stage" was there)
@@ -1131,50 +1273,301 @@ back => NO QUESTION | up event-sheet | page-leavewar | keys: Leave War | note: n
 back: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
 DONE
 
-===== a8a2-P (36 s, 0 pictures)
+===== a7r-keys-D (17 s, 2 pictures)
+Enter in Name => NO QUESTION | up event-sheet | page-leavewar | keys: on nothing | note: no note
+Enter: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+grid ["0-07-14=CAM"]
+Enter: Undo — the event “Camp” on 14 Jul || GREY: Nothing to redo.
+25 Tabs ["event-edit-types","event-cancel","event-quick-0","event-quick-1","event-quick-2","event-quick-3","event-other","event-text","event-short","event-tag-off","event-tag-free","event-tag-nolv","event-tag-work","event-tag-note","event-scope-day","event-scope-range","event-move","event-apply","event-delete","event-edit-types","event-cancel","event-quick-0","event-quick-1","event-quick-2","event-quick-3"]
+after the Tabs => NO QUESTION | up event-sheet | page-leavewar | keys: event-quick-3 | note: no note
+DONE
+
+===== a7r-day-P (20 s, 3 pictures)
+   the day pressed {"id":"cell-dice-2026-07-09","x":279.0703125,"y":342.140625,"meets":"cell-dice-2026-07-09"}
+gridday => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | page page-leavewar
+   kept: keys event-text ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   the day pressed {"id":"cell-dice-2026-07-09","x":279.0703125,"y":342.140625,"meets":"cell-dice-2026-07-09"}
+   Escape: keys event-text ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   the day pressed {"id":"cell-dice-2026-07-09","x":279.0703125,"y":342.140625,"meets":"cell-dice-2026-07-09"}
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+   page page-leavewar grid ["0-07-14=CAM"]
+DONE
+
+===== a7r-desk-D (37 s, 9 pictures)
+   the day pressed {"id":"cell-dice-2026-07-03","x":274.515625,"y":582,"meets":"sheet-scrim"}
+grid => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | page page-leavewar
+   kept: keys event-text ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   the day pressed {"id":"cell-dice-2026-07-03","x":274.515625,"y":582,"meets":"sheet-scrim"}
+   Escape: keys event-text ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   the day pressed {"id":"cell-dice-2026-07-03","x":274.515625,"y":582,"meets":"sheet-scrim"}
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+   page page-leavewar grid ["0-07-14=CAM"]
+topbar => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | page page-leavewar
+   kept: keys event-text ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   Escape: keys event-text ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+   page page-leavewar grid ["0-07-14=CAM"]
+view => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | page page-leavewar
+   kept: keys event-text ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   Escape: keys event-text ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+   page page-leavewar grid ["0-07-14=CAM"]
+DONE
+
+===== a8b1-P (66 s, 2 pictures)
    (brought into sight: event-0-2026-07-20; before, "off screen" was there)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+   (brought into sight: event-0-2026-07-14; before, "bal" was there)
+ROW | b capitals | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b second space | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b kind | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b letters | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b A range alone | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b shape of a bar | x | ASKED | up event-sheet,discard-card | arrow the same
+    21 Jul 26 – 24 Jul 26
+ROW | b one date of a bar | x | ASKED | up event-sheet,discard-card | arrow the same
+grid at the end ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+DONE
 
-===== a8a1-P (37 s, 0 pictures)
+===== a8a2-P (103 s, 3 pictures)
    (brought into sight: event-0-2026-07-20; before, "off screen" was there)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+    14 Jul 26 – 16 Jul 26
+    21 Jul 26 – 23 Jul 26
+ROW | 7 dates of a bar and back | x | quiet | up  | arrow the same
+    14 Jul 26 – 16 Jul 26
+    21 Jul 26 – 23 Jul 26
+ROW | 7 dates of a bar and back | esc | quiet | up  | arrow the same
+    14 Jul 26 – 16 Jul 26
+    21 Jul 26 – 23 Jul 26
+ROW | 7 dates of a bar and back | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-14; before, "bal" was there)
+ROW | 8 A range, This day | x | quiet | up  | arrow the same
+ROW | 8 A range, This day | esc | quiet | up  | arrow the same
+ROW | 8 A range, This day | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-14; before, "off screen" was there)
+   typed Campxy then Camp
+ROW | 9 typed, Ctrl+Z | x | quiet | up  | arrow the same
+   typed Campxy then Camp
+ROW | 9 typed, Ctrl+Z | esc | quiet | up  | arrow the same
+   typed Campxy then Camp
+ROW | 9 typed, Ctrl+Z | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-16; before, "off screen" was there)
+ROW | 10 presets looked at | x | quiet | up  | arrow the same
+ROW | 10 presets looked at | esc | quiet | up  | arrow the same
+ROW | 10 presets looked at | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-20; before, "off screen" was there)
+ROW | 11 Other… where it is lit, Work | x | quiet | up  | arrow the same
+ROW | 11 Other… where it is lit, Work | esc | quiet | up  | arrow the same
+ROW | 11 Other… where it is lit, Work | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+grid at the end ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+DONE
 
-===== a8b1-P (37 s, 0 pictures)
+===== a8a1-P (106 s, 3 pictures)
    (brought into sight: event-0-2026-07-20; before, "off screen" was there)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+   (brought into sight: event-0-2026-07-14; before, "bal" was there)
+ROW | 1 untouched event | x | quiet | up  | arrow the same
+ROW | 1 untouched event | esc | quiet | up  | arrow the same
+ROW | 1 untouched event | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-28; before, "bal" was there)
+ROW | 2 untouched new event | x | quiet | up  | arrow the same
+ROW | 2 untouched new event | esc | quiet | up  | arrow the same
+ROW | 2 untouched new event | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-14; before, "off screen" was there)
+ROW | 3 Camp A, Camp | x | quiet | up  | arrow the same
+ROW | 3 Camp A, Camp | esc | quiet | up  | arrow the same
+ROW | 3 Camp A, Camp | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-14; before, "off screen" was there)
+ROW | 4 letters and back | x | quiet | up  | arrow the same
+ROW | 4 letters and back | esc | quiet | up  | arrow the same
+ROW | 4 letters and back | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-14; before, "off screen" was there)
+ROW | 5 kind and back | x | quiet | up  | arrow the same
+ROW | 5 kind and back | esc | quiet | up  | arrow the same
+ROW | 5 kind and back | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+   (brought into sight: event-0-2026-07-16; before, "off screen" was there)
+ROW | 6 PH, Off day, PH | x | quiet | up  | arrow the same
+ROW | 6 PH, Off day, PH | esc | quiet | up  | arrow the same
+ROW | 6 PH, Off day, PH | undo | quiet | up  | arrow Undo — the event “Zed” on 29 Jul -> Undo — the event “ph” on 27 Jul
+   grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH"]
+   redone Undo — the event “Zed” on 29 Jul
+grid at the end ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+DONE
 
-===== a8b2-P (34 s, 0 pictures)
+===== a8b2-P (60 s, 1 pictures)
    (brought into sight: event-0-2026-07-20; before, "off screen" was there)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+ROW | b Other… on a PH | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b Other… on an SC | x | ASKED | up event-sheet,discard-card | arrow the same
+   : Name "" On grid "" lit ["Other…","Note"] dates "null" problem "null"
+ROW | b Other… on a new event | x | ASKED | up event-sheet,discard-card | arrow the same
+   : Name "Big Day" On grid "BD" lit ["Other…","Public holiday"] dates "null" problem "null"
+ROW | b Work: PH, Other… | x | ASKED | up event-sheet,discard-card | arrow the same
+   : Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+ROW | b ph over PH | x | ASKED | up event-sheet,discard-card | arrow the same
+   : Name "ph" On grid "XY" lit ["PH"] dates "null" problem "null"
+ROW | b ph over PH, letters XY | x | ASKED | up event-sheet,discard-card | arrow the same
+   (brought into sight: event-0-2026-07-14; before, "bal" was there)
+ROW | b Name emptied | x | ASKED | up event-sheet,discard-card | arrow the same
+grid at the end ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+DONE
 
-===== a8cd-P (35 s, 0 pictures)
+===== a8cd-P (43 s, 4 pictures)
    (brought into sight: event-0-2026-07-20; before, "off screen" was there)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+   (brought into sight: event-0-2026-07-14; before, "bal" was there)
+    14 Jul 26 – 16 Jul 26
+ROW | c range picked then This day | x | quiet | up  | arrow the same
+   (brought into sight: event-0-2026-07-27; before, "off screen" was there)
+d opened: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+d Off day: Name "" On grid "OFF" lit ["Off day"] dates "null" problem "null"
+d PH: Name "" On grid "PH" lit ["PH"] dates "null" problem "null"
+d x => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+DONE
 
-===== a8a1-D (35 s, 0 pictures)
+===== a8a1-D (74 s, 2 pictures)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+ROW | 1 untouched event | x | quiet | up  | arrow the same
+ROW | 1 untouched event | esc | quiet | up  | arrow the same
+ROW | 2 untouched new event | x | quiet | up  | arrow the same
+ROW | 2 untouched new event | esc | quiet | up  | arrow the same
+ROW | 3 Camp A, Camp | x | quiet | up  | arrow the same
+ROW | 3 Camp A, Camp | esc | quiet | up  | arrow the same
+ROW | 4 letters and back | x | quiet | up  | arrow the same
+ROW | 4 letters and back | esc | quiet | up  | arrow the same
+ROW | 5 kind and back | x | quiet | up  | arrow the same
+ROW | 5 kind and back | esc | quiet | up  | arrow the same
+ROW | 6 PH, Off day, PH | x | quiet | up  | arrow the same
+ROW | 6 PH, Off day, PH | esc | quiet | up  | arrow the same
+grid at the end ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+DONE
 
-===== a8a2-D (34 s, 0 pictures)
+===== a8a2-D (75 s, 2 pictures)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+    14 Jul 26 – 16 Jul 26
+    21 Jul 26 – 23 Jul 26
+ROW | 7 dates of a bar and back | x | quiet | up  | arrow the same
+    14 Jul 26 – 16 Jul 26
+    21 Jul 26 – 23 Jul 26
+ROW | 7 dates of a bar and back | esc | quiet | up  | arrow the same
+ROW | 8 A range, This day | x | quiet | up  | arrow the same
+ROW | 8 A range, This day | esc | quiet | up  | arrow the same
+   typed Campxy then Camp
+ROW | 9 typed, Ctrl+Z | x | quiet | up  | arrow the same
+   typed Campxy then Camp
+ROW | 9 typed, Ctrl+Z | esc | quiet | up  | arrow the same
+ROW | 10 presets looked at | x | quiet | up  | arrow the same
+ROW | 10 presets looked at | esc | quiet | up  | arrow the same
+ROW | 11 Other… where it is lit, Work | x | quiet | up  | arrow the same
+ROW | 11 Other… where it is lit, Work | esc | quiet | up  | arrow the same
+grid at the end ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+DONE
 
-===== a8b1-D (35 s, 0 pictures)
+===== a8b1-D (66 s, 2 pictures)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+ROW | b capitals | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b second space | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b kind | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b letters | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b A range alone | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b shape of a bar | x | ASKED | up event-sheet,discard-card | arrow the same
+    21 Jul 26 – 24 Jul 26
+ROW | b one date of a bar | x | ASKED | up event-sheet,discard-card | arrow the same
+grid at the end ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+DONE
 
-===== a8b2-D (35 s, 0 pictures)
+===== a8b2-D (64 s, 1 pictures)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+ROW | b Other… on a PH | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b Other… on an SC | x | ASKED | up event-sheet,discard-card | arrow the same
+   : Name "" On grid "" lit ["Other…","Note"] dates "null" problem "null"
+ROW | b Other… on a new event | x | ASKED | up event-sheet,discard-card | arrow the same
+   : Name "Big Day" On grid "BD" lit ["Other…","Public holiday"] dates "null" problem "null"
+ROW | b Work: PH, Other… | x | ASKED | up event-sheet,discard-card | arrow the same
+   : Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+ROW | b ph over PH | x | ASKED | up event-sheet,discard-card | arrow the same
+   : Name "ph" On grid "XY" lit ["PH"] dates "null" problem "null"
+ROW | b ph over PH, letters XY | x | ASKED | up event-sheet,discard-card | arrow the same
+ROW | b Name emptied | x | ASKED | up event-sheet,discard-card | arrow the same
+grid at the end ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+DONE
 
-===== a8cd-D (34 s, 0 pictures)
+===== a8cd-D (44 s, 4 pictures)
 OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
-!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+ph typed in a new event: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+before Save: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+grid ["0-07-14=CAM","0-07-16=PH","0-07-17=SC","0-07-20=BD","band-0-07-21=Bar","0-07-27=PH","0-07-29=ZED"]
+    14 Jul 26 – 16 Jul 26
+ROW | c range picked then This day | x | quiet | up  | arrow the same
+d opened: Name "ph" On grid "PH" lit ["PH"] dates "null" problem "null"
+d Off day: Name "" On grid "OFF" lit ["Off day"] dates "null" problem "null"
+d PH: Name "" On grid "PH" lit ["PH"] dates "null" problem "null"
+d x => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+DONE
 
 ===== a9b1-P (21 s, 0 pictures)
 one box, back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
@@ -1698,4 +2091,81 @@ opened again: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" 
 grid ["0-07-14=CAM"]
 a Work event is no holiday: list []
 after reload: list []
+DONE
+
+===== o8-hidden-typing-P (36 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Undo => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card,win-days | page-leavewar | keys: discard-stay | note: no note
+keys event-text ["event-text: under days-parts","win-days: FREE"]
+calendar shut => NO QUESTION | up event-sheet | page-leavewar | keys: on nothing | note: no note
+event window: Name "campzz" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== o8-hidden-typing-L (38 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Undo => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card,win-days | page-leavewar | keys: discard-stay | note: no note
+keys event-text ["event-text: FREE","win-days: FREE"]
+calendar shut => NO QUESTION | up event-sheet | page-leavewar | keys: on nothing | note: no note
+event window: Name "campzz" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== o9-form-and-undo-P (42 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Undo => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-leavewar | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-leavewar | keys: event-text | note: no note
+kept: FORM name "Fair" grid "FAI" ::  21 Jul 26 Cancel Save and add another Save
+Discard => NO QUESTION | up win-days,win-holiday | page-leavewar | keys: undoBtn | note: Undid: the event “Camp” on 14 Jul
+Discard: FORM name "Fair" grid "FAI" ::  21 Jul 26 Cancel Save and add another Save
+end: GREY: Nothing to undo. || Redo — the event “Camp” on 14 Jul
+end: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+DONE
+
+===== o11-held-D (16 s, 1 pictures)
+Escape, held => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+let go => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+Escape again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+DONE
+
+===== o10-raise-L (34 s, 3 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+["event-cancel: under days-parts","event-apply: FREE","event-text: FREE"]
+Name pressed ["event-cancel: under days-parts","win-days: FREE"]
+Work pressed ["event-cancel: under days-parts","win-days: FREE"]
+Save beside the Calendar => NO QUESTION | up win-days | page-leavewar | keys: on nothing | note: no note
+after: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+grid ["0-07-14=CAM"]
+DONE
+
+===== o12-same-cell-P (30 s, 3 pictures)
+Save => Discard what you typed? New Leave War event, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: hol-add | note: no note
+grid ["0-07-14=FAI"]
+opened: Name "Fair" On grid "FAI" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== o14-year-P (10 s, 1 pictures)
+sheet two: "2 to add · 0 already here · 0 not read" | err "null" | button "Add 2 holidays" | o14-year-P-two.csv 2 to add · 0 already here · 0 not read Tue 6 Jan Fest new Wed 6 Jan Fest new Cancel Add 2 holidays
+DONE
+
+===== o13-letters-L (38 s, 4 pictures)
+name typed: FORM name "Fair B" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+the Name box left: FORM name "Fair B" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+opened again: FORM name "Fair B" grid "FB" ::  21 Jul 26 Delete Cancel Save
+grid ["0-07-14=CAM","0-07-21=FB"]
+event window, name typed: Name "Camp B" On grid "CB" lit ["Other…","Off day"] dates "null" problem "null"
+grid ["0-07-14=CB","0-07-21=FB"]
+DONE
+
+===== o13-letters-P (38 s, 4 pictures)
+name typed: FORM name "Fair B" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+the Name box left: FORM name "Fair B" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+opened again: FORM name "Fair B" grid "FB" ::  21 Jul 26 Delete Cancel Save
+grid ["0-07-14=CAM","0-07-21=FB"]
+event window, name typed: Name "Camp B" On grid "CB" lit ["Other…","Off day"] dates "null" problem "null"
+grid ["0-07-14=CB","0-07-21=FB"]
+DONE
+
+===== o15-names-P (15 s, 1 pictures)
+before: list ["Tue 21 Jul Fair OFF"]
+sheet two: "0 to add · 1 already here · 1 not read" | err "null" | button "Add 0 holidays" | o15-names-P-two.csv 0 to add · 1 already here · 1 not read Tue 21 Jul Visit — Fest Row 3: the same holiday as row 2. Cancel Add 0 holidays
 DONE
