@@ -29,7 +29,7 @@ import { reqRowText } from './reqrow'
 useMsqWorld(); useFriday()
 const rows = (d: any = friday()) => drawnGround(d).map(x => x.row.prog).join(' ')
 const at = (p: string) => friday().ground.findIndex((g: any) => g.prog === p)
-const look = (id: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d).day)
+const look = (id: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d, { id }).day)
 const count = () => (dayApproved(FRI) ? dayShownPendCount(FRI) : 0)
 const order = () => said().filter(l => /order changed/i.test(`${l.where} ${l.what}`)).map(l => l.who).join()
 const see = (names: string, n: number, who = '') => expect([rows(), count(), order()]).toEqual([names, n, who])
@@ -325,9 +325,9 @@ describe('where it comes is given by the day as it then stands, and new times le
     await retime('07:00', 'Drill'); await retime('17:00'); await retime('16:00', 'Safety'); expect(rows()).toBe('BRIEF LUNCH SAFETY REVIEW DRILL'); await again(); expect(rows()).toBe('BRIEF LUNCH SAFETY REVIEW DRILL')
     await remove('Lunch'); expect(rows()).toBe('BRIEF SAFETY REVIEW DRILL'); await undo(); expect(rows()).toBe('BRIEF LUNCH SAFETY REVIEW DRILL'); await again(); expect(rows()).toBe('BRIEF LUNCH SAFETY REVIEW DRILL')
   })
-  it('2. a plan the meeting was never on: at the time it has as that plan is picked', async () => {
+  it('2. a plan the meeting was never on: where the time it was filed with puts it there, though given another since (D5000); Auto sort there goes by its time of today', async () => {
     await line('BRIEF', '10:00'); const { a } = await two(); await file(['pike']); expect(rows()).toBe('REVIEW BRIEF'); await retime('14:00'); await sort(); expect(rows()).toBe('BRIEF REVIEW')
-    expect(look(a)).toBe('BRIEF REVIEW'); await plan(a); expect(rows()).toBe('BRIEF REVIEW')
+    expect(look(a)).toBe('REVIEW BRIEF'); await plan(a); expect(rows()).toBe('REVIEW BRIEF'); await sort(); expect(rows()).toBe('BRIEF REVIEW')
   })
   it('2. …and one filed on another plan after a meeting this plan holds got a new time: by the times as they are', async () => {
     await file(['pike']); const { a } = await two(); await retime('13:00'); await line('LATE', '15:00'); await fileAt(['badger'], 'Lunch', '09:00'); expect(rows()).toBe('LUNCH REVIEW LATE')
@@ -514,10 +514,10 @@ describe('D4882: a new time leaves it where it came; off and on again it goes to
     expect(at('REVIEW')).toBeGreaterThanOrEqual(0)
     expect([count(), signShown(FRI), verSigners(FRI, version())]).toEqual([0, signed, out])
   })
-  it('on the plan that never held it an intervening edit changes a look, and the pick agrees with the new look', async () => {
+  it('on the plan that never held it a new time in between changes no look, and the pick agrees with the look (D5000)', async () => {
     await sides(); const { a, b } = await two(); await file(['pike']); expect(look(a)).toBe(middle)
-    await retime('14:00'); expect(look(a)).toBe('STORES BRIEF REVIEW'); await plan(a); expect(rows()).toBe('STORES BRIEF REVIEW')
-    await retime('07:00'); expect(rows()).toBe('STORES BRIEF REVIEW'); await plan(b); expect(rows()).toBe(middle)
+    await retime('14:00'); expect(look(a)).toBe(middle); await plan(a); expect(rows()).toBe(middle)
+    await retime('07:00'); expect(rows()).toBe(middle); await plan(b); expect(rows()).toBe(middle)
   })
   it('a first return from Common after a sort is followed by another meeting in the same gap', async () => {
     await sides(); await file(['pike']); await drag('REVIEW', 'STORES'); await save({}, 'Review', ['allavail'])

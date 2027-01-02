@@ -87,7 +87,7 @@ const check = (id: string, want: number | null, why: string, common = false) => 
     expect(g.arr, why).not.toBe('new')
   }
   for (const p of dayDrafts(FRI)) if (p.d && String(p.id) !== live()) {
-    const sheet = dayFromPlan(FRI, p.d, p.away).day
+    const sheet = dayFromPlan(FRI, p.d, p).day
     expect(own(sheet, id), why + ' plan ' + p.id).toEqual(own(friday(), id))
   }
   if (dayApproved(FRI)) expect(count(), why + ' count vs To go out').toBe(said().length)

@@ -62,12 +62,12 @@ const out = () => dayApproved(FRI)
 const reads = () => ({ rows: shown(friday()), count: out() ? dayShownPendCount(FRI) : 0, lines: out() ? said().map(l => `${l.where} · ${l.what}${l.cut ? ' (cut)' : ''}`).sort() : [], signed: signShown(FRI) })
 /** is the day's list free of rows an older version brought back whose input is gone (they go at the first pick: D4783) */
 const settled = () => (friday().ground as Row[]).every(g => !g.src || (!g.kept && dayDrafts(FRI).length > 0 && inputs(looked0()).some(x => x.src === g.src)))
-const looked0 = () => dayFromPlan(FRI, others()[0]!.d).day as Row
+const looked0 = () => dayFromPlan(FRI, others()[0]!.d, { id: others()[0]!.id }).day as Row
 
 /** B, C and F of one plan, by a look. The day the pick would give */
 function looked(t: Row, why: string, trust = false): Row {
   const L = friday(), record = JSON.stringify(t)
-  const N = dayFromPlan(FRI, t.d).day, again = dayFromPlan(FRI, t.d).day
+  const N = dayFromPlan(FRI, t.d, { id: t.id }).day, again = dayFromPlan(FRI, t.d, { id: t.id }).day
   expect(JSON.stringify(t), `${why}: a look wrote into the record of ${t.name}`).toBe(record)
   expect(JSON.stringify(again), `${why}: two looks at ${t.name} differ`).toBe(JSON.stringify(N))
   /* the inputs are the live day's, as they stand there (D4781) */
@@ -167,7 +167,7 @@ async function round(seed: number, log: string[]) {
     }],
     /* every plan comes back with an Undo of the input's change, and goes again with its Redo */
     ['a change, its Undo, its Redo', 5, () => TITLES.some(onDay), async () => {
-      const why = `seed ${seed}, press ${n}`, all = () => JSON.stringify([reads(), others().map((t: Row) => shown(dayFromPlan(FRI, t.d).day))])
+      const why = `seed ${seed}, press ${n}`, all = () => JSON.stringify([reads(), others().map((t: Row) => shown(dayFromPlan(FRI, t.d, { id: t.id }).day))])
       const t = of(TITLES.filter(onDay)), [sTime, eTime] = of(TIMES), was = all()
       const [what, go] = of([['rejected', () => accept('x', t)], ['deleted', () => remove(t)], ['to Thursday', () => moveTo(3, t)], ['re-timed', () => save({ sTime, eTime }, t)]] as const)
       await go(); const then = all()

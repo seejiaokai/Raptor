@@ -33,7 +33,7 @@ useMsqWorld(); useFriday()
 const rowsOn = (di: number) => drawnGround(DAYS[di]).map(x => x.row.prog).join(' ')
 const rows = (d: any = friday()) => drawnGround(d).map(x => x.row.prog).join(' ')
 const at = (p: string) => friday().ground.findIndex((g: any) => g.prog === p)
-const look = (id: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d).day)
+const look = (id: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d, { id }).day)
 const count = () => (dayApproved(FRI) ? dayShownPendCount(FRI) : 0)
 const order = () => said().filter(l => /order changed/i.test(`${l.where} ${l.what}`)).map(l => l.who).join()
 const see = (names: string, n: number, who = '') => expect([rows(), count(), order()]).toEqual([names, n, who])
@@ -104,9 +104,9 @@ describe('F. a visit left over on another plan', () => {
     await base(); await file(['pike']); await thu(); const { a } = await two(); await fri(); await retime('14:00'); expect(schedWriteValue(SCHED_TYPES.draftDelete, () => draftDelete(FRI, a))).toBeTruthy(); await settle(); expect(plans().length).toBeLessThan(2)
     await accept('x'); await drag('BRIEF', 'STORES'); await sort(); await accept('g'); expect(rows()).toBe('STORES BRIEF REVIEW')
   })
-  it('F6 three plans: left on each in turn, back on the third at 07:00, given 12:00; then each picked: on the others at 12:00, by their own lines; no new time moves it', async () => {
+  it('F6 three plans: left on each in turn, back on the third at 07:00, given 12:00; then each picked: on every one where its 07:00 put it, by that plan\'s own lines (D5000); no new time moves it', async () => {
     await base(); const { a, b } = await two(); await file(['pike']); await thu(); const c = await copyPlan(); await drag('BRIEF', 'STORES'); await fri(); expect(rows()).toBe('BRIEF STORES REVIEW'); await retime('14:00'); await thu(); await plan(a); await retime('07:00'); await fri(); const onA = rows(); await retime('12:00'); expect(rows()).toBe(onA)
-    expect(onA).toBe('REVIEW STORES BRIEF'); expect(look(b)).toBe('STORES BRIEF REVIEW'); expect(look(c)).toBe('BRIEF STORES REVIEW'); await plan(b); expect(rows()).toBe('STORES BRIEF REVIEW'); await plan(c); expect(rows()).toBe('BRIEF STORES REVIEW'); await plan(a); expect(rows()).toBe(onA); await again(); expect(rows()).toBe(onA)
+    expect(onA).toBe('REVIEW STORES BRIEF'); expect(look(b)).toBe('REVIEW STORES BRIEF'); expect(look(c)).toBe('REVIEW BRIEF STORES'); await plan(b); expect(rows()).toBe('REVIEW STORES BRIEF'); await plan(c); expect(rows()).toBe('REVIEW BRIEF STORES'); await plan(a); expect(rows()).toBe(onA); await again(); expect(rows()).toBe(onA)
   })
   it('F7 a published day: away on Plan B, back on Plan A, B picked, all as it went out: nothing waits on either, the four names stand', async () => {
     await base(); await file(['pike']); await publish(); await sign(); const signed = JSON.stringify(signShown(FRI)), { a, b } = await two(); await thu(); await plan(a); await fri(); await sign(); see('STORES REVIEW BRIEF', 0); await plan(b); see('STORES REVIEW BRIEF', 0); await again(); see('STORES REVIEW BRIEF', 0); await plan(a); expect([rows(), count(), JSON.stringify(signShown(FRI))]).toEqual(['STORES REVIEW BRIEF', 0, signed])

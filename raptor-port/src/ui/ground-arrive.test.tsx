@@ -30,7 +30,7 @@ import { UNIT } from '../engine/unitview'
 useMsqWorld(); useFriday()
 const rows = (d: any = friday()) => drawnGround(d).map(x => x.row.prog).join(' ')
 const at = (p: string, di = FRI) => (DAYS[di] as any).ground.findIndex((g: any) => g.prog === p)
-const look = (id: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d).day)
+const look = (id: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d, { id }).day)
 const count = () => (dayApproved(FRI) ? dayShownPendCount(FRI) : 0)
 const order = () => said().filter(l => /order changed/i.test(`${l.where} ${l.what}`)).map(l => l.who).join()
 const board = (di = FRI) => { setPage('editsched'); setBoardDay(di) }

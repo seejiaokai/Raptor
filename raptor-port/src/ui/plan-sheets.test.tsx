@@ -27,7 +27,7 @@ const SHOWN = ['REVIEW', 'LUNCH', 'SAFETY', 'Q', 'O', 'P']
 const drawn = (d: any): any[] => drawnGround(d).map((x: any) => x.row).filter((g: any) => SHOWN.includes(g.prog))
 const namesOf = (d: any) => drawn(d).map(g => g.prog).join(' ')
 const names = () => namesOf(friday())
-const looked = (id: string) => dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d).day
+const looked = (id: string) => dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d, { id }).day
 const look = (id: string) => namesOf(looked(id))
 const at = (p: string) => friday().ground.findIndex((g: any) => g.prog === p)
 const line = async (p: string, t = '09:00') => {
@@ -137,9 +137,9 @@ describe('an order dragged on one plan is that plan’s own, till Auto sort ther
     await undo(); expect(names()).toBe('REVIEW LUNCH'); await accept('x'); await accept('g'); expect([names(), look(a)]).toEqual(['REVIEW LUNCH', 'REVIEW LUNCH'])   // at its time, as filed
     await undo(); await undo(); await drag('REVIEW', 'LUNCH'); await sort(); await undo(); await redo(); expect(names()).toBe('REVIEW LUNCH'); await undo(); await plan(a); expect(names()).toBe('REVIEW LUNCH'); await plan(b); expect(names()).toBe('LUNCH REVIEW')
   })
-  it('a dragged list keeps every line that stands where it is; one rejected and accepted goes to its time there', async () => {
+  it('a dragged list keeps every line that stands where it is; one rejected and accepted goes where the time it came back with puts it there, whatever time another is given since (D5000)', async () => {
     plainDay(); as('saber', 7); await file(['pike']); await line('Q'); await file(['badger'], 'Lunch'); const { a, b } = await two(); await drag('Q', 'LUNCH'); await drag('REVIEW', 'LUNCH'); expect(names()).toBe('LUNCH REVIEW Q'); await plan(a); expect(names()).toBe('REVIEW Q LUNCH')
-    await accept('x'); await accept('g'); await save({ sTime: '08:00' }, 'Lunch'); await file(['pike'], 'Safety'); for (const p of [b, a, b]) { await plan(p); if (p === b) expect(names().replace(' SAFETY', '')).toBe('LUNCH Q REVIEW') }
+    await accept('x'); await accept('g'); await save({ sTime: '08:00' }, 'Lunch'); await file(['pike'], 'Safety'); for (const p of [b, a, b]) { await plan(p); if (p === b) expect(names().replace(' SAFETY', '')).toBe('REVIEW LUNCH Q') }   // (the day's own 09:00 line stands over it, its 11:00 one under it: the fewest lines against the rule)
   })
 })
 

@@ -28,7 +28,7 @@ useMsqWorld(); useFriday()
 const rowsOn = (di: number) => drawnGround(DAYS[di]).map(x => x.row.prog).join(' ')
 const rows = (d: any = friday()) => drawnGround(d).map(x => x.row.prog).join(' ')
 const at = (p: string) => friday().ground.findIndex((g: any) => g.prog === p)
-const look = (id: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d).day)
+const look = (id: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) === id)!.d, { id }).day)
 const count = () => (dayApproved(FRI) ? dayShownPendCount(FRI) : 0)
 const order = () => said().filter(l => /order changed/i.test(`${l.where} ${l.what}`)).map(l => l.who).join()
 const see = (names: string, n: number, who = '') => expect([rows(), count(), order()]).toEqual([names, n, who])
@@ -86,13 +86,13 @@ describe('A. ALL AVAIL, then named', () => {
     await base(); await file(['allavail'], 'Safety'); await publish(); by('hunter'); await save({}, 'Safety', ['pike']); await retime('14:00', 'Safety'); expect(await amend()).toBe(true); see('STORES SAFETY BRIEF', 0); await again(); see('STORES SAFETY BRIEF', 0)
     await withdraw(); expect(rows()).toBe('STORES SAFETY BRIEF'); await retime('07:00', 'Safety'); expect(rows()).toBe('STORES SAFETY BRIEF')
   })
-  it('A9 named on Plan B, re-timed, Plan A picked: there at the time it has then, as the look showed; new times move it on neither', async () => {
-    await base(); await file(['allavail'], 'Safety'); const { a, b } = await two(); await save({}, 'Safety', ['pike']); await retime('14:00', 'Safety'); expect(rows()).toBe('STORES SAFETY BRIEF'); expect(look(a)).toBe('STORES BRIEF SAFETY'); await plan(a); expect(rows()).toBe('STORES BRIEF SAFETY')
-    await stays('STORES BRIEF SAFETY', 'Safety'); expect(look(b)).toBe('STORES SAFETY BRIEF'); await plan(b); expect(rows()).toBe('STORES SAFETY BRIEF')
+  it('A9 named on Plan B, re-timed, Plan A picked: there where the time it was named with put it, as the look showed (D5000); new times move it on neither', async () => {
+    await base(); await file(['allavail'], 'Safety'); const { a, b } = await two(); await save({}, 'Safety', ['pike']); await retime('14:00', 'Safety'); expect(rows()).toBe('STORES SAFETY BRIEF'); expect(look(a)).toBe('STORES SAFETY BRIEF'); await plan(a); expect(rows()).toBe('STORES SAFETY BRIEF')
+    await stays('STORES SAFETY BRIEF', 'Safety'); expect(look(b)).toBe('STORES SAFETY BRIEF'); await plan(b); expect(rows()).toBe('STORES SAFETY BRIEF')
   })
-  it('A10 dragged low on both plans, ALL AVAIL, Auto sort on Plan B alone, named and given 14:00: on B where its 09:00 put it, on A at the time it has as B is left', async () => {
+  it('A10 dragged low on both plans, ALL AVAIL, Auto sort on Plan B alone, named and given 14:00: on both where its 09:00 put it, by each plan\'s own lines (D5000)', async () => {
     await base(); await file(['pike'], 'Safety'); await drag('SAFETY', 'BRIEF'); const { a, b } = await two(); await save({}, 'Safety', ['allavail']); await drag('BRIEF', 'STORES'); await sort(); await save({}, 'Safety', ['pike']); expect(rows()).toBe('STORES SAFETY BRIEF'); await retime('14:00', 'Safety'); expect(rows()).toBe('STORES SAFETY BRIEF')
-    expect(look(a)).toBe('STORES BRIEF SAFETY'); await plan(a); expect(rows()).toBe('STORES BRIEF SAFETY'); await plan(b); expect(rows()).toBe('STORES SAFETY BRIEF')
+    expect(look(a)).toBe('STORES SAFETY BRIEF'); await plan(a); expect(rows()).toBe('STORES SAFETY BRIEF'); await plan(b); expect(rows()).toBe('STORES SAFETY BRIEF')
   })
   it('A11 a day template put on, then named, then new times', async () => { await base(); const t = addDayTpl(FRI, 'Usual')!.id; await file(['allavail'], 'Safety'); expect(pickDayTpl(FRI, t)).toBe('applied'); await settle(); await save({}, 'Safety', ['pike']); expect(rows()).toBe('STORES SAFETY BRIEF'); await stays('STORES SAFETY BRIEF', 'Safety') })
   it('A12 ALL AVAIL moved from one row to another in one press: one comes, one goes; that one back at its time; both stay through new times', async () => {
@@ -176,9 +176,9 @@ describe('D. days, versions, plans', () => {
   it('D3 …never published with it: filed after ORIG, on Thursday, ORIG loaded, moved back', async () => {
     await base(); await publish(); const v = version(); await file(['pike']); await type(`gr:${FRI}.${at('BRIEF')}.rmks`, 'X'); await moveTo(FRI - 1); await load(v); await moveTo(FRI); expect(rows()).toBe('STORES REVIEW BRIEF'); await stays('STORES REVIEW BRIEF', 'Review')
   })
-  it('D4 the plan picked while it is on Thursday, Auto sort there, moved back, re-timed, the first plan picked: on the one where its 09:00 put it, on the other at the time it has as the one is left', async () => {
+  it('D4 the plan picked while it is on Thursday, Auto sort there, moved back, re-timed, the first plan picked: on both where its 09:00 put it, by each plan\'s own lines (D5000)', async () => {
     await base(); await file(['pike']); await drag('REVIEW', 'BRIEF'); const { a, b } = await two(); await moveTo(FRI - 1); await plan(a); await drag('BRIEF', 'STORES'); await sort(); await moveTo(FRI); expect(rows()).toBe('STORES REVIEW BRIEF'); await retime('14:00'); expect(rows()).toBe('STORES REVIEW BRIEF')
-    expect(look(b)).toBe('STORES BRIEF REVIEW'); await plan(b); expect(rows()).toBe('STORES BRIEF REVIEW')
+    expect(look(b)).toBe('STORES REVIEW BRIEF'); await plan(b); expect(rows()).toBe('STORES REVIEW BRIEF')
   })
   it('D5 "+ Alt Plan" pressed right after it is named; a new time; back to the first plan: the same on both', async () => {
     await base(); await file(['allavail'], 'Safety'); await save({}, 'Safety', ['pike']); const b = await copyPlan(), a = plans().find(x => x !== b)!; await retime('14:00', 'Safety'); expect(rows()).toBe('STORES SAFETY BRIEF'); await plan(a); expect(rows()).toBe('STORES SAFETY BRIEF')

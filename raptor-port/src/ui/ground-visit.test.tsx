@@ -22,7 +22,7 @@ import { pickDayTpl } from './board'
 useMsqWorld(); useFriday()
 const rows = (day = friday()) => drawnGround(day).map(x => x.row.prog).join(' ')
 const at = (name: string) => friday().ground.findIndex((g: any) => g.prog === name)
-const look = (p: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => x.id === p)!.d).day)
+const look = (p: string) => rows(dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => x.id === p)!.d, { id: p }).day)
 const late = () => save({ sTime: '14:00', eTime: '15:00' })
 const away = () => moveTo(FRI - 1), back = () => moveTo(FRI)
 const undo = async () => { globalUndo(); await settle() }, redo = async () => { globalRedo(); await settle() }

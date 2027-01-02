@@ -148,7 +148,7 @@ export function withDaySnap(di:any,ver:any,fn:any){
   const nd0=dayDiscardCount(di,ver), pc0=(!PVQ&&dayApproved(di))?dayShownPendCount(di):0
   const d0=DAYS[di], c0=SCHED.changes, p0=SCHED.pending, nd=PVND, pc=PVPC
   /* (a plan looked at is the day it makes once it is picked: its inputs' rows as the live day has them — D4781, D4783) */
-  DAYS[di]=isDraftVer(ver)?dayFromPlan(di,snap.d).day:snap.d; SCHED.changes=snap.c||{}; SCHED.pending={}
+  DAYS[di]=isDraftVer(ver)?dayFromPlan(di,snap.d,{id:String(ver).slice(2)}).day:snap.d; SCHED.changes=snap.c||{}; SCHED.pending={}
   PV=true; PVV=ver; PVND=nd0; PVPC=pc0
   /* …and an ISSUED version stands in its inputs too ([LEAVE-LATE-PUBLISHED], owner D177–D179): every reader of this
      face — the Unavailable block, the ⓘ panel's counts, the LATE badge, the SANS rows, the board's panels, the ALL

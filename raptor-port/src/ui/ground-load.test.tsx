@@ -81,7 +81,8 @@ it.each(['rejected and accepted', 'filed'])('%s on one plan, then given a new ti
   const rows = () => K.names(K.sheet(FRI)), str = () => K.sheet(FRI).ground.find((g: any) => g.src).str
   expect(rows()).toBe('MIDDLE. REVIEW LUNCH.')
   await K.save({ sTime: '07:00', eTime: '08:00' }); expect([rows(), str()]).toEqual(['MIDDLE. REVIEW LUNCH.', '07:00'])
-  const look = () => dayFromPlan(FRI, dayDrafts(FRI).find((x: any) => String(x.id) !== String(curDraftId(FRI)))!.d).day.ground.find((g: any) => g.src).str
+  const parked = () => dayDrafts(FRI).find((x: any) => String(x.id) !== String(curDraftId(FRI)))!
+  const look = () => dayFromPlan(FRI, parked().d, parked()).day.ground.find((g: any) => g.src).str
   expect(look()).toBe('07:00')
   for (const p of [a, b, a]) { await K.plan(FRI, p); expect([rows(), str(), look()]).toEqual(['MIDDLE. REVIEW LUNCH.', '07:00', '07:00']) }
   await K.undo(3); expect([rows(), str()]).toEqual(['MIDDLE. REVIEW LUNCH.', '07:00'])

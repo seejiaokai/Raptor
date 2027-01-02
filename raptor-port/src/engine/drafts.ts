@@ -141,7 +141,7 @@ const inputRows = (d: any): Map<string, any> => {
 const inputOf = (id: any): any => (INPUTS as any[]).find((i: any) => i && String(i.iid || '') === String(id))
 /* THE GROUND PROGRAMME OF A SHEET, LEVEL WITH THE LIVE DAY (D4785, D4882): its own lines and its own order, not one of them moved. An input's row
    there takes the live row's words at the place it has, its new time too. One whose input is off the day goes. One the sheet has not, or has from
-   before its input left and came back (the numbers differ: schema.ts Came), comes in at its time, the one it came with. Nothing is asked of another plan's order.
+   before its input left and came back (the numbers differ: schema.ts Came), comes in at the place it was given on this sheet as it came (D5000). Nothing is asked of another plan's order.
    `asOut`: a published version's sheet, loaded. Its order is a record of the day, and the load brings it back whole (D4885, D98): an input that is on
    goes where the version has it, though it left and came back since; only one the version has not goes to its time. */
 function levelGround(on: Map<string, any>, plan: any, asOut = false, id = ''): any {
@@ -156,14 +156,12 @@ function levelGround(on: Map<string, any>, plan: any, asOut = false, id = ''): a
   }
   /* WHERE ONE THAT COMES GOES. ON A PLAN (`id`): where it was given its place on this very sheet the moment it came (Came.plans, kept on the input:
      overlay.ts arrives), for the input came to the day, so to every plan of it, then; only the writing waited till the live day was left (D4785). So
-     a time given since, to it or to another, moves no line here, as it moved none on the live day (D4882). Where no place was kept (an older save):
+     a time given since, to it or to another, moves no line here, as it moved none on the live day (D5000, D4882). Where no place was kept (an older save):
      by the times of today. A VERSION LOADED (`asOut`): it is a record, no sheet of the day, and the input never came to it. It comes onto that list
      at the load, so by the times of today, its own and the other inputs' (D4885). */
   placeRows(day, [], [...come, ...[...on.values()].filter((x: any) => !had.has(String(x.src))).map(clone)], !asOut && !!id && id)
   return day
 }
-/** the id of the plan whose sheet this is: its record itself, as the look and the pick hand it in */
-const planOf = (di: number, sheet: any): string => { const p = dayDrafts(di).find((x: any) => x && x.d === sheet); return p ? String(p.id) : '' }
 /** EVERY PARKED PLAN OF A DAY AS IT WOULD READ WERE IT PICKED NOW, by its id, for an arrival to take its place on (overlay.ts arrives; state/sched-commit.ts
  *  keepCame). `now`: the live day as the arrival finds it (overlay.ts dayNow). Copies: nothing is written on a plan here, for the arrival may be a
  *  member's, who writes no day (D1751). */
@@ -192,15 +190,17 @@ function levelPlans(di: number, cur: any, picked?: any): void {
    discards). Pure: the plan's or the version's own record and the live day are read, never changed. `left`: the rows whose input
    now stands on another day, for the switch's sentence (D175); a rejected, deleted or Unavailable one is off every plan and is not told
    of, and nor is one the live day has. */
-export function dayFromPlan(di: any, planDay: any, away: any[] = [], asOut = false): { day: any; left: typeof ROWSLEFT } {
-  const live = DAYS[+di], sheet = liveDay(planDay), on = inputRows(live)
+/* `plan`: whose sheet it is, by name, for an input that comes onto it has its place kept under that plan's id (levelGround); null for a version
+   loaded, which is no plan of the day. Asked of every caller: one that left it out would be given the times of today without a word. */
+export function dayFromPlan(di: any, planDay: any, plan: { id: any; away?: any[] } | null): { day: any; left: typeof ROWSLEFT } {
+  const away = plan?.away || [], live = DAYS[+di], sheet = liveDay(planDay), on = inputRows(live)
   const moved = rowsLeftOut(+di, { ...sheet, ground: [...(sheet.ground || []), ...away] }).filter(x => { const r = inputOf(x.id); return !on.has(x.id) && r && r.acc !== 'r' && r.acc !== 'u' })
-  const left = [...moved.map(leftWords), ...deletedLeft(+di, sheet)], day = levelGround(on, sheet, asOut, asOut ? '' : planOf(+di, planDay))
+  const left = [...moved.map(leftWords), ...deletedLeft(+di, sheet)], day = plan ? levelGround(on, sheet, false, String(plan.id)) : levelGround(on, sheet, true)
   day.today = !!(live && live.today)
   return { day, left }
 }
 /* …what a load leaves, for its button's count ("Discard N edits & load", publish.ts dayDiscardCount) */
-export const dayAsLoadLeaves = (di: any, snapDay: any): any => dayFromPlan(di, snapDay, [], true).day
+export const dayAsLoadLeaves = (di: any, snapDay: any): any => dayFromPlan(di, snapDay, null).day
 HOOKS.dayAsLoadLeaves = dayAsLoadLeaves
 /* THE INPUTS A VERSION HAD ON ITS PROGRAMME, as it went out and in the order it shows them, the Common Programme's first: the name, the people as
    their row draws them, the start. What a load of it leaves out is told from these (ui/leftout.ts). */
@@ -429,7 +429,7 @@ export function draftSelect(di: any, id: any) {
      template must (slots.ts reconcileDayFiling). Then the day left is parked as it was left (a plan is what you leave it as;
      reqonerow.test.tsx pins it) and the others brought level with it. The record of the plan picked stays as it was picked till that plan is left: the
      live day is the plan in use */
-  const { day, left } = dayFromPlan(di, t.d, t.away)
+  const { day, left } = dayFromPlan(di, t.d, t)
   levelPlans(di, cur, t)
   delete t.away
   ROWSLEFT = left
@@ -809,7 +809,7 @@ export function loadVersionToWorkingCopy(di: any, ver: any) {
   if (protectedWeek()) return false   // read-only quarantine — never roll a version over a frozen day (P2-REV2-02)
   const snap = daySnapOf(di, ver)
   if (!snap) return false
-  const { day, left } = dayFromPlan(di, snap.d, [], true)
+  const { day, left } = dayFromPlan(di, snap.d, null)
   ROWSLEFT = left.filter(x => x.dead)   // (an input left out is in the box; a man deleted is still said)
   DAYS[di] = day
   /* …AND THE WARNINGS THAT VERSION WENT OUT WITH HIDDEN ([WARN-HIDE-KEPT], owner D469 / D471 with D98): the day's working

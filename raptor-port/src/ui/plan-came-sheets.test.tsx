@@ -27,7 +27,7 @@ type Row = Record<string, any>
 const rand = (seed: number) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 const rows = (d: Row = friday()) => drawnGround(d).map((x: any) => `${x.row.prog}${x.row.src ? '' : '.'}`).join(' ')
 const timed = (d: Row = friday()) => drawnGround(d).map((x: any) => `${x.row.prog}${x.row.src ? '' : '.'}@${x.row.str || '-'}`).join(' ')
-const look = (id: string): Row => { const t = dayDrafts(FRI).find((x: Row) => String(x.id) === id)!; return dayFromPlan(FRI, t.d, t.away).day }
+const look = (id: string): Row => { const t = dayDrafts(FRI).find((x: Row) => String(x.id) === id)!; return dayFromPlan(FRI, t.d, { id, away: t.away }).day }
 const others = () => plans().filter(x => x !== live())
 const pend = () => (dayApproved(FRI) ? dayShownPendCount(FRI) : -1)
 const end = (t: string) => `${String(+t.slice(0, 2) + 1).padStart(2, '0')}:${t.slice(3)}`
