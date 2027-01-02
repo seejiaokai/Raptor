@@ -134,7 +134,8 @@ it('the bubble of a jet that moved names its number today, whichever of its line
   try {
     setHistMode(true); expect(pinHistBubAt(el)).toBe(true)
     const b = document.querySelector('.histbub')!
-    expect(b.textContent).toContain('red box'); expect(b.querySelector('.hb-what')!.textContent).toMatch(/#1 remarks$/)
+    expect(b.textContent).toContain('red box'); expect(b.textContent).toContain('New remark')   // headed by the row: a mark is in its story (D4135)
+    expect(b.querySelector('.hb-what')!.textContent).toBe(`${f.cs} ${f.msn} · #1`)
   } finally { el.remove(); hideHistBub(); setHistMode(false) }
 })
 it('a name another store was renamed to is taken, as any name on the list is', () => {
