@@ -30,12 +30,13 @@ a[href]{color:light-dark(#0b57c4,#7db4ff);font-weight:600}
 <section>
 <h1>Event window: the question on "Move…", as it will look</h1>
 <p><b>When it happens:</b> now and then. You open an event on the Leave War, change it, then press "Move…" to put it on another day, without pressing Save.</p>
-<p>You asked for "Save and move". This is the card with it. There is nothing to choose.</p>
+<p>You asked for "Save and move". This is the card with it. There is nothing to choose. Today no card comes up: your changes are dropped without a word.</p>
 <p>The example: Camp is an Off day on 14 Jul. You rename it "Camp A" and make it Work. Then you press "Move…".</p>
 <ul>
-<li><b>Save and move</b> saves your changes, then you pick the day.</li>
-<li><b>Move</b> drops your changes, then you pick the day.</li>
-<li><b>Keep editing</b> goes back to the window. So does a press beside the card.</li>
+<li>Press <b>"Save and move"</b>: your changes are saved, then you pick the day.</li>
+<li>Press <b>"Move"</b>: your changes are dropped, then you pick the day.</li>
+<li>Press <b>"Keep editing"</b>, or beside the card: you go back to the window.</li>
+<li>If your changes cannot be saved, nothing moves. The window stays open and says why.</li>
 </ul>
 <p class="soft">The pink line only marks the new card. It is not part of the app. Tap a picture to enlarge it.</p>
 </section>
@@ -44,7 +45,7 @@ a[href]{color:light-dark(#0b57c4,#7db4ff);font-weight:600}
 <h2>The card</h2>
 <div class="box yes"><span class="tag">Will build</span>
 <h3>On a phone</h3>
-<p>The card hangs from "Move…" and says what "Move" would lose: the new name and kind. Here it covers "Work", the new kind. The picture with two buttons shows it.</p>
+<p>The card hangs from "Move…" and says what you would lose by pressing "Move": the new name and kind. Here it covers "Work", the new kind. The picture with two buttons shows it.</p>
 <button class="pic"><img src="p1.png" width="804" height="856" alt="Camp's event window on a phone, renamed Camp A and made Work. Above the Move button a card asks: Move “Camp” with or without your changes? “Move” won’t save the new name and kind. Buttons Save and move, Move, Keep editing"></button>
 <p class="soft" style="margin-top:8px">The real app with the new card drawn on it.</p></div>
 <div class="box yes"><span class="tag">Will build</span>
@@ -63,9 +64,9 @@ a[href]{color:light-dark(#0b57c4,#7db4ff);font-weight:600}
 <h2>Worth knowing</h2>
 <ul>
 <li>The quotes round “Camp” are new since the last page.</li>
-<li>With three or more changes, the card does not name them one by one. The window behind still shows them, except any the card covers. "Keep editing" shows it all again.</li>
+<li>With three or more changes, the card does not name them one by one. The window behind still shows them, except any the card covers. Press "Keep editing" to see it all again.</li>
 <li>Where "Save and move" is missing, the card does not say why. It is missing only when your change would repeat the event on several days.</li>
-<li>If an event is already repeated on several days and you open just one of them, "Save and move" shows. It moves that day alone, as "Move…" does today.</li>
+<li>If an event is already repeated on several days and you open just one of them, the card has "Save and move". Only that day moves, as with "Move…" today.</li>
 </ul>
 <div class="box"><h3>The card can cover the amber and green words</h3>
 <p>Another example: you rename Camp "Camp A" and make it a Public holiday from 13 to 15 Jan. Before you press "Move…", you can read the words in full:</p>
@@ -86,7 +87,9 @@ document.getElementById('shut').addEventListener('click',()=>d.close());p.addEve
 </body></html>
 <!--
 RULINGS held against this page
-D4993, D1625, D4332, D4992, D4346, D4942, D853, D541, D3165, D3225: follows
-D4920, D4950, D4744, D4980, D3613, D644, D645, D4991, D4832, D2403, D1500, D4970, D4831, D2627: does not touch this
-Gone through for 0456580e: first version
+D4993, D1625, D4992, D4346, D853, D541, D3165, D3225, D2185: follows
+D4332: differs: the card does not name them one by one
+D4747: differs: While the card is up, it covers most of them
+D4942, D4920, D4950, D4744, D4980, D3613, D644, D645, D4991, D4832, D2403, D1500, D4970, D4831, D2627, D4360, D3413, D4812: does not touch this
+Gone through for bdc2b289: the three button lines and three sentences reworded, a refused save and what happens today added
 -->
