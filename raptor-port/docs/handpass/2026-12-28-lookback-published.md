@@ -188,7 +188,18 @@ Two fresh Opus walkers in Claude's cloud, thinking high, 11 cases, the order `..
 | B6 | the walker's own three paths | **FAIL, one line:** two people's changes in one line, the last named alone: line 29, a rare wrong name (D4782) |
 
 Filed besides: lines 30 to 33, the Leave War's dates under "reduce motion" first. Pressed by the host the same morning, on this build and on the design's: the two meetings that change places at a pick (Question 15).
-**Not walked: A3 and A4** (another plan picked after a copy, and after a new time: 3-11 (3)): they wait for his answer to Question 15. TO FILL: those two, on the build his answer makes.
+**The third walk, 2 Jan 27, on `927dfde6e0`, his "A" to Question 15 built (D5000):** two fresh Opus in Claude's cloud, 10:03 to 10:30, side by side; the order `../superpowers/briefs/2027-01-02-lookback-walk-w7.md`; reports and pictures `D:/raptor-work/731/walks/w7-a/` (1,130) and `w7-b/` (840).
+
+| Case | What | Walker, size | Verdict |
+|---|---|---|---|
+| Q1, three forms | Question 15's own case, an admin's presses | w7-a, desktop | PASS: no two lines turned at any pick, Undo, Redo or reload, nothing waiting |
+| Q2 | the same, filed by a member from another week | w7-b, phone | PASS |
+| A3, four forms | another plan picked after a copy | w7-a, desktop, each twice | PASS: one line, named for who moved the meeting, never for the picker |
+| A4, three forms | the same after a new time (3-11 (3)) | w7-b, desktop | PASS |
+| R1 to R4 | the readers' cases: a time changed and put back; a drag on one plan; under Unavailable and back; three meetings, two of one start | both, desktop | PASS |
+| Paths of their own | 28 mixed presses, plans renamed and deleted, a badly filled day, eight days of chance presses, and more | both | no pick turned two lines; **one find of this job's, both walkers apart: a day template put on one plan (§12, 55)**; lines 34 to 38 filed |
+
+A template is the one press left that makes two plans differ in the order of meetings nobody dragged: put to him as Question 16 (§12, 55).
 
 ## 6. Cases carried by a test
 | Case | Test, in `raptor-port/src` | What it proves |
@@ -315,6 +326,8 @@ On his PC, one file a run: the tests of each mend green (chat 729's notes).
 | 52 | The three readers of round 7 | Older or rare: lines 23 to 27 of the item; first of them, a leave cut in two on the Leave War loses the names of what waited on it (27) | Filed: [LOOKBACK-WALK-FINDS], [POSTING-RUN-LINES] |
 | 53 | The same | Four kept tests could pass on nothing | Tightened (`d997bf0344`) |
 | 54 | The three readers of round 9, 2 Jan 27, blind, on D5000 as built | No fault in the app: no line could be made to change places at a pick, a look or a copy when nobody had moved it. Both Astras: the new tests of Unavailable and back, ALL AVAIL and back, and Undo and Redo at random pressed nothing, and the older random test still put an arrival down at the pick | The tests press what they say, and the older one places an arrival at once (`76ee84f266`); 113 of 113. For the shared database alone, filed: [GROUND-LOAD-SMALL-FINDS] 11. Reports: `D:/raptor-work/731/read9/` |
+| 55 | Both walkers of the third walk, apart; pressed by the host on this build and the live one | A day template put on one plan of a draft day puts that plan's meetings at their times (planned: the names plan §12, 8; `engine/daytpl.ts`; held by `ground-order`). The other plan keeps its own order, so picking it once the first is out shows two meetings nobody moved the other way round, "Order changed" among the lines. The live app shows the same list after the template, and never an order of a plan's own | By D5000's stop it is put to him, not judged here: Question 16, page `D:/raptor-work/731/page/`. TO FILL: his answer |
+| 56 | GitHub's full check on `a6e7f82814`, 2 Jan 27 | One test of all failed: the guard that counts who reads the whole list of inputs met one look-up more (`state/sched-commit.ts linesMoved`, in since `b1eb9cc5ef`) | No fault: a look-up by number, each input in its own squadron; allowed with its reason (`27ea3e7f11`), as the guard asks |
 
 **Since those rows were written:** rows 32 and 38 are built, D4785 and then D4882 to D4885 (`6a16ce887e` on), and were walked in 3-11, 4-1 to 4-23 and BOX-1.
 
