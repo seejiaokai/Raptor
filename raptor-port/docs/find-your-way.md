@@ -486,6 +486,20 @@ From **Leave War**, as an admin. Route `post-out`.
 
 **Trap:** The date is his first day away, not his last day here.
 
+### Move an event, a public holiday among them, to another day
+
+From **Leave War**, as an admin. Route `move-event`.
+
+1. Press the month — `[data-testid="month-FEB"]`
+2. Press the event on its **EVENT** row (here the PH on 18 Feb): a small box opens — `[data-testid="event-0-2026-02-18"]`
+3. Press **⇄ Move** — `[data-testid="event-peek-move"]`
+4. Press the day it goes to (here 19 Feb) — `[data-testid="event-0-2026-02-19"]`
+5. *phone:* Press **Confirm** — `[data-testid="event-move-confirm"]`
+
+**Shows:** **PH** on the new day — `[data-testid="event-0-2026-02-19"]`
+
+**Trap:** It moves as last saved: to change it as well, press **Edit** in the same box, save, then press the event again. An event over several days drawn as one bar moves whole. A member's box has neither button, and the **Events** list in the Leave War's settings has no Move.
+
 ### Approve leave that is waiting
 
 From **Leave War**, as an admin. Route `approve-leave`.
