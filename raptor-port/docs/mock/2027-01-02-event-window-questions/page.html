@@ -33,7 +33,7 @@ ul.top{margin:0 auto 16px;padding-left:22px}ul.top li{margin:0 0 8px}.pic{max-wi
 <ul class="top">
 <li><a href="#q1">Question 1</a>: should "Save and move" show when you changed the days too? I recommend A, it does not.</li>
 <li><a href="#q2">Question 2</a>: "Save and move", and you gave a day the name of the days beside it. I recommend A, that one day moves.</li>
-<li><a href="#q3">Question 3</a>: "Delete" with something typed and not saved. I recommend A, it deletes at once.</li>
+<li><a href="#q3">Question 3</a>: pressing "Delete" with something not saved. I recommend A, the event goes at once.</li>
 </ul>
 <p class="soft">In questions 2 and 3, choice A is already built, but not live. Every picture is the real app on a phone, but for one, which says it is drawn. The yellow boxes only mark the spot. Tap a picture to enlarge it.</p>
 </section>
@@ -41,18 +41,18 @@ ul.top{margin:0 auto 16px;padding-left:22px}ul.top li{margin:0 0 8px}.pic{max-wi
 <section id="q1">
 <h2>Question 1: should "Save and move" show when you changed the days too?</h2>
 <p><b>When it happens:</b> now and then. You open an event, pick new days for it, and press "Move…" without saving.</p>
-<p>"Save and move" can then move an event you never opened. I fixed it, and then it was redesigned. Two readers have now each found another way. One is below. None of it is live. It matters most for a public holiday, as people's leave and OIL follow it.</p>
+<p>"Save and move" can then move an event you never opened. I fixed it, and then it was redesigned. Two fresh checks have now each found another way. One is below. It goes wrong only when the days you pick already have the same event on them. None of it is live. It matters most for a public holiday, as people's leave and OIL follow it.</p>
 <h3>1. PH is on the 14th, 15th and 16th. An Off day is on the 17th.</h3>
 <button class="pic"><img src="q1-before.png" width="804" height="320" alt="The Event 1 row: PH on 14, 15 and 16 July, an Off day on 17 July"></button>
 <h3>2. You open the PH of the 14th, pick the 16th and 17th, press "Save and move" and tap the 22nd.</h3>
-<p>The PH has left the 16th, though you opened only the 14th. It is now on the Event 2 row, on the 22nd and 23rd.</p>
+<p>The PH has left the 16th, though you opened only the 14th. It is now on the Event 2 row, on the 22nd and 23rd. The 14th keeps its PH, as it does when you press Save.</p>
 <button class="pic"><img src="q1-after.png" width="804" height="320" alt="The Event 1 row: PH on 14 and 15 July, nothing on 16 July, and a bar PH on the Event 2 row on 22 and 23 July. Both spots are marked"></button>
 <div class="box yes"><span class="tag">A: recommended</span>
 <h3>It does not show when the days were changed</h3>
 <p>You press "Keep editing", then Save, then open the event again and press "Move…": about three presses more. With only the name, kind or letters changed, "Save and move" shows as before.</p>
-<p>You said "Save and move" shows with any change not saved, so this narrows your rule. I recommend it because every case found so far came with changed days. With the days as they were, only the event you opened can move.</p>
-<button class="pic"><img src="q1-a.png" width="804" height="1568" alt="The card with two buttons, Discard and move and Keep editing. Its grey line: The new days aren’t saved yet. Save them first, then move the event."></button>
-<p class="soft" style="margin-top:8px">This picture is drawn: the app's own two-button card, with the new grey words.</p></div>
+<p>You said "Save and move" shows when a change is not saved. A changes that: it would not show when the days were changed. I recommend it because every case found so far came with changed days. With the days as they were, only the event you opened can move.</p>
+<button class="pic"><img src="q1-a.png" width="804" height="1568" alt="The card with two buttons, Discard and move and Keep editing. Its grey line: The new days aren’t saved yet. If you change the days, save first, then move the event."></button>
+<p class="soft" style="margin-top:8px">This picture is drawn: the app's own card without "Save and move", and with new grey words.</p></div>
 <div class="box"><span class="tag">B</span>
 <h3>It still shows</h3>
 <p>This piece is redesigned a second time and checked again. That takes some hours more, and another such case may still turn up later.</p>
@@ -79,20 +79,20 @@ ul.top{margin:0 auto 16px;padding-left:22px}ul.top li{margin:0 0 8px}.pic{max-wi
 </section>
 
 <section id="q3">
-<h2>Question 3: should Delete ask first when something is not saved?</h2>
+<h2>Question 3: should the app ask first when you press "Delete" with something not saved?</h2>
 <p><b>When it happens:</b> now and then. You change something in an event, then decide to delete the event instead.</p>
-<p>You said this window asks "Discard what you typed?" before it closes with even one change not saved. Delete closes it too, so your words could cover it.</p>
+<p>You said this window asks "Discard what you typed?" before it closes with even one change not saved. Pressing "Delete" closes it too, so your words could cover it.</p>
 <h3>Camp is open, and "Camp A" is typed but not saved. You press Delete.</h3>
 <button class="pic"><img src="q3-before.png" width="804" height="824" alt="The event window of 14 July with the name Camp A. The Name box and the Delete button are marked"></button>
 <div class="box yes"><span class="tag">A: recommended</span>
 <h3>The event goes at once</h3>
-<p>You are removing the whole event, so what you typed in it goes with it. An input's Delete works this way too. One press of Undo brings the event back as it was last saved, without "Camp A".</p>
+<p>You are removing the whole event, so what you typed in it goes with it. It is the same with "Delete" on an input. One press of Undo brings the event back as it was last saved, without "Camp A".</p>
 <button class="pic"><img src="q3-a.png" width="804" height="320" alt="14 July with nothing on it"></button></div>
 <div class="box"><span class="tag">B</span>
 <h3>It asks first</h3>
-<p>One more press each time something is not saved. "Discard" would delete the event. "Keep editing" would leave it, with what you typed.</p>
+<p>One more press each time something is not saved. Pressing "Discard" would delete the event. Pressing "Keep editing" would leave it, with what you typed.</p>
 <button class="pic"><img src="q3-b.png" width="804" height="824" alt="A card in the event window, marked: Discard what you typed? Buttons Discard and Keep editing"></button>
-<p class="soft" style="margin-top:8px">This picture is the card the window's ✕ brings up today. For Delete it would hang from the Delete button.</p></div>
+<p class="soft" style="margin-top:8px">This picture is the card the window's ✕ brings up today. Here it would hang from the "Delete" button.</p></div>
 <p style="margin-top:20px">Answer in the chat, for example "1A 2A 3A".</p>
 </section>
 
@@ -100,7 +100,7 @@ ul.top{margin:0 auto 16px;padding-left:22px}ul.top li{margin:0 0 8px}.pic{max-wi
 <h2>How I read the rest</h2>
 <p>Nothing to answer, unless one is wrong.</p>
 <div class="box"><h3>"Move…" asks nothing when there is nothing to save</h3>
-<p>Camp is an Off day already. You press the preset "Off day", and its name and letters stay as they were. Save would change nothing, so "Move…" picks the event up at once. You said: nothing changed, no question.</p>
+<p>Camp is an Off day already. You press the preset "Off day", and its name and letters stay as they were. Saving would change nothing, so pressing "Move…" picks the event up at once. You said: nothing changed, no question.</p>
 <button class="pic"><img src="t2.png" width="804" height="630" alt="The event window of Camp on 14 July with the preset Off day lit. The name Camp and the letters CAM are unchanged. The three are marked"></button></div>
 <div class="box"><h3>After "Save and move", Cancel stops only the move</h3>
 <p>Your change stays saved, and no words on the screen say so. Here Camp was made Work, and the move was then cancelled. The picture shows the event opened again afterwards. One press of Undo takes the change back.</p>
@@ -119,11 +119,12 @@ document.getElementById('shut').addEventListener('click',()=>d.close());p.addEve
 }</script>
 </body></html>
 <!--
-D4994, D4991, D792, D3613, D853, D1628, D645: follows
-D4993: differs: so this narrows your rule
-D4992: differs: Delete closes it too, so your words could cover it
+D4994, D4991, D792, D3613, D853, D1628, D4950: follows
+D4993: differs: A changes that: it would not show when the days were changed
+D645: differs: and its name and letters stay as they were
+D4992: differs: closes it too, so your words could cover it
 D3413, D3442: differs: Here it leaves you in the holiday form
-D671, D1102, D4723, D4240, D4413, D3286, D4812, D644, D677, D4990, D3287, D4358, D4416, D4950, D4951, D4512, D4970, D4241, D4744, D332, D4832: does not touch this
+D671, D1102, D4723, D4240, D4413, D3286, D4812, D644, D677, D4990, D3287, D4358, D4416, D4951, D4512, D4970, D4241, D4744, D332, D4832: does not touch this
 D4491, D4332, D4980, D4360, D1500, D2403, D4920, D4942, D4821, D4276, D4480, D4545, D4971, D4005: does not touch this
-Gone through for 348e7eba: question 1 is a new one, the simpler way after the fault came back; the refused day left the page
+Gone through for 0999d893: the drawing of question 1 on its own case, the grey line says why, plainer words
 -->
