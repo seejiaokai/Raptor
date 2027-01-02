@@ -869,7 +869,8 @@ export function wireMove(
   /* A SHEET OPENED MID-MOVE OWNS THE TAP (the final reads, 27 Sep 26 — Fable F2): on a coarse pointer a sheet's shade
      lets a tap through to the grid beneath (Sheet.tsx), and this capture listener, older than the sheet's, read it
      first — staging the chip on the day under the finger, or ending the move, as the tap closed the sheet. */
-  const sheetUp = (): boolean => !!document.querySelector('.bidsheet')
+  /* …but not a window that leaves the grid working (`.nonmodal`: a man's own window has no shade): every tap was dropped beside it, with the bar still asking for a day (2 Jan 27) */
+  const sheetUp = (): boolean => !!document.querySelector('.bidsheet:not(.nonmodal)')
   const began = Date.now()
   const pressedAt = LAST_PRESS
   let dragPickedAt = -Infinity

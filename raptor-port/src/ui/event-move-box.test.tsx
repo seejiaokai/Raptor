@@ -90,3 +90,31 @@ it('D5012: the OIL list of a new public holiday up over the grid, the move waiti
   await key('Escape'); expect([up(), OILLIST], 'the list first').toEqual([MOVING, null])
   await key('Escape'); expect([up(), on(a)], 'then the move').toEqual([GRID, ['Camp', 'free']])
 })
+
+/* His own window (his name pressed on the grid) leaves the grid working: a waiting move took it for a window that covers the grid, and dropped every tap (the code read of 2 Jan 27) */
+describe('D5012: a man’s own window open beside the grid, and the move lands all the same', () => {
+  const beside = async () => { await world([14, 'Camp']); await press(tid(`person-${PID.ranger}`)); expect(tid('person-window'), 'his window is up').not.toBeNull(); await rest(); await move(14); await rest() }
+  it('a day of the Event row', async () => { await beside(); await land(20); expect([on(a), on(day(20)), up(), tid('person-window') !== null]).toEqual([null, ['Camp', 'free'], GRID, true]) })
+  it('a day of a man’s row', async () => { await beside(); await one(tid(`cell-${PID.ranger}-${day(20)}`)!, 'mouse', 900); expect([on(a), on(day(20)), up()]).toEqual([null, ['Camp', 'free'], GRID]) })
+})
+
+const asPhone = async (run: () => Promise<void>) => {
+  const mm = window.matchMedia
+  window.matchMedia = ((q: string) => ({ matches: /max-width:\s*(700|1050|620|1099|820)px/.test(q), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia
+  try { await run() } finally { window.matchMedia = mm }
+}
+
+it('D5012: on a phone its own day tapped says so at once, with no Confirm that could not work; the next day tapped is offered', async () => {
+  await asPhone(async () => {
+    await waiting(); await rest(); await land(14); expect([up(), tid('event-move-confirm'), on(a)]).toEqual([MOVING, null, ['Camp', 'free']]); expect(tid('event-move-banner')!.textContent).toContain('Nothing to move.')
+    await land(20); expect(tid('event-move-confirm')).not.toBeNull(); expect(tid('event-move-banner')!.textContent).not.toContain('Nothing to move.')
+  })
+})
+
+/* the box hangs from the event's own edge, below it or above it, so no height of its own (taller buttons, a name on two lines) can push it over the event or off the screen */
+it.each([['low', 652, 'above'], ['high', 200, 'below']] as const)('D5012: an event %s on the screen: the box stands clear of it', async (_, bottom, side) => {
+  await world([14, 'Camp']); const cell = tid(`event-0-${a}`)!, top = bottom - 24
+  cell.getBoundingClientRect = () => ({ left: 40, right: 70, top, bottom, width: 30, height: 24, x: 40, y: top, toJSON() {} }) as DOMRect
+  await box(14); const s = tid('event-peek')!.style
+  expect([s.top, s.transform]).toEqual(side === 'above' ? [`${top - 6}px`, 'translateY(-100%)'] : [`${bottom + 6}px`, ''])
+})

@@ -423,7 +423,7 @@ export function Matrix() {
      admin's carries "⇄ Move" and "Edit" (his D5012). A small menu, not a window (D641's reading 2): screen-fixed like the quals popover, closed
      by a press outside it, Escape, a scroll or a resize. `tid` is the cell it hangs from, so a second tap on that cell
      closes it rather than closing and re-opening it. */
-  const [evPeek, setEvPeek] = useState<{ line: number; date: string; tid: string; x: number; y: number } | null>(null)
+  const [evPeek, setEvPeek] = useState<{ line: number; date: string; tid: string; x: number; y: number; over: boolean } | null>(null)
   /* THE BOX DISMISSED WITHOUT A CLOSING PRESS — Escape, a scroll, a resize, a pinch's start (the event box's own effect and
      the pinch, below). An earlier tap INSIDE the box (on the event's name) is not the press that closed it, and the
      double-tap guard, armed whenever the box goes, would have swallowed the next tap on a day near that old place (the fix
@@ -909,7 +909,8 @@ export function Matrix() {
       count: 1,
       dateAt: eventMoveDateAt,
       onHover: date => previewEventAt(date),
-      onPick: date => { if (phoneRef.current) setEventMovePreview(previewEventAt(date) ? date : null); else commitEventMove(date) },
+      /* its own day is refused at the tap, on a phone too: staged, it offered a Confirm that could only say "Nothing to move." */
+      onPick: date => { if (phoneRef.current && date !== eventMoveSel.from) setEventMovePreview(previewEventAt(date) ? date : null); else commitEventMove(date) },
       onCancel: () => { clearLanding(w); setEventMoveSel(null); setEventMovePreview(null); setEventMoveErr('') },
       onOff: () => { clearLanding(w); setEventMoveErr('') },
       leftEdge: moveLeftEdge,
@@ -4404,7 +4405,9 @@ export function Matrix() {
               onPeek={(line, date, el) => {
                 if (moveSel || eventMoveSel) return
                 const tid = el.getAttribute('data-testid') ?? ''
-                setEvPeek(cur => (cur && cur.tid === tid ? null : { line, date, tid, ...popAt(el.getBoundingClientRect(), 240, 104) }))
+                /* 145: a phone's tall buttons under a name of two lines. It only picks the side: above, the box hangs by its FOOT from the event's top, so its true height never matters */
+                const r = el.getBoundingClientRect(), p = popAt(r, 240, 145), over = p.y < r.top
+                setEvPeek(cur => (cur && cur.tid === tid ? null : { line, date, tid, x: p.x, y: over ? r.top - 6 : p.y, over }))
               }}
               padL={padL}
               padR={padR}
@@ -5036,13 +5039,13 @@ export function Matrix() {
         const kind = (band ? band.kind : day ? dayEventKind(day, evPeek.line) : null) ?? classifyEvent(eventDefs, text)
         return (
           // eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the Leave War's own stacking order, with its own backdrop and focus rules; this small box floats over the grid at the event tapped, layered on purpose
-          <div className="evpeek" role="dialog" aria-label={text} data-testid="event-peek" style={{ left: evPeek.x, top: evPeek.y }}>
+          <div className="evpeek" role="dialog" aria-label={text} data-testid="event-peek" style={{ left: evPeek.x, top: evPeek.y, transform: evPeek.over ? 'translateY(-100%)' : undefined }}>
             <div className="evpeek-name">{text}</div>
             <div className="evpeek-meta">
               {kind && <span className={`evpeek-kind ${kind}`} data-testid="event-peek-kind">{EVENT_KIND_WORDS[kind]}</span>}
               <span className="evpeek-when">{band ? shortSpan(band.from, band.to) : `${dayLabel(evPeek.date)} ${evPeek.date.slice(2, 4)}`}</span>
             </div>
-            {/* MOVE ONLY MOVES, EDIT ONLY CHANGES (his D5012): no window is open beside Move (the tap on the event closed one), so nothing is unsaved and it has nothing to ask.
+            {/* MOVE ONLY MOVES, EDIT ONLY CHANGES (his D5012): nothing of an event is ever unsaved beside Move (no event window is open), so it has nothing to ask.
                 It picks up the bar whole, else the one day tapped */}
             {role === 'admin' && (
               <div className="evpeek-acts">
