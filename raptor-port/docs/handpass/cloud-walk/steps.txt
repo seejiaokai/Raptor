@@ -702,6 +702,424 @@ event window: event window not in sight
 grid ["0-07-14=CAM","0-07-21=VIS","0-07-22=FES"]
 DONE
 
+===== a5d-P (35 s, 3 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+sheet one27: "1 to add · 0 already here · 0 not read" | err "null" | button "Add 1 holiday" | a5d-P-one27.csv 1 to add · 0 already here · 0 not read Wed 6 Jan Fest new Cancel Add 1 holiday
+Add => NO QUESTION | up event-sheet,win-days | page-inputs | keys: on nothing | note: no note
+added note Also added: 1 holiday in 2027.
+2026: list ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Tue 14 Jul Camp OFF","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+year shown 2026
+2027: list ["Wed 6 Jan Fest OFF"]
+war => NO QUESTION | up event-sheet | page-leavewar | keys: burger | note: no note
+event window: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== a5f-P (30 s, 2 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+sheet same: "0 to add · 2 already here · 0 not read" | err "null" | button "Add 0 holidays" | a5f-P-same.csv 0 to add · 2 already here · 0 not read Tue 14 Jul Camp Sun 9 Aug PH Cancel Add 0 holidays
+preview a5f-P-same.csv 0 to add · 2 already here · 0 not read Tue 14 Jul Camp Sun 9 Aug PH Cancel Add 0 holidays
+button disabled? [true,null]
+read => NO QUESTION | up event-sheet,win-days | page-inputs | keys: on nothing | note: no note
+pressed anyway => NO QUESTION | up event-sheet,win-days | page-inputs | keys: win-days | note: no note
+end: list []
+DONE
+
+===== a5e-P (42 s, 9 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+sheet many: "3 to add · 1 already here · 2 not read" | err "null" | button "Add 3 holidays" | a5e-P-many.csv 3 to add · 1 already here · 2 not read Tue 21 Jul Visit new Wed 22 Jul Fest new Wed 6 Jan Fest new — Visit Row 5: the same holiday as row 2. — Bad Row 6: the date “2026-13-40” cannot be read. Write it as year-month-day, like 2026-11-08. Tue 14 Jul Camp Cancel Add 3 holidays
+preview a5e-P-many.csv 3 to add · 1 already here · 2 not read Tue 21 Jul Visit new Wed 22 Jul Fest new Wed 6 Jan Fest new — Visit Row 5: the same holiday as row 2. — Bad Row 6: the date “2026-13-40” cannot be read. Write it as year-month-day, like 2026-11-08. Tue 14 Jul Camp Cancel Add 3 holidays
+Fest in 2027 saved => NO QUESTION | up event-sheet,win-days | page-inputs | keys: hol-add | note: no note
+preview a5e-P-many.csv 3 to add · 1 already here · 2 not read Tue 21 Jul Visit new Wed 22 Jul Fest new Wed 6 Jan Fest new — Visit Row 5: the same holiday as row 2. — Bad Row 6: the date “2026-13-40” cannot be read. Write it as year-month-day, like 2026-11-08. Tue 14 Jul Camp Cancel Add 3 holidays err null button Add 3 holidays
+Add => NO QUESTION | up event-sheet,win-days | page-inputs | keys: hol-pv-add | note: no note
+preview a5e-P-many.csv 2 to add · 2 already here · 2 not read Tue 21 Jul Visit new Wed 22 Jul Fest new Wed 6 Jan Fest — Visit Row 5: the same holiday as row 2. — Bad Row 6: the date “2026-13-40” cannot be read. Write it as year-month-day, like 2026-11-08. Tue 14 Jul Camp The holidays changed since this sheet was read — check the lines, then press Add again. Cancel Add 2 holidays counts 2 to add · 2 already here · 2 not read err The holidays changed since this sheet was read — check the lines, then press Add again. button Add 2 holidays
+after the stop: list []
+Add 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days,win-oilday | page-inputs | keys: win-oilday | note: no note
+end: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Visit OFF","Wed 22 Jul Fest PH"]
+added note null
+OIL list: ⠿ OIL — Wed 22 Jul Public holiday · Fest ✕ Fest is now a public holiday. 1 TO ANSWER Yes to all No to all 15:00–17:00 ALLEVENT Sports afternoon · PT kit By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save
+2027: list ["Wed 6 Jan Fest OFF"]
+DONE
+
+===== a6a-P (44 s, 7 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+added => NO QUESTION | up event-sheet,win-days | page-inputs | keys: hol-add | note: no note
+added: no holiday form
+2027: list ["Wed 6 Jan Fest OFF"]
+renamed => NO QUESTION | up event-sheet,win-days | page-inputs | keys: Wed 6 JanFest BOFF | note: no note
+renamed: no holiday form
+2027: list ["Wed 6 Jan Fest B OFF"]
+deleted => NO QUESTION | up event-sheet,win-days | page-inputs | keys: on nothing | note: no note
+deleted: no holiday form
+2027: list []
+war => NO QUESTION | up event-sheet | page-leavewar | keys: burger | note: no note
+event window: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== a6b-out-P (53 s, 5 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+moved: FORM name "Fair" grid "FAI" ::  6 Jan 27 Delete Cancel Save
+asked => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+asked: FORM name "Fair" grid "FAI" ::  6 Jan 27 Delete Cancel Save Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+year 2026
+2026: list ["Tue 14 Jul Camp OFF"]
+2027: list ["Wed 6 Jan Fair OFF"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+event window: event window not in sight
+grid ["0-07-14=CAM"]
+DONE
+
+===== a6b-into-P (65 s, 0 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+!! STOPPED after holcal-day-2026-07-23 :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a6c-P (67 s, 7 pictures)
+Jan 27 ["0-2027-01-12=CAM"]
+VIEW JAN - DEC 27
+AWAY of 2027 => NO QUESTION | up event-sheet | page-inputs | keys: undoBtn | note: Undid: Blade’s Brief
+renamed 2026 => NO QUESTION | up event-sheet,win-days | page-inputs | keys: Tue 21 JulFair BOFF | note: no note
+renamed 2026: no holiday form
+2026: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair B OFF"]
+moved to 2027 => Discard what you typed? Leave War event: Camp, 12 Jan Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+moved to 2027: FORM name "Fair B" grid "FB" ::  20 Jan 27 Delete Cancel Save Discard what you typed? Leave War event: Camp, 12 Jan Discard Keep editing
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+2027: list ["Tue 12 Jan Camp OFF","Wed 20 Jan Fair B OFF"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+event window: event window not in sight
+Jan 27 ["0-2027-01-12=CAM","0-2027-01-20=FB"]
+DONE
+
+===== a6e-P (50 s, 5 pictures)
+made: list ["Tue 14 Jul Camp OFF","Mon 20 Jul Fair OFF","Tue 21 – Thu 23 Jul Visit OFF"]
+AWAY ["page-inputs",["event-sheet"]]
+before: Undo — an Off day on 21–23 Jul || Redo — Blade’s Brief
+unchanged => NO QUESTION | up event-sheet,win-days | page-inputs | keys: Mon 20 JulFairOFF | note: no note
+unchanged: no holiday form
+after: Undo — an Off day on 21–23 Jul || Redo — Blade’s Brief
+bar-unchanged => NO QUESTION | up event-sheet,win-days | page-inputs | keys: Tue 21 – Thu 23 JulVisitOFF | note: no note
+bar-unchanged: no holiday form
+after bar: Undo — an Off day on 21–23 Jul || Redo — Blade’s Brief
+end: list ["Tue 14 Jul Camp OFF","Mon 20 Jul Fair OFF","Tue 21 – Thu 23 Jul Visit OFF"]
+war => NO QUESTION | up event-sheet | page-leavewar | keys: burger | note: no note
+event window: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== a6d-P (76 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+no-day => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+no-day: FORM name "Fest" grid "FES" ::  Pick a start date Pick its day — or its first and last day — on the calendar. Cancel Save and add another Save
+hash => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+hash: FORM name "Fest" grid "#" ::  23 Jul 26 The short form is one to three letters or digits, with no space. Cancel Save and add another Save
+run over the year: FORM name "Fest" grid "FES" ::  30 Dec 26 – 2 Jan 27 Cancel Save and add another Save
+over-the-year => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+over-the-year: FORM name "Fest" grid "FES" ::  30 Dec 26 – 2 Jan 27 Those dates run past 31 Dec 26, the end of the leave period "JAN - DEC 26" — add each part to its own period. Cancel Save and add another Save
+!! STOPPED after holcal-day-2026-07-21 :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a6f-P (43 s, 7 pictures)
+   (brought into sight: event-0-2026-07-20; before, "off screen" was there)
+range: Name "" On grid "PH" lit ["PH","20","22"] dates "20 Jul 26 – 22 Jul 26" problem "null"
+OIL list: ⠿ OIL — Mon 20 – Wed 22 Jul Public holiday ✕ Mon 20 – Wed 22 Jul are now public holidays. 2 TO ANSWER Yes to all No to all 10:00–12:00 VaporAPPOINTMENT Medical / PHA Yes · HO No 15:00–17:00 ALLEVENT Sports afternoon · PT kit By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save
+grid ["0-07-14=CAM","0-07-20=PH","0-07-21=PH","0-07-22=PH"]
+AWAY ["page-inputs",["event-sheet"]]
+before: list ["Tue 14 Jul Camp OFF","Mon 20 – Wed 22 Jul PH PH"]
+opened: FORM name "PH" grid "PH" ::  20 Jul 26 – 22 Jul 26 Delete Cancel Save
+saved-unchanged => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+saved-unchanged: FORM name "PH" grid "PH" ::  20 Jul 26 – 22 Jul 26 Delete Cancel Save Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+after: list ["Tue 14 Jul Camp OFF","Mon 20 – Wed 22 Jul PH PH"]
+after: Undo — a change to the public holiday on 20–22 Jul || GREY: Nothing to redo.
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+event window: event window not in sight
+grid ["0-07-14=CAM","band-0-07-20=PH"]
+DONE
+
+===== a6g-P (42 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+sheet two: "0 to add · 1 already here · 1 not read" | err "null" | button "Add 0 holidays" | a6g-P-two.csv 0 to add · 1 already here · 1 not read Tue 21 Jul Visit — Fest Row 3: the same holiday as row 2. Cancel Add 0 holidays
+preview a6g-P-two.csv 0 to add · 1 already here · 1 not read Tue 21 Jul Visit — Fest Row 3: the same holiday as row 2. Cancel Add 0 holidays
+Add => NO QUESTION | up event-sheet,win-days | page-inputs | keys: win-days | note: no note
+preview a6g-P-two.csv 0 to add · 1 already here · 1 not read Tue 21 Jul Visit — Fest Row 3: the same holiday as row 2. Cancel Add 0 holidays | counts 0 to add · 1 already here · 1 not read | err null | added null
+end: list []
+end: Undo — an Off day on 21 Jul || Redo — Blade’s Brief
+   (brought into sight: locator('[id$="set-x"], [data-testid$="set-x"]').filter({ visible: true }).first(); before, "discard-stay" was there)
+!! STOPPED after locator('[id$="set-x"], [data-testid$="set-x"]').filter({ visible: true }).first() :: Error: COVERED: locator('[id$="set-x"], [data-testid$="set-x"]').filter({ visible: true }).first() by discard-stay
+
+===== a7a-undo-P (34 s, 6 pictures)
+   (brought into sight: event-0-2026-07-15; before, "stage" was there)
+before: Undo — the event “Visit” on 15 Jul || GREY: Nothing to redo.
+undo => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM","0-07-15=VIS"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: undoBtn | note: Undid: the event “Visit” on 15 Jul
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+note Undid: the event “Visit” on 15 Jul
+after: Undo — the event “Camp” on 14 Jul || Redo — the event “Visit” on 15 Jul
+redo => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: redoBtn | note: Redid: the event “Visit” on 15 Jul
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM","0-07-15=VIS"]
+note Redid: the event “Visit” on 15 Jul
+after: Undo — the event “Visit” on 15 Jul || GREY: Nothing to redo.
+DONE
+
+===== a7a1-P (49 s, 13 pictures)
+x => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+escape => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+gridday => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+!! no question at gridday
+view => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: war-picker | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+month => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: month-MAR | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+DONE
+
+===== a7a2-P (51 s, 12 pictures)
+gear => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: settings-open | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+approvals => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: lw-tab-approvals | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+menu => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+bell => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: notifyBell | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+DONE
+
+===== a7a-desk-D (32 s, 7 pictures)
+x => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+escape => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   grid meanwhile ["0-07-14=CAM"] | same place true
+   kept: keys event-text | up ["event-sheet"]
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   Escape: keys event-text | up ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   a press beside the question: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON | grid ["0-07-14=CAM"]
+grid => NO QUESTION | up event-sheet | page-leavewar | keys: on nothing | note: no note
+!! no question at grid
+   (brought into sight: event-0-2026-07-14; before, "bidsheet-hd" was there)
+!! STOPPED after event-0-2026-07-14 :: Error: COVERED: event-0-2026-07-14 by sheet-scrim
+
+===== a7d-P (18 s, 4 pictures)
+   (brought into sight: cell-ammo-2026-07-22; before, "off screen" was there)
+[] no note
+bid: Undo — placing and approving leave || GREY: Nothing to redo.
+cell LL
+   (brought into sight: event-0-2026-07-14; before, "off screen" was there)
+Undo of the leave => NO QUESTION | up event-sheet | page-leavewar | keys: undoBtn | note: Undid: placing and approving leave
+event: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+cell 
+note Undid: placing and approving leave
+end: Undo — the event “Camp” on 14 Jul || Redo — placing and approving leave
+DONE
+
+===== a7b-P (37 s, 3 pictures)
+Jan 27 ["0-2027-01-12=TRI"]
+Undo => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON
+kept: Name "Camp" On grid "CAM" lit ["Other…","Note"] dates "null" problem "null"
+tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON keys event-text
+Escape: Name "Camp" On grid "CAM" lit ["Other…","Note"] dates "null" problem "null"
+Discard => NO QUESTION | up  | page-leavewar | keys: undoBtn | note: no note
+tab JAN | VIEW JAN - DEC 27 | user Saber · Admin | squadron 142 TALON note no note
+Jan 27 []
+end: GREY: Nothing to undo. || Redo — the event “Trip” on 12 Jan
+DONE
+
+===== a7c-149-P (36 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+149 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON
+   kept: keys burger ["event-sheet"] tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+   Escape: keys burger ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-inputs | keys: drawerSqnBtn | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 149 TALON
+DONE
+
+===== a7c-logout-P (40 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+logout => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON
+   kept: keys burger ["event-sheet"] tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+   Escape: keys burger ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | undefined | keys: luser | note: no note
+   then tab undefined | VIEW - | user undefined | squadron undefined
+signed out? true
+DONE
+
+===== a7c-member-P (35 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+member => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON
+   kept: keys burger ["event-sheet"] tab JUL | VIEW JAN - DEC 26 | user Saber · Admin | squadron 142 TALON
+   kept: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   again => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+   Escape: keys burger ["event-sheet"]
+   Escape: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-inputs | keys: burger | note: no note
+   then tab JUL | VIEW JAN - DEC 26 | user Saber · Member | squadron 142 TALON
+DONE
+
+===== a7c-quiet-P (31 s, 3 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Quals => NO QUESTION | up event-sheet | page-quals | keys: burger | note: no note
+bell => NO QUESTION | up event-sheet | page-quals | keys: notifyBell | note: no note
+bell list true
+bell shut => NO QUESTION | up event-sheet | page-quals | keys: notifyBell | note: no note
+back => NO QUESTION | up event-sheet | page-leavewar | keys: burger | note: no note
+back: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== a7c-logout-L (50 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+logout => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: Undid: Blade’s Brief
+tab JUL | VIEW - | user Saber · Admin | squadron 142 TALON
+   kept: keys logout ["event-sheet"] tab JUL | VIEW - | user Saber · Admin | squadron 142 TALON
+   kept: event window not in sight
+   again => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+   Escape: keys logout ["event-sheet"]
+   Escape: event window not in sight
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | undefined | keys: luser | note: no note
+   then tab undefined | VIEW - | user undefined | squadron undefined
+signed out? true
+DONE
+
+===== a7c-149-L (53 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+149 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+tab JUL | VIEW - | user Saber · Admin | squadron 142 TALON
+   kept: keys sqnMenuBtn ["event-sheet"] tab JUL | VIEW - | user Saber · Admin | squadron 142 TALON
+   kept: event window not in sight
+   again => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+   Escape: keys sqnMenuBtn ["event-sheet"]
+   Escape: event window not in sight
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-inputs | keys: sqnMenuBtn | note: no note
+   then tab JUL | VIEW - | user Saber · Admin | squadron 149 TALON
+DONE
+
+===== a7c-member-L (50 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+member => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: Undid: Blade’s Brief
+tab JUL | VIEW - | user Saber · Admin | squadron 142 TALON
+   kept: keys roleBadge ["event-sheet"] tab JUL | VIEW - | user Saber · Admin | squadron 142 TALON
+   kept: event window not in sight
+   again => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card | page-inputs | keys: discard-stay | note: no note
+   Escape: keys roleBadge ["event-sheet"]
+   Escape: event window not in sight
+   beside: ["event-sheet","discard-card"]
+   Discard => NO QUESTION | up  | page-inputs | keys: roleBadge | note: no note
+   then tab JUL | VIEW - | user Saber · Member | squadron 142 TALON
+DONE
+
+===== a7c-quiet-L (30 s, 3 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Quals => NO QUESTION | up event-sheet | page-quals | keys: Quals | note: Undid: Blade’s Brief
+bell => NO QUESTION | up event-sheet | page-quals | keys: notifyBell | note: no note
+bell list true
+bell shut => NO QUESTION | up event-sheet | page-quals | keys: notifyBell | note: no note
+back => NO QUESTION | up event-sheet | page-leavewar | keys: Leave War | note: no note
+back: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
 ===== a10-D (217 s, 52 pictures)
 --- step 1
 159.0.8154.112 Wed Jul 15 2026 10:00:09 GMT+0800 (GMT+08:00) 142

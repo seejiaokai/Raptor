@@ -1,0 +1,16 @@
+/* more of my own roads */
+import { run, J } from './ev-lib.mjs'
+import { h } from './h.mjs'
+const front = async (k, door = true) => { await k.camp(); await k.away(); await k.holidays(); await k.page('leavewar') }
+await run([
+  /* Keep editing at the top bar's Undo, the Calendar in front: where does what he types next go? */
+  ...['P', 'L'].map(S => ['o8-hidden-typing', S, async k => { const H = h(k); await front(k); await k.press('#undoBtn', 600); await H.snap('Undo'); await H.keep('kept'); k.say('keys', await k.keys(), await k.over(['event-text', 'win-days'])); await k.p.keyboard.type('zz', { delay: 30 }); await k.wait(300); await k.pic('typed-zz'); await k.press('win-days-x', 700); await H.snap('calendar shut'); await H.ev('event window'); await k.pic('event-after') }]),
+  /* the same, a holiday form open and half filled */
+  ['o9-form-and-undo', 'P', async k => { const H = h(k); await front(k); await k.press('hol-add', 700); await H.fill('off', 'Fair', '2026-07-21'); await k.press('#undoBtn', 700, 'undo'); await H.snap('Undo'); if (await k.has('discard-card')) { await H.keep('kept'); await H.snap('kept'); await H.form('kept'); await k.press('#undoBtn', 700); await H.drop('discarded', 900); await H.snap('Discard'); if (await k.has('discard-card')) { await H.keep(); await H.snap('kept 2') } await H.form('Discard') } await H.arrows('end'); await H.lines('end', '.') }],
+  /* L: a control of the event window pressed where it shows beside the Calendar */
+  ['o10-raise', 'L', async k => { const H = h(k); await front(k); k.say(await k.over(['event-cancel', 'event-apply', 'event-text'])); await k.press('event-text', 500); k.say('Name pressed', await k.over(['event-cancel', 'win-days'])); await k.pic('name-pressed'); await k.press('event-tag-work', 500); k.say('Work pressed', await k.over(['event-cancel', 'win-days'])); await k.pic('work-pressed'); await k.press('event-apply', 900); await H.snap('Save beside the Calendar'); await H.lines('after', '.'); k.say('grid', await k.grid()); await k.pic('saved') }],
+  /* Escape while the mouse button is held, then let go */
+  ['o11-held', 'D', async k => { const H = h(k); await k.camp(); await k.open(14); await k.type('event-text', 'camp'); const b = await k.L('event-text').boundingBox(); await k.p.mouse.move(b.x + 200, b.y + 20); await k.p.mouse.down(); await k.key('Escape'); await H.snap('Escape, held'); await k.p.mouse.up(); await k.wait(300); await H.snap('let go'); await k.key('Escape'); await H.snap('Escape again'); await k.pic('asked') }],
+  /* an Off day made on Inputs for the very day of a NEW event he is typing on that row; then the cell */
+  ['o12-same-cell', 'P', async k => { const H = h(k); await k.input('Blade', 'Meeting', 16, 'Brief'); await k.war(); await k.press('event-0-' + J(14), 900); await k.press('event-other', 300); await k.type('event-text', 'Trip'); await k.key('Enter'); await k.undo(); await k.holidays(); await H.newHol('off', 'Fair', J(14), false); await k.press('hol-save', 700); await H.snap('Save'); await H.drop('discarded'); await H.snap('Discard'); await H.shutCal(); await k.war(null); await k.wait(300); k.say('grid', await k.grid()); await k.open(14); await H.ev('opened'); await k.pic('opened') }],
+])
