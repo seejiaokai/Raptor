@@ -12,6 +12,6 @@ The message itself is on his PC only (D4770): `D:/raptor-work/657/it-questions-w
 4. What role the group gets (D4803), and whether changes made outside TALON can be blocked or traced.
 5. How a new person gets a licence. **Answered by him, 29 Dec 26:** each person has or applies for Power Apps Premium themselves; TALON arranges none.
 
-Still waiting on 29 Dec 26: 1 to 4, the one account for TALON first.
+**Answered 29 and 30 Dec 26:** 1, 4 and 5; 2 in part (that team makes no accounts). **Still open:** 3, and where TALON's account is asked for. The answers: `OUTSTANDING.md` [IT-QUESTIONS].
 
 To raise when the account and the group are made: the same connector rule for TALON's environment, a phone code on that account, a licence for each who signs in to it, the kind of group (plain security group, no automatic rule), the unit changing the group by hand if the job is refused, and that the change history is to be read and added to only.
