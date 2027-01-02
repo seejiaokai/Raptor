@@ -7,7 +7,7 @@ import { activeEnvelope, setConflictChecker } from '../../command'
 import { discardStanding } from '../../ui/discard'
 import { memoryBackend } from '../state/storage'
 import { shortOf } from '../engine'
-import { getState, holidayAdd, initStore, saveEvent, setRole, updateEventType, type EventSave } from '../state/store'
+import { addEventType, getState, holidayAdd, initStore, saveEvent, setRole, updateEventType, type EventSave } from '../state/store'
 import { EventSheet } from './EventSheet'
 
 const a = '2026-12-14', b = '2026-12-15', c = '2026-12-16'
@@ -191,6 +191,11 @@ describe('a dot pasted into an "On grid" box that stood blank', () => {
     const typed = dotted(), kind = () => getState().period.days.find(d => d.date === a)!.eventKinds?.[0]; let closed = 0
     render(<EventSheet line={0} date={a} onClose={() => { closed++ }} />); typed(); tap('event-tag-work', 'event-apply')
     expect([kind(), closed, screen.queryByTestId('event-problem')?.textContent]).toEqual(['off', 0, 'The short form is one to three letters or digits, with no space.'])
+  })
+  it('a box that does show the dot (an event its preset left), emptied: Save would write nothing, so it closes without asking', () => {
+    act(() => { addEventType('\u2605', 'off', 'ST') }); put('\u2605'); act(() => { updateEventType(row('\u2605'), { short: '' }); updateEventType(row('\u2605'), { name: 'Star' }) })
+    expect(getState().period.days.find(d => d.date === a)!.eventShorts?.[0]).toBe('\u2022')
+    expect(left(() => { expect((el('event-short') as HTMLInputElement).value).toBe('\u2022'); grid('') })).toBe('closed'); cleanup(); expect(left(() => grid('Q', '\u2022'))).toBe('closed')
   })
   it('untouched, or typed and taken out again, it closes without asking', () => { const typed = dotted(); expect(left(nothing)).toBe('closed'); cleanup(); expect(left(() => { typed(); grid('') })).toBe('closed') })
 })

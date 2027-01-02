@@ -413,10 +413,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      Untouched while its name stands, put back to what the box showed, or emptied where that changes nothing it shows, it is not
      handed in: written, the letters of its own preset made it an event that no longer follows it (his D4971). */
   const own = !orig ? null : sameText ? orig.short : (carry || null)
-  /* (the dot is no letters, and the box never shows it: blank there, blank here) */
-  const openHint = shortOf(defs, openName, null)
-  const letters = gridTyped ? grid.trim() || suggestion : own ?? suggestion, openLetters = orig?.short ?? (openHint === '•' ? '' : openHint)
-  const lettersAsIs = !gridTyped || (sameText && letters === openLetters) || (grid.trim() === '' && (!own || own === hint))
+  const letters = gridTyped ? grid.trim() || hint : own ?? hint, openLetters = orig?.short ?? shortOf(defs, openName, null)
+  /* the dot the grid prints for a name without letters, typed into a box that stood blank: what the box showed is not what he put there */
+  const dotTyped = gridTyped && grid.trim() === '•' && own !== '•'
+  const lettersAsIs = !gridTyped || (sameText && !dotTyped && letters === openLetters) || (grid.trim() === '' && (!own || own === hint))
   const short: string | null | undefined = !lettersAsIs ? grid : sameText ? undefined : own
   /* WHAT CLOSING IT WOULD LOSE: ONE CHANGE ASKS (his D4992, for this window alone), and it is a yes or no, never a count of boxes: the count missed a name in
      other capitals, and each cure of it missed another road ([EVENT-WINDOW-LEADS] 63). Changed is what differs from the window untouched: the name Save would
@@ -425,7 +425,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const kindNow = preset ? preset.kind : pick === 'other' ? otherKind : null
   const openKind = typeof openPick === 'number' ? defs[openPick]!.kind : openPick === 'other' ? kindOf(orig) : null
   /* (the kind is the one that takes effect, a preset's too: with the same one lit it differs under "Other…" alone) */
-  const changed = textNow !== openName || pick !== openPick || kindNow !== openKind || letters !== openLetters
+  const changed = textNow !== openName || pick !== openPick || kindNow !== openKind || letters !== openLetters || dotTyped
     || scope !== asOpened.scope || (scope === 'range' && changedBoxes([mode, range], [asOpened.mode, asOpened.range]) > 0)
   /* TWO FORMS, each asked about on its own (D3413 144 A): the event, still at risk while its presets show, and their ＋ row, which asks from two boxes. A
      preset's own boxes save as they are left: never counted (D3613 Q-G). `closesAt`: an Undo or Redo that changes the events closes both; the presets opened by

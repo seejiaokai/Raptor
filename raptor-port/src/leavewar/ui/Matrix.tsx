@@ -2123,11 +2123,14 @@ export function Matrix() {
       if (t.closest(`[data-testid="${evPeek.tid}"]`)) return   // its own cell: the click that follows toggles it
       setEvPeek(null)
     }
-    /* TAB GOES TO THE BOX: it is drawn last on the page, so Tab went through the whole grid first, whose scroll closed the box before its buttons were reached (the walk of 2 Jan 27) */
+    /* THE FIRST TAB GOES TO THE BOX: it is drawn last on the page, so Tab went through the whole grid first, whose scroll closed the box before its buttons were reached (the walk of 2 Jan 27).
+       Once, and only where the button takes the keys: a box left behind on a page off the screen takes none */
+    let gone = false
     const onTab = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || e.shiftKey || document.activeElement?.closest('[role="dialog"]')) return
+      if (gone || e.key !== 'Tab' || e.shiftKey || document.activeElement?.closest('[role="dialog"]')) return
       const first = document.querySelector<HTMLElement>('.evpeek button')
-      if (first) { e.preventDefault(); first.focus({ preventScroll: true }) }
+      first?.focus({ preventScroll: true })
+      if (first && document.activeElement === first) { gone = true; e.preventDefault() }
     }
     const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.evpeek'), dropEvPeek)
     document.addEventListener('keydown', onTab)

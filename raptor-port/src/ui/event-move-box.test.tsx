@@ -26,6 +26,7 @@ describe('D5012: the box', () => {
   })
   it('the first Tab after the event is pressed goes to Move, not through the grid (on the way the page scrolled and the box closed: the walk of 2 Jan 27); inside a window beside it Tab keeps to the window', async () => {
     await world([14, 'Camp']); await box(14); await key('Tab'); expect((document.activeElement as HTMLElement).dataset.testid).toBe('event-peek-move')
+    const help = $('#topnav a[data-page="help"]') as HTMLElement; act(() => help.focus()); await key('Tab'); expect(document.activeElement, 'once he has gone on past the box it does not pull him back').toBe(help)
     await key('Escape'); expect(up()).toEqual(GRID); await press(tid(`person-${PID.ranger}`)); await box(14)
     const his = tid('person-window')!.querySelector('button')!; act(() => his.focus()); await key('Tab'); expect(document.activeElement).toBe(his)
   })
@@ -100,6 +101,10 @@ it('D5012: the OIL list of a new public holiday up over the grid, the move waiti
 describe('D5012: a man’s own window open beside the grid, and the move lands all the same', () => {
   const beside = async () => { await world([14, 'Camp']); await press(tid(`person-${PID.ranger}`)); expect(tid('person-window'), 'his window is up').not.toBeNull(); await rest(); await move(14); await rest() }
   it('a day of the Event row', async () => { await beside(); await land(20); expect([on(a), on(day(20)), up(), tid('person-window') !== null]).toEqual([null, ['Camp', 'free'], GRID, true]) })
+  it('…and a press that is no day, beside the window or on what closes a document of his, leaves the move waiting, as it did', async () => {
+    await beside(); const page = document.getElementById('page-leavewar')!, where = { clientX: 900, clientY: 5 }
+    await act(async () => { fireEvent.pointerDown(page, where); fireEvent.pointerUp(page, where); fireEvent.click(page, { ...where, detail: 1 }) }); await settle(); expect([up(), on(a)]).toEqual([MOVING, ['Camp', 'free']])
+  })
   it('a day of a man’s row', async () => { await beside(); await one(tid(`cell-${PID.ranger}-${day(20)}`)!, 'mouse', 900); expect([on(a), on(day(20)), up()]).toEqual([null, ['Camp', 'free'], GRID]) })
 })
 

@@ -969,6 +969,8 @@ export function wireMove(
     if (!date) {
       /* AN EMPTY SPOT OUTSIDE THE GRID ENDS THE MOVE (D262). Not a day and not the grid: the page around it. A control
          (the month buttons are the grid's own anyway), a sheet or its shade is a deliberate press, and keeps it on. */
+      /* (with any window up, one beside the grid too, a press that is no day is that window's business or its document's: it ends nothing) */
+      if (document.querySelector('.bidsheet')) return
       const t = e.target instanceof Element ? e.target : null
       if (t && opts.isGrid && !opts.isGrid(t) && !t.closest(NOT_EMPTY)) opts.onCancel()
       return
