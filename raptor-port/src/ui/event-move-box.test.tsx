@@ -24,6 +24,11 @@ describe('D5012: the box', () => {
     expect(all.map(b => [b.dataset.testid, b.textContent, b.className, b.tabIndex])).toEqual([['event-peek-move', '⇄Move', 'evpeek-edit', 0], ['event-peek-edit', 'Edit', 'evpeek-edit', 0]])
     const arrow = all[0]!.querySelector('.mvarr')!; expect([arrow.textContent, arrow.getAttribute('aria-hidden')]).toEqual(['⇄', 'true'])
   })
+  it('the first Tab after the event is pressed goes to Move, not through the grid (on the way the page scrolled and the box closed: the walk of 2 Jan 27); inside a window beside it Tab keeps to the window', async () => {
+    await world([14, 'Camp']); await box(14); await key('Tab'); expect((document.activeElement as HTMLElement).dataset.testid).toBe('event-peek-move')
+    await key('Escape'); expect(up()).toEqual(GRID); await press(tid(`person-${PID.ranger}`)); await box(14)
+    const his = tid('person-window')!.querySelector('button')!; act(() => his.focus()); await key('Tab'); expect(document.activeElement).toBe(his)
+  })
   it('a member’s has neither', async () => {
     await world([14, 'Camp']); await press($('#roleBadge')); expect(getState().role).toBe('member')
     await box(14); expect(tid('event-peek')!.querySelectorAll('button')).toHaveLength(0)

@@ -2123,7 +2123,14 @@ export function Matrix() {
       if (t.closest(`[data-testid="${evPeek.tid}"]`)) return   // its own cell: the click that follows toggles it
       setEvPeek(null)
     }
+    /* TAB GOES TO THE BOX: it is drawn last on the page, so Tab went through the whole grid first, whose scroll closed the box before its buttons were reached (the walk of 2 Jan 27) */
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || e.shiftKey || document.activeElement?.closest('[role="dialog"]')) return
+      const first = document.querySelector<HTMLElement>('.evpeek button')
+      if (first) { e.preventDefault(); first.focus({ preventScroll: true }) }
+    }
     const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.evpeek'), dropEvPeek)
+    document.addEventListener('keydown', onTab)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     document.addEventListener('pointerdown', onDown, true)
@@ -2131,6 +2138,7 @@ export function Matrix() {
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
       document.removeEventListener('pointerdown', onDown, true)
+      document.removeEventListener('keydown', onTab)
       offEsc()
     }
   }, [evPeek, dropEvPeek])
