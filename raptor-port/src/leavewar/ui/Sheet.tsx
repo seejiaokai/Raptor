@@ -584,6 +584,7 @@ export function Sheet({
   goesAt,
   closeOnSignOut,
   closeMayStay = false,
+  after,
   children,
 }: {
   testid: string
@@ -634,6 +635,8 @@ export function Sheet({
   goesAt?: 'restore'
   /** A bid may still have words and files to save before the session ends. */
   closeOnSignOut?: boolean
+  /** THE WINDOW IT IS DRAWN AGAIN AFTER, as that one closes: it takes that one's place, behind whatever he had in front of it (ui/sheetfocus.ts useTurn) */
+  after?: string
   children: ReactNode
 }) {
   // A drag that scrolled the grid ends in a trailing click on the scrim
@@ -672,7 +675,7 @@ export function Sheet({
     const c = tappedControl(t)
     leaveRef.current('tap', c && !c.closest('.floatwin') ? c : null)
   })
-  const mine = useTurn(true), turn = mine.at, { back } = mine
+  const mine = useTurn(true, after), turn = mine.at, { back } = mine
   useGivesBack(() => panelRef.current, true, mine, modal)
   const scrimRef = useGridPan(movedRef, tapRef, panelRef, turn)
   /* the head ✕'s press, handed down to SheetX — one function for the window's life, the latest `leave` read through its ref */

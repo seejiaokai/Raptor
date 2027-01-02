@@ -170,7 +170,9 @@ export type DiscardAsked = { named: string[]; go: Promise<boolean>; at?: unknown
 /* (`before`, `after` — each record's images in that direction, read by a form that judges itself over the rows as the step
    would leave them: the Users rows and Give access, UsersPanel's afterStep — the second check's F8) */
 export type StepChange = { collection: string; id: unknown; op?: string; before?: unknown; after?: unknown }
-export type DiscardStep = { step: { changes: readonly StepChange[]; restores: boolean }; page?: boolean; warSwitch?: boolean }
+/* …or A SAVE OF HOLIDAYS IN THE CALENDAR WINDOW, asked as a step is, before it is written (his D4991; ui/HolidaysPanel.tsx). `aside`: asked from a window that stands apart from the
+   forms named, over whatever page: each is named in full (`fullName`), and Keep editing brings none of them forward, so the keys stay on the button pressed */
+export type DiscardStep = { step: { changes: readonly StepChange[]; restores: boolean }; page?: boolean; warSwitch?: boolean; aside?: boolean }
 export type DiscardWhich = 'all' | 'signout' | 'page' | readonly string[] | DiscardStep
 type DiscardAskFn = (skip: readonly string[], answered: readonly string[], which: DiscardWhich, at?: unknown) => DiscardAsked | null
 let discardAsk: DiscardAskFn | null = null
@@ -230,14 +232,15 @@ export type WarSheet = { showOnly: boolean; close: () => void | boolean; key?: o
    (brought up to date at G1-fix3 item 7): every ask over the war's windows from outside one — a door, a war switch, the
    new-period window's Create — reads the parts in the window's place (`warSheetCounts`), each judged and named on its own;
    the window's own ✕, Escape and tap outside decide by the window's one count and, since G1-fix2 item 6, name each part
-   that asks (leavewar/ui/sheetask.ts askSheet). `name` — the words a form gives itself
+   that asks (leavewar/ui/sheetask.ts askSheet). `fullName` — its words where it is asked about from a window of its own, whatever
+   page is shown (DiscardStep's `aside`). `name` — the words a form gives itself
    on the card's grey line, printed as given (the credit bar's "OIL credits · Cinch" — his D3442 reading 13); none, the
    window's head names it; it may be a getter, read as the question is asked (the event window's depends on the page shown). `sel` — where a part stands inside its window, for Keep editing at the window's own card */
 /* `closesAt` — a form that an Undo or Redo closes only where the step changes what it stands on: it says so itself, of that step's own changes (the
    Leave War's event window, leavewar/ui/EventSheet.tsx: the events). None: no step but the ones above closes it.
    `holds` — a box of this form, left by the press now being made, refused its words, and the reason is to be read: so that press does nothing else. Asked once a
    press, answered once (the same window's presets; ui/topstate.ts offCaret asks it, as Done does) */
-export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string }; name?: string; sel?: string; parts?: readonly FormCount[]; closesAt?: (changes: readonly StepChange[]) => boolean; holds?: () => boolean }
+export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string }; name?: string; fullName?: string; sel?: string; parts?: readonly FormCount[]; closesAt?: (changes: readonly StepChange[]) => boolean; holds?: () => boolean }
 let warSheets: () => readonly WarSheet[] = () => []
 /* (hands back the probe it replaced — a test that plants a sheet puts the war's own probe back after it) */
 export function setWarSheetsProbe(fn: (() => readonly WarSheet[]) | null): () => readonly WarSheet[] {

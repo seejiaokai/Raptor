@@ -41,8 +41,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { FloatWin } from './FloatWindow'
 import {
-  createOilPeriodFor, holidayOutOfDate, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayShortHint, holidaySheetRows, holidayStands, holidayWhere, holidayWord, holidaysImport,
-  holidaysIn, openNewPeriod, readHolidaySheet, uncoveredIn, MAX_HOLIDAY_NAME, type HolidayDraft, type HolidayFail, type HolidayLine, type HolidayRef, type HolidayResult, type SheetRow,
+  createOilPeriodFor, holidayOutOfDate, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayShortHint, holidaySheetRows, holidayStands, holidayWhere, holidayWord, holidayWould,
+  holidaysImport, holidaysImportWould, holidaysIn, openNewPeriod, readHolidaySheet, uncoveredIn, MAX_HOLIDAY_NAME, type HolidayDraft, type HolidayFail, type HolidayLine, type HolidayRef, type HolidayResult, type SheetRow,
 } from '../leavewar/sync'
 import { exportCSV } from './export'
 import { outOfDateSaid } from './oilday'
@@ -52,6 +52,7 @@ import { addDays, validIso, weekdayOf } from '../state/flyplan-model'
 import { MONTHS, WD, isoToday, sayDate } from './daysfmt'
 import { useGuardWork, useGuardCount, type FormCount } from './guard'
 import { useKeysRest } from './sheetfocus'
+import { askDiscardAt, type StepChange } from '../state/guard'
 
 type Kind = 'ph' | 'off'
 const KIND_SAID: Record<Kind, string> = { ph: 'public holiday', off: 'Off day' }
@@ -128,6 +129,17 @@ function useOnChange<T>(value: T, reset: () => void) {
   if (seen !== value) { setSeen(value); reset() }
 }
 
+/* THE LEAVE WAR'S OPEN EVENT WINDOW CLOSES WHERE A HOLIDAY SAVED HERE CHANGES THE EVENTS BEHIND IT (his D4991), and where something in it is not saved "Discard what you typed?"
+   comes first, before the holiday is written. `changes`: what the save would change, by the store's own plan. False: nothing to ask, the caller saves at once. True: asked, the card
+   hanging from `at`; Discard runs `save` again, worked out afresh, if what he pressed it in still `stands`. Keep editing, or something held down as it was due (D4980): nothing at
+   all. The window is never closed from here: only a change that went through closes it (leavewar/state/store.ts writeHolidays) */
+function askedFirst(changes: readonly StepChange[], at: HTMLElement | null, stands: () => boolean, save: () => void): boolean {
+  const asked = askDiscardAt({}, { step: { changes, restores: false }, aside: true }, at)
+  if (!asked) return false
+  void asked.go.then(go => { if (go && stands()) save() })
+  return true
+}
+
 /* G1-1: a sheet read in, not yet added — it always asks (his D3613 Q-B2) */
 const importCount = (read: boolean): FormCount | null => (read ? { boxes: 0, always: true } : null)
 
@@ -163,7 +175,8 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
   }
   /* a note after Add naming holidays that went into another year than the one shown — out of view (D850; the walk's F5) */
   const [addedNote, setAddedNote] = useState('')
-  const addAll = () => {
+  const preview = useRef<HTMLDivElement>(null)
+  const addAll = (at: HTMLElement | null, asked = false) => {
     if (!pv) return
     /* READ AGAIN AT ADD (the walk's F6): something may have been added behind the open preview (the grid's Event row, an
        Undo) — a line now already here is not added twice; where anything changed, the preview shows it and waits */
@@ -172,8 +185,9 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
       setPv({ ...pv, lines: again, err: 'The holidays changed since this sheet was read — check the lines, then press Add again.' })
       return
     }
-    const add = pv.lines.filter(l => l.st === 'new')
-    const r = holidaysImport(add.map(l => l.draft!))
+    const add = pv.lines.filter(l => l.st === 'new'), drafts = add.map(l => l.draft!)
+    if (!asked && askedFirst(holidaysImportWould(drafts), at, () => !!preview.current, () => addAll(at, true))) return
+    const r = holidaysImport(drafts)
     if (!r.ok) {
       setPv({ ...pv, err: r.index >= 0 ? `Row ${add[r.index]!.row}: ${r.message}` : r.message })
       return
@@ -227,7 +241,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
         </div>
       )}
       {pv ? (
-        <div className="hol-pv" data-testid="hol-preview">
+        <div className="hol-pv" data-testid="hol-preview" ref={preview}>
           <div className="hol-pvhead">
             <b data-testid="hol-pv-file">{pv.file}</b>
             <span data-testid="hol-pv-counts">{pv.lines.filter(l => l.st === 'new').length} to add · {pv.lines.filter(l => l.st === 'had').length} already here · {pv.lines.filter(l => l.st === 'bad').length} not read</span>
@@ -250,7 +264,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
             <button type="button" className="abtn" data-testid="hol-pv-cancel" onClick={() => setPv(null)}>Cancel</button>
             {(() => {
               const n = pv.lines.filter(l => l.st === 'new').length
-              return <button type="button" className="abtn primary" data-testid="hol-pv-add" disabled={!n} onClick={addAll}>Add {n} {n === 1 ? 'holiday' : 'holidays'}</button>
+              return <button type="button" className="abtn primary" data-testid="hol-pv-add" disabled={!n} onClick={e => addAll(e.currentTarget)}>Add {n} {n === 1 ? 'holiday' : 'holidays'}</button>
             })()}
           </div>
         </div>
@@ -399,6 +413,13 @@ export function HolidayForm({ line, year, onClose }: {
      the grid behind, a deleted holiday back by Undo), the published days are named again, before the Save that will go through.
      'noperiod' is the wait: kept, and saved by itself once a period covers its dates (the design of 28 Dec 26, picked of two: his D4597) */
   const [told, setTold] = useState<HolidayFail | ''>('')
+  /* …BUT A SAVE TAKEN BACK AT THE STORE'S LAST STEP, which no planner knows of (a holiday that had not been saved was reported as saved: [HOLIDAY-SAVE-REFUSED-QUIET]): its own words,
+     said until the form next changes or is saved again */
+  const [notSaved, setNotSaved] = useState('')
+  const tell = (r: HolidayResult | null) => {
+    const late = !!r && !r.ok && r.reason === 'refused'
+    setTold(!r || r.ok || late ? '' : r.reason); setNotSaved(late ? r.message : '')
+  }
   /* what a save would hold, or the sentence that says what is missing */
   const draft = (): HolidayDraft | string => {
     if (!range) return 'Pick its day — or its first and last day — on the calendar.'
@@ -410,7 +431,7 @@ export function HolidayForm({ line, year, onClose }: {
   const ans: HolidayResult = typeof held === 'string' ? { ok: false, reason: 'bad', message: held } : holidayCheck(held, line)
   const now = ans.ok ? '' : ans.reason
   const waiting = told === 'noperiod' && now === told
-  const why = told && now === told && !ans.ok ? ans.message : ''
+  const why = notSaved || (told && now === told && !ans.ok ? ans.message : '')
   /* …and which kind of holiday it is: a new one, a changed one, or a new one kept waiting for a leave period. The guard's
      note named the form by it ("cancel the new holiday, or create its leave period" — D2729) until KR-5 took those words
      out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
@@ -428,19 +449,20 @@ export function HolidayForm({ line, year, onClose }: {
     const was = { kind, name, short, range }, is = { ...was, ...to }
     if (JSON.stringify(is) === JSON.stringify(was)) return
     setKind(is.kind); setName(is.name); setShort(is.short); setRange(is.range)
-    setTold(''); setSaved(null); setTouched(true)
+    tell(null); setSaved(null); setTouched(true)
   }
   /* eslint-disable react-doctor/no-adjust-state-on-prop-change -- Save is pressed by him, or once by the wait below the
      moment a period covers the day (THE WAIT): the press he already made, carried out — not state set after a prop
      changed; the form shows what that Save said, as it would have at his press */
-  const save = (more: boolean) => {
-    toTop()
+  const save = (more: boolean, pressed: HTMLElement | null, asked = false) => {
     const d = draft()
+    if (!asked && typeof d !== 'string' && askedFirst(holidayWould(d, line), pressed, () => !!form.current, () => save(more, pressed, true))) return
+    toTop()
     /* where it will stand, asked before it is written: after, the answer is the next free row */
     const at = typeof d === 'string' || line ? null : holidayWhere(d)
     const r: HolidayResult = typeof d === 'string' ? { ok: false, reason: 'bad', message: d } : line ? holidayChange(line, d) : holidayAdd(d)
-    if (!r.ok || typeof d === 'string') { setSaved(null); setTold(r.ok ? 'bad' : r.reason); return }
-    setTold('')
+    tell(r)
+    if (!r.ok || typeof d === 'string') { setSaved(null); return }
     if (!more) { onClose(); return }
     /* "Save and add another": the kind stays, the calendar is on the month of the day after with nothing picked, the
        name and its short form are cleared */
@@ -450,17 +472,19 @@ export function HolidayForm({ line, year, onClose }: {
     setBase({ kind, name: '', short: '', range: null })
   }
   /* eslint-enable react-doctor/no-adjust-state-on-prop-change */
-  const remove = () => {
+  const remove = (pressed: HTMLElement | null, asked = false) => {
+    if (!line || (!asked && askedFirst(holidayWould(null, line), pressed, () => !!form.current, () => remove(pressed, true)))) return
     toTop()
-    if (!line) return
     const r = holidayRemove(line)
+    tell(r)
     if (r.ok) onClose()
-    else setTold(r.reason)
   }
 
   /* THE WAIT. While it waits, the run of uncovered dates its first day sits in is read at every paint (Days repaints on
      the war's signal); the moment a period holds its dates, the same Save is pressed for him. Refused by then for another reason
-     (a period made inside its dates), it says so and stops waiting for good: a later change elsewhere never saves it unasked. */
+     (a period made inside its dates), it says so and stops waiting for good: a later change elsewhere never saves it unasked.
+     AND IT ENDS AS IT IS PRESSED, whatever comes of it: where the save takes the holiday off the period the Leave War's event window stands on, "Discard what you typed?" comes first, hanging
+     from Save, as the button he pressed is gone; Keep editing, and it is his to press again, never tried by itself (his D4991) */
   const gap = waiting ? gapOf(from) : null
   /* the words of the way out. They change while he looks, when a period is made or undone that covers a part of the year: said anew, so shown from the first line (his D4832) and fitted anew (below) */
   const wayOut = gap ? (wholeYear(gap) ? `Create the ${gap.from.slice(0, 4)} leave period` : `Add a leave period for ${gapSaid(gap)}…`) : ''
@@ -471,7 +495,7 @@ export function HolidayForm({ line, year, onClose }: {
   const outdate = range && dates && (dates.ok || dates.reason === 'noperiod') ? outOfDateSaid(holidayOutOfDate(range.from, range.to)) : ''
   useEffect(() => {
     if (told !== 'noperiod' || now === 'noperiod') return
-    if (!now) save(false)
+    if (!now) { setTold(''); save(false, saveAt.current) }
     // eslint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the wait he asked for ends for good the moment a period makes it impossible: read off `now` alone it would start again by itself once that period went, and save a holiday nobody was still told is kept
     else setTold(now)
     // eslint-disable-next-line react-hooks/exhaustive-deps, react-doctor/exhaustive-deps -- fires on the moment of cover; `save` is this paint's own
@@ -628,12 +652,12 @@ export function HolidayForm({ line, year, onClose }: {
       </div>
       <div className="every-acts three hol-acts">
         {line
-          ? <button type="button" className="abtn danger" data-testid="hol-delete" aria-label={`Delete this ${KIND_SAID[line.kind]}`} onClick={remove}>Delete</button>
+          ? <button type="button" className="abtn danger" data-testid="hol-delete" aria-label={`Delete this ${KIND_SAID[line.kind]}`} onClick={e => remove(e.currentTarget)}>Delete</button>
           : <button type="button" className="abtn" data-testid="hol-cancel" onClick={onClose}>Cancel</button>}
         {line
           ? <button type="button" className="abtn" data-testid="hol-cancel" onClick={onClose}>Cancel</button>
-          : <button type="button" className="abtn" data-testid="hol-save-more" onClick={() => save(true)}>Save and add another</button>}
-        <button ref={saveAt} type="button" className="abtn primary" data-testid="hol-save" onClick={() => save(false)}>Save</button>
+          : <button type="button" className="abtn" data-testid="hol-save-more" onClick={e => save(true, e.currentTarget)}>Save and add another</button>}
+        <button ref={saveAt} type="button" className="abtn primary" data-testid="hol-save" onClick={e => save(false, e.currentTarget)}>Save</button>
       </div>
       </div>
       </div>

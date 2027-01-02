@@ -819,7 +819,10 @@ setDiscardAsk((skip, answered, which, at) => {
   const step = isStep(which) ? stepAtRisk(skip, which) : null
   const risk = frontFirst((step ? step.risk : formsAtRisk(skip, losesOf(which as Exclude<DiscardWhich, DiscardStep>))).filter(f => !done.has(f.row.id)))
   if (!risk.length) return null
-  const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
+  const aside = isStep(which) && !!which.aside
+  const forms: DiscardForm[] = risk.map(f => ({
+    name: aside && f.count.fullName ? sheetFormName(null, f.count.fullName) : discardName(f), open: () => f.row.open(), el: () => (aside ? null : formEl(f)),
+  }))
   const where = at instanceof HTMLElement && at.isConnected ? at : lastPressedOrOpener()
   const ids = new Set<string>(risk.map(f => f.row.id))
   const named = [...ids]

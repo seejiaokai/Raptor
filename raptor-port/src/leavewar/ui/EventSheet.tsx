@@ -157,7 +157,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 }) {
   useVersion()
   const { period, eventDefs: defs, eventRows } = getState()
-  /* HIS OWN UNDO OR REDO CHANGED THE EVENTS BEHIND IT: THE WINDOW CLOSES (his word of 2 Jan 27, "A"; until [UNDO-BOXES-FOLLOW] has every window follow, his D4360).
+  /* HIS OWN UNDO OR REDO, OR A HOLIDAY HE CHANGED IN THE CALENDAR WINDOW (his D4991), CHANGED THE EVENTS BEHIND IT: THE WINDOW CLOSES (his word of 2 Jan 27, "A"; until
+     [UNDO-BOXES-FOLLOW] has every window follow, his D4360).
      Its days and its name are those of an event that may be split, moved or gone by then, and Save or Delete took another one: a public holiday lost, a man's leave
      charged. Closed before the screen is drawn, so no press comes between; "Discard what you typed?" came first, before the step (`count.closesAt`). On whichever view:
      the presets too, a press on Undo there taking back what he changed on them. Opened by itself from the Events list ("Edit presets") there is no event under it, and it stays */
@@ -434,7 +435,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      themselves stay. The event's `record` is the war's own, which its Save writes; none for a new one.
      THE NAME EACH IS GIVEN on that question is read as it is asked, for a page change does not draw this again. On the Leave War, the window's own: its head says it
      (none given), but the presets' head does not say the event's. From another page that says nothing ("Event 1"), so there it is given in full, by the name and dates
-     it was opened with, never what he typed. */
+     it was opened with, never what he typed; and so always from the Calendar window, whatever page is shown (`fullName`). */
   const nameOf = (form: 'event' | 'types', full: boolean): string | undefined => {
     if (form === 'types') return full ? 'Leave War event presets' : undefined
     if (!full) return view === 'event' ? undefined : fresh ? 'New event' : `Event ${line + 1}`
@@ -446,8 +447,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const count: FormCount = {
     boxes: addBoxes, always: !presets && changed,
     parts: [
-      ...(presets ? [] : [{ boxes: 0, always: changed, ...(orig ? { record: { coll: 'lw.war', id: period.id } } : {}), ...closesAt, get name() { return nameOf('event', elsewhere()) } }]),
-      ...(view === 'types' ? [{ boxes: addBoxes, ...closesAt, get name() { return nameOf('types', elsewhere()) } }] : []),
+      ...(presets ? [] : [{ boxes: 0, always: changed, ...(orig ? { record: { coll: 'lw.war', id: period.id } } : {}), ...closesAt, fullName: nameOf('event', true), get name() { return nameOf('event', elsewhere()) } }]),
+      ...(view === 'types' ? [{ boxes: addBoxes, ...closesAt, fullName: nameOf('types', true), get name() { return nameOf('types', elsewhere()) } }] : []),
     ],
     /* (Undo and Redo, in reach over the window on a phone or a tablet, stop at a reason not yet read, as Done does) */
     ...(view === 'types' ? { holds: heldOnce } : {}),

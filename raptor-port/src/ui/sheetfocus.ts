@@ -73,17 +73,21 @@ const restOf = (keys: HTMLElement): { box: HTMLElement; rest: Rest } | null => {
   for (const [box, rest] of rests) if (box.contains(keys)) return { box, rest }
   return null
 }
-const turnOf = (open: unknown): Turn & { open: unknown } => {
-  const keys = keysNow()
-  if (!keys) return { open, at: nextTurn(), keys, back: null }
-  const its = locate(keys), home = restOf(keys), round = [...escs].reverse().find(x => x.box()?.contains(keys))
+/* …SAVE ONE DRAWN AGAIN AS ANOTHER GOES, which it stood under (`after`, that one's marks): it is no new opening, and takes that one's place. The Events list, with the
+   Calendar in front of an event opened from it, came up over the Calendar and the form in it as the event window closed by itself (at Undo, his D4990; at a holiday saved
+   in that form, his D4991). Read as it is drawn, while the other is still in the list */
+const turnOf = (open: unknown, after?: string): Turn & { open: unknown } => {
+  const keys = keysNow(), its = after ? escs.find(x => x.box()?.matches(after)) : undefined
+  const turn = its?.at ?? nextTurn()
+  if (!keys) return { open, at: turn, keys, back: null }
+  const found = locate(keys), home = restOf(keys), round = [...escs].reverse().find(x => x.box()?.contains(keys))
   const on = round ? round.back ?? (round.from ? locate(round.from) : null) : null
   /* (its box gone too, the form closed: as before, where that one would have given them) */
-  const at = () => { const had = its(); return home?.box.isConnected ? home.rest(had) : had }
-  return { open, at: nextTurn(), keys, back: () => at() ?? on?.() ?? null }
+  const at = () => { const had = found(); return home?.box.isConnected ? home.rest(had) : had }
+  return { open, at: turn, keys, back: () => at() ?? on?.() ?? null }
 }
-export function useTurn(open: unknown): Turn {
-  const [mine, setMine] = useState(() => turnOf(open))
+export function useTurn(open: unknown, after?: string): Turn {
+  const [mine, setMine] = useState(() => turnOf(open, after))
   if (Object.is(mine.open, open)) return mine
   const next = turnOf(open)
   setMine(next)
@@ -315,7 +319,9 @@ export const subscribeEscOrder = (fn: () => void): (() => void) => { watchers.ad
    (Which of two is drawn higher is worked out without it, from the list alone: ui/layers.ts says why.) */
 const hidden: ((b: Element) => boolean)[] = []
 export const hidesPart = (is: (b: Element) => boolean): void => { hidden.push(is) }
-export const inSight = (b: Element): boolean => b.isConnected && !b.closest('[hidden], .page:not(.on):not(.trk-askonly)') && !hidden.some(is => is(b))
+/** IS ITS PAGE THE ONE SHOWN? (Or it stands on none: a window over them all.) Less than "in sight": a part of Admin put away is on the page shown, and "Keep editing" brings it back */
+export const pageShown = (b: Element): boolean => !b.closest('.page:not(.on):not(.trk-askonly)')
+export const inSight = (b: Element): boolean => b.isConnected && pageShown(b) && !b.closest('[hidden]') && !hidden.some(is => is(b))
 sightIs(inSight)
 const seen = (x: EscEntry): HTMLElement | null => { const b = x.box(); return b && inSight(b) && x.shown?.() !== false ? b : null }
 /** the newest in sight of those that pass `is` */

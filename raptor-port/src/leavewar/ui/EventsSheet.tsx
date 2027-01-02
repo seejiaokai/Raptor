@@ -241,7 +241,7 @@ export function EventsSheet({ onClose, onOpenEvent, onAdd, onPresets, fresh }: {
   /* on a phone a full page from the top, as "Open for bidding" (D1511 — "Events should show at the top") */
   return (
     <>
-      <Sheet testid="events-sheet" label="Events" onClose={onClose} page>
+      <Sheet testid="events-sheet" label="Events" onClose={onClose} page after='[data-testid="event-sheet"], [data-testid="event-types-sheet"]'>
         <div className="bidsheet-hd">
           <span className="who">EVENTS</span>
           <span className="dt" data-testid="events-period">{period.name}</span>
