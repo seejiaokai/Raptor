@@ -153,6 +153,11 @@ Its plan was cleared by one fresh Opus (V-d1e1ede4). It did not get the two blin
 landing, the name or the two ends not asked: each caught. Left as it was: in the member view the bar stays up and a day tapped moves nothing.
 
 ## What the code reads found, and what became of each
+**Round 1,** on b50a43937d, 2 Jan 27, 19:37: two Astras and an Opus, blind, each on its own copy. Reports: `D:/raptor-work/735/reads/report-<seat>.md`.
+**Opus 1. "Save and move" still moves an event nobody opened:** an Off day on the 14th, a PH on the 16th; the 14th opened, PH pressed, the 16th picked, Save and move: the PH leaves the 16th. The same with a name or letters typed into those of the event there, and over a word repeated on the days picked. REAL: its four tests fail here (`D:/raptor-work/735/opus-f1.txt`), its two others pass. The first mend fell short, so a fresh Fable redesigns (D4856; [FAILED-FIX-TRIAL] 23).
+**Opus 2. A test is missing:** the Events list coming back behind "Edit presets" over an event (`EventsSheet`'s `after`): its `list-behind.test.tsx` to be taken in.
+**Opus 3. Two rulings pages still say "Not built"** of D4990 to D4993 (`leave-war.md`, `people-accounts.md`): with the closing records.
+**Opus, suspected, his to decide:** a bar picked wider than the same event already there takes it in, as Save does, and "Save and move" then moves the whole. Walker r saw the same (r8, "swallow"). To the redesign first.
 
 ## The checks
 **The walk's mends and their 71 neighbouring test files** (GitHub, c99bb81307, in four parts, 2 Jan 27): all passed but the one test named under D4503 above, put right after; build, types and the code check passed here.
