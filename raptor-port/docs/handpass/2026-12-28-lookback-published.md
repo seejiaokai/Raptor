@@ -73,7 +73,7 @@ No new route is owed to `find-your-way.md`: every button, drag and window here w
 Reports: `D:/raptor-work/729/walks/reports/`. D = a desktop, 1536 by 864; P = a phone, 402 by 874. "Line n" is that line of [LOOKBACK-WALK-FINDS] in `OUTSTANDING.md`.
 
 **84 cases: 68 PASS, 15 FAIL, the hunt done.** Of the 15: five mended, seven older and filed by a test or the code of both builds, one filed (line 18), one a look left to tell him, one a wrong order.
-**NOT SIGNED OFF** on this build: the first walker, who alone signs off, said so for W1-3 (w1-a) and RING-1 (w1-b). TO FILL: the sign-off after the re-walk.
+**NOT SIGNED OFF** on this build: the first walker, who alone signs off, said so for W1-3 (w1-a) and RING-1 (w1-b). What failed was mended or filed, and the later walks below passed on all they walked again; the last two walkers, on the build that goes live but for tests and notes, met no fault of this job.
 
 | Case | What | Walker | Size | Verdict on `5a9d9d06d5` | Deciding picture | What became of it |
 |---|---|---|---|---|---|---|
@@ -131,7 +131,7 @@ Reports: `D:/raptor-work/729/walks/reports/`. D = a desktop, 1536 by 864; P = a 
 | 4-22 | Saber puts it back on B, Hunter only picks A | w3-b | D | PASS | `t422-a--4-22a-5-H-picks-A-DECIDES-head` | — |
 | 4-23 | A load while REVIEW is away | w3-b | D | **FAIL**: a plan picked after a copy gives the picker's time, and his name | `p7-hcopies--p7-hcopies-3-H-picks-B-DECIDES-head` | Mended, `28341fc9d7`; walked again in part, A5: right; A3 waits for Question 15 |
 | BOX-2 | The long "Left out" list | w3-b | P, D | **FAIL** both, "About five show": three on a phone, one on a desktop | `box-pc--BOX-2-pc-3-at-rest-DECIDES` | New with this job, built to its order; not changed, to tell him (§12, 47) |
-| 3-11 | The missing middle line, two plans and three | w3-b | D | (1) and (2) PASS, (3) **FAIL**: on a plan not picked since, a new time moves REVIEW to the top | `t311-parkedout--3-11-parkedout-02-H-picks-C` | New with this job; mended, `c39d2fba32`; TO FILL: walked again |
+| 3-11 | The missing middle line, two plans and three | w3-b | D | (1) and (2) PASS, (3) **FAIL**: on a plan not picked since, a new time moves REVIEW to the top | `t311-parkedout--3-11-parkedout-02-H-picks-C` | New with this job; mended, `c39d2fba32`, then redesigned (D5000); walked again as A4, PASS |
 | 4-19 | Dates: next Friday out and back, its week not open | w4-a | D | **FAIL**, the ring alone: none when the week is opened inside the six seconds | `4-19-bar-away-back-ring-DECIDES`, beside `4-19-bar-here-back-ring-DECIDES` | A gap of this job; mended, `7d606e9b71`; walked again, B1: right |
 | 4-4 | A time explains somebody else's drag | w4-a | D | PASS | `4-4a-06-togo-DECIDES` | — |
 | 4-5 | Two people turn different pairs | w4-a | P | PASS | `4-5-03-togo-DECIDES` | — |
@@ -208,7 +208,27 @@ Sized by the host before it started (D607):
 2. **What only a walk finds:** the order drawn on Edit Schedule, the Scheduler Board and View-only Sched; the amber button; a finger's drag before and after; a name half typed; the lock and the names on a day signed; what a reload and another week bring back. The fitting itself is held by 2,000 random pairs and 17 tests.
 3. **The ledger:** the three walks of this job found the faults of this piece only where two acts met (a template and a pick, a time and a pick), so the cases pair acts.
 4. **Chosen:** high risk, saved data: two fresh Opus, apart, on his PC, 15 cases in two parts (what he sees; what is kept, and hurried hands), phone and desktop, about 30 minutes each side by side. The cases: an Astra's 12 and a fresh Opus's 13, joined. The order: `../superpowers/briefs/2027-01-02-template-order-walk-w8.md`. Lessons of §7.11 held against it: 2 and 20 (a fast press and a fast drag: a4, b3), 10 (left and come back to: a3), 12 (a window opened from both pages: b7), 25 (not only where the demo has it: b5, b6), 57 (pressed twice: b3), 63 (a yes is no proof: every order read from the page, and after a reload); the rest speak of gestures, windows and sizes this change does not touch.
-5. **After it:** TO FILL.
+5. **After it:** 15 cases, 21 minutes each, side by side, 241 pictures (`D:/raptor-work/731/w8/a/`, `b/`), no page error. No fault in the change; one older fault, filed (row 59).
+
+**Walked** 2 Jan 27, 14:39 to 15:00, on `dist-tpl` (`0d86244d5a`; no app file changed since), by two fresh Opus. The order was cleared by a fresh Opus before they started. The host opened a1, a2, a3, a4, a7, b1, b2, b3, b5 and b6.
+
+| Case | What | Size | Result |
+|---|---|---|---|
+| a1 | A plain task: his usual day on a Monday that has two meetings | P | PASS: what such a person would expect |
+| a2 | His own example, on three pages; Auto sort, Undo, Redo | P | PASS: REVIEW 13:00 over LUNCH 12:00, amber; the template is one Undo |
+| a3 | A template saved out of order; another week; a reload | D | PASS |
+| a4 | A finger's drags before and after; one for ALL AVAIL | P | PASS |
+| a5 | Lines and meetings with no time | D | PASS; lines with no time never turn the button amber |
+| a6 | Equal starts, equal names | D | PASS |
+| a7 | The day goes out, the other plan is picked | D | PASS: nothing waiting; a drag then waits, and goes when dragged back |
+| b1 | A member files, the admin puts the template on, twice | P | PASS |
+| b2 | A filing between the template and a pick | D | PASS: only the template's own lines wait (older, line 34) |
+| b3 | The template twice; two taps at once | D, P | D PASS. P **FAIL, one line:** the second tap presses what lies under the menu (row 59) |
+| b4 | A time typed and not left | D | PASS |
+| b5 | A rejected meeting, one of two days | P | PASS |
+| b6 | A whole day | D | PASS: all sections back, the seats empty; Undo gives all 44 people back |
+| b7 | A day signed, out, and taken back | D | PASS |
+| b8 | The other squadron | D | PASS: each squadron lists its own templates |
 
 ## 6. Cases carried by a test
 | Case | Test, in `raptor-port/src` | What it proves |
@@ -224,8 +244,8 @@ Sized by the host before it started (D607):
 These read the page drawn in a test, not the app pressed by a person. Each mended road is still to be pressed: §5, the re-walk.
 
 ## 7. Pictures
-9,094, all in `D:/raptor-work/729/walks/<walker>/`, kept until two weeks after the job is live: u 305, w1-a 627, w1-b 715, w2-a 1,124, w2-b 912, w3-a 706, w3-b 1,176, w4-a 1,054, w4-b 748, w5-a 845, w5-b 882.
-Kept with the project, `kept/2027-01-02-lookback-published/`: `N2-r4-05`, `own-unpublish-fast-01`, `t2-j-04-before-drop`, `t2-j-05-dropped`. TO FILL: those the host adds, one of them the day with most kinds of row.
+13,680 in all. Of the first walk 9,094, all in `D:/raptor-work/729/walks/<walker>/`, kept until two weeks after the job is live: u 305, w1-a 627, w1-b 715, w2-a 1,124, w2-b 912, w3-a 706, w3-b 1,176, w4-a 1,054, w4-b 748, w5-a 845, w5-b 882.
+Kept with the project, `kept/2027-01-02-lookback-published/`: `N2-r4-05`, `own-unpublish-fast-01`, `t2-j-04-before-drop`, `t2-j-05-dropped`. The host added `q15-*`, `w6*`, and of the fourth walk `w8-everything-day` (the day with most kinds of row, just after a template), `w8-his-example` and `w8-plan-picked`.
 The host opened, of the second walk: A2's line back on Wednesday, the Leave War's January over July, and Ranger named for "taken off".
 
 ## 8. Break tests
@@ -234,6 +254,8 @@ The host opened, of the second walk: A2's line back on Wednesday, the Leave War'
 | `2027-01-01-lookback-ground.json`, the 59 | 56 now; three guarded nothing that can happen | first run: 7 not caught, 12 timed out, 2 stale. Eight tests added. The 56: 53 caught, 3 (26, 27, 30) found no line to break and were aimed again. **On `08e4c4c91b`, 2 Jan, 06:05: all 56 caught**; with D5000 in, on `68c19ad7ad`: all 56 caught again (the two that turn a load into a pick aimed again at the line as it now reads) |
 | `2027-01-02-intime-colours.json` | 9 | all caught |
 | `2027-01-02-row-moved.json` | 37 now | **On `08e4c4c91b`, 2 Jan, 05:55: 36 caught.** Number 27 (one meeting's line tells of another's move) was not: "till" named the same person. The test now asks with "till" not shown too, and catches it (on his PC). **With D5000 in, on `68c19ad7ad`: all 37 caught,** 19 and 20 now breaking the place an input takes on the other plans |
+| `2027-01-02-template-order.json` (D5001) | 8 | 7 caught at GitHub on `0d86244d5a`; number 6 (the inputs on the Common Programme dropped) was not: it got a test of its own and is caught, on his PC |
+| `2027-01-01-lookback-ground.json`, with D5001 in | 55 now | on `0d86244d5a`: all caught but 33, which broke code that went with D5001, taken out |
 
 ## 9. Errors seen
 **On the page:** none, in every world whose errors a walker read (two of the eleven read them at the end, or in the final runs, only).
@@ -275,8 +297,8 @@ On his PC, one file a run: the tests of each mend green (chat 729's notes).
 | The unit tests that touch the programme, the plans or the loads (362 of the app's 1,827 test files, `histjump` left out), on `08e4c4c91b` | 9,853 passed, **12 failed, all by one cause:** the first mend of find 46 (`Came.at`), which waited for his A or B ([PLAN-ORDER-THIRD]). **With his "A" built, on `68c19ad7ad`: 9,924 passed, none failed** (2 Jan, GitHub, five parts; the same 362 files, not the whole suite: that is the full check's). Three test files were changed after it, tests alone: 113 of 113 there |
 | The break lists (§8) | all 93 caught on `08e4c4c91b` and the test added after it; all 93 again on `68c19ad7ad`, his answer built |
 | The last reads | Round 7, two Astras and an Opus, on everything since `fc31ad2457`: the posting's redesign is right; its finds mended, filed (lines 23 to 27 of [LOOKBACK-WALK-FINDS]) or stopped for him. Round 8, two Astras, on the two small mends after it: both hold; one older fault, on the live app too, filed: [DELETED-BACK-BY-DATES]. **Round 9, on what his "A" changes, two Astras and an Opus, blind: no fault in the app.** Both Astras found tests that could pass on nothing; mended (§12, 54) |
-| The second walk (§5) | 11 cases, 9 right, two with one line wrong, both filed. TO FILL: A3 and A4 |
-| `main` in, pull request 1088 ready, GitHub's full check on the last commit | TO FILL |
+| The second walk (§5) | 11 cases, 9 right, two with one line wrong, both filed. A3 and A4: the third walk, PASS |
+| `main` in, pull request 1088 ready, GitHub's full check on the last commit | `main` is in, level on 2 Jan 27, 15:30. This sheet is saved before the full check starts, so its result stands on the pull request's own page; nothing merges unless it is green |
 
 ## 12. What the check found, and what became of it
 | # | Found by | What | What became of it |
@@ -335,10 +357,11 @@ On his PC, one file a run: the tests of each mend green (chat 729's notes).
 | 52 | The three readers of round 7 | Older or rare: lines 23 to 27 of the item; first of them, a leave cut in two on the Leave War loses the names of what waited on it (27) | Filed: [LOOKBACK-WALK-FINDS], [POSTING-RUN-LINES] |
 | 53 | The same | Four kept tests could pass on nothing | Tightened (`d997bf0344`) |
 | 54 | The three readers of round 9, 2 Jan 27, blind, on D5000 as built | No fault in the app: no line could be made to change places at a pick, a look or a copy when nobody had moved it. Both Astras: the new tests of Unavailable and back, ALL AVAIL and back, and Undo and Redo at random pressed nothing, and the older random test still put an arrival down at the pick | The tests press what they say, and the older one places an arrival at once (`76ee84f266`); 113 of 113. For the shared database alone, filed: [GROUND-LOAD-SMALL-FINDS] 11. Reports: `D:/raptor-work/731/read9/` |
-| 55 | Both walkers of the third walk, apart; pressed by the host on this build and the live one | A day template put on one plan of a draft day puts that plan's meetings at their times (planned: the names plan §12, 8; `engine/daytpl.ts`; held by `ground-order`). The other plan keeps its own order, so picking it once the first is out shows two meetings nobody moved the other way round, "Order changed" among the lines. The live app shows the same list after the template, and never an order of a plan's own | By D5000's stop it was put to him, not judged here: Question 16. **He chose that a template never changes the order of the day's inputs (D5001).** A fresh Fable's design, built red first (14 of 17): the names plan, §15. Read by two blind Astras and a fresh Opus (`D:/raptor-work/731/read11/`): no fault in it; row 58. TO FILL: its walk |
+| 55 | Both walkers of the third walk, apart; pressed by the host on this build and the live one | A day template put on one plan of a draft day puts that plan's meetings at their times (planned: the names plan §12, 8; `engine/daytpl.ts`; held by `ground-order`). The other plan keeps its own order, so picking it once the first is out shows two meetings nobody moved the other way round, "Order changed" among the lines. The live app shows the same list after the template, and never an order of a plan's own | By D5000's stop it was put to him, not judged here: Question 16. **He chose that a template never changes the order of the day's inputs (D5001).** A fresh Fable's design, built red first (14 of 17): the names plan, §15. Read by two blind Astras and a fresh Opus (`D:/raptor-work/731/read11/`): no fault in it; row 58. Walked, 15 cases (§5, the fourth walk): no fault in it |
 | 56 | GitHub's full check on `a6e7f82814`, 2 Jan 27 | One test of all failed: the guard that counts who reads the whole list of inputs met one look-up more (`state/sched-commit.ts linesMoved`, in since `b1eb9cc5ef`) | No fault: a look-up by number, each input in its own squadron; allowed with its reason (`27ea3e7f11`), as the guard asks |
 | 57 | The walker on his PC (PC-2) | New with this job: with the red box put on first and the remark typed after, the jet's bubble is headed "VL · #2 REMARKS"; the other way round "VL BFM · #1" | Red first (`marktold`); the row's name heads it wherever a mark or a cancel is in its story (`9a1f67565c`). One test of this job's own had the other heading, restated (`boxwords`, D4135). 111 of 111. Pressed again on a build of the mend, desktop and phone, both orders right (`D:/raptor-work/731/walks/pc/pics-head/`). One blind Astra: no fault in it, 16 of its 22 cases failing before and passing now, the restated test not weakened; an older find filed (line 41). `D:/raptor-work/731/read10/` |
 | 58 | The three readers of D5001, 2 Jan 27, apart; pressed by the host on the real app (`D:/raptor-work/731/q17/`) | A meeting filed after a template was put on one plan can stand above another there and under it on the other plan: a pick turns the two round, "Order changed". Older than D5001; with no template too, where the typed lines differ | By D5000's stop it was put to him: Question 17. **He ruled it right, not a fault (D5002):** nothing built. The Opus also found an older OIL fault, filed (line 43) |
+| 59 | The second walker of the fourth walk (b3) | A template pressed twice at once: the menu closes on the first press and the second lands on what lay under it, Auto sort or a row's ✕ among them | Older: the menu's code is the live app's, line for line (read, not pressed there). Filed: line 44 |
 
 **Since those rows were written:** rows 32 and 38 are built, D4785 and then D4882 to D4885 (`6a16ce887e` on), and were walked in 3-11, 4-1 to 4-23 and BOX-1.
 
@@ -346,5 +369,5 @@ On his PC, one file a run: the tests of each mend green (chat 729's notes).
 This build: 19 and 20. The rounds hold no posting, no placeholder and no version loaded over lines alike.
 
 **For the closing report:**
-`Walk: docs/handpass/2026-12-28-lookback-published.md · 9,094 pictures (TO FILL: + the re-walk) · 20 surfaces · 84 cases and 4 tasks · MISSING: 1, filed` (the gold dot on an emptied box). TO FILL: its final form.
-`Not checked:` a real iPhone and its keyboard; fit and wrapping, by pictures only; what §10 lists. TO FILL: what the re-walk leaves.
+`Walk: docs/handpass/2026-12-28-lookback-published.md · 13,680 pictures · 20 surfaces · 84 cases and 4 tasks, then 11, 9 and 15 cases walked again or anew, and 7 looks on his PC · MISSING: 1, filed` (the gold dot on an emptied box).
+`Not checked:` a real iPhone and its keyboard; fit and wrapping, by pictures only; what §10 lists; of the day template, a2 and a4 on a desktop, a3 and a5 to a7 on a phone, and two quick taps in the app's other menus.

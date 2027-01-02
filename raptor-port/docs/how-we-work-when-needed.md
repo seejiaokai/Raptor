@@ -353,4 +353,3 @@ What only told the story of finished jobs left on 24 Dec 26: `raptor-port/docs/a
 - For [GITHUB-SHRINK], Opus writes the rule lines and a fresh Opus checks them. Fresh Fable helpers revise the plan and scripts and check each high-risk step before it runs, including every irreversible step on switch day [D2269, D3421, D4349].
 - [MODEL-RULES-RIPPLE] also covers Model C and D4349. Only the wording changes, with two readers before it goes live [D4053, D4349].
 - The [READINGS-LAPSE-FIX] audit covers the app's existing notes, words and bell lines. If it finds an unsettled reading of his words that affects what a person sees or gets, put it to him as in `DECISIONS.md`, "A reading" [D2610, D2611].
-- One-off, PR 1088, names in "To go out": mending is done and read; the walk is next, then live. A rare wrong name found after 29 Dec 26's morning, in that read or the walk too, is filed, no stop; any other fault: open the row [D4782].
