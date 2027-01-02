@@ -72,7 +72,7 @@ On the **Leave War** page an admin taps an Event cell above the names, and the *
 **a10. A plain user's round, no guide, no list of controls** · Saber · P, then D · about 20 minutes together
 - **The tasks:** keep the squadron's 2026 holidays from the **Inputs** page. Find where they are. Add a public holiday and an Off day in July; change one; delete one; export the sheet, put two more days in it, bring it in, cancel once, then add. Look at the same days on the Leave War's grid, in its Events list, on the Inputs calendar and on the SANS calendar. Open one from the grid, change a thing, change your mind half way; then once more and save. Undo twice, Redo once. Leave each window once by its ✕, once by Cancel or ‹, once by Escape and once by a press outside, with something typed and with nothing. Sign out, reload, sign in, look again.
 - **Write after each press what told you it happened,** each moment you were unsure whether something was saved, and each thing you had to hunt for.
-- **EXPECTED:** the grid, the Events list and the Holidays list tell one story throughout [D638]; nothing typed is lost without a question [D4992]; nothing goes that you did not take away.
+- **EXPECTED:** the grid, the Events list and the Holidays list tell one story throughout [D638]; nothing typed in the event window itself is lost without a question [D4992]; the holiday form asks at its ✕, Escape and its other ways out only from two boxes changed, one alone going quietly [D3349, D3613], and a **Cancel**, the form's or the sheet's, never asks [D3413]; nothing goes that you did not take away.
 - **PICTURES:** each page after the reload; anything that surprised you.
 
 **a1. A holiday changed from Inputs, one change waiting in the event window** · Saber · P (WebKit), then L
@@ -99,7 +99,7 @@ On the **Leave War** page an admin taps an Event cell above the names, and the *
  (c) The same with the Calendar reached from the **SANS** tab's gear, and once from a **SANS day's** "Calendar…"; on those two only the first save and **Discard**.
  (d) As (a) up to the Calendar in front on the Leave War; then the top bar's **Undo** (the step is Camp itself), **Discard**.
  (e) L: as (a), then a press on the event window where it shows beside the Calendar, to bring it in front; then the Calendar in front again by its title; **Save**.
-- **EXPECTED:** the question names "Leave War event: Camp, 14 Jul" here too, though the Leave War is the page shown [promise]. After Discard the holiday is saved, the event window is gone, and the holiday form or the Calendar he is in stays in front: neither the event window nor the Events list comes up over it [D4991; promise]. The second save asks nothing. Escape closes the form he sees, nothing unseen [promise].
+- **EXPECTED:** in (d), where the question comes from the top bar's Undo and no holiday is being saved, it names "Event 1", and after Discard Camp is taken back and the Calendar stays in front [D4990; promise]. In the others the question names "Leave War event: Camp, 14 Jul" here too, though the Leave War is the page shown [promise]. After Discard the holiday is saved, the event window is gone, and the holiday form or the Calendar he is in stays in front: neither the event window nor the Events list comes up over it [D4991; promise]. The second save asks nothing. Escape closes the form he sees, nothing unseen [promise].
 - **RECORD:** the keys after Keep editing (the first of the three). What stands on the page once the Calendar is closed: the Events list?
 - **DISPROVED BY:** a list or a window over the form; a press that lands on what he cannot see.
 - **PICTURES:** the question; after Discard, at once and settled; after the Calendar is closed.
@@ -142,11 +142,11 @@ On the **Leave War** page an admin taps an Event cell above the names, and the *
 - **PICTURES:** each question once at each size; after each Discard.
 
 **a8. Put back: quiet. Each change alone: asks** · Saber · P and D, one script for both
-- **(a) Put back, then ✕, and once each by Escape and Undo:** untouched event; untouched new event; Camp A, then Camp again; letters typed, then typed back; the kind and back; PH, Off day, then PH again on a PH; dates 14–16 on a bar, then back; "A range", then "This day"; typing undone by Ctrl+Z; a PH whose presets were looked at in **Edit presets**, nothing changed there.
-- **(b) Each alone, then ✕:** capitals; a second space inside the name; the kind; the letters; "A range" alone; the shape of a bar; one date of a bar; "Other…" alone on a Work event, on a PH and on a new event; on a Work event PH, then "Other…" (its Kind now reads Public holiday); ph typed over PH; with XY in On grid as well; the Name emptied.
+- **(a) Put back, then ✕, and once each by Escape and Undo:** untouched event; untouched new event; Camp A, then Camp again; letters typed, then typed back; the kind and back; PH, Off day, then PH again on a PH; dates 14–16 on a bar, then back; "A range", then "This day"; typing undone by Ctrl+Z; a PH whose presets were looked at in **Edit presets**, nothing changed there; "Other…" pressed where it is lit already, on a Work event.
+- **(b) Each alone, then ✕:** capitals; a second space inside the name; the kind; the letters; "A range" alone; the shape of a bar; one date of a bar; "Other…" alone on a PH, on an SC and on a new event; on a Work event PH, then "Other…" (its Kind now reads Public holiday); ph typed over PH; with XY in On grid as well; the Name emptied.
 - **(c)** "A range", 14 to 16 Jul picked, then "This day", ✕.
 - **(d)** An event named "ph" (small letters, made so), Off day, then PH, ✕.
-- **EXPECTED:** (a) closes with no question, and the Undo arrow names the step it named before [D4992]. (b) each asks [D4992]. (c) quiet: dates hidden by "This day" are not saved [promise].
+- **EXPECTED:** (a) closes with no question [D4992]; after ✕ and Escape the Undo arrow names the step it named before; after Undo on P that one step is undone, and the arrow names the one before it [D4990]. (b) each asks [D4992]. (c) quiet: dates hidden by "This day" are not saved [promise].
 - **RECORD:** (d) whether it asks, and what the name box then shows.
 - **DISPROVED BY:** one change missed; a question where nothing differs; an extra Undo step.
 - **PICTURES:** one table in the report, a row a case: asked or not, at P and at D; a picture of each that went wrong, and of five that went right.
