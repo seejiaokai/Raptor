@@ -50,6 +50,8 @@ Once all affected places are listed, tell him the fourth line, why and how long 
    7. [ASTRA-LOOK-BACK-FAULTS], 28 Dec 26 to 2 Jan 27, read first. The reads, many rounds, caught wrong and missing names by the dozen before any walk; the walk, 84 cases by eleven,
       then found six in the change, five of them new to every reader. Repeated: three walks, 11, 9 and 15 cases, and a read of every mend; the one fault that kept coming back (a line's place on
       another plan) was met by both, each time where two acts met.
+   8. [EVENT-WINDOW-ASKS], 2 Jan 27, walk first (a question at presses that had none). The walk, 23 scenarios by three, found four faults in the change; the reads after it found one that no mend or
+      redesign closed (two tries), until he asked whether the design was wrong and the question was taken out (D5012). Of the simpler design, 81df53526f: one walk, 12 rows, one fault; two reads, four more, two of them older. Repeated: one walk of the mends, 8 rows, none.
 
 ## The types of change
 
