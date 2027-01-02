@@ -1,5 +1,5 @@
-/* THE HELPERS OF ui/eventwindow-move.test.tsx AND ui/eventwindow-move-quick.test.tsx ("Move…" in the Leave War's event window with something not saved, in the whole app):
-   one suite in two files, so that they run side by side. Each calls withThird() itself and hands `ended` to its own afterEach. */
+/* THE HELPERS OF ui/eventwindow-move*.test.tsx ("Move…" in the Leave War's event window with something not saved, and the move waiting for a day, in the whole app): one suite in
+   several files, so that they run side by side. Each calls withThird() itself and hands `ended` to its own afterEach. */
 import { act } from '@testing-library/react'
 import { expect } from 'vitest'
 import { $, app, doing, goLeaveWar, guardTeardown, press, settle, tid, typeIn } from './msq-guard-testkit'
@@ -40,5 +40,28 @@ export async function camp(typed = true) {
   await press(tid(`event-0-${a}`)); await press(tid('event-peek-edit')); expect(up()).toEqual(WINDOW)
   if (typed) await named('Camp A')
 }
+
+/* THE MOVE WAITING ON AN EVENT OF 14 JUL, the two ways it comes to wait: "Move…" with nothing changed, and "Save and move" */
+export const WAYS = [['“Move…” with nothing changed', false], ['“Save and move”', true]] as const
+/** …on Camp, or on "Camp A", as saved then: its name */
+export async function waiting(saved: boolean) {
+  await camp(saved); await press(tid('event-move')); if (saved) await press(tid('event-move-save'))
+  const name = saved ? 'Camp A' : 'Camp'; expect([up(), on(a)], 'the move waits').toEqual([MOVING, [name, 'free']]); return name
+}
+/** every event of the period on screen, its name, kind and place */
+export const events = () => { const p = getState().period; return JSON.stringify([p.bands.map(b => [b.line, b.from, b.to, b.text]).sort(), p.days.flatMap(d => d.events.map((t, l) => [d.date, l, t, d.eventKinds?.[l]])).filter(x => x[2])]) }
+/* ⚙, and the two windows it opens that leave the move waiting */
+export const gear = async (id: string) => { await press(tid('settings-open')); await press(tid(id)) }
+export const shut = async () => { for (const id of ['win-days-x', 'events-close', 'settings-close']) if (tid(id)) await press(tid(id)) }
+/** the move has ended: no bar, and a day tapped then moves nothing */
+export async function over() {
+  expect(up(), 'the bar is gone').toEqual(GRID); await shut(); const was = events(); await rest(); await land(20); await land(20, 1); expect(events(), 'a day tapped moves nothing').toBe(was)
+}
+/** the move still waits, and a day tapped takes the event picked there, with its kind */
+export async function goesOn(name: string, kind: string | null = 'free', line = 0) {
+  expect(up(), 'the bar stands').toEqual(MOVING); await shut(); await rest(); await land(21, line); expect([up(), on(a, line), on(day(21), line)]).toEqual([GRID, null, [name, kind]])
+}
+/* (a second and more on: what has just come up takes no tap for half a second, his D4790) */
+const rest = () => act(async () => { await new Promise(done => setTimeout(done, 700)) })
 
 export const ended = async () => { setConflictChecker(null); await guardTeardown() }

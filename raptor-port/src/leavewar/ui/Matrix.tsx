@@ -6,7 +6,7 @@ import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { addDays, warHolding, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
-import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, worldUnit, warKey, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingEndsPlan, postingRan, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
+import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, eventNameAt, worldUnit, warKey, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingEndsPlan, postingRan, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
 import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type HeldLine } from './BidPicker'
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
@@ -307,9 +307,16 @@ export function Matrix() {
   // to move it"): the event span being moved (its own line + from/to), waiting
   // for a drop onto a day. Same phone stage/desktop-commit split, same
   // clear-on-stage-change guard below.
-  const [eventMoveSel, setEventMoveSel] = useState<{ line: number; from: string; to: string } | null>(null)
+  const [eventMoveSel, setEventMoveSel] = useState<{ line: number; from: string; to: string; name: string } | null>(null)
   const [eventMoveErr, setEventMoveErr] = useState('')
   const [eventMovePreview, setEventMovePreview] = useState<string | null>(null)
+  /* THE MOVE KEEPS TO THE EVENT PICKED (his D4993; 2 Jan 27). It knew its row and days alone: a holiday deleted in the Calendar window while it waited, and another put there, and the
+     day tapped moved that one. Where the event no longer stands there under its name, whatever took it away, the move ends as it does at Undo: asked as the bar is drawn, and again at
+     the landing. Its kind or letters changed, it is that event still and moves as it now is */
+  const eventPickedStands = () => !!eventMoveSel && eventNameAt(eventMoveSel.line, eventMoveSel.from, eventMoveSel.to) === eventMoveSel.name
+  const endEventMove = () => { setEventMoveSel(null); setEventMovePreview(null); setEventMoveErr('') }
+  const eventLeft = !!eventMoveSel && !eventPickedStands()
+  useEffect(() => { if (eventLeft) endEventMove() }, [eventLeft])
   // Whether the open cell is a POSTED-OUT day (admin tapped a greyed cell to
   // undo it, owner 18 Aug 26). A day before the person joined is blank, not a
   // post-out, so it is excluded — there is nothing to undo there.
@@ -886,6 +893,7 @@ export function Matrix() {
   const commitEventMove = (targetDate: string) => {
     const w = wrapRef.current
     if (!eventMoveSel) return
+    if (!eventPickedStands()) return endEventMove()
     const { line, from, to } = eventMoveSel
     const r = moveEvent(line, from, to, daysBetween(from, targetDate))
     if (w) clearLanding(w)
@@ -5068,7 +5076,7 @@ export function Matrix() {
           // the Events list shuts too: Move… hands the grid over, and the list drawn again over it would take the landing
           // tap (the code read's R1, 29 Oct 26)
           // …and the grid comes up: a move lands on it, whatever page the list was opened over
-          onMove={m => { setEventEdit(null); setEventsOpen(false); if (apprMode() === 'page') setApprMode('off'); setBalancesUp(false); closeSel(); setMoveSel(null); setMovePreview(null); setEventMoveSel(m) }}
+          onMove={m => { setEventEdit(null); setEventsOpen(false); if (apprMode() === 'page') setApprMode('off'); setBalancesUp(false); closeSel(); setMoveSel(null); setMovePreview(null); const name = eventNameAt(m.line, m.from, m.to); setEventMoveSel(name ? { ...m, name } : null) }}
         />,
       )}
       {/* THE EVENTS LIST (D1500) — an admin's, as ⚙ Settings is; hidden while an event's window opened from it (or from

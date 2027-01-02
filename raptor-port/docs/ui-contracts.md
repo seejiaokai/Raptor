@@ -9230,6 +9230,8 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   before the save, its days as they stand after it. Not offered where the save leaves a word repeated on several days. Refused, the window stays and says why, and nothing moves; a save taken back at the store's last step is told
   so by Save too. Two Undo steps, the move first (an answer saved in the OIL list between them is a third). The answers of a question card go onto a second row where they do not fit on one (`27-ask-card.css`). Pins:
   `ui/eventwindow-move.test.tsx`, `src/ui/eventwindow-move.test.tsx`, `src/ui/eventwindow-move-quick.test.tsx`.
+- **A waiting "Move…" keeps to the event picked** (`Matrix.tsx eventPickedStands`, `store.ts eventNameAt`): its name as stored, its row, and its one day or its bar's two ends. Where that no longer stands there, whatever took it away, the move ends as at Undo, asked as the bar is drawn and again at the
+  landing; its kind or letters changed, it goes on. It had known its row and days alone, and moved another event put there meanwhile. Pins: `src/ui/eventwindow-move-holidays.test.tsx`, `-list`, `-presets`, `-own`, `-away`.
 - **A Save with nothing changed writes nothing and gives no Undo step,** in the event window and, for one day or one bar, in the Holidays form (`holidayPlan`); a bar saved again keeps its place in the list
   (the calendars name the first of two holidays). The green words name the days by the kind written on each (`EventLanding.holidays`). The dot is what the grid prints for want of letters: refused where typed
   (`engine/eventshort.ts typedShort`), taken by the Holidays form and its sheet for a name with no letter or digit alone. Pins: `eventpreset-runs.test.ts`, `eventpreset-alone.test.ts`.

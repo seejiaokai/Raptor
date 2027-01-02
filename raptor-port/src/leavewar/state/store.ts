@@ -5517,6 +5517,13 @@ export function holidaysImportWould(drafts: HolidayDraft[]): HolidayChange[] {
   return 'ok' in plan ? [] : changesOf(plan.writes)
 }
 
+/** THE NAME OF THE EVENT that stands on this row with exactly these two ends, one day or one bar; null where none does. A waiting "Move…" knows its event by it. */
+export function eventNameAt(line: number, from: string, to: string): string | null {
+  const band = bandAt(state.period.bands, line, from)
+  if (band) return band.from === from && band.to === to ? band.text : null
+  return (from === to && state.period.days.find(d => d.date === from)?.events[line]) || null
+}
+
 /** Why an event move was refused. Mirrors `MoveResult` for the roster. */
 export type EventMoveResult = 'moved' | { reason: 'nothing' | 'outside' | 'overlap' }
 

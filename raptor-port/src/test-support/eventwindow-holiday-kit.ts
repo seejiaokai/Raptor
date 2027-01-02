@@ -76,7 +76,7 @@ export const roadTests = (some: typeof roads) => describe.each(some)('%s', (_nam
   it('Discard: saved and closed; one Undo takes back the holidays alone', async () => {
     await ready(road); const n = steps(); await btn(road.go); await press(tid('discard-go'))
     expect([card(), kinds(b, c, d), open(), steps(), tid('hol-preview'), !!tid('win-holiday')]).toEqual([false, road.now, false, n + 1, null, road.go === 'hol-save-more'])
-    await byButton('#undoBtn'); expect([kinds(b, c, d), card(), getState().period.days.find(x => x.date === a)!.events[0]]).toEqual([road.was, false, 'Camp'])
+    await byButton('#undoBtn'); expect([kinds(b, c, d), card(), getState().period.days.find(x => x.date === a)?.events[0]]).toEqual([road.was, false, 'Camp'])
   })
   it.each([['before the question', false], ['after Discard', true]] as const)('refused at the store’s last step, %s: it says so, and nothing is lost or opened', async (_when, typed) => {
     await ready(road, typed); const n = steps(), stood = road.stands(), oil = OILLIST   // (the holiday made on `c` has its own)

@@ -125,9 +125,12 @@ Part 3: none changed its answer; `msq-guard-rollcall` lists one card more in `Ev
 ## What the walk found, and what became of each
 **Before the walk, from the scenario designers, shown in tests:** a waiting move takes another event put in its place (older than this job; it can move the wrong public holiday). Being mended: `../superpowers/plans/2027-01-02-event-window-asks-plan-2.md`, part A.
 Its plan was cleared by one fresh Opus (V-d1e1ede4). It did not get the two blind reads of an important plan: it is the mend of one fault, by D4856 (nearby cases, tests, the simplest complete cure), and the job's three code readers read it (the host's judgement).
+**Mended, tests first:** the move remembers the event's name beside its row and days, and ends where that is gone. 52 new tests in five files over every road that can change the event while the bar stands; 20 failed before the mend as they should (one planned proof, a bar saved unchanged, was only ever run with the mend in). Taken out again, at the bar or at the
+landing, the name or the two ends not asked: each caught. Left as it was: in the member view the bar stays up and a day tapped moves nothing.
 
 ## What the code reads found, and what became of each
 
 ## The checks
+**The first full check** (f6781a3094, 2 Jan 27, before the waiting move's mend): every part of it that runs tests passed, the browser tests among them. Two small ones did not: the code check, one `!` in a test helper (mended), and the docs guard, the plan's second part not yet cleared then (V-d1e1ede4 since).
 
 ## Pictures
