@@ -5878,7 +5878,8 @@ Three things stay decided:
   name, time, people and marks, under the same row id. The pick and the 👁 look at a plan share one body (`dayFromPlan`), so the look shows what the pick
   leaves; a look saves nothing, and Undo of a pick puts the old plans back whole. Where a row stands (D4882): each plan keeps its own order and its
   own lines never move. An input's row takes the live row's words there, its new time too, at the place it has on that plan; one that left and came
-  back since, or that the plan never held, goes to its time, so on a published day a pick can show "1 pending" for the order. No other plan takes an
+  back since, or that the plan never held, stands where the time it came on with put it among that plan's lines, by the times they had then (D5000), so a
+  time given since turns nothing round; on a published day a pick can still show "1 pending" for an order dragged or sorted on one plan alone. No other plan takes an
   order dragged by hand. A published day drawn alike with its rows at other stored places is judged on its own rows (`engine/validate.ts officialDiverges`),
   for a kept warning carries its row's stored place. A plan signed before such a change is not signed for the day it now makes. "To go out" names the input's own
   hand and never the picker's (`ui/pendlist.ts editRowOf`). **A load goes the same way** (D4885, the next bullet).
@@ -5894,7 +5895,7 @@ Three things stay decided:
   too. One rejected, deleted, put under Unavailable or moved to another day since stays off. Everything else that version had comes back: typed lines,
   flying, duties, notes and the order, the warnings it went out with hidden (D469, D471) and the day's OIL decisions. An input that version had stands at
   its place in that order, though it was rejected and accepted again since, or moved away and back; one it never had, or had for ALL AVAIL and
-  now for named people, goes to its time. None wears the ring. The version itself never changes, and the day still reads "N pending" for what differs from
+  now for named people, goes to the time it has at the load. None wears the ring. The version itself never changes, and the day still reads "N pending" for what differs from
   the version that is out. The load and a plan's pick share one body (`engine/drafts.ts dayFromPlan`).
   - **The box** (`ui/leftout.ts`): "Left out when the Original was loaded", then a line for each input that version had on its programme that day and
     that is off it now: its name (its start too, where two would read the same), its people, and why, as it now stands: "Rejected", "Deleted", "Under
