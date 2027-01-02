@@ -4,7 +4,7 @@
 {"n": 3, "name": "at one start the meeting stands first", "file": "src/engine/order.ts", "find": "out.push(j<ins.length&&(i>=lines.length||b[j]!<a[i]!)?ins[j++]:lines[i++]);", "put": "out.push(j<ins.length&&(i>=lines.length||b[j]!<=a[i]!)?ins[j++]:lines[i++]);", "tests": ["src/ui/ground-template.test.tsx"]},
 {"n": 4, "name": "a line with no time counts as last", "file": "src/engine/order.ts", "find": "out.unshift(next);return out;", "put": "out.unshift(s);return out;", "tests": ["src/ui/ground-template.test.tsx"]},
 {"n": 5, "name": "no fitting: the inputs all under the template", "file": "src/engine/order.ts", "find": "(i>=lines.length||b[j]!<a[i]!)", "put": "i>=lines.length", "tests": ["src/ui/ground-template.test.tsx"]},
-{"n": 6, "name": "the inputs on the Common Programme are lost", "file": "src/engine/order.ts", "find": "return [...out,...inputs.filter(onCommon)];", "put": "return out;", "tests": ["src/ui/ground-template.test.tsx"]},
+{"n": 6, "name": "the inputs on the Common Programme are lost", "file": "src/engine/order.ts", "find": "return [...out,...inputs.filter(onCommon)];", "put": "return out;", "tests": ["src/engine/order.test.ts"]},
 {"n": 7, "name": "the inputs are lost", "file": "src/engine/daytpl.ts", "find": "  nd.ground = fitInputs(nd.ground, (cur.ground || []).filter((g: any) => g?.src && !g.kept))\n", "put": "", "tests": ["src/ui/ground-template.test.tsx"]},
 {"n": 8, "name": "fitted wrongly, seen by the random pairs", "file": "src/engine/order.ts", "find": "out.unshift(next);return out;", "put": "out.unshift(s);return out;", "tests": ["src/engine/order.test.ts"]}
 ]

@@ -415,7 +415,7 @@ The third walk met it: a template put on one plan sent the day's meetings to the
 
 **Why a line with no time is not simply last,** as the words told him would have it: a template whose first line has none would send every meeting above it; of 2,000 random pairs of tidy lists that left the times out of order in 550, this rule in none (the designer's count). When both lists are in Auto sort's order the result is Auto sort's.
 
-**What he sees that he was not told,** to be told: that; a meeting out of time order holds back those under it (SAFETY 12:30 from the template stands above REVIEW 13:00 and LUNCH 12:00); a template saved out of time order stays so.
+**What he sees that he was not told,** to be told: that; a meeting out of time order holds back those under it (SAFETY 12:30 from the template stands above REVIEW 13:00 and LUNCH 12:00); a template saved out of time order stays so; at one start the template's line stands above the meeting (D4882); an input for ALL AVAIL stays on the Common Programme; "meetings" means every input on the Ground Programme.
 
 **Tests.** `ui/ground-template.test.tsx` (17, 14 failing before); `engine/order.test.ts` (2,000 random pairs); a template among the random presses of `ui/ground-cure-2` and `ui/plan-place-random`. Breaks: `scripts/handpass/breaks/2027-01-02-template-order.json`. **Three tests restated by D5001 (D4503):** `ground-cure-2` F2, LUNCH DRILL REVIEW to LUNCH REVIEW DRILL; `plan-came-sheets`, a template put on the live plan, LUNCH REVIEW to REVIEW LUNCH; `ground-cure-4` 1, a template, the meeting over BRIEF and no longer under it.
 

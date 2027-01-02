@@ -37,6 +37,10 @@ describe('fitInputs: a template\'s lines and the day\'s inputs, each in its own 
     expect(names(fitInputs([t('S'), t('B', '1000'), t('T')], [i('r', '0900'), i('l', '1200'), i('a')]))).toBe('rSBlTa')
     expect(names(fitInputs([t('B', '1000'), t('D', '1400')], [i('a'), i('l', '1200')]))).toBe('BalD')
   })
+  it('the inputs on the Common Programme are not fitted in: at the foot, as they were, none dropped', () => {
+    const all = (prog: string, str: string) => ({ prog, str, src: prog, who: 'allavail' })
+    expect(names(fitInputs([{ prog: 'B', str: '1000' }], [all('y', '1100'), { prog: 'l', str: '0900', src: 'l', who: 'pike' }, all('x', '0700')]))).toBe('lByx')
+  })
 })
 
 describe('ruleOrder: by start, none last; at one start typed items as typed, then inputs as filed (D4882)', () => {
