@@ -1,0 +1,633 @@
+##### plain0 
+GRANTED 2 places, port 4600
+
+===== plain0-D (2 s, 1 pictures)
+Edit Schedule View-only Sched Inputs Quals Logic Leave War Tracker Help Admin
+DONE
+
+===== plain0-P (3 s, 3 pictures)
+browser 159.0.8154.112 date Wed Jul 15 2026 10:00:01 GMT+0800 (GMT+08:00)
+DONE
+##### plain1 
+GRANTED 2 places, port 4600
+
+===== plain1-D (5 s, 4 pictures)
+DONE
+
+===== plain1-P (6 s, 4 pictures)
+date on page ["2026","2026","2026"]
+grid []
+DONE
+##### plain2 
+GRANTED 2 places, port 4600
+
+===== plain2-D (4 s, 0 pictures)
+   (brought into sight: getByText('JUL', { exact: true }).filter({ visible: true }).last(); before, "off screen" was there)
+!! STOPPED after getByText('JUL', { exact: true }).filter({ visible: true }).last() :: Error: COVERED: getByText('JUL', { exact: true }).filter({ visible: true }).last() by inputs-tabs lw-tabs
+
+===== plain2-P (4 s, 0 pictures)
+   (brought into sight: getByText('JUL', { exact: true }).filter({ visible: true }).last(); before, "off screen" was there)
+!! STOPPED after getByText('JUL', { exact: true }).filter({ visible: true }).last() :: Error: COVERED: getByText('JUL', { exact: true }).filter({ visible: true }).last() by lw-tab-grid
+##### plain2 
+GRANTED 2 places, port 4600
+
+===== plain2-P (8 s, 5 pictures)
+keys after Other event-other
+DONE
+
+===== plain2-D (8 s, 5 pictures)
+keys after Other event-other
+DONE
+##### plain3 
+GRANTED 2 places, port 4600
+
+===== plain3-P (15 s, 11 pictures)
+note no note
+card {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+DONE
+
+===== plain3-D (16 s, 11 pictures)
+note no note
+card {"asks":"Move “Camp” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+DONE
+##### c1a 
+GRANTED 3 places, port 4600
+
+===== c1e1-D (30 s, 11 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green null | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+LIST up? false | lead: null | count: null | left: null | rows: []
+BELL bell :: []
+STATE landed | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+OIL Cinder oil :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+DONE
+
+===== c1b-D (47 s, 25 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+LIST up? true | lead: Camp is now a public holiday. | count: 2 TO ANSWER | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+LIST up? true | lead: Camp is now a public holiday. | count: 1 OF 2 ANSWERED | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+STATE after Save | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — an OIL answer | bar Tap a day to move this event Cancel | note OIL answered for 1 input
+BELL bell-part :: ["CampFri 17 Jul 1 input needs an OIL answer · Saber now"]
+STATE bell shut | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — an OIL answer | bar Tap a day to move this event Cancel | note no note
+STATE 24 tapped | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+BELL bell-moved :: []
+OIL Cinder oil-moved :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+undo 1: arrow said Undo — the war’s dates or name | note Undid: the war’s dates or name | page page-leavewar | grid ["0-07-17=CAM"] | up []
+undo 2: arrow said Undo — an OIL answer | note Undid: an OIL answer | page page-inputs | grid ["0-07-17=CAM"] | up []
+undo 3: arrow said Undo — the event “Camp” on 17 Jul | note Undid: the event “Camp” on 17 Jul | page page-leavewar | grid ["0-07-17=CAM"] | up []
+undo 4: arrow said Undo — the event “Camp” on 17 Jul | note Undid: the event “Camp” on 17 Jul | page page-leavewar | grid [] | up []
+redo 1: arrow said Redo — the event “Camp” on 17 Jul | note Redid: the event “Camp” on 17 Jul | page page-leavewar | grid ["0-07-17=CAM"] | up []
+redo 2: arrow said Redo — the event “Camp” on 17 Jul | note Redid: the event “Camp” on 17 Jul | page page-leavewar | grid ["0-07-17=CAM"] | up []
+redo 3: arrow said Redo — an OIL answer | note Redid: an OIL answer | page page-inputs | grid ["0-07-17=CAM"] | up []
+redo 4: arrow said Redo — the war’s dates or name | note Redid: the war’s dates or name | page page-leavewar | grid ["0-07-24=CAM"] | up []
+BELL bell-redone :: []
+DONE
+
+===== c1a-P (55 s, 26 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+OIL Cinder oil-start :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+   (brought into sight: event-0-2026-07-17; before, "off screen" was there)
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+LIST up? true | lead: Camp is now a public holiday. | count: 2 TO ANSWER | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+STATE after Later | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+BELL bell-after-later :: ["CampFri 17 Jul 2 inputs need an OIL answer · Saber now"]
+STATE bell shut | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+STATE 24 tapped | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Move this event here? Confirm Cancel | note no note
+STATE 24 confirmed | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+BELL bell-after-move :: []
+OIL Cinder oil-after-move :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+undo 1: arrow said Undo — the war’s dates or name | note Undid: the war’s dates or name | page page-leavewar | grid ["0-07-17=CAM"] | up []
+undo 2: arrow said Undo — the event “Camp” on 17 Jul | note Undid: the event “Camp” on 17 Jul | page page-leavewar | grid ["0-07-17=CAM"] | up []
+undo 3: arrow said Undo — the event “Camp” on 17 Jul | note Undid: the event “Camp” on 17 Jul | page page-leavewar | grid [] | up []
+undo 4: arrow said Undo — publishing a day | note Undid: publishing a day | page page-editsched | grid [] | up []
+undo 5: arrow said Undo — a sign-off | note Undid: a sign-off | page page-editsched | grid [] | up []
+undo 6: arrow said Undo — a sign-off | note Undid: a sign-off | page page-editsched | grid [] | up []
+undo 7: arrow said Undo — a sign-off | note Undid: a sign-off | page page-editsched | grid [] | up []
+STATE reloaded | page page-leavewar | up [] | grid [] | undo GREY: Nothing to undo. | bar null | note no note
+OIL Cinder oil-reload :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+DONE
+
+===== c1e2-D (26 s, 8 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green null | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner"] | grid ["0-07-18=CAM"] | undo Undo — the event “Camp” on 18 Jul | bar Tap a day to move this event Cancel | note no note
+LIST up? false | lead: null | count: null | left: null | rows: []
+BELL bell :: []
+STATE then | page page-leavewar | up ["event-move-banner"] | grid ["0-07-18=CAM"] | undo Undo — the event “Camp” on 18 Jul | bar Tap a day to move this event Cancel | note no note
+DONE
+##### c1b 
+GRANTED 3 places, port 4600
+
+===== c1d-x-P (31 s, 13 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+   (brought into sight: event-0-2026-07-17; before, "off screen" was there)
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+STATE after the list’s ✕ | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+BELL bell :: ["CampFri 17 Jul 2 inputs need an OIL answer · Saber now"]
+STATE 24 | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Move this event here? Confirm Cancel | note no note
+STATE landed | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+DONE
+
+===== c1b2-D (40 s, 10 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+STATE moved | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note OIL answered for 1 input
+OIL Cinder oil-before-again :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+board before ORIG | publish buttons []
+NO PUBLISH AL BUTTON on the 17th
+!! STOPPED after oil-tracker :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== c1d-esc-D (27 s, 8 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+STATE after Escape | page page-leavewar | up ["win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar null | note no note
+BELL bell :: ["CampFri 17 Jul 2 inputs need an OIL answer · Saber now"]
+STATE bell shut | page page-leavewar | up ["win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar null | note no note
+DONE
+
+===== c1d-side-P (26 s, 7 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+   (brought into sight: event-0-2026-07-17; before, "off screen" was there)
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+what lies over the cells ["event-0-2026-07-24: under win-oilday-x","event-1-2026-07-24: under win-oilday-x","cell-ammo-2026-07-24: off screen","event-move-cancel: FREE"]
+STATE pressed beside it, low on the grid | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Move this event here? Confirm Cancel | note no note
+box of the 24th {"x":333.484375,"y":273.671875,"width":19.1875,"height":17.59375}
+box of the list {"x":12,"y":269.421875,"width":378,"height":335.140625}
+DONE
+
+===== c1c-P (74 s, 23 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+   (brought into sight: event-0-2026-07-17; before, "off screen" was there)
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+STATE move cancelled | page page-leavewar | up [] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar null | note no note
+BELL bell :: ["CampFri 17 Jul 2 inputs need an OIL answer · Saber now"]
+LIST up? true | lead: null | count: 2 TO ANSWER | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+page page-leavewar
+LIST up? true | lead: null | count: 2 OF 2 ANSWERED | left: null | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+note OIL answered for 2 inputs
+BELL bell-after :: []
+OIL Cinder oil-before-again :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+board before ORIG | publish buttons ["Publish AL1 (grey)"]
+published again 1: AL1 | note Published AL1 · 1 item on Fri only · approved by Anvil
+OIL Cinder oil-after-again :: Cinder B 6 + 7 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +1 17 Jul AUTO Duty input Duty · 06:00–18:00 1 left +0.5 8 Aug AM SIM 0.5 left
+undo: Undo — publishing an amendment | note Undid: publishing an amendment | page page-editsched | grid ["0-07-17=CAM"]
+undo: Undo — a sign-off | note Undid: a sign-off | page page-editsched | grid ["0-07-17=CAM"]
+undo: Undo — a sign-off | note Undid: a sign-off | page page-editsched | grid ["0-07-17=CAM"]
+undo: Undo — a sign-off | note Undid: a sign-off | page page-editsched | grid ["0-07-17=CAM"]
+undo: Undo — a sign-off | note Undid: a sign-off | page page-editsched | grid ["0-07-17=CAM"]
+undo: Undo — 2 inputs | note Undid: 2 inputs | page page-editsched | grid ["0-07-17=CAM"]
+undo: Undo — the event “Camp” on 17 Jul | note Undid: the event “Camp” on 17 Jul | page page-leavewar | grid ["0-07-17=CAM"]
+OIL Cinder oil-event-undone :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+board before ORIG | publish buttons []
+NO PUBLISH AL BUTTON on the 17th
+!! STOPPED after oil-tracker :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== c1d-side-D (27 s, 9 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+what lies over the cells ["event-0-2026-07-24: FREE","event-move-cancel: FREE"]
+list box {"x":1080,"y":96,"width":440,"height":306.25}
+STATE the 24th pressed, the list up | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+LIST up? false | lead: null | count: null | left: null | rows: []
+BELL bell :: []
+DONE
+##### c1c 
+GRANTED 3 places, port 4600
+
+===== c1f-esc-D (28 s, 9 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+STATE after one Escape | page page-leavewar | up ["win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar null | note no note
+STATE 24 tapped after Escape | page page-leavewar | up ["event-sheet","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar null | note no note
+DONE
+
+===== c1f-money-D (33 s, 7 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+board before ORIG | AL button Publish AL1
+   (brought into sight: #schedBoard [data-alpub="4"]; before, "SMALL" was there)
+!! STOPPED after #schedBoard [data-alpub="4"] :: Error: COVERED: #schedBoard [data-alpub="4"] by SMALL
+
+===== c1f-answer-D (35 s, 14 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+STATE 24 tapped with an answer not saved | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+BELL bell :: []
+Undid: the war’s dates or name
+STATE the move undone | page page-leavewar | up [] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar null | note Undid: the war’s dates or name
+BELL bell-undone :: ["CampFri 17 Jul 2 inputs need an OIL answer · Saber now"]
+LIST up? true | lead: null | count: 2 TO ANSWER | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+DONE
+
+===== c1f-undo-P (41 s, 10 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+   (brought into sight: event-0-2026-07-17; before, "off screen" was there)
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+Undid: an OIL answer
+BELL bell-undone :: ["CampFri 17 Jul 2 inputs need an OIL answer · Saber now"]
+LIST up? true | lead: null | count: 2 TO ANSWER | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+Redid: an OIL answer
+BELL bell-redone :: ["CampFri 17 Jul 1 input needs an OIL answer · Saber now"]
+DONE
+##### c2a 
+GRANTED 2 places, port 4600
+
+===== c2a-undo-P (68 s, 16 pictures)
+BALANCES Cinder  :: Cinder B Junior WSO · +18 0.5 19 5 ›
+   (brought into sight: cell-ammo-2026-07-15; before, "off screen" was there)
+LL note no note | cell LL
+   (brought into sight: lw-tab-balances; before, "off screen" was there)
+BALANCES Cinder with-LL :: Cinder B Junior WSO · +18 0.5 18 5 ›
+   (brought into sight: event-0-2026-07-15; before, "off screen" was there)
+STATE two Camps | page page-leavewar | up ["win-oilday"] | grid ["0-07-14=CAM","0-07-15=CAM"] | undo Undo — the event “Camp” on 15 Jul | bar null | note no note
+BALANCES Cinder with-PH :: Cinder B Junior WSO · +18 0.5 19 5 ›
+AWAY ["page-inputs",["event-sheet","win-oilday"]]
+HOLIDAYS before ["Tue 14 Jul Camp OFF","Wed 15 Jul Camp PH"]
+ASKED {"asks":"Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"} ["event-sheet","discard-card","win-days","win-holiday","win-oilday"]
+kept: form Camp ["event-sheet","win-days","win-holiday","win-oilday"] ["Tue 14 Jul Camp OFF","Wed 15 Jul Camp PH"]
+ASKED {"asks":"Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"}
+gone: up ["win-days"] lines ["Tue 14 Jul Camp OFF"] note no note arrow Undo — removing the public holiday on 15 Jul
+UNDO Undid: removing the public holiday on 15 Jul
+BALANCES Cinder undone-balances :: Cinder B Junior WSO · +18 0.5 19 5 ›
+HER WINDOW undone :: Cinder ✕ BALANCES LVE 0 taken Official bal Pending War bal −0.5 19 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 0 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM 0
+GRID undone :: ["0-07-14=CAM","0-07-15=CAM"] | her row ["LL","Cinder B 19 FO LL HO "]
+REDO Redid: removing the public holiday on 15 Jul
+BALANCES Cinder redone-balances :: Cinder B Junior WSO · +18 0.5 18 5 ›
+HER WINDOW redone :: Cinder ✕ BALANCES LVE 1 taken Official bal Pending War bal −0.5 18 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 1 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM 0
+GRID redone :: ["0-07-14=CAM"] | her row ["LL","Cinder B 18 1 FO LL HO "]
+DONE
+
+===== c2a-P (94 s, 25 pictures)
+BALANCES Cinder  :: Cinder B Junior WSO · +18 0.5 19 5 ›
+   (brought into sight: cell-ammo-2026-07-15; before, "off screen" was there)
+LL note no note | cell LL
+   (brought into sight: lw-tab-balances; before, "off screen" was there)
+BALANCES Cinder with-LL :: Cinder B Junior WSO · +18 0.5 18 5 ›
+   (brought into sight: event-0-2026-07-15; before, "off screen" was there)
+STATE two Camps | page page-leavewar | up ["win-oilday"] | grid ["0-07-14=CAM","0-07-15=CAM"] | undo Undo — the event “Camp” on 15 Jul | bar null | note no note
+BALANCES Cinder with-PH :: Cinder B Junior WSO · +18 0.5 19 5 ›
+AWAY ["page-inputs",["event-sheet","win-oilday"]]
+HOLIDAYS before ["Tue 14 Jul Camp OFF","Wed 15 Jul Camp PH"]
+ASKED {"asks":"Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"} ["event-sheet","discard-card","win-days","win-holiday","win-oilday"]
+kept: form Camp ["event-sheet","win-days","win-holiday","win-oilday"] ["Tue 14 Jul Camp OFF","Wed 15 Jul Camp PH"]
+ASKED {"asks":"Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"}
+gone: up ["win-days"] lines ["Tue 14 Jul Camp OFF"] note no note arrow Undo — removing the public holiday on 15 Jul
+BALANCES Cinder after-balances :: Cinder B Junior WSO · +18 0.5 18 5 ›
+HER WINDOW after :: Cinder ✕ BALANCES LVE 1 taken Official bal Pending War bal −0.5 18 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 1 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM 0
+GRID after :: ["0-07-14=CAM"] | her row ["LL","Cinder B 18 1 FO LL HO "]
+EVENTS LIST after :: ["Tue 14 Jul Camp Off day ✕"]
+HOLIDAYS LIST after :: ["Tue 14 Jul Camp OFF"]
+BALANCES Cinder reload-balances :: Cinder B Junior WSO · +18 0.5 18 5 ›
+HER WINDOW reload :: Cinder ✕ BALANCES LVE 1 taken Official bal Pending War bal −0.5 18 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 1 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM 0
+GRID reload :: ["0-07-14=CAM"] | her row ["LL","Cinder B 18 1 FO LL HO "]
+EVENTS LIST reload :: ["Tue 14 Jul Camp Off day ✕"]
+HOLIDAYS LIST reload :: ["Tue 14 Jul Camp OFF"]
+RANGER grid ["0-07-14=CAM"]
+RANGER: box Camp Off day Tue 14 Jul 26 | edit there? false | up ["event-peek"]
+RANGER my leave Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12.5 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 0 › MED 0 days CCL Pending −1 War bal 2 FCL PL Pending −0.5
+RANGER inputs gear false
+DONE
+##### c2b 
+GRANTED 3 places, port 4600
+
+===== c2c-P (45 s, 2 pictures)
+BALANCES Cinder  :: Cinder B Junior WSO · +18 0.5 19 5 ›
+   (brought into sight: cell-ammo-2026-07-15; before, "off screen" was there)
+LL note no note | cell LL
+   (brought into sight: lw-tab-balances; before, "off screen" was there)
+BALANCES Cinder with-LL :: Cinder B Junior WSO · +18 0.5 18 5 ›
+   (brought into sight: event-0-2026-07-15; before, "off screen" was there)
+STATE two rows | page page-leavewar | up ["win-oilday"] | grid ["0-07-15=CAM","1-07-15=CAM"] | undo Undo — the event “Camp” on 15 Jul | bar null | note no note
+BALANCES Cinder two-rows :: Cinder B Junior WSO · +18 0.5 19 5 ›
+!! STOPPED after event-peek-edit :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== c2b-P (78 s, 18 pictures)
+BALANCES Cinder  :: Cinder B Junior WSO · +18 0.5 19 5 ›
+   (brought into sight: cell-ammo-2026-07-15; before, "off screen" was there)
+LL note no note | cell LL
+   (brought into sight: lw-tab-balances; before, "off screen" was there)
+BALANCES Cinder with-LL :: Cinder B Junior WSO · +18 0.5 18 5 ›
+dates 14 Jul 26 – 15 Jul 26
+STATE bar made | page page-leavewar | up [] | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–15 Jul | bar null | note no note
+BALANCES Cinder bar :: Cinder B Junior WSO · +18 0.5 18 5 ›
+   (brought into sight: event-band-0-2026-07-14; before, "stage" was there)
+AWAY ["page-inputs",["event-sheet"]]
+form dates null
+cut: asks false | up ["win-days"] | lines ["Tue 14 Jul Camp OFF"]
+form says null
+added Camp 2026-07-15 | up ["win-days","win-oilday"] | lines ["Tue 14 Jul Camp OFF","Wed 15 Jul Camp PH"]
+STATE back on the Leave War | page page-leavewar | up [] | grid ["0-07-14=CAM","0-07-15=CAM"] | undo Undo — a public holiday on 15 Jul | bar null | note no note
+BALANCES Cinder before-delete :: Cinder B Junior WSO · +18 0.5 19 5 ›
+opened null Camp
+STATE the 14th’s Camp deleted | page page-leavewar | up [] | grid ["0-07-15=CAM"] | undo Undo — removing the event “Camp” on 14 Jul | bar null | note no note
+BALANCES Cinder after-balances :: Cinder B Junior WSO · +18 0.5 19 5 ›
+HER WINDOW after :: Cinder ✕ BALANCES LVE 0 taken Official bal Pending War bal −0.5 19 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 0 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM 0
+GRID after :: ["0-07-15=CAM"] | her row ["LL","Cinder B 19 FO LL HO "]
+BALANCES Cinder reload-balances :: Cinder B Junior WSO · +18 0.5 19 5 ›
+HER WINDOW reload :: Cinder ✕ BALANCES LVE 0 taken Official bal Pending War bal −0.5 19 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 0 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM 0
+GRID reload :: ["0-07-15=CAM"] | her row ["LL","Cinder B 19 FO LL HO "]
+DONE
+
+===== c2b-L (83 s, 18 pictures)
+BALANCES Cinder  :: Cinder B Junior WSO +18 0.5 19 5 ›
+   (brought into sight: cell-ammo-2026-07-15; before, "off screen" was there)
+LL note no note | cell LL
+   (brought into sight: lw-tab-balances; before, "off screen" was there)
+BALANCES Cinder with-LL :: Cinder B Junior WSO +18 0.5 18 5 ›
+dates 14 Jul 26 – 15 Jul 26
+STATE bar made | page page-leavewar | up [] | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–15 Jul | bar null | note no note
+BALANCES Cinder bar :: Cinder B Junior WSO +18 0.5 18 5 ›
+AWAY ["page-inputs",["event-sheet"]]
+form dates null
+cut: asks false | up ["win-days"] | lines ["Tue 14 Jul Camp OFF"]
+form says null
+added Camp 2026-07-15 | up ["win-days","win-oilday"] | lines ["Tue 14 Jul Camp OFF","Wed 15 Jul Camp PH"]
+STATE back on the Leave War | page page-leavewar | up [] | grid ["0-07-14=CAM","0-07-15=CAM"] | undo Undo — a public holiday on 15 Jul | bar null | note no note
+BALANCES Cinder before-delete :: Cinder B Junior WSO +18 0.5 19 5 ›
+opened null Camp
+STATE the 14th’s Camp deleted | page page-leavewar | up [] | grid ["0-07-15=CAM"] | undo Undo — removing the event “Camp” on 14 Jul | bar null | note no note
+BALANCES Cinder after-balances :: Cinder B Junior WSO +18 0.5 19 5 ›
+HER WINDOW after :: Cinder ✕ BALANCES LVE 0 taken Official bal Pending War bal −0.5 19 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 0 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM
+GRID after :: ["0-07-15=CAM"] | her row ["LL","Cinder B 19 FO LL HO "]
+BALANCES Cinder reload-balances :: Cinder B Junior WSO +18 0.5 19 5 ›
+HER WINDOW reload :: Cinder ✕ BALANCES LVE 0 taken Official bal Pending War bal −0.5 19 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 0 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM
+GRID reload :: ["0-07-15=CAM"] | her row ["LL","Cinder B 19 FO LL HO "]
+DONE
+##### c1c c1f-money
+GRANTED 1 places, port 4600
+
+===== c1f-money-D (56 s, 17 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+board before ORIG | AL button Publish AL1
+published again 1: ORIG | note no note
+OIL Cinder oil-al1 :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+STATE moved | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+OIL Cinder oil-moved :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+board before ORIG | AL button null
+OIL Cinder oil-al2 :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+DONE
+##### c1c c1f-money
+GRANTED 1 places, port 4600
+
+===== c1f-money-D (61 s, 19 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+board before ORIG | AL button Publish AL1
+published again 1: AL1 | note Published AL1 · 1 item on Fri only · approved by Anvil
+OIL Cinder oil-al1 :: Cinder B 6 + 7 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +1 17 Jul AUTO Duty input Duty · 06:00–18:00 1 left +0.5 8 Aug AM SIM 0.5 left
+STATE moved | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+OIL Cinder oil-moved :: Cinder B 6 + 7 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +1 17 Jul AUTO Duty input Duty · 06:00–18:00 1 left +0.5 8 Aug AM SIM 0.5 left
+board before AL1 | AL button Publish AL2
+published again 2: AL2 | note Published AL2 · 1 item on Fri only · approved by Anvil
+OIL Cinder oil-al2 :: Cinder B 5 + 6 − 1 +2.5 carried in opening figure −1 4 May 27 1.5 left +3 4 Jul OC Ops Exercise recovery 3 left +0.5 8 Aug AM SIM 0.5 left
+DONE
+##### c2b c2c
+GRANTED 1 places, port 4601
+
+===== c2c-P (71 s, 17 pictures)
+BALANCES Cinder  :: Cinder B Junior WSO · +18 0.5 19 5 ›
+   (brought into sight: cell-ammo-2026-07-15; before, "off screen" was there)
+LL note no note | cell LL
+   (brought into sight: lw-tab-balances; before, "off screen" was there)
+BALANCES Cinder with-LL :: Cinder B Junior WSO · +18 0.5 18 5 ›
+   (brought into sight: event-0-2026-07-15; before, "off screen" was there)
+STATE two rows | page page-leavewar | up ["win-oilday"] | grid ["0-07-15=CAM","1-07-15=CAM"] | undo Undo — the event “Camp” on 15 Jul | bar null | note no note
+BALANCES Cinder two-rows :: Cinder B Junior WSO · +18 0.5 19 5 ›
+   (brought into sight: event-0-2026-07-15; before, "off screen" was there)
+AWAY ["page-inputs",["event-sheet"]]
+lines ["Wed 15 Jul Camp OFF","Wed 15 Jul Camp PH"]
+form kind Off day lit every-opt lit truenull
+ASKED {"asks":"Discard what you typed? Leave War event: Camp, 15 Jul Discard Keep editing","keys":"discard-stay"}
+lines ["Wed 15 Jul Camp PH"] | up ["win-days"]
+BALANCES Cinder after-balances :: Cinder B Junior WSO · +18 0.5 19 5 ›
+HER WINDOW after :: Cinder ✕ BALANCES LVE 0 taken Official bal Pending War bal −0.5 19 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 0 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM 0
+GRID after :: ["1-07-15=CAM"] | her row ["LL","Cinder B 19 FO LL HO "]
+BALANCES Cinder reload-balances :: Cinder B Junior WSO · +18 0.5 19 5 ›
+HER WINDOW reload :: Cinder ✕ BALANCES LVE 0 taken Official bal Pending War bal −0.5 19 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 5 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead LL Wed 15 Jul 0 Approved OIL Tue 4 May 1 Approved LL Wed 5 May, AM 0
+GRID reload :: ["1-07-15=CAM"] | her row ["LL","Cinder B 19 FO LL HO "]
+DONE
+##### c3 
+GRANTED 3 places, port 4600
+
+===== c3b-D (28 s, 4 pictures)
+over ["#undoBtn: under sheet-scrim","#redoBtn: under sheet-scrim","event-cancel: FREE"]
+Control+Z in the box: name cam | arrow Undo — the event “Visit” on 21 Jul | up ["event-sheet"]
+Control+Z with the keys on a button: name cam | arrow before Undo — the event “Visit” on 21 Jul after Undo — the event “Visit” on 21 Jul | up ["event-sheet"] {"asks":null,"keys":"event-tag-free"}
+a press where Undo is: up ["event-sheet","discard-card"] {"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"} arrow Undo — the event “Visit” on 21 Jul
+✕ asks {"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+Undid: the event “Visit” on 21 Jul
+STATE undone | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | bar null | note Undid: the event “Visit” on 21 Jul
+Redid: the event “Visit” on 21 Jul
+STATE redone | page page-leavewar | up [] | grid ["0-07-14=CAM","0-07-21=VIS"] | undo Undo — the event “Visit” on 21 Jul | bar null | note Redid: the event “Visit” on 21 Jul
+DONE
+
+===== c3a-behind-P (37 s, 9 pictures)
+   (brought into sight: event-band-0-2026-07-14; before, "stage" was there)
+AWAY ["page-inputs",["event-sheet"]]
+undo-on-inputs: arrow Undo — a change to the Off day on 14–15 Jul | asked true Discard what you typed? Leave War event: Camp, 14–15 Jul Discard Keep editing | note Undid: Blade’s Brief | up ["event-sheet","discard-card"] | page page-inputs
+   keep: note no note | up ["event-sheet"] | name window closed | arrow now Undo — a change to the Off day on 14–15 Jul | grid ["band-0-07-14=Camp"]
+undo-on-inputs2: arrow Undo — a change to the Off day on 14–15 Jul | asked true Discard what you typed? Leave War event: Camp, 14–15 Jul Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-inputs
+   discard: note Undid: a change to the Off day on 14–15 Jul | up [] | name window closed | arrow now Undo — the event “Camp” on 14 Jul | grid ["0-07-14=CAM"]
+STATE back | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | bar null | note no note
+DONE
+
+===== c3e-new-P (22 s, 10 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+new-untouched: arrow Undo — the event “Visit” on 21 Jul | asked false  | note Undid: the event “Visit” on 21 Jul | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+new-changed: arrow Redo — the event “Visit” on 21 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   keep: note no note | up ["event-sheet"] | name F | arrow now Redo — the event “Visit” on 21 Jul | grid ["0-07-14=CAM"]
+new-changed2: arrow Redo — the event “Visit” on 21 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Redid: the event “Visit” on 21 Jul | up [] | name window closed | arrow now GREY: Nothing to redo. | grid ["0-07-14=CAM","0-07-21=VIS"]
+DONE
+
+===== c3a-P (56 s, 21 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+ASKED {"asks":"Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"}
+saved ["Tue 14 – Wed 15 Jul Camp OFF"] ["win-days"]
+   (brought into sight: event-band-0-2026-07-14; before, "stage" was there)
+undo1: arrow Undo — a change to the Off day on 14–15 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   keep: note no note | up ["event-sheet"] | name camp | arrow now Undo — a change to the Off day on 14–15 Jul | grid ["band-0-07-14=Camp"]
+undo1b: arrow Undo — a change to the Off day on 14–15 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Undid: a change to the Off day on 14–15 Jul | up [] | name window closed | arrow now Undo — the event “Camp” on 14 Jul | grid ["0-07-14=CAM"]
+redo1: arrow Redo — a change to the Off day on 14–15 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Redid: a change to the Off day on 14–15 Jul | up [] | name window closed | arrow now GREY: Nothing to redo. | grid ["band-0-07-14=Camp"]
+undo2: arrow Undo — a change to the Off day on 14–15 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Undid: a change to the Off day on 14–15 Jul | up [] | name window closed | arrow now Undo — the event “Camp” on 14 Jul | grid ["0-07-14=CAM"]
+reloaded ["0-07-14=CAM"]
+DONE
+
+===== c3e-presets-P (22 s, 10 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+over ["#undoBtn: FREE"]
+undo-over-presets: arrow Undo — the event “Visit” on 21 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-types-sheet","discard-card"] | page page-leavewar
+   keep: note no note | up ["event-types-sheet"] | name window closed | arrow now Undo — the event “Visit” on 21 Jul | grid ["0-07-14=CAM","0-07-21=VIS"]
+undo-over-presets2: arrow Undo — the event “Visit” on 21 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-types-sheet","discard-card"] | page page-leavewar
+   discard: note Undid: the event “Visit” on 21 Jul | up [] | name window closed | arrow now Undo — the event “Camp” on 14 Jul | grid ["0-07-14=CAM"]
+STATE end | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | bar null | note Undid: the event “Visit” on 21 Jul
+DONE
+##### c3 
+GRANTED 3 places, port 4600
+
+===== c3c-event-P (25 s, 9 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM","0-07-21=VIS"] | undo Undo — the event “Visit” on 21 Jul | bar null | note no note
+undo: arrow Undo — the event “Visit” on 21 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Undid: the event “Visit” on 21 Jul | up [] | name window closed | arrow now Undo — the event “Camp” on 14 Jul | grid ["0-07-14=CAM"]
+redo: arrow Redo — the event “Visit” on 21 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Redid: the event “Visit” on 21 Jul | up [] | name window closed | arrow now GREY: Nothing to redo. | grid ["0-07-14=CAM","0-07-21=VIS"]
+DONE
+
+===== c3c-bar-P (26 s, 9 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM","band-0-07-21=Fair"] | undo Undo — the event “Fair” on 21–23 Jul | bar null | note no note
+undo: arrow Undo — the event “Fair” on 21–23 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Undid: the event “Fair” on 21–23 Jul | up [] | name window closed | arrow now Undo — the event “Camp” on 14 Jul | grid ["0-07-14=CAM"]
+redo: arrow Redo — the event “Fair” on 21–23 Jul | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Redid: the event “Fair” on 21–23 Jul | up [] | name window closed | arrow now GREY: Nothing to redo. | grid ["0-07-14=CAM","band-0-07-21=Fair"]
+DONE
+
+===== c3c-preset-P (26 s, 10 pictures)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — a Leave War setting | bar null | note no note
+undo: arrow Undo — a Leave War setting | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Undid: a Leave War setting | up [] | name window closed | arrow now Undo — the event “Camp” on 14 Jul | grid ["0-07-14=CAM"]
+redo: arrow Redo — a Leave War setting | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Redid: a Leave War setting | up [] | name window closed | arrow now GREY: Nothing to redo. | grid ["0-07-14=CAM"]
+DONE
+
+===== c3c-row-P (23 s, 9 pictures)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — a Leave War setting | bar null | note no note
+undo: arrow Undo — a Leave War setting | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Undid: a Leave War setting | up [] | name window closed | arrow now Undo — the event “Camp” on 14 Jul | grid ["0-07-14=CAM"]
+redo: arrow Redo — a Leave War setting | asked true Discard what you typed? Event 1 Discard Keep editing | note no note | up ["event-sheet","discard-card"] | page page-leavewar
+   discard: note Redid: a Leave War setting | up [] | name window closed | arrow now GREY: Nothing to redo. | grid ["0-07-14=CAM"]
+DONE
+
+===== c3c-bid-P (24 s, 7 pictures)
+   (brought into sight: cell-ammo-2026-07-22; before, "off screen" was there)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — placing and approving leave | bar null | note no note
+   (brought into sight: month-JUL; before, "off screen" was there)
+undo: arrow Undo — placing and approving leave | asked false  | note Undid: placing and approving leave | up ["event-sheet"] | page page-leavewar
+   window open with camp | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+✕: asks true
+   (brought into sight: month-JUL; before, "off screen" was there)
+redo: arrow Redo — placing and approving leave | asked false  | note Redid: placing and approving leave | up ["event-sheet"] | page page-leavewar
+   window open with camp | grid ["0-07-14=CAM"] | arrow now GREY: Nothing to redo.
+DONE
+
+===== c3c-meeting-P (33 s, 8 pictures)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — Blade’s Brief | bar null | note no note
+undo: arrow Undo — Blade’s Brief | asked false  | note Undid: Blade’s Brief | up ["event-sheet"] | page page-inputs
+   window closed | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+back on the Leave War: up ["event-sheet","discard-card"] name camp
+✕: asks true
+redo: arrow Redo — Blade’s Brief | asked false  | note Redid: Blade’s Brief | up ["event-sheet"] | page page-inputs
+   window closed | grid ["0-07-14=CAM"] | arrow now GREY: Nothing to redo.
+DONE
+##### c3 
+GRANTED 3 places, port 4600
+
+===== c3d-event-P (21 s, 5 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM","0-07-21=VIS"] | undo Undo — the event “Visit” on 21 Jul | bar null | note no note
+undo: arrow Undo — the event “Visit” on 21 Jul | asked false  | note Undid: the event “Visit” on 21 Jul | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+redo: arrow Redo — the event “Visit” on 21 Jul | asked false  | note Redid: the event “Visit” on 21 Jul | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM","0-07-21=VIS"] | arrow now GREY: Nothing to redo.
+DONE
+
+===== c3d-bar-P (22 s, 5 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM","band-0-07-21=Fair"] | undo Undo — the event “Fair” on 21–23 Jul | bar null | note no note
+undo: arrow Undo — the event “Fair” on 21–23 Jul | asked false  | note Undid: the event “Fair” on 21–23 Jul | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+redo: arrow Redo — the event “Fair” on 21–23 Jul | asked false  | note Redid: the event “Fair” on 21–23 Jul | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM","band-0-07-21=Fair"] | arrow now GREY: Nothing to redo.
+DONE
+
+===== c3d-preset-P (22 s, 6 pictures)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — a Leave War setting | bar null | note no note
+undo: arrow Undo — a Leave War setting | asked false  | note Undid: a Leave War setting | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+redo: arrow Redo — a Leave War setting | asked false  | note Redid: a Leave War setting | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM"] | arrow now GREY: Nothing to redo.
+DONE
+
+===== c3d-row-P (19 s, 5 pictures)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — a Leave War setting | bar null | note no note
+undo: arrow Undo — a Leave War setting | asked false  | note Undid: a Leave War setting | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+redo: arrow Redo — a Leave War setting | asked false  | note Redid: a Leave War setting | up [] | page page-leavewar
+   window closed | grid ["0-07-14=CAM"] | arrow now GREY: Nothing to redo.
+DONE
+
+===== c3d-bid-P (21 s, 7 pictures)
+   (brought into sight: cell-ammo-2026-07-22; before, "off screen" was there)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — placing and approving leave | bar null | note no note
+   (brought into sight: month-JUL; before, "off screen" was there)
+undo: arrow Undo — placing and approving leave | asked false  | note Undid: placing and approving leave | up ["event-sheet"] | page page-leavewar
+   window open with Camp | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+✕: asks false
+   (brought into sight: month-JUL; before, "off screen" was there)
+redo: arrow Redo — placing and approving leave | asked false  | note Redid: placing and approving leave | up ["event-sheet"] | page page-leavewar
+   window open with Camp | grid ["0-07-14=CAM"] | arrow now GREY: Nothing to redo.
+DONE
+
+===== c3d-meeting-P (29 s, 6 pictures)
+STATE the step made | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — Blade’s Brief | bar null | note no note
+undo: arrow Undo — Blade’s Brief | asked false  | note Undid: Blade’s Brief | up ["event-sheet"] | page page-inputs
+   window closed | grid ["0-07-14=CAM"] | arrow now Undo — the event “Camp” on 14 Jul
+back on the Leave War: up [] name window closed
+redo: arrow Redo — Blade’s Brief | asked false  | note Redid: Blade’s Brief | up ["event-sheet"] | page page-inputs
+   window closed | grid ["0-07-14=CAM"] | arrow now GREY: Nothing to redo.
+DONE
