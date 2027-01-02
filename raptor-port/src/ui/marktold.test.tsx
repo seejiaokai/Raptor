@@ -18,6 +18,7 @@ import { boardMbtn } from './board'
 import { hideHistBub, pinHistBubAt } from './histbubble'
 import { pendListHTML } from './pendlist'
 import { commitInput, draftOf } from './inputedit'
+import { type } from '../test-support/waiting-doors'
 
 useMsqWorld()
 const di = 0
@@ -71,6 +72,20 @@ it('a marked jet moved above its neighbour: the bubble is headed by the number i
   press({ lflag: `0.0.${li}.1` }); arrow(`mv:ac.0.0.${li}.0`, `mv:ac.0.0.${li}.1`)
   expect(day().waves[0].formations[li].aircraft[0].flag).toBe(true)
   expect(bubble({ bfld: `fr:0.0.${li}.0` }).head).toBe(`${f.cs} ${f.msn} · #1`)
+})
+
+/* (walker of 2 Jan 27: a remark typed after the red box headed the bubble "VL · #2 REMARKS", typed before it "VL BFM · #1") */
+it('a marked jet with a remark typed too: the bubble is headed by the jet, whichever came last', async () => {
+  const li = day().waves[0].formations.findIndex((f: any) => f.aircraft.length > 1), f = day().waves[0].formations[li], key = `fr:0.0.${li}.1`, head = `${f.cs} ${f.msn} · #2`
+  as('saber', 9); press({ lflag: `0.0.${li}.1` }); as('saber', 10); await type(key, 'ROOM 6')
+  expect(bubble({ bfld: key })).toMatchObject({ head, lines: [expect.stringContaining('red box'), expect.stringContaining('ROOM 6')] })
+  as('saber', 11); press({ lflag: `0.0.${li}.1` })
+  expect(bubble({ bfld: key }).head).toBe(head)
+})
+it('…and a remark alone is headed by its own box, as before', async () => {
+  const li = day().waves[0].formations.findIndex((f: any) => f.aircraft.length > 1), key = `fr:0.0.${li}.1`
+  as('saber', 9); await type(key, 'ROOM 6')
+  expect(bubble({ bfld: key }).head).toMatch(/#2 remarks$/i)
 })
 
 describe('stores', () => {

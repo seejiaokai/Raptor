@@ -395,7 +395,8 @@ function show(el: HTMLElement) {
    re-anchor on scroll. */
 function paint(all: ELogRow[]) {
   const b = box()
-  const row = all[all.length - 1]!
+  // a cancel or a mark is the whole row's: where the story holds one the row's name heads it, whatever was typed in this box since
+  const row = all.filter(r => isCx(r) || markWord(r)).at(-1) ?? all[all.length - 1]!
   const phone = HOOKS.isPhone()
   const showAll = expanded || !phone      // a desktop pointer is already resting on the cell — give it the whole story
   /* oldest first, always — even truncated. The collapsed slice is the TAIL of
