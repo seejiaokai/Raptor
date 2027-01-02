@@ -443,6 +443,8 @@ No further mends, as he was told: what is left is rare, and each round of mends 
 **Walk:** i, j, k · 20 scenarios · phone, its side, computer, Chrome · 1,518 pictures · signed off by i and k. Kept: `kept/2027-01-02-held-list/`.
 **The final full check passed whole on dfec47d13b** (53191250792). Two browser tests passed at their second try, each with no file of theirs changed here: `e2e/eventfoot-leavewar.spec.ts` ("on its side", read before the scroll had settled) and, the run before, `e2e/kbscroll.spec.ts` KS1 (the page behind 1 pixel off); filed.
 
+**`main` brought in after it** (pull request 1122, the Leave War's event window, 2 Jan 27): no app file changed by both jobs, so no new walk; the whole set of tests runs on the joined app.
+
 **Accepted by him, 2 Jan 27 ("Yes", D4982), after a fresh Astra's opinion:** the eight small gaps told him in the morning report, none holding the merge: W2, V7, V8, Z2, the menu closed by the keys with something held, a window, an edge or the chart following a free mouse after a switch, a finger's lift dropping what another holds, and a swipe that closes "Close it and lose them?" scrolling too. Three of them, and one Astra added, are to be fixed later: [SECOND-FINGER-DROPS]; the other five stay.
 
 ## Not checked
