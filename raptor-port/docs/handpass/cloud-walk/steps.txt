@@ -631,3 +631,1029 @@ back on the Leave War: up [] name window closed
 redo: arrow Redo — Blade’s Brief | asked false  | note Redid: Blade’s Brief | up ["event-sheet"] | page page-inputs
    window closed | grid ["0-07-14=CAM"] | arrow now GREY: Nothing to redo.
 DONE
+##### c4 
+GRANTED 3 places, port 4600
+
+===== c4-one-P (33 s, 8 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+ONE BOX {"asks":"Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"}
+   holiday form: Visit | date [] | up ["event-sheet","win-days","win-holiday"] | keys on burger
+the form’s Cancel: asks {"asks":null,"keys":"hol-add"} | up ["event-sheet","win-days"]
+the event after it: up ["event-sheet"] name camp
+DONE
+
+===== c4-out-P (45 s, 12 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+LOGOUT {"asks":"Discard what you typed? Add a holiday · Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"} | cards 1 | up ["event-sheet","discard-card","win-days","win-holiday"]
+   holiday form: Visit | date ["holcal-day-2026-07-21"] | up ["event-sheet","win-days","win-holiday"] | keys on hol-name
+   in sight [["hol-name: FREE"],240] signed in true
+LOGOUT again {"asks":"Discard what you typed? Add a holiday · Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"}
+signed out: login box true | a second card false
+signed in: page page-viewsched | up []
+STATE Leave War after signing in | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo GREY: Nothing to undo. | bar null | note no note
+Camp reads Camp
+✕ asks false
+holidays ["Tue 14 Jul Camp OFF"]
+a new form holds 
+DONE
+
+===== c4-149-P (48 s, 11 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+149 {"asks":"Discard what you typed? Add a holiday · Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"} | cards 1
+on 149: page page-inputs | up [] | head 149
+TALON
+↶
+↷
+STATE 149 Leave War | page page-leavewar | up [] | grid [] | undo GREY: Pick 142 to undo your last change there. | bar null | note no note
+149 holidays ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+asks false
+STATE back on 142 | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | bar null | note no note
+142 holidays ["Tue 14 Jul Camp OFF"]
+DONE
+##### c4 
+GRANTED 3 places, port 4600
+
+===== c4-two-P (33 s, 3 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+the form’s Cancel, two boxes: asks {"asks":null,"keys":"hol-add"} | up ["event-sheet","win-days"]
+!! STOPPED after discard-go :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== c4-out-L (44 s, 12 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+LOGOUT {"asks":"Discard what you typed? Add a holiday · Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"} | cards 1 | up ["event-sheet","discard-card","win-days","win-holiday"]
+   holiday form: Visit | date ["holcal-day-2026-07-21"] | up ["event-sheet","win-days","win-holiday"] | keys on hol-name
+   in sight [["hol-name: FREE"],254] signed in true
+LOGOUT again {"asks":"Discard what you typed? Add a holiday · Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"}
+signed out: login box true | a second card false
+signed in: page page-viewsched | up []
+STATE Leave War after signing in | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo GREY: Nothing to undo. | bar null | note no note
+Camp reads Camp
+✕ asks false
+holidays ["Tue 14 Jul Camp OFF"]
+a new form holds 
+DONE
+
+===== c4-149-L (46 s, 11 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+149 {"asks":"Discard what you typed? Add a holiday · Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"} | cards 1
+on 149: page page-inputs | up [] | head 149
+TALON
+Edit Schedule
+View-only Sched
+Inputs
+Quals
+Logic
+L
+STATE 149 Leave War | page page-leavewar | up [] | grid [] | undo GREY: Pick 142 to undo your last change there. | bar null | note no note
+149 holidays ["Thu 1 Jan PH PH","Tue 17 – Wed 18 Feb PH PH","Sun 9 Aug PH PH","Fri 25 Dec PH PH"]
+asks false
+STATE back on 142 | page page-leavewar | up [] | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | bar null | note no note
+142 holidays ["Tue 14 Jul Camp OFF"]
+DONE
+
+===== c4-one-L (31 s, 8 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+ONE BOX {"asks":"Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"}
+   holiday form: Visit | date [] | up ["event-sheet","win-days","win-holiday"] | keys on logout
+the form’s Cancel: asks {"asks":null,"keys":"hol-add"} | up ["event-sheet","win-days"]
+the event after it: up ["event-sheet"] name camp
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-b-plain-D (23 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT the thing done | bar null | note no note | grid [] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end []
+DONE
+
+===== c5-a-plain-D (27 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT deleted | bar null | note no note | grid [] | up ["win-days"]
+lines ["Tue 14 Jul Visit OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Visit Off day ✕"]
+DONE
+
+===== c5-a-saved-D (30 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT deleted | bar null | note no note | grid [] | up ["win-days"]
+lines ["Tue 14 Jul Visit OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Visit Off day ✕"]
+DONE
+
+===== c5-b-saved-D (25 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT the thing done | bar null | note no note | grid [] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end []
+DONE
+
+===== c5-c1-plain-D (24 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+lines ["Thu 16 Jul Camp OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-16=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-16=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Thu 16 Jul Camp Off day ✕"]
+DONE
+
+===== c5-c1-saved-D (26 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+lines ["Thu 16 Jul Camp A OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-16=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-16=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Thu 16 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-c2-plain-D (23 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+lines ["Tue 14 Jul Fair OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=FAI"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=FAI"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Fair Off day ✕"]
+DONE
+
+===== c5-c2-saved-D (25 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+lines ["Tue 14 Jul Fair OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=FAI"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=FAI"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Fair Off day ✕"]
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-d1-plain-D (24 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT deleted in the list | bar null | note no note | grid [] | up ["events-sheet","events-undo-note"]
+the note’s Undo: lines ["Tue 14 Jul Camp Off day ✕"]
+THE MOMENT the thing done | bar null | note Undid: removing the event “Camp” on 14 Jul | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-d1-saved-D (26 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT deleted in the list | bar null | note no note | grid [] | up ["events-sheet","events-undo-note"]
+the note’s Undo: lines ["Tue 14 Jul Camp A Off day ✕"]
+THE MOMENT the thing done | bar null | note Undid: removing the event “Camp A” on 14 Jul | grid ["0-07-14=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-d2-plain-D (27 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+＋ Event opens NEW EVENT Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID One merged bar
+lines ["Tue 14 Jul Visit Off day ✕"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Visit Off day ✕"]
+DONE
+
+===== c5-e-plain-D (26 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["band-0-07-14=Camp"]
+lines ["Tue 14 – Wed 15 Jul Camp OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["band-0-07-14=Camp"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["band-0-07-14=Camp"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 – Wed 15 Jul Camp Off day ✕"]
+DONE
+
+===== c5-d2-saved-D (28 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+＋ Event opens NEW EVENT Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID One merged bar
+lines ["Tue 14 Jul Visit Off day ✕"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Visit Off day ✕"]
+DONE
+
+===== c5-e-saved-D (28 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["band-0-07-14=Camp A"]
+lines ["Tue 14 – Wed 15 Jul Camp A OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["band-0-07-14=Camp A"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["band-0-07-14=Camp A"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 – Wed 15 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-f1-plain-D (23 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+lines after
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CAM"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp No leave ✕"]
+DONE
+
+===== c5-f1-saved-D (25 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+lines after
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CA"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp A No leave ✕"]
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-f3-plain-D (24 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=PH"]
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=PH"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=PH"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul PH No leave ✕"]
+DONE
+
+===== c5-f2-plain-D (24 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=PH"]
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=PH"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up ["win-oilday"] | grid ["0-07-22=PH"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul PH Public holiday ✕"]
+DONE
+
+===== c5-f2-saved-D (26 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=PA"]
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=PA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up ["win-oilday"] | grid ["0-07-22=PA"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul PH A Public holiday ✕"]
+DONE
+
+===== c5-g1-plain-D (24 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CAM","0-07-28=FES"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CAM","0-07-28=FES"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp Off day ✕","Tue 28 Jul Fest Off day ✕"]
+DONE
+
+===== c5-f3-saved-D (25 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=PA"]
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=PA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up ["win-oilday"] | grid ["0-07-22=PA"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul PH A Public holiday ✕"]
+DONE
+
+===== c5-g1-saved-D (26 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA","0-07-28=FES"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CA","0-07-28=FES"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp A Off day ✕","Tue 28 Jul Fest Off day ✕"]
+DONE
+
+===== c5-g2-plain-D (29 s, 6 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM","0-07-27=TRI"]
+THE MOMENT another deleted | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CAM"] | up ["events-sheet","event-move-banner","events-undo-note"]
+＋ Event opens NEW EVENT Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID One merged bar
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CAM","0-07-29=FES"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CAM","0-07-29=FES"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp Off day ✕","Wed 29 Jul Fest Off day ✕"]
+DONE
+
+===== c5-g2-saved-D (32 s, 6 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA","0-07-27=TRI"]
+THE MOMENT another deleted | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA"] | up ["events-sheet","event-move-banner","events-undo-note"]
+＋ Event opens NEW EVENT Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID One merged bar
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA","0-07-29=FES"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CA","0-07-29=FES"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp A Off day ✕","Wed 29 Jul Fest Off day ✕"]
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-h1-plain-D (20 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+UNDO Undid: the event “Camp” on 14 Jul
+THE MOMENT the thing done | bar null | note Undid: the event “Camp” on 14 Jul | grid [] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end []
+DONE
+
+===== c5-g3-plain-D (21 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CAM"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp Off day ✕"]
+DONE
+
+===== c5-g3-saved-D (23 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CA"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-h1-saved-D (21 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+UNDO Undid: the event “Camp A” on 14 Jul
+THE MOMENT the thing done | bar null | note Undid: the event “Camp A” on 14 Jul | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h2-plain-D (24 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+redo arrow Redo — the event “Visit” on 21 Jul
+REDO Redid: the event “Visit” on 21 Jul
+THE MOMENT the thing done | bar null | note Redid: the event “Visit” on 21 Jul | grid ["0-07-14=CAM","0-07-21=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM","0-07-21=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕","Tue 21 Jul Visit Off day ✕"]
+DONE
+
+===== c5-h2-saved-D (24 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+redo arrow GREY: Nothing to redo.
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CA"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-h5-plain-D (23 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h5-saved-D (25 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp A Off day ✕"]
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-h4-plain-D (27 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+VIEW ["+ New period","JAN - DEC 26","JAN - DEC 27"]
+THE MOMENT in 2027 | bar null | note no note | grid [] | up []
+TAP 2027-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 27 Edit presets ✕ PRESETS PH Off day No Leave
+THE MOMENT back in 2026 | bar null | note no note | grid ["0-07-14=CAM"] | up []
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h3-plain-D (32 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT on 149 | bar null | note no note | grid [] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+149 grid []
+THE MOMENT back on 142 | bar null | note no note | grid ["0-07-14=CAM"] | up []
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h3-saved-D (34 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT on 149 | bar null | note no note | grid [] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+149 grid []
+THE MOMENT back on 142 | bar null | note no note | grid ["0-07-14=CA"] | up []
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-h6-plain-D (22 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+member view: page page-leavewar
+THE MOMENT the member view | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar Nothing to move. Cancel | up ["event-move-banner"] | grid ["0-07-14=CAM"] | other years [] | window -
+THE MOMENT back as admin | bar Nothing to move. Cancel | note no note | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+THE MOMENT the thing done | bar Nothing to move. Cancel | note no note | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CAM"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h4-saved-D (28 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+VIEW ["+ New period","JAN - DEC 26","JAN - DEC 27"]
+THE MOMENT in 2027 | bar null | note no note | grid [] | up []
+TAP 2027-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 27 Edit presets ✕ PRESETS PH Off day No Leave
+THE MOMENT back in 2026 | bar null | note no note | grid ["0-07-14=CA"] | up []
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Tue 14 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-h6-saved-D (24 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+member view: page page-leavewar
+THE MOMENT the member view | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar Nothing to move. Cancel | up ["event-move-banner"] | grid ["0-07-14=CA"] | other years [] | window -
+THE MOMENT back as admin | bar Nothing to move. Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+THE MOMENT the thing done | bar Nothing to move. Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar null | up [] | grid ["0-07-22=CA"] | other years [] | window -
+   (brought into sight: settings-open; before, "roleBadge" was there)
+EVENTS LIST at the end ["Wed 22 Jul Camp A Off day ✕"]
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-c1-plain-P (24 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+lines ["Thu 16 Jul Camp OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-16=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-16=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Thu 16 Jul Camp Off day ✕"]
+DONE
+
+===== c5-a-plain-P (26 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT deleted | bar null | note no note | grid [] | up ["win-days"]
+lines ["Tue 14 Jul Visit OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Visit Off day ✕"]
+DONE
+
+===== c5-a-saved-P (28 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT deleted | bar null | note no note | grid [] | up ["win-days"]
+lines ["Tue 14 Jul Visit OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Visit Off day ✕"]
+DONE
+
+===== c5-c2-plain-P (23 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+lines ["Tue 14 Jul Fair OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=FAI"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=FAI"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Fair Off day ✕"]
+DONE
+
+===== c5-c1-saved-P (25 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+lines ["Thu 16 Jul Camp A OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-16=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-16=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Thu 16 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-c2-saved-P (25 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+lines ["Tue 14 Jul Fair OFF"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=FAI"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=FAI"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Fair Off day ✕"]
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-d1-plain-P (22 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT deleted in the list | bar null | note no note | grid [] | up ["events-sheet","events-undo-note"]
+the note’s Undo: lines ["Tue 14 Jul Camp Off day ✕"]
+THE MOMENT the thing done | bar null | note Undid: removing the event “Camp” on 14 Jul | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-d1-saved-P (24 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT deleted in the list | bar null | note no note | grid [] | up ["events-sheet","events-undo-note"]
+the note’s Undo: lines ["Tue 14 Jul Camp A Off day ✕"]
+THE MOMENT the thing done | bar null | note Undid: removing the event “Camp A” on 14 Jul | grid ["0-07-14=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-d2-plain-P (25 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+＋ Event opens NEW EVENT Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID One merged bar
+lines ["Tue 14 Jul Visit Off day ✕"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Visit Off day ✕"]
+DONE
+
+===== c5-h1-plain-P (18 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+UNDO Undid: the event “Camp” on 14 Jul
+THE MOMENT the thing done | bar null | note Undid: the event “Camp” on 14 Jul | grid [] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end []
+DONE
+
+===== c5-h1-saved-P (20 s, 4 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+UNDO Undid: the event “Camp A” on 14 Jul
+THE MOMENT the thing done | bar null | note Undid: the event “Camp A” on 14 Jul | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-d2-saved-P (26 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+＋ Event opens NEW EVENT Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID One merged bar
+lines ["Tue 14 Jul Visit Off day ✕"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Visit Off day ✕"]
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-h5-plain-P (23 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h2-plain-P (23 s, 4 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+redo arrow Redo — the event “Visit” on 21 Jul
+REDO Redid: the event “Visit” on 21 Jul
+THE MOMENT the thing done | bar null | note Redid: the event “Visit” on 21 Jul | grid ["0-07-14=CAM","0-07-21=VIS"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM","0-07-21=VIS"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕","Tue 21 Jul Visit Off day ✕"]
+DONE
+
+===== c5-h2-saved-P (25 s, 6 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+redo arrow GREY: Nothing to redo.
+THE MOMENT the thing done | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered true | bar null | up [] | grid ["0-07-22=CA"] | other years [] | window -
+EVENTS LIST at the end ["Wed 22 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-h6-plain-P (23 s, 9 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+member view: page page-leavewar
+THE MOMENT the member view | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar Nothing to move. Cancel | up ["event-move-banner"] | grid ["0-07-14=CAM"] | other years [] | window -
+THE MOMENT back as admin | bar Nothing to move. Cancel | note no note | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+THE MOMENT the thing done | bar Nothing to move. Cancel | note no note | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered true | bar null | up [] | grid ["0-07-22=CAM"] | other years [] | window -
+EVENTS LIST at the end ["Wed 22 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h5-saved-P (24 s, 5 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-h6-saved-P (25 s, 9 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+member view: page page-leavewar
+THE MOMENT the member view | bar Tap a day to move this event Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered false | bar Nothing to move. Cancel | up ["event-move-banner"] | grid ["0-07-14=CA"] | other years [] | window -
+THE MOMENT back as admin | bar Nothing to move. Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+THE MOMENT the thing done | bar Nothing to move. Cancel | note no note | grid ["0-07-14=CA"] | up ["event-move-banner"]
+TAP 2026-07-22: confirm offered true | bar null | up [] | grid ["0-07-22=CA"] | other years [] | window -
+EVENTS LIST at the end ["Wed 22 Jul Camp A Off day ✕"]
+DONE
+##### c5 
+GRANTED 3 places, port 4600
+
+===== c5-h4-plain-P (24 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+VIEW ["+ New period","JAN - DEC 26","JAN - DEC 27"]
+THE MOMENT in 2027 | bar null | note no note | grid [] | up []
+TAP 2027-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 27 Edit presets ✕ PRESETS PH Off day No Leave
+THE MOMENT back in 2026 | bar null | note no note | grid ["0-07-14=CAM"] | up []
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h3-plain-P (31 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"]
+THE MOMENT on 149 | bar null | note no note | grid [] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+149 grid []
+THE MOMENT back on 142 | bar null | note no note | grid ["0-07-14=CAM"] | up []
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CAM"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CAM"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp Off day ✕"]
+DONE
+
+===== c5-h3-saved-P (33 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+THE MOMENT on 149 | bar null | note no note | grid [] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+149 grid []
+THE MOMENT back on 142 | bar null | note no note | grid ["0-07-14=CA"] | up []
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp A Off day ✕"]
+DONE
+
+===== c5-h4-saved-P (25 s, 7 pictures)
+WAITING bar Tap a day to move this event Cancel | grid ["0-07-14=CA"]
+VIEW ["+ New period","JAN - DEC 26","JAN - DEC 27"]
+THE MOMENT in 2027 | bar null | note no note | grid [] | up []
+TAP 2027-07-22: confirm offered false | bar null | up ["event-sheet"] | grid [] | other years [] | window EVENT 1 22 Jul 27 Edit presets ✕ PRESETS PH Off day No Leave
+THE MOMENT back in 2026 | bar null | note no note | grid ["0-07-14=CA"] | up []
+THE MOMENT the thing done | bar null | note no note | grid ["0-07-14=CA"] | up []
+TAP 2026-07-22: confirm offered false | bar null | up ["event-sheet"] | grid ["0-07-14=CA"] | other years [] | window EVENT 1 22 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave
+EVENTS LIST at the end ["Tue 14 Jul Camp A Off day ✕"]
+DONE
+##### c6 
+GRANTED 3 places, port 4600
+
+===== c6a-P (26 s, 8 pictures)
+   box: name PH | letters XY | dates null | says null null
+   box: name PH | letters PH | dates null | says null null
+SAVE with everything put back: arrow before Undo — the event “PH” on 14 Jul | after Undo — the event “PH” on 14 Jul | the same | up []
+GRID before HOL (a) ["0-07-14=PH"]
+EVENTS LIST before ["Tue 14 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Tue 14 Jul PH Public holiday ✕"]
+GRID after HOL (a) ["0-07-14=HOL"]
+after a reload ["0-07-14=HOL"]
+DONE
+
+===== c6a-D (28 s, 8 pictures)
+   box: name PH | letters XY | dates null | says null null
+   box: name PH | letters PH | dates null | says null null
+SAVE with everything put back: arrow before Undo — the event “PH” on 14 Jul | after Undo — the event “PH” on 14 Jul | the same | up []
+GRID before HOL (a) ["0-07-14=PH"]
+EVENTS LIST before ["Tue 14 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Tue 14 Jul PH Public holiday ✕"]
+GRID after HOL (a) ["0-07-14=HOL"]
+after a reload ["0-07-14=HOL"]
+DONE
+
+===== c6bform-P (31 s, 8 pictures)
+made ["Tue 14 Jul PH PH"]
+   box: name PH | letters XY | dates null | says null null
+   box: name PH | letters PH | dates null | says null null
+SAVE with everything put back: arrow before Undo — a public holiday on 14 Jul | after Undo — a public holiday on 14 Jul | the same | up []
+GRID before HOL (b, the form) ["0-07-14=PH"]
+EVENTS LIST before ["Tue 14 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Tue 14 Jul PH Public holiday ✕"]
+GRID after HOL (b, the form) ["0-07-14=HOL"]
+after a reload ["0-07-14=HOL"]
+DONE
+
+===== c6bform-D (31 s, 8 pictures)
+made ["Tue 14 Jul PH PH"]
+   box: name PH | letters XY | dates null | says null null
+   box: name PH | letters PH | dates null | says null null
+SAVE with everything put back: arrow before Undo — a public holiday on 14 Jul | after Undo — a public holiday on 14 Jul | the same | up []
+GRID before HOL (b, the form) ["0-07-14=PH"]
+EVENTS LIST before ["Tue 14 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Tue 14 Jul PH Public holiday ✕"]
+GRID after HOL (b, the form) ["0-07-14=HOL"]
+after a reload ["0-07-14=HOL"]
+DONE
+
+===== c6brep-P (29 s, 12 pictures)
+made ["0-07-14=PH","0-07-15=PH","0-07-16=PH"]
+lines ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+   box: name PH | letters XY | dates 14 Jul 26 – 16 Jul 26 | says null null
+   box: name PH | letters PH | dates 14 Jul 26 – 16 Jul 26 | says null null
+SAVE with everything put back: arrow before Undo — the event “PH” on 14–16 Jul | after Undo — the event “PH” on 14–16 Jul | the same | up ["events-sheet"]
+GRID before HOL (b, repeated) ["0-07-14=PH","0-07-15=PH","0-07-16=PH"]
+EVENTS LIST before ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+GRID after HOL (b, repeated) ["0-07-14=HOL","0-07-15=HOL","0-07-16=HOL"]
+after a reload ["0-07-14=HOL","0-07-15=HOL","0-07-16=HOL"]
+DONE
+
+===== c6brep-D (31 s, 12 pictures)
+made ["0-07-14=PH","0-07-15=PH","0-07-16=PH"]
+lines ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+   box: name PH | letters XY | dates 14 Jul 26 – 16 Jul 26 | says null null
+   box: name PH | letters PH | dates 14 Jul 26 – 16 Jul 26 | says null null
+SAVE with everything put back: arrow before Undo — the event “PH” on 14–16 Jul | after Undo — the event “PH” on 14–16 Jul | the same | up ["events-sheet"]
+GRID before HOL (b, repeated) ["0-07-14=PH","0-07-15=PH","0-07-16=PH"]
+EVENTS LIST before ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+GRID after HOL (b, repeated) ["0-07-14=HOL","0-07-15=HOL","0-07-16=HOL"]
+after a reload ["0-07-14=HOL","0-07-15=HOL","0-07-16=HOL"]
+DONE
+##### c6 
+GRANTED 3 places, port 4600
+
+===== c6c-P (13 s, 0 pictures)
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== c6c-D (13 s, 0 pictures)
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== c6bbar-P (30 s, 12 pictures)
+made ["band-0-07-14=PH"]
+   box: name PH | letters XY | dates 14 Jul 26 – 16 Jul 26 | says null null
+   box: name PH | letters PH | dates 14 Jul 26 – 16 Jul 26 | says null null
+SAVE with everything put back: arrow before Undo — the event “PH” on 14–16 Jul | after Undo — the event “PH” on 14–16 Jul | the same | up ["events-sheet"]
+GRID before HOL (b, a bar) ["band-0-07-14=PH"]
+EVENTS LIST before ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+GRID after HOL (b, a bar) ["band-0-07-14=PH"]
+after a reload ["band-0-07-14=PH"]
+DONE
+
+===== c6bbar-D (32 s, 12 pictures)
+made ["band-0-07-14=PH"]
+   box: name PH | letters XY | dates 14 Jul 26 – 16 Jul 26 | says null null
+   box: name PH | letters PH | dates 14 Jul 26 – 16 Jul 26 | says null null
+SAVE with everything put back: arrow before Undo — the event “PH” on 14–16 Jul | after Undo — the event “PH” on 14–16 Jul | the same | up ["events-sheet"]
+GRID before HOL (b, a bar) ["band-0-07-14=PH"]
+EVENTS LIST before ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+GRID after HOL (b, a bar) ["band-0-07-14=PH"]
+after a reload ["band-0-07-14=PH"]
+DONE
+##### c6 
+GRANTED 3 places, port 4600
+
+===== c6e-P (27 s, 8 pictures)
+   box: name Polling Day | letters PD | dates null | says null null
+   box: name Polling Day | letters XY | dates null | says null null
+   box: name Polling Day | letters PD | dates null | says null null
+SAVE with everything put back: arrow before Undo — the event “Polling Day” on 14 Jul | after Undo — the event “Polling Day” on 14 Jul | the same | up []
+GRID before HOL (e) ["0-07-14=PD"]
+EVENTS LIST before ["Tue 14 Jul Polling Day Public holiday ✕"]
+EVENTS LIST after ["Tue 14 Jul Polling Day Public holiday ✕"]
+GRID after HOL (e) ["0-07-14=PD"]
+after a reload ["0-07-14=PD"]
+DONE
+
+===== c6d-P (32 s, 9 pictures)
+   box: name PH | letters XY | dates null | says null null
+   box: name PH | letters PH | dates null | says null null
+   box: name PH | letters PH | dates 14 Jul 26 – 15 Jul 26 | says null null
+card Move “PH” with or without your changes? The new days aren’t saved yet. Save and move Discard and move Keep editing
+bar Tap a day to move this event Cancel grid ["band-0-07-14=PH"]
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+STATE landed | page page-leavewar | up [] | grid ["band-0-07-22=PH"] | undo Undo — the war’s dates or name | bar null | note no note
+GRID before HOL (d) ["band-0-07-22=PH"]
+EVENTS LIST before ["Wed 22 – Thu 23 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Wed 22 – Thu 23 Jul PH Public holiday ✕"]
+GRID after HOL (d) ["band-0-07-22=PH"]
+after a reload ["band-0-07-22=PH"]
+DONE
+
+===== c6d-D (33 s, 9 pictures)
+   box: name PH | letters XY | dates null | says null null
+   box: name PH | letters PH | dates null | says null null
+   box: name PH | letters PH | dates 14 Jul 26 – 15 Jul 26 | says null null
+card Move “PH” with or without your changes? The new days aren’t saved yet. Save and move Discard and move Keep editing
+bar Tap a day to move this event Cancel grid ["band-0-07-14=PH"]
+STATE landed | page page-leavewar | up [] | grid ["band-0-07-22=PH"] | undo Undo — the war’s dates or name | bar null | note no note
+GRID before HOL (d) ["band-0-07-22=PH"]
+EVENTS LIST before ["Wed 22 – Thu 23 Jul PH Public holiday ✕"]
+EVENTS LIST after ["Wed 22 – Thu 23 Jul PH Public holiday ✕"]
+GRID after HOL (d) ["band-0-07-22=PH"]
+after a reload ["band-0-07-22=PH"]
+DONE
+
+===== c6e-D (28 s, 8 pictures)
+   box: name Polling Day | letters PD | dates null | says null null
+   box: name Polling Day | letters XY | dates null | says null null
+   box: name Polling Day | letters PD | dates null | says null null
+SAVE with everything put back: arrow before Undo — the event “Polling Day” on 14 Jul | after Undo — the event “Polling Day” on 14 Jul | the same | up []
+GRID before HOL (e) ["0-07-14=PD"]
+EVENTS LIST before ["Tue 14 Jul Polling Day Public holiday ✕"]
+EVENTS LIST after ["Tue 14 Jul Polling Day Public holiday ✕"]
+GRID after HOL (e) ["0-07-14=PD"]
+after a reload ["0-07-14=PD"]
+DONE
+##### c6b 
+GRANTED 3 places, port 4600
+
+===== c6c-gala-P (21 s, 2 pictures)
+   box made : name Gala | letters PH | lit ["Other…","Public holiday"] | dates null
+   box opened : name Gala | letters PH | lit ["Other…","Public holiday"] | dates null
+SAVE: arrow before Undo — the event “Gala” on 14 Jul after Undo — the event “Gala” on 14 Jul
+GRID before ["0-07-14=PH"]
+EVENTS LIST after ["Tue 14 Jul Gala Public holiday ✕"]
+GRID after HOL ["0-07-14=PH"]
+DONE
+
+===== c6c-P (30 s, 3 pictures)
+   box name typed : name PH | letters PH | lit ["Other…","Public holiday"] | dates null
+   box letters typed : name PH | letters PH | lit ["Other…","Public holiday"] | dates null
+made ["0-07-14=PH"]
+   box opened : name PH | letters PH | lit ["PH"] | dates null
+SAVE: arrow before Undo — the event “PH” on 14 Jul after Undo — the event “PH” on 14 Jul
+EVENTS LIST after ["Tue 14 Jul PH Public holiday ✕"]
+GRID after HOL ["0-07-14=PH"]
+   box after HOL : name PH | letters PH | lit ["PH"] | dates null
+after a reload ["0-07-14=PH"]
+DONE
+
+===== c6c-D (31 s, 3 pictures)
+   box name typed : name PH | letters PH | lit ["Other…","Public holiday"] | dates null
+   box letters typed : name PH | letters PH | lit ["Other…","Public holiday"] | dates null
+made ["0-07-14=PH"]
+   box opened : name PH | letters PH | lit ["PH"] | dates null
+SAVE: arrow before Undo — the event “PH” on 14 Jul after Undo — the event “PH” on 14 Jul
+EVENTS LIST after ["Tue 14 Jul PH Public holiday ✕"]
+GRID after HOL ["0-07-14=PH"]
+   box after HOL : name PH | letters PH | lit ["PH"] | dates null
+after a reload ["0-07-14=PH"]
+DONE
+##### c6b 
+GRANTED 3 places, port 4600
+
+===== c6bar-plain-D (21 s, 2 pictures)
+EVENTS LIST after ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+GRID after HOL ["band-0-07-14=PH"]
+   box after HOL : name PH | letters HOL | lit ["PH"] | dates 14 Jul 26 – 16 Jul 26
+DONE
+
+===== c6bar-touched-P (25 s, 2 pictures)
+   (brought into sight: event-band-0-2026-07-14; before, "off screen" was there)
+   box opened : name PH | letters PH | lit ["PH"] | dates 14 Jul 26 – 16 Jul 26
+EVENTS LIST after ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+GRID after HOL ["band-0-07-14=PH"]
+   (brought into sight: event-band-0-2026-07-14; before, "off screen" was there)
+   box after HOL : name PH | letters HOL | lit ["PH"] | dates 14 Jul 26 – 16 Jul 26
+DONE
+
+===== c6bar-touched-D (26 s, 2 pictures)
+   box opened : name PH | letters PH | lit ["PH"] | dates 14 Jul 26 – 16 Jul 26
+EVENTS LIST after ["Tue 14 – Thu 16 Jul PH Public holiday ✕"]
+GRID after HOL ["band-0-07-14=PH"]
+   box after HOL : name PH | letters HOL | lit ["PH"] | dates 14 Jul 26 – 16 Jul 26
+DONE
+##### c6b 
+GRANTED 2 places, port 4600
+
+===== c6d-day-P (26 s, 5 pictures)
+   box one other day : name PH | letters PH | lit ["PH"] | dates 15 Jul 26
+card Move “PH” with or without your changes? The new day isn’t saved yet. Save and move Discard and move Keep editing
+bar Tap a day to move this event Cancel grid ["0-07-14=PH","band-0-07-15=PH"] says null
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+STATE landed | page page-leavewar | up [] | grid ["0-07-14=PH","band-0-07-22=PH"] | undo Undo — the war’s dates or name | bar null | note no note
+EVENTS LIST after ["Tue 14 Jul PH Public holiday ✕","Wed 22 Jul PH Public holiday ✕"]
+GRID after HOL ["0-07-14=HOL","band-0-07-22=PH"]
+DONE
+
+===== c6d-day-D (26 s, 5 pictures)
+   box one other day : name PH | letters PH | lit ["PH"] | dates 15 Jul 26
+card Move “PH” with or without your changes? The new day isn’t saved yet. Save and move Discard and move Keep editing
+bar Tap a day to move this event Cancel grid ["0-07-14=PH","band-0-07-15=PH"] says null
+STATE landed | page page-leavewar | up [] | grid ["0-07-14=PH","band-0-07-22=PH"] | undo Undo — the war’s dates or name | bar null | note no note
+EVENTS LIST after ["Tue 14 Jul PH Public holiday ✕","Wed 22 Jul PH Public holiday ✕"]
+GRID after HOL ["0-07-14=HOL","band-0-07-22=PH"]
+DONE
+##### own 
+GRANTED 3 places, port 4600
+
+===== own-confirm-P (22 s, 2 pictures)
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+Confirm offered | bar Move this event here? Confirm Cancel | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+Camp gone, Visit there | bar null | grid ["0-07-14=VIS"] | up []
+DONE
+
+===== own-rows-P (24 s, 2 pictures)
+lines ["Tue 14 Jul Camp OFF","Tue 14 Jul Camp OFF"]
+how many lines 2
+one of the two deleted | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+22 tapped | bar null | grid ["0-07-22=CAM"] | up []
+DONE
+
+===== own-del-D (14 s, 4 pictures)
+DELETE with “camp” not saved: asks {"asks":null,"keys":"on nothing"} | up [] | grid [] | arrow Undo — removing the event “Camp” on 14 Jul
+after Delete | bar null | grid [] | up []
+Undid: removing the event “Camp” on 14 Jul
+undone | bar null | grid ["0-07-14=CAM"] | up []
+DONE
+
+===== own-twin-D (38 s, 5 pictures)
+the other Camp deleted | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+22 tapped | bar null | grid ["0-07-22=CAM"] | up []
+Undid: the war’s dates or name
+undone twice | bar null | grid ["0-07-14=CAM","0-07-15=CAM"] | up []
+   (brought into sight: settings-open; before, "roleBadge" was there)
+its own Camp deleted | bar null | grid ["0-07-15=CAM"] | up []
+22 tapped | bar null | grid ["0-07-15=CAM"] | up ["event-sheet"]
+DONE
+
+===== own-keys-P (23 s, 0 pictures)
+   (brought into sight: event-0-2026-07-21; before, "off screen" was there)
+!! STOPPED after settings-days :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+##### own 
+GRANTED 3 places, port 4600
+
+===== own-same-D (24 s, 4 pictures)
+card Move “Fair” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing
+Save and move | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=CAM"] | up ["event-move-banner"]
+22 tapped | bar null | grid ["0-07-14=CAM","0-07-15=CAM","0-07-22=CAM"] | up []
+DONE
+
+===== own-esc2-D (29 s, 9 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+Escape once | bar null | grid ["0-07-17=CAM"] | up ["win-oilday"]
+Escape twice | bar null | grid ["0-07-17=CAM"] | up []
+24 tapped after two | bar null | grid ["0-07-17=CAM"] | up ["event-sheet"]
+DONE
+
+===== own-onto-D (34 s, 5 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+LIST up? true | lead: Fri 17 Jul is now a public holiday. | count: 2 TO ANSWER | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+note no note page words on publishing false
+BELL bell :: ["Public holidayFri 17 Jul 2 inputs need an OIL answer · Saber now"]
+Undid: the war’s dates or name
+BELL bell-undone :: ["Public holidayTue 14 Jul 1 input needs an OIL answer · Saber now"]
+Redid: the war’s dates or name
+BELL bell-redone :: ["Public holidayFri 17 Jul 2 inputs need an OIL answer · Saber now"]
+DONE
+
+===== own-member-D (18 s, 3 pictures)
+22 tapped | bar Nothing to move. Cancel | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+back as admin | bar Nothing to move. Cancel | grid ["0-07-14=CAM"] | up ["event-move-banner"]
+28 tapped under Nothing to move | bar null | grid ["0-07-28=CAM"] | up []
+STATE end | page page-leavewar | up [] | grid ["0-07-28=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+DONE
+
+===== own-daybar-D (26 s, 3 pictures)
+saved | bar Tap a day to move this event Cancel | grid ["0-07-14=PH","band-0-07-15=PH"] | up ["event-move-banner"]
+landed | bar null | grid ["0-07-14=PH","band-0-07-22=PH"] | up []
+HOL | bar null | grid ["0-07-14=HOL","band-0-07-22=PH"] | up []
+the 22nd’s letters HOL
+DONE
+##### own2 
+GRANTED 3 places, port 4600
+
+===== own-answer2-P (29 s, 11 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+   (brought into sight: event-0-2026-07-17; before, "off screen" was there)
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+LIST up? true | lead: Camp is now a public holiday. | count: 1 OF 2 ANSWERED | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No","06:00–18:00 CinderDUTY Gate By Saber Yes · FO No"]
+list box {"x":12,"y":269.421875,"width":378,"height":335.140625}
+bar Move this event here? Confirm Cancel
+STATE confirmed with an answer not saved | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+DONE
+
+===== own-keys2-L (35 s, 5 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+up ["event-sheet","win-days"]
+on page-leavewar up ["event-sheet","win-days"] {"asks":null,"keys":"Leave War"}
+card {"asks":"Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing","keys":"discard-stay"}
+KEYS after Keep editing: hol-delete | up ["event-sheet","win-days","win-holiday"] | name camp | lines ["Tue 14 Jul Camp OFF","Tue 21 Jul Visit OFF"]
+KEYS after Escape on the card: hol-delete | up ["event-sheet","win-days","win-holiday"]
+DONE
+
+===== own-count-P (36 s, 10 pictures)
+   (brought into sight: #eWeek [data-sbday="4"]; before, "off screen" was there)
+PUB day 17 reads ORIG
+   (brought into sight: event-0-2026-07-17; before, "off screen" was there)
+green Fri 17 Jul is already published. Publish it again so the crew earn OIL. | amber null | name Camp | letters CAM
+card Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing
+STATE after Save and move | page page-leavewar | up ["event-move-banner","win-oilday"] | grid ["0-07-17=CAM"] | undo Undo — the event “Camp” on 17 Jul | bar Tap a day to move this event Cancel | note no note
+BELL bell :: ["CampFri 17 Jul 1 input needs an OIL answer · Saber now"]
+LIST up? true | lead: null | count: 1 TO ANSWER | left: What is left goes to the schedulers’ bells | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No"]
+the move Tap a day to move this event Cancel
+LIST up? true | lead: null | count: 1 OF 1 ANSWERED | left: null | rows: ["All day NomadOD Overseas duty — exercise, off island Yes · FO No"]
+BELL bell-all :: []
+STATE all answered | page page-leavewar | up ["event-move-banner"] | grid ["0-07-17=CAM"] | undo Undo — an OIL answer | bar Tap a day to move this event Cancel | note OIL answered for 1 input
+   (brought into sight: event-0-2026-07-24; before, "off screen" was there)
+STATE landed | page page-leavewar | up [] | grid ["0-07-24=CAM"] | undo Undo — the war’s dates or name | bar null | note no note
+DONE

@@ -1,0 +1,11 @@
+import { run } from './ev-lib.mjs'
+import * as c from './c-lib.mjs'
+const yes = '[data-testid^="odl-row-"]:has-text("Cinder") [data-testid^="odl-yes-"]'
+await run([['own-keys2', 'L', async k => { // for the owner (i): the Calendar over the event window, both on the Leave War
+  await k.camp(); await k.make(21, 'Visit', 'free'); await k.press('month-JUL', 900); await k.away(); await k.holidays(); k.say('up', await k.up()); await k.press('#topnav [data-page="leavewar"]', 1000); k.say('on', await k.where(), 'up', await k.up(), await k.card()); await k.pic('both-on-leave-war')
+  if (await k.has('win-days')) { await k.hol('2026-07-21'); await k.press('hol-delete', 800, 'asks'); k.say('card', await k.card()); await k.press('discard-stay', 700, 'kept'); k.say('KEYS after Keep editing:', await k.keys(), '| up', await k.up(), '| name', await k.L('event-text').inputValue(), '| lines', await k.lines()); await k.press('hol-delete', 800); await k.key('Escape', 600); k.say('KEYS after Escape on the card:', await k.keys(), '| up', await k.up()) }
+}], ['own-answer2', 'P', async k => { // an answer pressed, not saved, then the move given its day
+  await c.pub(k); await c.campPH(k); await k.press(yes, 400, 'yes'); await c.list(k); const b = await k.L('win-oilday').boundingBox(); k.say('list box', b); await k.raw(343, 690); await k.wait(700); await k.pic('day-by-a-low-press'); k.say('bar', await k.text('event-move-banner')); if (await k.has('event-move-confirm')) { await k.press('event-move-confirm', 900, 'confirmed'); await c.state(k, 'confirmed with an answer not saved') }
+}], ['own-count', 'P', async k => { // the bell’s count against the list it opens, one of two answered
+  await c.pub(k); await c.campPH(k); await k.press(yes, 400); await k.press('odl-save', 900); await c.bell(k, 'bell'); await k.press('[data-testid="bell-list"] button:has-text("Camp")', 1000, 'list'); await c.list(k); k.say('the move', await k.text('event-move-banner')); await k.press('odl-noall', 500); await c.list(k); await k.press('odl-save', 900); await c.bell(k, 'bell-all'); await c.shutBell(k); await c.state(k, 'all answered'); await k.press('month-JUL', 700); await k.land(24); await c.state(k, 'landed')
+}]])

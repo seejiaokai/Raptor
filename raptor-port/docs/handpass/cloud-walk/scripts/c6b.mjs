@@ -1,0 +1,24 @@
+import { run } from './ev-lib.mjs'
+import * as c from './c-lib.mjs'
+const later = async k => { if (await k.has('odl-later')) await k.press('odl-later', 500) }
+const shut = async k => { for (let i = 0; i < 4; i++) for (const s of ['types-done', 'events-close', 'settings-close', 'win-days-x']) if (await k.has(s)) { await k.press(s, 500); break } }
+const lit = k => k.p.evaluate(() => [...document.querySelectorAll('[data-testid^="event-quick-"],[data-testid="event-other"],[data-testid^="event-tag-"]')].filter(e => e.getBoundingClientRect().width > 1 && (e.getAttribute('aria-pressed') === 'true' || /(^| )(on|lit|sel)( |$)/.test(e.className))).map(e => e.textContent))
+const box = async (k, w) => k.say('   box', w, ': name', await k.L('event-text').inputValue(), '| letters', await k.L('event-short').inputValue(), '| lit', await lit(k), '| dates', await k.text('event-selection'))
+const hol = async k => { await k.list(); await k.press('events-presets', 800); await k.type('evtype-short-0', 'HOL'); await k.key('Enter'); await k.press('types-done', 700); k.say('EVENTS LIST after', await k.lines()); await shut(k); await k.press('month-JUL', 900); k.say('GRID after HOL', await k.grid()); await k.pic('after-hol') }
+const bar = touch => async k => { // does a bar follow? its letters read in its own window, with and without XY and back
+  await k.war(); await k.press('event-0-2026-07-14', 900); await k.press('event-quick-0', 400); await k.press('event-scope-range', 400); await k.date('2026-07-16'); await k.press('event-mode-merge', 300); await k.press('event-apply', 900); await later(k)
+  if (touch) { await k.open(14); await box(k, 'opened'); await k.type('event-short', 'XY'); await k.type('event-short', 'PH'); await k.key('Enter'); await k.press('event-apply', 900); await later(k) }
+  await k.press('month-JUL', 900); await hol(k); await k.open(14); await box(k, 'after HOL'); await k.pic('bar-window'); await k.press('event-cancel', 600)
+}
+const own = async k => { // (c) its Kind picked under Other…, its letters typed by hand
+  await k.war(); await k.press('event-0-2026-07-14', 900); await k.press('event-other', 300); await k.press('event-tag-off', 300); await k.type('event-text', 'PH'); await box(k, 'name typed'); await k.pic('own'); await k.type('event-short', 'PH'); await k.key('Enter'); await box(k, 'letters typed'); await k.press('event-apply', 900); await later(k); k.say('made', await k.grid())
+  await k.open(14); await box(k, 'opened'); await k.pic('opened'); await k.type('event-short', 'XY'); await k.type('event-short', 'PH'); await k.key('Enter'); const a = await k.arrow(); await k.press('event-apply', 900); await later(k); k.say('SAVE: arrow before', a, 'after', await k.arrow()); await k.press('month-JUL', 900); await hol(k); await k.open(14); await box(k, 'after HOL'); await k.press('event-cancel', 600); await k.reload(); await k.war(); k.say('after a reload', await k.grid())
+}
+const own2 = async k => { // (c) again: a name of its own first, then PH typed over it
+  await k.war(); await k.press('event-0-2026-07-14', 900); await k.press('event-other', 300); await k.type('event-text', 'Gala'); await k.press('event-tag-off', 300); await k.type('event-short', 'PH'); await k.key('Enter'); await box(k, 'made'); await k.press('event-apply', 900); await later(k); await k.open(14); await box(k, 'opened'); await k.type('event-short', 'XY'); await k.type('event-short', 'PH'); await k.key('Enter'); const a = await k.arrow(); await k.press('event-apply', 900); await later(k); k.say('SAVE: arrow before', a, 'after', await k.arrow()); await k.press('month-JUL', 900); k.say('GRID before', await k.grid()); await k.pic('before-hol'); await hol(k)
+}
+const day = async k => { // (d) its date changed to one other day
+  await k.war(); await k.press('event-0-2026-07-14', 900); await k.press('event-quick-0', 400); await k.press('event-apply', 900); await later(k); await k.open(14); await k.type('event-short', 'XY'); await k.type('event-short', 'PH'); await k.press('event-scope-range', 400); await k.date('2026-07-15'); await k.date('2026-07-15'); await box(k, 'one other day'); await k.pic('one-day'); await k.press('event-move', 800, 'asks'); k.say('card', await k.text('event-move-ask')); await k.press('event-move-save', 900); await later(k); k.say('bar', await k.text('event-move-banner'), 'grid', await k.grid(), 'says', await k.text('event-problem')); await k.land(22); await later(k); await c.state(k, 'landed'); await k.press('month-JUL', 900); await k.pic('before-hol'); await hol(k)
+}
+const S = { 1: [['c6c', 'P', own], ['c6c', 'D', own], ['c6c-gala', 'P', own2]], 2: [['c6bar-touched', 'D', bar(true)], ['c6bar-plain', 'D', bar(false)], ['c6bar-touched', 'P', bar(true)]], 3: [['c6d-day', 'P', day], ['c6d-day', 'D', day]] }
+await run(S[process.env.SET])
