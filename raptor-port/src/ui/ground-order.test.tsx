@@ -94,7 +94,7 @@ describe('…nor an input\'s, whoever gives it and wherever', () => {
   it('…moved to another day and back: it goes to the start it has then, and rings (D4882)', async () => {
     await at3(); await start('BRIEF', '10:30'); await retime('12:00'); FRESHADD.clear(); await moveTo(FRI - 1); expect(rows()).toBe('STORES BRIEF'); await moveTo(FRI); expect([rows(), ringed()]).toEqual(['STORES BRIEF REVIEW', ['REVIEW']])
   })
-  it('…a day template put on: it goes to the time it has now', async () => {
+  it('…a day template put on: it is fitted in among its lines by the time it has now (D5001)', async () => {
     await line('STORES'); await line('BRIEF', '10:00'); const t = addDayTpl(FRI, 'Usual')!.id; await file(['pike']); await retime('11:00'); expect(rows()).toBe('STORES REVIEW BRIEF'); expect(pickDayTpl(FRI, t)).toBe('applied'); await settle(); expect(rows()).toBe('STORES BRIEF REVIEW')
     await retime('08:00'); await again(); expect(rows()).toBe('STORES BRIEF REVIEW')
   })

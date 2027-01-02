@@ -116,8 +116,8 @@ describe('1. what is saved is the list on screen, by every road', () => {
     await base(); await fileAt(['pike'], 'Lunch', '09:30', FRI - 1); press({ nadd: String(FRI - 1) }); await type(`dn:${FRI - 1}.0`, 'THU'); await file(['pike']); await drag('REVIEW', 'BRIEF')
     const thursday = stored(wb, FRI - 1); expect(thursday).toBeTruthy(); expect(rows()).toBe('STORES BRIEF REVIEW')
     await road(); const list = rows()
-    /* off and on again: at its time (the template holds a typed line of the meeting's, low as it was dragged: the meeting goes under it); by every other road where it was dragged */
-    expect(list).toBe(/^(Rejected|to Thursday)/.test(n) ? 'STORES REVIEW BRIEF' : n === 'a template' ? 'STORES BRIEF REVIEW REVIEW' : n === 'a member files' ? 'STORES BRIEF REVIEW YARN' : 'STORES BRIEF REVIEW')
+    /* off and on again: at its time (the template holds a typed line of the meeting's, low as it was dragged; the meeting, at 09:00, is fitted in over BRIEF: D5001); by every other road where it was dragged */
+    expect(list).toBe(/^(Rejected|to Thursday)/.test(n) ? 'STORES REVIEW BRIEF' : n === 'a template' ? 'STORES REVIEW BRIEF REVIEW' : n === 'a member files' ? 'STORES BRIEF REVIEW YARN' : 'STORES BRIEF REVIEW')
     if (!/person|Thursday/.test(n)) expect(stored(wb, FRI - 1), 'Thursday is not written').toBe(thursday)
     /* saved again by a plain edit, opened from storage: the very list, and nothing moves again */
     await remark('BRIEF', 'LAST'); expect(rows()).toBe(list); expect(names(wb)).toEqual(friday().ground.map((g: any) => g.prog))

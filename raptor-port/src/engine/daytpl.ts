@@ -4,12 +4,11 @@ import { keyDay } from './keys'
 import { store, HOOKS } from './hooks'
 import { validRoleSeeds } from './mission-role'
 import type { RoleSeeds } from './mission-role'
-import { SECTIONS } from './order'
+import { fitInputs, SECTIONS } from './order'
 import { stripRowIds } from './rowids'
 import { noteText } from './note'
 import type { Note } from './note'
 import { reconcileDayFiling } from './slots'
-import { forgetPlaces, placeRows } from './overlay'
 /* a captured section order, cleaned to known keys with no repeats — used both
    when minting a template off a live day and when loading a hand-edited file. */
 const cleanSecOrder = (v: any): string[] | undefined => {
@@ -260,11 +259,10 @@ export function applyDayTpl(di: number, id: string): boolean {
      ids) — applying it must still mint fresh ids, never carry the source
      day's across, so strip here too rather than trust the stored blob */
   stripRowIds(nd)
-  // A template supplies the surrounding list, never the day an input belongs to.
-  // Carry this day's live lines to their times, even when accepted after their first day.
-  placeRows(nd, [], (cur.ground || []).filter((g: any) => g?.src && !g.kept))
+  // A template supplies the surrounding list, never the day an input belongs to nor the order the inputs stand in (D5001).
+  // This day's live lines are carried as they stand, even one accepted after its first day, and fitted in among the template's.
+  nd.ground = fitInputs(nd.ground, (cur.ground || []).filter((g: any) => g?.src && !g.kept))
   DAYS[di] = nd
-  forgetPlaces(nd.dt)      // the inputs of the day go to their time among the template's lines
   reconcileDayFiling(di)   // every replacement (P2-QREV-07)
   /* (a PUBLISHED day took the template as a working-draft edit rebased on the issued version until D96 refused it) */
   /* NEVER-PUBLISHED DAY: no issued baseline, so retire the day's WHOLE mark

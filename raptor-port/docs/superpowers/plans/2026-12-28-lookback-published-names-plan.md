@@ -407,4 +407,16 @@ Not this fault: a load that puts an input the version never had at the time it h
 
 ## 15. A day template keeps the order of the day's inputs (D5001, 2 Jan 27)
 
-The third walk met it: a template put on one plan sent the day's meetings to their times, so a pick of the other plan showed two of them turned round and "Order changed". Put to him as Question 16; he chose that a template never changes their order. Its design, by a fresh Fable (D4856), goes here before it is built; the brief: `raptor-port/docs/superpowers/briefs/2027-01-02-template-order-design-brief.md`. Still open: a line with no time, the template's or an input's.
+The third walk met it: a template put on one plan sent the day's meetings to their times, so a pick of the other plan showed two of them turned round and "Order changed". Put to him as Question 16; he chose that a template never changes their order. A fresh Fable designed it (D4856); the brief: `raptor-port/docs/superpowers/briefs/2027-01-02-template-order-design-brief.md`.
+
+**The rule.** The day's inputs keep the order they stand in, the template's lines the order they were saved in. The two are fitted together by taking, each time, whichever next line starts earlier; at one start the template's goes first. A line with no time goes in with the next line under it, in its own list, that has one; with none under it, at the foot.
+
+**What is built.** One pure function, `engine/order.ts fitInputs`, asked by `engine/daytpl.ts applyDayTpl`. Gone: `placeRows` there, and `overlay.ts forgetPlaces` whole. Nothing new is saved and no input is written: the lines an input came between (`Came`) are asked only for a row no saved day holds, and the template's own command saves the day with every row on it. The inputs on the Common Programme (ALL AVAIL) stay out of the fitting.
+
+**Why a line with no time is not simply last,** as the words told him would have it: a template whose first line has none would send every meeting above it; of 2,000 random pairs of tidy lists that left the times out of order in 550, this rule in none (the designer's count). When both lists are in Auto sort's order the result is Auto sort's.
+
+**What he sees that he was not told,** to be told: that; a meeting out of time order holds back those under it (SAFETY 12:30 from the template stands above REVIEW 13:00 and LUNCH 12:00); a template saved out of time order stays so.
+
+**Tests.** `ui/ground-template.test.tsx` (17, 14 failing before); `engine/order.test.ts` (2,000 random pairs); a template among the random presses of `ui/ground-cure-2` and `ui/plan-place-random`. Breaks: `scripts/handpass/breaks/2027-01-02-template-order.json`. **Three tests restated by D5001 (D4503):** `ground-cure-2` F2, LUNCH DRILL REVIEW to LUNCH REVIEW DRILL; `plan-came-sheets`, a template put on the live plan, LUNCH REVIEW to REVIEW LUNCH; `ground-cure-4` 1, a template, the meeting over BRIEF and no longer under it.
+
+**After it.** Two fresh Astras and an Opus read it alone (D4341), then a short walk. The stop of §14 stands.

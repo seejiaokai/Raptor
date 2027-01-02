@@ -518,11 +518,6 @@ export function dayNow(day: any): any {
   const now = (g: any) => { if (!g) return []; if (!g.src || g.kept) return [g]; const x = inputOf(g.src); return standingRow(g, x, day.dt) ? [{ ...g, more: undefined, ...requestRowFields(x) }] : [] }
   return { ground: ((day.ground || []) as any[]).flatMap(now) }
 }
-/** A template put on: the inputs of the day go by the times it then shows, not beside the lines they once came between. This squadron's alone: the other's
- *  stand on a day of their own, which nobody touched, and its inputs are not this day's holder's to write */
-export function forgetPlaces(dt: any): void {
-  for (const r of INPUTS as any[]) if (r?.came && (r.came.over.length || r.came.under.length) && dateOrd(r.date, r.yr) === dateOrd(dt) && (inputUnitOf(r) || UNIT) === UNIT) r.came = { t: r.came.t, over: [], under: [], ...(r.came.plans && { plans: r.came.plans }) }   // (the plans that were parked keep theirs: no template touched them)
-}
 /** does the row go on to the Common Programme, or come off it */
 export const sentAnew = (was: any, now: any): boolean => onCommon(was) !== onCommon(now)
 

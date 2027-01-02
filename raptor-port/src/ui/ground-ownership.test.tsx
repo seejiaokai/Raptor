@@ -8,7 +8,7 @@
    dates / time / people        saved and still covered: stay. Otherwise follow the start. A change of list is an arrival
    new filing or return         at its time
    publish / amend / withdraw   the working line stays. Compare with the issue now out, never a parked plan
-   load / look / copy / pick    same line and number, order local to each sheet. A template leaves inputs to land
+   load / look / copy / pick    same line and number, order local to each sheet. A template leaves the inputs on, in the order they stand in (D5001)
    Undo / Redo / open week      restore the whole list / repeat it / change nothing
    A member edits the input only. Each squadron's sheets are its own. */
 import { afterEach, beforeEach, expect, it } from 'vitest'

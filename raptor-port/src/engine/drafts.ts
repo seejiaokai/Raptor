@@ -125,8 +125,8 @@ const deletedLeft = (di: number, nd: any): typeof ROWSLEFT => HOOKS.stripDeleted
    EVERY PLAN IS A WHOLE SHEET, THE ORDER OF ITS ROWS WITH IT, AND A PICK PUTS THE SHEET DOWN AS IT STANDS (the owner's design, D4785).
    WHAT CHANGED OF THE INPUTS IS WRITTEN ON EVERY OTHER SHEET AT ONE MOMENT: AS THE LIVE DAY IS LEFT (levelPlans), all of them together, from
    the live day as it then stands. Not at each press: most presses that change an input write no day at all (the rows are worked out after
-   them, state/holderbase.ts), an Undo of one would have to find its way back onto every sheet, and a template takes
-   rows off the live day and lands them again within one press. Till the day is left nobody has the other sheets but the look, which works
+   them, state/holderbase.ts), an Undo of one would have to find its way back onto every sheet, and a template puts
+   another list round them within one press. Till the day is left nobody has the other sheets but the look, which works
    out the very same (dayFromPlan). So a plan left and come back to, by any road, is the very day it was, and nothing is asked again until
    somebody changes something. */
 const inputRows = (d: any): Map<string, any> => {

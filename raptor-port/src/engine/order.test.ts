@@ -1,6 +1,6 @@
 /* The Ground Programme stands as it is stored (owner, D4882); the rule Auto sort and an arriving input go by; the sections' display order. */
 import { describe, expect, it } from 'vitest'
-import { drawnGround, ruledPlace, ruleOrder, secOrder, moveSectionModel, SECTIONS } from './order'
+import { drawnGround, fitInputs, ruledPlace, ruleOrder, secOrder, moveSectionModel, SECTIONS, timesAstray } from './order'
 
 const ROWS = [{ prog: 'C', str: '1000' }, { prog: 'A', str: '0800' }, { prog: 'B', str: '0900' }]
 const names = (l: any[]) => l.map(x => x.prog).join('')
@@ -14,6 +14,28 @@ describe('drawnGround (D4882)', () => {
   })
   it('survives an empty or missing list', () => {
     expect(drawnGround({ ground: [] })).toEqual([]); expect(drawnGround({})).toEqual([]); expect(drawnGround(undefined)).toEqual([])
+  })
+})
+
+describe('fitInputs: a template\'s lines and the day\'s inputs, each in its own order, fitted together by time (D5001)', () => {
+  const rand = (seed: number) => { let s = seed * 2654435761 % 4294967296; return (n: number) => { s = (s * 1664525 + 1013904223) % 4294967296; return Math.floor(s / 4294967296 * n) } }
+  const TIMES = ['0700', '0800', '0900', '1000', '1000', '1200', '1400', '', '']
+  const some = (r: (n: number) => number, src: boolean): any[] => Array.from({ length: r(7) }, (_, i) => ({ prog: (src ? 'i' : 't') + i, str: TIMES[r(TIMES.length)]!, ...(src && { src: 'in' + i, who: 'pike' }) }))
+  const ruled = (l: any[]) => l.map((x, i) => ({ x, i })).sort((p, q) => ruleOrder(p.x, q.x) || p.i - q.i).map(p => p.x)
+  /* the timed lines in time order, those with no time left where they were */
+  const inTime = (l: any[]) => { const timed = l.filter(x => x.str).sort((p, q) => (p.str < q.str ? -1 : p.str > q.str ? 1 : 0)); let k = 0; return l.map(x => (x.str ? timed[k++]! : x)) }
+  it('2,000 pairs: neither order is ever changed; two in Auto sort\'s order give Auto sort\'s; two in time order are never put out of it', () => {
+    for (let seed = 1; seed <= 2000; seed++) {
+      const r = rand(seed), T = some(r, false), I = some(r, true), out = fitInputs(T, I), W = `seed ${seed}`
+      expect(out, W).toHaveLength(T.length + I.length); expect(out.filter(x => !x.src), W).toEqual(T); expect(out.filter(x => x.src), W).toEqual(I)
+      expect(names(fitInputs(ruled(T), ruled(I))), W).toBe(names(ruled([...ruled(T), ...ruled(I)])))
+      const a = inTime(T), b = inTime(I); expect(timesAstray({ ground: a }) || timesAstray({ ground: b })).toBe(false); expect(timesAstray({ ground: fitInputs(a, b) }), W).toBe(false)
+    }
+  })
+  it('a line with no time goes in with the next timed line under it in its own list; with none under it, at the foot', () => {
+    const t = (prog: string, str = '') => ({ prog, str }), i = (prog: string, str = '') => ({ prog, str, src: prog, who: 'pike' })
+    expect(names(fitInputs([t('S'), t('B', '1000'), t('T')], [i('r', '0900'), i('l', '1200'), i('a')]))).toBe('rSBlTa')
+    expect(names(fitInputs([t('B', '1000'), t('D', '1400')], [i('a'), i('l', '1200')]))).toBe('BalD')
   })
 })
 

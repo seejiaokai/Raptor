@@ -424,7 +424,7 @@
   "n": 46,
   "name": "a template drops a line accepted on a later day",
   "file": "src/engine/daytpl.ts",
-  "find": "  placeRows(nd, [], (cur.ground || []).filter((g: any) => g?.src && !g.kept))\n",
+  "find": "  nd.ground = fitInputs(nd.ground, (cur.ground || []).filter((g: any) => g?.src && !g.kept))\n",
   "put": "",
   "tests": [
    "src/ui/ground-ownership.test.tsx"

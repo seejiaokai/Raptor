@@ -184,7 +184,7 @@ async function round(seed: number, log: string[]) {
     ['red box', 1, () => TITLES.some(onDay), () => redBox(of(TITLES.filter(onDay)))],
     ['information only', 1, () => TITLES.some(onDay), async () => { press({ grinfo: `${FRI}.${at(of(TITLES.filter(onDay)).toUpperCase())}` }); await settle() }],
     ['a person put on it', 1, () => TITLES.some(onDay), () => seat(`g:${FRI}.${at(of(TITLES.filter(onDay)).toUpperCase())}`, of(['pike', 'badger', 'bullet']))],
-    ['a template', 1, () => !out(), async () => { expect(pickDayTpl(FRI, tpl)).toBe('applied'); await settle() }],
+    ['a template', 1, () => !out(), async () => { const on = () => drawn(friday()).filter(g => g.src && !g.kept).map(g => String(g.src)), was = on(); expect(pickDayTpl(FRI, tpl)).toBe('applied'); await settle(); expect(on(), `seed ${seed}, press ${n}: a template turned inputs round (D5001)`).toEqual(was) }],
     ['a version loaded', 3, () => out(), async () => { await load(of(versions())); tally.loads++ }],
     ['taken back', 3, () => out() && versions().length > 1, async () => { if (await withdraw()) tally.withdrawn++ }],
     ['another week and back', 1, () => true, () => away()],

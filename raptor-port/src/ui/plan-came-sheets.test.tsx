@@ -227,7 +227,7 @@ it('a template put on the live plan: the other plan is as it would have been', a
   await fileAt(['pike'], 'Review', '09:00'); await retime('11:00'); await fileAt(['badger'], 'Lunch', '10:30')
   const was = rows(look(a)); expect(was).toBe('REVIEW MAP. LUNCH')
   expect(pickDayTpl(FRI, tpl)).toBe('applied'); await settle()
-  expect(rows()).toBe('MAP. LUNCH REVIEW')                 // the template: by the times the day then shows
+  expect(rows()).toBe('MAP. REVIEW LUNCH')                 // the template: the meetings as they stood (D5001)
   expect(rows(look(a))).toBe(was); await plan(a); expect(rows()).toBe(was)
 })
 it('a version loaded: one it never had goes by the time of today; one it had stands where the version has it', async () => {

@@ -3444,7 +3444,7 @@ All of it is `engine/order.ts`.
 - **The count** (`units.ts turnedByHand`): of two lines that changed places, the rule having them so by that day's starts
   and by today's, their times did it and the time is the one change; anything else is an order somebody gave.
 - **The sign** (`timesAstray`, D4883): `ui-contracts.md` §Auto sort and Sort all.
-- **A day template** leaves the day's inputs on it, at their times among its lines (`daytpl.ts`).
+- **A day template** leaves the day's inputs on it, in the order they stand in, fitted in among its lines by time (D5001; `daytpl.ts`, `order.ts fitInputs`).
 
 Pins: `ui/ground-*.test.tsx`. The old passages (the list in time order by itself, the flag of a dragged one):
 `archive/ground-order-and-loads-2027-01-01.md`.

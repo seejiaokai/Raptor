@@ -42,6 +42,18 @@ export function ruledPlace(list:any[],row:any):number{
   return best;
 }
 
+/* A DAY TEMPLATE PUT ON (owner, D5001, 2 Jan 27): its lines keep the order they were saved in, the day's inputs the order they stand in, and the
+   two are fitted together by time: each time whichever next line starts earlier, the template's first at one start (D4882). Nobody's order is
+   changed, so picking another plan turns no two meetings round (D5000), and nothing is remembered. */
+/** each line's start for the fitting; one with no time goes in with the next line under it, in its own list, that has one; none under it: last */
+const fitTimes=(list:any[]):number[]=>{let next=Infinity;return list.map(startOf).reduceRight((out:number[],s)=>{if(Number.isFinite(s))next=s;out.unshift(next);return out;},[]);}
+/** a template's `lines` and the day's `inputs`, one list. Those on the Common Programme stand there by start: stored at the foot, as they were */
+export function fitInputs(lines:any[],inputs:any[]):any[]{
+  const ins=inputs.filter(g=>!onCommon(g)),a=fitTimes(lines),b=fitTimes(ins),out:any[]=[];
+  for(let i=0,j=0;i<lines.length||j<ins.length;)out.push(j<ins.length&&(i>=lines.length||b[j]!<a[i]!)?ins[j++]:lines[i++]);
+  return [...out,...inputs.filter(onCommon)];
+}
+
 /** a line's name: a typed item's own id; an input's row by its input and the number of the arrival that put it there (schema.ts Came), so one that
  *  left and came back is another line */
 export const nameOf=(x:any):string=>x&&x.src?`${x.src}@${x.arr||''}`:String((x&&x.rid)||'');

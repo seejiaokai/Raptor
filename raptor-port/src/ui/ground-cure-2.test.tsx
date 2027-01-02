@@ -78,9 +78,9 @@ describe('F. a visit left over on another plan', () => {
   it('F1b the same with no such detour first', async () => {
     await base(); await two(); await file(['pike']); await retime('14:00'); await accept('x'); await drag('BRIEF', 'STORES'); await sort(); await accept('g'); expect(rows()).toBe('STORES BRIEF REVIEW')
   })
-  it('F2 a day template put on that plan: at the time it has now, beside inputs', async () => {
+  it('F2 a day template put on that plan: in the order the inputs stood in there (D5001)', async () => {
     await line('STORES', '08:00'); const t = addDayTpl(FRI, 'Usual')!.id; await fileAt(['badger'], 'Lunch', '08:30'); await fileAt(['badger'], 'Drill', '10:00'); const { a, b } = await two(); await file(['pike']); await thu(); await plan(a); await fri(); await plan(b); expect(rows()).toBe('STORES LUNCH REVIEW DRILL')
-    await retime('14:00'); expect(pickDayTpl(FRI, t)).toBe('applied'); await settle(); expect(rows()).toBe('STORES LUNCH DRILL REVIEW')
+    await retime('14:00'); expect(pickDayTpl(FRI, t)).toBe('applied'); await settle(); expect(rows()).toBe('STORES LUNCH REVIEW DRILL')
   })
   it('F3 a published day, ORIG loaded onto that plan: at the time it has now', async () => {
     await base(); await publish(); const v = version(); await leftover(); await retime('14:00'); await load(v); expect(rows()).toBe('STORES BRIEF REVIEW')
@@ -157,14 +157,14 @@ describe('H. what is kept on the input shows nowhere', () => {
   })
 })
 
-/* ANY ROAD. Every act but a drag, a sort, a template, a pick or a version leaves the lines that stay in the order they had; one that comes on, the first time or
+/* ANY ROAD. Every act but a drag, a sort, a pick or a version leaves the lines that stay in the order they had, and a template the inputs (D5001), its own lines in theirs; one that comes on, the first time or
    again, goes to the gap where the fewest of the lines that show are against it, of equal gaps the lowest (D4882, written out here afresh); a reload, and an Undo then a Redo, change nothing; the look at a plan is what the pick puts down. */
 describe('R. any road', () => {
   const [from, to] = (process.env.ORDER_SEEDS || '1-6').split('-').map(Number) as [number, number]
   const rand = (seed: number) => { let s = seed * 2654435761 % 4294967296; return (n: number) => { s = (s * 1664525 + 1013904223) % 4294967296; return Math.floor(s / 4294967296 * n) } }
   it.each(Array.from({ length: to - from + 1 }, (_, i) => from + i))('seed %i', async seed => {
     const r = rand(seed), pick = <T,>(l: T[]): T => l[r(l.length)]!, T = ['Review', 'Lunch', 'Safety'], TIMES = ['07:00', '08:30', '09:00', '09:30', '11:00', '14:00'], log: string[] = []
-    await base(); if (r(2)) await publish(); if (r(3)) await two()
+    await base(); const out = !!r(2), tpl = addDayTpl(FRI, 'Usual')!.id; if (out) await publish(); if (r(3)) await two()
     const list = () => rows().split(' ').filter(Boolean), sortable = () => list().length > 1
     /* the ruling: by start; at one start typed lines first, then inputs as filed. `filed`: the turn each was typed or filed in */
     type L = { n: string; t: string; input: boolean; k: number }
@@ -183,6 +183,10 @@ describe('R. any road', () => {
       else if (act === 9) { said = 'sort'; await sort(); free = true }
       else if (act === 10 && plans().length) { const p = pick(plans()); said = `pick ${p}`; const seen = look(p); if (p !== live()) { await plan(p); expect(rows(), [...log, said].join(' > ')).toBe(seen) } free = true }
       else if (act === 11 && onFri && !common && m.acc !== 'r' && was.includes(P)) { said = `${t} off and on`; if (r(2)) { await accept('x', t); await accept('g', t) } else { await thu(t); await fri(t) } expect(list(), [...log, said].join(' > ')).toEqual(comes(stood, lines().find(x => x.n === P)!)) }
+      else if (act === 13 && !out) {
+        said = 'template'; const inputs = (l: L[]) => l.filter(x => x.input).map(x => x.n); expect(pickDayTpl(FRI, tpl)).toBe('applied'); await settle(); free = true
+        expect(inputs(lines()), [...log, said].join(' > ')).toEqual(inputs(stood)); expect(lines().filter(x => !x.input).map(x => x.n), [...log, said].join(' > ')).toEqual(['STORES', 'BRIEF'])
+      }
       else if (act === 12) { said = 'remark'; if (at('BRIEF') >= 0) await type(`gr:${FRI}.${at('BRIEF')}.rmks`, `R${n}`) }
       else continue
       log.push(said); const now = list(), W = log.join(' > ')
