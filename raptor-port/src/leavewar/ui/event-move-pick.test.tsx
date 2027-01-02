@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* A MOVE PICKED UP ON ONE SQUADRON'S LEAVE WAR ENDS WHEN ANOTHER IS PICKED (the full check of 27 Dec 26, its sixth reader; pressed on
-   the running app: 149's 1 Jan holiday stood on 8 Jan, saved, with no question). "Move…" pressed on 142's event stayed armed after
+   the running app: 149's 1 Jan holiday stood on 8 Jan, saved, with no question). a move begun on 142's event stayed armed after
    the pick, because the period and its open dates read the same on both. */
 import { describe, it, expect, afterEach } from 'vitest'
 import { fireEvent, act } from '@testing-library/react'
@@ -14,8 +14,7 @@ const evs = () => getState().period.days.filter(d => d.events.some(Boolean)).map
 async function armOn142() {
   await app('saber'); await goLeaveWar()
   await press($('[data-testid="event-0-2026-01-01"]'), 'the holiday of 1 Jan')
-  if (!tid('event-move')) { const e = tid('event-peek'); if (e) await press(e.querySelector('button')) }
-  await press(tid('event-move'), 'Move…')
+  await press(tid('event-peek-move'), '⇄ Move, in its small box (D5012)')
   expect(tid('event-move-banner'), 'the premise: the move is on').not.toBeNull()
 }
 describe('D2622 D2593: an event picked up on 142, then 149 picked', () => {

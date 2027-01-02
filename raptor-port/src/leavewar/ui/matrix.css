@@ -2157,9 +2157,8 @@ touch-action: pan-x pan-y;
 .evpeek-kind.nolv::before { background: #F28B2E; }
 .evpeek-kind.work::before { background: #F0555F; }
 .evpeek-kind + .evpeek-when::before { content: '· '; }
+.evpeek-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .evpeek-edit {
-  display: block;
-  margin: 10px 0 0 auto;
   min-height: 32px;
   padding: 0 14px;
   border-radius: 8px;
@@ -2173,6 +2172,8 @@ touch-action: pan-x pan-y;
 }
 .evpeek-edit:hover { background: rgba(59, 198, 232, .1); }
 .evpeek-edit:focus-visible { outline: 2px solid var(--accent, #3BC6E8); outline-offset: 2px; }
+/* two side by side now (his D5012): a finger's height each, so neither is pressed for the other */
+@media (max-width: 700px) { .evpeek-edit { min-height: 44px; } }
 
 .qualpop {
   position: fixed;

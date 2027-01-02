@@ -63,11 +63,11 @@ describe('the amber line, before Save', () => {
     press('event-mode-repeat')
     expect(line()).toBeNull()
   })
-  it('a drag that only meets an event opens a new one, without Move or Delete; that event stays', () => {
+  it('a drag that only meets an event opens a new one, without Delete; that event stays', () => {
     setDayEvent(D(14), 0, 'PH')
     open(14, 18, '')
     expect((screen.getByTestId('event-text') as HTMLInputElement).value).toBe('')
-    expect([screen.queryByTestId('event-delete'), screen.queryByTestId('event-move')]).toEqual([null, null])
+    expect([...document.querySelectorAll('.evactions button')].map(b => b.textContent)).toEqual(['Save'])
     fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Exercise' } })
     expect(line()).toBe('“PH” is already on 14 Dec, so Save puts this event on the Event 2 row.')
     press('event-apply')
@@ -78,7 +78,7 @@ describe('the amber line, before Save', () => {
     for (const n of [14, 15, 16]) setDayEvent(D(n), 0, 'Camp')
     setDayEvent(D(17), 0, 'Visit')
     open(14, 16, '')
-    expect(screen.queryByTestId('event-move')).toBeNull()
+    expect([...document.querySelectorAll('.evactions button')].map(b => b.textContent)).toEqual(['Save', 'Delete'])
     expect(screen.getByTestId('event-mode-repeat').className).toBe(screen.getByTestId('event-scope-range').className)
     press('event-delete')
     expect([14, 15, 16, 17].map(n => on(n, 0))).toEqual(['', '', '', 'Visit'])
@@ -90,10 +90,10 @@ describe('the amber line, before Save', () => {
     press('event-apply')
     expect(JSON.stringify([getState().period.bands, getState().period.days])).toBe(was)
   })
-  it('a drag over exactly a merged bar’s days keeps its Move and its Delete', () => {
+  it('a drag over exactly a merged bar’s days keeps its Delete; no window has a Move (D5012)', () => {
     addEventBand(0, D(14), D(16), 'Camp')
-    open(14, 16, '', { onMove: () => {} })
-    expect(screen.getByTestId('event-move')).not.toBeNull()
+    open(14, 16, '')
+    expect([...document.querySelectorAll('.evactions button')].map(b => b.textContent)).toEqual(['Save', 'Delete'])
     press('event-delete')
     expect([14, 15, 16].map(n => on(n, 0))).toEqual(['', '', ''])
   })

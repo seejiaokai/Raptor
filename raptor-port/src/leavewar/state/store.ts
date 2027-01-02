@@ -5110,11 +5110,8 @@ export type EventSaveResult = { ok: true } | { ok: false; reason: EventSaveFail;
 /** ONE EVENT IN THE WAY of another, on the days asked for */
 export interface EventInWay { text: string; from: string; to: string }
 /** WHERE A SAVE PUTS THE EVENT: its row, the days it writes, which of those it makes a public holiday (each by its own kind: days of one event may store different
- *  ones), whether it leaves the row it stood on, and what made it.
- *  `taken`: the days picked, none of them the event opened, that would hold after the save the very event they held before: another of the same, or his folded into it. "Save and
- *  move" is refused there, for what it would pick up is an event nobody opened (his D4993, D4950; a fresh Fable's design, docs/superpowers/briefs/2027-01-02-save-and-move-redesign-fable.md).
- *  `idle`: a Save would go through and change nothing at all */
-export interface EventLanding { line: number; days: string[]; holidays: string[]; moves: boolean; inWay: EventInWay[]; taken: string[]; idle: boolean }
+ *  ones), whether it leaves the row it stood on, and what made it */
+export interface EventLanding { line: number; days: string[]; holidays: string[]; moves: boolean; inWay: EventInWay[] }
 /** no Event row is free: another can be added, or there are as many as there can be (his D4951) — the Holidays form's words too */
 const rowsFull = () => state.eventRows >= MAX_EVENT_ROWS
   ? 'All six Event rows on the Leave War are already used on those dates. Delete an event there, or pick other dates.'
@@ -5180,8 +5177,7 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   const kind = kindKept ? anchor!.kind : asSaid.kind, short = shortKept ? anchor!.short : asSaid.short
   /* A NEW name with no letter or digit in it has nothing the grid could print: one must be typed. An OLD event of
      such a name is left alone — saved again unchanged it keeps its name and kind, and prints a dot; gone from under the window, it goes back with the letters it had. */
-  const noShort = !!text && !short && text !== oldText && shortOf(state.eventDefs, text, null) === '•'
-  if (!placeOnly && noShort)
+  if (!placeOnly && text && !short && text !== oldText && shortOf(state.eventDefs, text, null) === '•')
     return fail('noshort', 'Type what the grid should print for this event — its name has no letter or digit.')
   const range = p.days.map(d => d.date).filter(iso => iso >= from && iso <= to)
   /* the other events on that row on those days: in the way; or the same event, left as it stands (a repeat) or taken in (a bar) */
@@ -5222,41 +5218,24 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   const note = JSON.stringify({ text: text || oldText, from, to })
   const gone = (b: EventBand) => b === ownBand || (line === e.line && takenIn.has(b))
   const bar: EventBand | null = e.scope === 'merge' ? { line, from, to, text, kind: barKind, ...(barShort ? { short: barShort } : {}) } : null
-  /* THE PERIOD AS THE SAVE LEAVES IT: what Save writes, and what `taken` and `idle` are read from, so the three cannot part */
-  const savedInto = (per: Period): Period => ({
-    ...per,
-    /* (a bar saved again keeps its place in the list: of two holidays on one day the calendars name the first, and a Save with nothing changed writes nothing) */
-    bands: [...per.bands.flatMap(b => (b === ownBand && bar ? [bar] : gone(b) ? [] : [b])), ...(bar && !ownBand ? [bar] : [])],
-    days: per.days.map(d => {
-      if (!written.has(d.date)) return d
-      /* on another row, its own word leaves the old one on the days written: never a day he did not pick */
-      const left = line !== e.line && !ownBand && ownDay(d.date) ? writeDayEvent(d, e.line, '', null) : d
-      /* the single words under a new bar go, as addEventBand clears them — their short forms with them */
-      if (e.scope === 'merge') return left.events[line] ? writeDayEvent(left, line, '', null) : left
-      return writeDayEvent(left, line, nameKept && mine(d) ? d.events[e.line]! : text, dayKind(d), shortKept && mine(d) ? dayEventShort(d, e.line) : short)
-    }),
-  })
   /* ('' where it was saved; else why the command's last step took it back: told as done, the window closed on a change that was never kept) */
-  const run = () => {
-    const answer = gestureAnswer(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => ({ ...w, period: savedInto(w.period) })), { note })
-    return answer.saved ? '' : notSavedWhy(answer.message)
-  }
-  /* (the event opened: the bar, else the one day tapped, never the whole run of a repeated word, his D4920. The same event: as it shows, whether it stands on its own left out, since
-     a bar takes its kind and letters from several. Letters or a name Save would refuse: its own words say why, so no day is `taken`) */
-  const next = savedInto(p)
-  const standsOn = (per: Period, iso: string): EventStored | null => bandAt(per.bands, line, iso)
-    ?? per.days.filter(d => d.date === iso && !!d.events[line]).map(d => dayStored(d, line))[0] ?? null
-  const looks = (s: EventStored) => JSON.stringify([defKey(s.text), shownKind(s), shownShort(s)])
-  const openedOn = (iso: string) => (ownBand ? ownBand.from <= iso && iso <= ownBand.to : iso === e.date && ownDay(iso))
-  const taken = !text || badShort(e.short) || noShort ? [] : range.filter(iso => {
-    const was = openedOn(iso) ? null : standsOn(p, iso), is = was && standsOn(next, iso)
-    return !!was && !!is && looks(was) === looks(is)
-  })
-  const sameBar = (b: EventBand, c: EventBand | undefined) => !!c && b.line === c.line && b.from === c.from && b.to === c.to && b.text === c.text
-    && (b.kind ?? null) === (c.kind ?? null) && normShort(b.short) === normShort(c.short)
-  const idle = next.bands.length === p.bands.length && next.bands.every((b, i) => sameBar(b, p.bands[i])) && next.days.every((d, i) => d === p.days[i])
-    && !badShort(e.short) && !noShort
-  return { line, days, holidays, moves, inWay, taken, idle, run }
+  const run = () => { const answer = gestureAnswer(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => ({
+    ...w,
+    period: {
+      ...w.period,
+      /* (a bar saved again keeps its place in the list: of two holidays on one day the calendars name the first, and a Save with nothing changed writes nothing) */
+      bands: [...w.period.bands.flatMap(b => (b === ownBand && bar ? [bar] : gone(b) ? [] : [b])), ...(bar && !ownBand ? [bar] : [])],
+      days: w.period.days.map(d => {
+        if (!written.has(d.date)) return d
+        /* on another row, its own word leaves the old one on the days written: never a day he did not pick */
+        const left = line !== e.line && !ownBand && ownDay(d.date) ? writeDayEvent(d, e.line, '', null) : d
+        /* the single words under a new bar go, as addEventBand clears them — their short forms with them */
+        if (e.scope === 'merge') return left.events[line] ? writeDayEvent(left, line, '', null) : left
+        return writeDayEvent(left, line, nameKept && mine(d) ? d.events[e.line]! : text, dayKind(d), shortKept && mine(d) ? dayEventShort(d, e.line) : short)
+      }),
+    },
+  })), { note }); return answer.saved ? '' : notSavedWhy(answer.message) }
+  return { line, days, holidays, moves, inWay, run }
 }
 export function saveEvent(e: EventSave): EventSaveResult {
   const plan = eventPlan(e)
@@ -5269,8 +5248,8 @@ export function saveEvent(e: EventSave): EventSaveResult {
 export function eventLanding(e: EventSave | null): EventLanding | null {
   const plan = e && (typeof e.text === 'string' && e.text.trim() ? eventPlan(e, true) : null)
   if (!plan || 'ok' in plan) return null
-  const { line, days, holidays, moves, inWay, taken, idle } = plan
-  return { line, days, holidays, moves, inWay, taken, idle }
+  const { line, days, holidays, moves, inWay } = plan
+  return { line, days, holidays, moves, inWay }
 }
 
 /** Take away the event on a cell — the merged band covering it, or the day's own word — text, kind and short form
@@ -5538,7 +5517,7 @@ export function holidaysImportWould(drafts: HolidayDraft[]): HolidayChange[] {
   return 'ok' in plan ? [] : changesOf(plan.writes)
 }
 
-/** THE NAME OF THE EVENT that stands on this row with exactly these two ends, one day or one bar; null where none does. A waiting "Move…" knows its event by it. */
+/** THE NAME OF THE EVENT that stands on this row with exactly these two ends, one day or one bar; null where none does. A waiting move knows its event by it (ui/Matrix.tsx). */
 export function eventNameAt(line: number, from: string, to: string): string | null {
   const band = bandAt(state.period.bands, line, from)
   if (band) return band.from === from && band.to === to ? band.text : null

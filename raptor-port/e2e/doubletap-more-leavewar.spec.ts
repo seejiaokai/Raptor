@@ -241,12 +241,11 @@ test.describe('the move banners', () => {
     await guarded(page, T('move-confirm'), 'the move banner\'s Confirm', 'grid')
   })
 
-  /* the seed's first event, picked up for a move from its peek's Edit */
+  /* the seed's first event, picked up by Move in its small box (his D5012) */
   const pickEvent = async (page: Page) => {
     await page.locator(T('event-0-2026-01-01')).scrollIntoViewIfNeeded()
     await page.locator('td.ev.has').first().tap()
-    await fingerTap(page.locator(T('event-peek-edit')))
-    await fingerTap(page.locator(T('event-move')))
+    await fingerTap(page.locator(T('event-peek-move')))
     await expect(page.locator(T('event-move-banner'))).toBeVisible()
     await page.waitForTimeout(650)          // past the event box's closing guard too (600 ms), as the record's banner
   }

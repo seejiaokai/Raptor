@@ -330,7 +330,8 @@
    sheet (SheetActions.tsx draws it); grey so it never reads as a chosen chip (those are teal-FILLED), the arrow in the
    move mode's own teal — the colour of what it opens. `line-height: 1` keeps the glyph from making Move taller than
    the Delete beside it. */
-.bidsheet .dchip.move .mvarr {
+.bidsheet .dchip.move .mvarr,
+.evpeek .mvarr {
   display: inline-block;
   margin-right: 5px;
   color: var(--accent);

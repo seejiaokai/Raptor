@@ -3,6 +3,7 @@
    it closes without asking, and what the app fills in or the presets change by themselves is no change of his. "Edit presets" asks for its own ＋ row, and that from two. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { activeEnvelope, setConflictChecker } from '../../command'
 import { discardStanding } from '../../ui/discard'
 import { memoryBackend } from '../state/storage'
 import { shortOf } from '../engine'
@@ -11,7 +12,7 @@ import { EventSheet } from './EventSheet'
 
 const a = '2026-12-14', b = '2026-12-15', c = '2026-12-16'
 beforeEach(() => { initStore(memoryBackend()); setRole('admin') })
-afterEach(() => { act(() => { discardStanding()?.answer(false) }); cleanup() })
+afterEach(() => { setConflictChecker(null); act(() => { discardStanding()?.answer(false) }); cleanup() })
 
 const el = (id: string) => screen.getByTestId(id)
 const tap = (...ids: string[]) => ids.forEach(id => fireEvent.click(el(id)))
@@ -159,5 +160,25 @@ describe('letters put back to what the box showed: Save writes none', () => {
   it('typed on a new event, or under another name, they are his: written as today', () => {
     render(<EventSheet line={0} date={a} onClose={nothing} />); preset('PH'); grid('XY', 'PH'); tap('event-apply'); cleanup(); expect(on(a)[2]).toBe('PH')
     render(<EventSheet line={0} date={a} onClose={nothing} />); name('Visit'); grid('XY', 'VIS'); tap('event-apply'); expect(on(a).filter((_, i) => i !== 1)).toEqual(['Visit', 'VIS'])
+  })
+})
+
+/* (no press known reaches it: the store's last step taking a save back) */
+describe('a save the store’s last step takes back is told as refused: the window stays and says why, and nothing is written', () => {
+  const NOT_SAVED = 'This change could not be saved.'
+  it.each<[string, string, string]>([
+    ['a programmer’s words', 'type lw.event.save not permitted for member', NOT_SAVED], ['a bare word', 'conflict', NOT_SAVED],
+    ['a sentence of its own', 'Somebody changed those days first.', 'Somebody changed those days first.'],
+  ])('%s', (_what, why, said) => {
+    put('Camp', { kind: 'free' }); const was = JSON.stringify(getState().period); let closed = 0
+    render(<EventSheet line={0} date={a} onClose={() => { closed++ }} />); name('Camp A')
+    setConflictChecker(() => (activeEnvelope()?.type === 'lw.event.save' ? why : null)); tap('event-apply')
+    expect([closed, el('event-problem').textContent, (el('event-text') as HTMLInputElement).value, JSON.stringify(getState().period) === was]).toEqual([0, said, 'Camp A', true])
+    setConflictChecker(null); tap('event-apply'); expect([closed, getState().period.days.find(d => d.date === a)!.events[0]]).toEqual([1, 'Camp A'])
+  })
+  it('a delete the same', () => {
+    put('Camp', { kind: 'free' }); setConflictChecker(() => (activeEnvelope()?.type === 'lw.event.remove' ? 'conflict' : null))
+    expect(saveEvent({ line: 0, date: a, scope: 'day', text: '' })).toEqual({ ok: false, reason: 'refused', message: NOT_SAVED }); expect(getState().period.days.find(d => d.date === a)!.events[0]).toBe('Camp')
+    setConflictChecker(null); expect(saveEvent({ line: 0, date: a, scope: 'day', text: '' })).toEqual({ ok: true })
   })
 })

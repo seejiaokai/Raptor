@@ -82,8 +82,7 @@ describe('the Events list (D1500)', () => {
     render(<Matrix />)
     openEvents()
     fireEvent.click(screen.getByTestId('events-add'))
-    expect(screen.queryByTestId('event-delete'), 'nothing to delete yet').toBeNull()
-    expect(screen.queryByTestId('event-move'), 'nothing to move yet').toBeNull()
+    expect([...document.querySelectorAll('.evactions button')].map(b => b.textContent), 'nothing to delete yet').toEqual(['Save'])
     fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Exercise Kite' } })
     fireEvent.click(screen.getByTestId('event-apply'))
     expect(screen.getByTestId('event-problem').textContent).toMatch(/Pick its day/)
@@ -159,23 +158,26 @@ describe('the Events list — the walk’s findings', () => {
 
 /* THE FRESH CODE READ'S FINDINGS (29 Oct 26, the evidence sheet's R1–R3) */
 describe('the Events list — the code read’s findings', () => {
-  it('R1: Move… on an event opened from the list hands the grid over — the list does not come back over it', () => {
+  it('R1, D5012: an event opened from the list has no Move; the list shut and the event tapped on the grid, its Move hands the grid over — the list does not come back over it', () => {
     setDayEvent('2026-03-16', 0, 'SC')
     render(<Matrix />)
     openEvents()
     fireEvent.click(screen.getByTestId('evline-0-2026-03-16'))
-    fireEvent.click(screen.getByTestId('event-move'))
+    expect([...document.querySelectorAll('.evactions button')].map(b => b.textContent)).toEqual(['Save', 'Delete'])
+    for (const id of ['event-cancel', 'events-close', 'settings-close']) { const x = screen.queryByTestId(id); if (x) fireEvent.click(x) }
+    fireEvent.click(screen.getByTestId('event-0-2026-03-16'))
+    fireEvent.click(screen.getByTestId('event-peek-move'))
+    expect(screen.getByTestId('event-move-banner')).toBeTruthy()
     expect(screen.queryByTestId('event-sheet')).toBeNull()
     expect(screen.queryByTestId('events-sheet'), 'the list stays shut while the event is moved').toBeNull()
   })
 
-  it('R2: a run of one word on several days, opened whole from the list, offers no Move… (it would move its first day only)', () => {
+  it('R2: a run of one word on several days, opened whole from the list, offers no Move (it would move its first day only)', () => {
     for (const d of ['2026-03-02', '2026-03-03', '2026-03-04']) setDayEvent(d, 0, 'EXER')
     render(<Matrix />)
     openEvents()
     fireEvent.click(screen.getByTestId('evline-0-2026-03-02'))
-    expect(screen.getByTestId('event-delete')).toBeTruthy()
-    expect(screen.queryByTestId('event-move')).toBeNull()
+    expect([...document.querySelectorAll('.evactions button')].map(b => b.textContent)).toEqual(['Save', 'Delete'])
   })
 
   it('R3: a refusal already on view (the box left by Tab) never holds Done — it says why, the name put back, and Done leaves', () => {

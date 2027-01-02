@@ -19,7 +19,6 @@ import { INPUTS } from '../../engine/inputs'
 import { setSession } from '../../state/auth'
 import { getState, initStore as lwInitStore, recordsAt, setBidStates, setCell, setDayEvent, setPeople, setRole } from '../state/store'
 import { wireLeaveWarSync } from '../sync'
-import { askLw } from './lwnav'
 import { memoryBackend } from '../state/storage'
 import { projectPeople } from '../state/raptorRoster'
 import { Matrix } from './Matrix'
@@ -269,17 +268,14 @@ describe('the grid takes over from a partial leave press', () => {
     check()
   })
 
-  it('D1339: Move from the Events window keeps the open panel’s words, file and till', async () => {
+  it('D1339, D5012: Move in an event’s small box keeps the open panel’s words, file and till', async () => {
     expect(setDayEvent('2026-03-16', 0, 'SC')).toBe(true)
     const box = await partial()
     addFileAndTill()
-    act(() => { askLw({ kind: 'settings' }) })
-    fireEvent.click(id('settings-events'))
-    fireEvent.click(id('evline-0-2026-03-16'))
-    expect(box.isConnected).toBe(true)
-    fireEvent.click(id('event-move'))
+    fireEvent.click(id('event-0-2026-03-16'))
+    expect(box.isConnected, 'the tap on the event closes the panel, as on any day of the grid').toBe(false)
+    fireEvent.click(id('event-peek-move'))
     expect(id('event-move-banner')).toBeTruthy()
-    expect(box.isConnected).toBe(false)
     check()
   })
 })

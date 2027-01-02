@@ -250,8 +250,7 @@ describe('the move banners', () => {
   it('the event move banner\'s Cancel', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('event-0-2026-01-01'))
-    fireEvent.click(screen.getByTestId('event-peek-edit'))
-    fireEvent.click(screen.getByTestId('event-move'))
+    fireEvent.click(screen.getByTestId('event-peek-move'))
     await stood()
     expect(screen.getByTestId('event-move-banner')).toBeTruthy()
     await wait(450)

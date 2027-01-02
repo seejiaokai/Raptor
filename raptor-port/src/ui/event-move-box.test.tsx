@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+/* "⇄ MOVE" BESIDE "EDIT" IN THE SMALL BOX A TAP ON A LEAVE WAR EVENT OPENS, AND NONE IN THE EVENT WINDOW (his D5012), in the whole app: what it takes up, the day tapped, Undo, a phone, a
+   quick second press. What ends the move while it waits: event-move-waits.test.tsx, event-move-holidays.test.tsx. Its size on a phone, drawn: e2e/eventfoot-leavewar.spec.ts. */
+import { act, fireEvent } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { PID, withThird } from '../test-support/msq-world'
+import { $, app, doing, goLeaveWar, press, settle, tid } from '../test-support/msq-guard-testkit'
+import { BOX, GRID, MOVING, WINDOW, a, box, day, ended, gear, land, move, named, on, one, put, rest, steps, undo, up, waiting, world } from '../test-support/event-move-kit'
+import { INPUTS } from '../engine/inputs'
+import { getState, holidayAdd } from '../leavewar/state/store'
+import { commitInput, draftOf } from './inputedit'
+import { OILLIST } from './pops'
+
+withThird()
+afterEach(ended)
+
+const key = async (k: string) => { await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: k }) }); await settle() }
+const bar = { scope: 'merge', from: a, to: day(16) } as const
+
+describe('D5012: the box', () => {
+  it('an admin’s has "⇄ Move", then "Edit", in one look, both reached by Tab in that order', async () => {
+    await world([14, 'Camp']); await box(14)
+    const all = [...tid('event-peek')!.querySelectorAll('button')]
+    expect(all.map(b => [b.dataset.testid, b.textContent, b.className, b.tabIndex])).toEqual([['event-peek-move', '⇄Move', 'evpeek-edit', 0], ['event-peek-edit', 'Edit', 'evpeek-edit', 0]])
+    const arrow = all[0]!.querySelector('.mvarr')!; expect([arrow.textContent, arrow.getAttribute('aria-hidden')]).toEqual(['⇄', 'true'])
+  })
+  it('a member’s has neither', async () => {
+    await world([14, 'Camp']); await press($('#roleBadge')); expect(getState().role).toBe('member')
+    await box(14); expect(tid('event-peek')!.querySelectorAll('button')).toHaveLength(0)
+  })
+})
+
+describe('D5012: what Move takes up, and the day tapped', () => {
+  it('a one-day event: the box closes, no window opens, and it lands on the day tapped in one step, which one Undo takes back', async () => {
+    await waiting(); const n = steps(); await land(20); expect([up(), on(a), on(day(20)), steps()]).toEqual([GRID, null, ['Camp', 'free'], n + 1])
+    await undo(); expect([on(a), on(day(20)), steps()]).toEqual([['Camp', 'free'], null, n])
+  })
+  it('one merged bar, tapped on its middle: from its first day to its last', async () => {
+    await world([14, 'Camp', bar]); await one(tid(`event-band-0-${a}`)!, 'mouse', 500); expect(up()).toEqual(BOX); await press(tid('event-peek-move')); expect(up()).toEqual(MOVING)
+    await land(21); expect([on(a), on(day(16)), on(day(21))]).toEqual([null, null, ['Camp', 'free', day(21), day(23)]])
+  })
+  it('one day of a word repeated on several: that day alone, the others stay', async () => {
+    await world([14, 'Camp', { ...bar, scope: 'repeat' }]); await move(15); await land(21)
+    expect([14, 15, 16, 21].map(n => on(day(n)))).toEqual([['Camp', 'free'], null, ['Camp', 'free'], ['Camp', 'free']])
+  })
+  it('an event named by its preset: moved, it has neither kind nor letters of its own, so it follows the preset still', async () => {
+    await world([14, 'PH', { kind: null }]); await move(14); await land(21); const d = getState().period.days.find(x => x.date === day(21))!
+    expect([d.events[0], d.eventKinds?.[0] ?? null, d.eventShorts?.[0] ?? null]).toEqual(['PH', null, null])
+  })
+  it('changed, saved, then moved: as last saved; Undo takes back the move, then the change', async () => {
+    await world([14, 'Camp']); const n = steps(); await box(14); await press(tid('event-peek-edit')); await named('Camp A'); await press(tid('event-apply'))
+    await move(14); await land(20); expect([on(a), on(day(20)), steps()]).toEqual([null, ['Camp A', 'free'], n + 2])
+    await undo(); expect([on(a), on(day(20))]).toEqual([['Camp A', 'free'], null]); await undo(); expect(on(a)).toEqual(['Camp', 'free'])
+  })
+  it('a day that is taken: the bar says why, the move stays on, and another day takes it', async () => {
+    await waiting(); await put(day(20), 'Visit'); await land(20); expect([up(), tid('event-move-banner')!.textContent]).toEqual([MOVING, expect.stringContaining('Those days already carry an event on this line.')])
+    await land(21); expect([up(), on(day(20)), on(day(21))]).toEqual([GRID, ['Visit', null], ['Camp', 'free']])
+  })
+  it('on a phone: the day is shown first, and Confirm moves it', async () => {
+    const mm = (window as any).matchMedia
+    ;(window as any).matchMedia = (q: string) => ({ matches: /max-width:\s*(700|1050|620|1099|820)px/.test(q), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })
+    try {
+      await waiting(); expect(tid('event-move-confirm')).toBeNull(); await land(20); expect([on(a), tid('event-move-confirm') !== null]).toEqual([['Camp', 'free'], true])
+      await press(tid('event-move-confirm')); expect([up(), on(a), on(day(20))]).toEqual([GRID, null, ['Camp', 'free']])
+    } finally { (window as any).matchMedia = mm }
+  })
+  it.each<[string, () => Promise<void>]>([['Cancel', () => press(tid('event-move-cancel'))], ['Escape', () => key('Escape')]])('%s ends the move, nothing written', async (_what, end) => {
+    await waiting(); const n = steps(); await end(); expect([up(), on(a), steps()]).toEqual([GRID, ['Camp', 'free'], n])
+  })
+})
+
+describe('D5012: the event window has no Move', () => {
+  const none = () => { expect(up()).toEqual(WINDOW); expect([...document.querySelectorAll('.evactions button')].map(b => b.textContent)).toEqual(['Save', 'Delete']) }
+  it('opened from the grid, untouched and with something changed', async () => { await world([14, 'Camp']); await box(14); await press(tid('event-peek-edit')); none(); await named('Camp A'); none() })
+  it('opened from the Events list', async () => { await world([14, 'Camp']); await gear('settings-events'); await press(tid(`evedit-0-${a}`)); none() })
+})
+
+/* (what lies under the box is the grid: the move's bar stands at the screen's foot) */
+it.each(['touch', 'mouse'] as const)('D5012: a quick second press on Move, %s: the day of the grid under it is not pressed, and the move waits', async kind => {
+  await world([14, 'Camp']); await box(14); await rest(); const first = performance.now(); await one(tid('event-peek-move')!, kind, 300, 1, first)
+  await one($(`[data-testid="event-0-${day(20)}"]`)!, kind, 300, 2, first + 150); expect([up(), on(a), on(day(20))]).toEqual([MOVING, ['Camp', 'free'], null])
+})
+
+it('D5012: the OIL list of a new public holiday up over the grid, the move waiting beneath it: Escape closes the list, a second ends the move', async () => {
+  const FRI = day(17)
+  await app('hunter')
+  await doing(() => { INPUTS.length = 0; expect(commitInput(null, draftOf({ person: PID.ranger, type: 'Duty', title: 'Gate', date: 'Jul 17', yr: 2026, allday: true, remarks: '' }), [PID.ranger])).toBe(true) })
+  await goLeaveWar(); await put(a, 'Camp', { kind: 'free' }); await move(14)
+  await doing(() => { expect(holidayAdd({ kind: 'ph', name: 'Fair', from: FRI, to: FRI })).toEqual({ ok: true }) }); expect([up(), OILLIST?.from]).toEqual([MOVING, FRI])
+  await key('Escape'); expect([up(), OILLIST], 'the list first').toEqual([MOVING, null])
+  await key('Escape'); expect([up(), on(a)], 'then the move').toEqual([GRID, ['Camp', 'free']])
+})

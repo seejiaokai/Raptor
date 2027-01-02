@@ -826,9 +826,6 @@ export function wireMove(
      *  EMPTY spot that is not — the page around it, never a control — ends the move ("unless i click on an empty
      *  area outside the leave war grids to cancel that function"). Absent: neither. */
     isGrid?: (t: Element) => boolean
-    /** Its place in the order Escape closes things, taken as the move was picked up: a list its own save opens over the grid (the OIL list of a new public
-     *  holiday) is newer, and closes first. Absent: the newest now. */
-    at?: number
   },
 ): () => void {
   // The ghost is a HOVER decoration, so it exists only where hover exists: a
@@ -980,7 +977,7 @@ export function wireMove(
   }
   /* ESCAPE ENDS THE MOVE IN ITS TURN (lwescape.ts; row 13): a window opened over the grid since answers first, and a standing
      "Discard what you typed?" is the card's (its Keep editing, the move kept - G1-6a) */
-  const offEsc = lwEscCloses(() => wrap, () => opts.onCancel(), null, { inPlace: true, at: opts.at })
+  const offEsc = lwEscCloses(() => wrap, () => opts.onCancel(), null, { inPlace: true })
   // Right-click cancels the move on a desktop (owner, 27 Aug 26 — "if I want to
   // cancel, I can just right click to deselect what I selected"): swallow the
   // browser context menu and drop the block, the mouse equivalent of Escape.

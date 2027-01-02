@@ -1,5 +1,5 @@
 /* THE LEAVE WAR'S EVENT WINDOW: SAVE HELD AT ITS FOOT, THE GREEN WORDS JUST ABOVE IT (his D4747 — his ruling, ask him before changing;
-   [EVENT-WINDOW-SAVE-FOOT], 30 Dec 26). What only a layout can say: Save, Move… and Delete whole and in sight whatever is pressed or typed, on one
+   [EVENT-WINDOW-SAVE-FOOT], 30 Dec 26). What only a layout can say: Save and Delete whole and in sight whatever is pressed or typed, on one
    pixel; what is said directly above them, seen; no date moving as it comes or goes; the last dates a swipe away; on a phone upright, on its side and
    with its keys up, and on a computer whose scroll bar takes room. */
 import { chromium, expect, test, type Locator, type Page } from '@playwright/test'
@@ -92,7 +92,7 @@ test('Save is whole, in sight and on one pixel whatever is pressed or typed, the
   }
 })
 
-test('an event already there: Move…, Save and Delete all in sight at its foot, "Other…" lit and the calendar up', async ({ page }) => {
+test('an event already there: Save and Delete both in sight at its foot, no Move between them (D5012), "Other…" lit and the calendar up', async ({ page }) => {
   if (isPhone()) await page.setViewportSize({ width: 402, height: 700 })
   await ready(page)
   const tid = tidOf(page)
@@ -101,9 +101,10 @@ test('an event already there: Move…, Save and Delete all in sight at its foot,
   await expect(tid(WIN)).toHaveCount(0)
   await press(tid('event-band-0-2026-01-20')); await stands(page); await opens(page, tid('event-peek-edit'))
   await expect(tid(WIN)).toBeVisible()
-  const three = ['event-move', 'event-apply', 'event-delete']
-  expect(await seen(page, three)).toEqual(all(three))
-  const x = await page.evaluate(ids => ids.map(id => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().left), three)
+  await expect(page.locator('.evactions button')).toHaveText(['Save', 'Delete'])
+  const both = ['event-apply', 'event-delete']
+  expect(await seen(page, both)).toEqual(all(both))
+  const x = await page.evaluate(ids => ids.map(id => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().left), both)
   expect([...x].sort((a, b) => a - b), 'in today\'s order').toEqual(x)
 })
 
@@ -198,7 +199,7 @@ test('a phone on its side with little room, the window made narrower: the words 
   }
   expect(grew, 'a line more in a box no taller').toBeGreaterThan(0)
 })
-/* "Done" stands where Save, Move… and Delete come: on a phone 320 wide pressed twice quickly it deleted the event, on his it saved and closed the window */
+/* "Done" stands where Save and Delete come: on a phone 320 wide pressed twice quickly it deleted the event, on his it saved and closed the window */
 test('"Done" of the presets pressed twice quickly deletes and saves nothing; "Edit presets" twice leaves the presets up', async ({ page }) => {
   test.skip(!isPhone(), 'a finger')
   await page.setViewportSize({ width: 320, height: 700 })
@@ -534,27 +535,19 @@ test('a computer whose scroll bar takes room: no box, date or button moves sidew
     }
   } finally { await browser.close() }
 })
-/* THE CARD AT "Move…" HOLDS ANY NAME (his D4994; the walk of 2 Jan 27): a name of 40 letters with no space ran out of the card, over the On grid box on a
-   computer and cut off at a phone's edge. Every letter and the closing quote inside the card, on his phone's width and the narrowest */
-test('D4994: a name of 40 wide letters with no space breaks inside the card at "Move…", none of it past the card\'s edge', async ({ page }) => {
-  const tid = tidOf(page), LONG = 'W'.repeat(40)
+/* THE SMALL BOX'S TWO BUTTONS (his D5012, the drawing docs/mock/2027-01-02-event-move-in-the-box): "⇄ Move" left of "Edit", 8 between them, whole inside the box on his phone's width
+   and the narrowest; on a phone a finger's height */
+test('D5012: "⇄ Move" and "Edit" stand side by side in the event\'s small box, a finger tall on a phone; Move starts the move', async ({ page }) => {
+  const tid = tidOf(page)
   await ready(page)
-  await opens(page, tid('event-0-2026-01-20')); await press(tid('event-other')); await tid('event-text').fill(LONG); await press(tid('event-tag-work')); await press(tid('event-apply'))
-  await expect(tid(WIN)).toHaveCount(0)
-  await press(tid('event-0-2026-01-20')); await stands(page); await opens(page, tid('event-peek-edit'))
-  await tid('event-text').fill('Camp'); await press(tid('event-move'))
-  await expect(tid('event-move-ask')).toBeVisible()
-  const past = () => page.evaluate(() => {
-    const card = document.querySelector<HTMLElement>('[data-testid="event-move-ask"]')!, q = card.querySelector<HTMLElement>('.askcard-q')!, c = card.getBoundingClientRect()
-    const words = document.createRange(); words.selectNodeContents(q)
-    const lines = [...words.getClientRects()]
-    return { said: q.textContent, out: lines.filter(r => r.left < c.left || r.right > c.right).length, lines: lines.length }
-  })
   for (const width of isPhone() ? [402, 320] : [page.viewportSize()!.width]) {
     await page.setViewportSize({ width, height: page.viewportSize()!.height })
-    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
-    const now = await past()
-    expect(now.said).toContain(`“${LONG}”`)
-    expect(now.out, `${width} wide: lines of the question past the card`).toBe(0)
+    await press(tid('event-0-2026-01-01')); await expect(tid('event-peek-move')).toBeVisible(); await stands(page)
+    const box = (await tid('event-peek').boundingBox())!, move = (await tid('event-peek-move').boundingBox())!, edit = (await tid('event-peek-edit').boundingBox())!
+    expect([move.height, edit.height, Math.round(edit.x - move.x - move.width), edit.y - move.y].map(Math.round), `${width} wide`).toEqual([isPhone() ? 44 : 32, isPhone() ? 44 : 32, 8, 0])
+    expect([move.x > box.x, edit.x + edit.width < box.x + box.width, edit.y + edit.height < box.y + box.height], `${width} wide, inside the box`).toEqual([true, true, true])
+    if (width !== 320) { await press(tid('event-0-2026-01-01')); await expect(tid('event-peek')).toHaveCount(0); await stands(page) }
   }
+  if (!isPhone()) await press(tid('event-0-2026-01-01'))
+  await press(tid('event-peek-move')); await expect(tid('event-move-banner')).toBeVisible(); await expect(tid(WIN)).toHaveCount(0)
 })

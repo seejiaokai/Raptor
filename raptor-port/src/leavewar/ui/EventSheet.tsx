@@ -77,15 +77,12 @@ import { changedBoxes } from './sheetcount'
 import { askSheet, sheetCountAsks } from './sheetask'
 import { closingForDoor, type FormCount } from '../../state/guard'
 import { CURPAGE } from '../../state/view'
-import { AskCard } from '../../ui/AskCard'
 import { discardStanding } from '../../ui/discard'
-import { backToHisBox } from '../../ui/DiscardCard'
 import { oneName } from '../../ui/discard-names'
 import { outOfDateSaid } from '../../ui/oilday'
 import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
 import { useEventFoot } from './eventfoot'
-import { DAYS_TAKEN, moveAskWords } from './eventmovewords'
 import { useFootNoteGuard } from './gridguard'
 import { pressNow } from '../../ui/presses'
 import { useVersion } from './useStore'
@@ -141,7 +138,7 @@ type Refused = { event: string; types: string; of: readonly EventDef[] }
 const stale = (r: Refused): Refused => (r.types && r.of !== getState().eventDefs ? { ...r, types: '' } : r)
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the event window and its presets view share one draft (name, kind, days, scope); split, its hooks and the order its effects run in would move
-export function EventSheet({ line, date, to, fresh = false, presets = false, run = false, onClose, onMove, onSaved }: {
+export function EventSheet({ line, date, to, fresh = false, presets = false, run = false, onClose, onSaved }: {
   line: number
   date: string
   to?: string
@@ -154,7 +151,6 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
    *  `date` to `to`, on "Repeat each day", so a rename keeps it a word a day and Delete takes every day of it. */
   run?: boolean
   onClose: () => void
-  onMove?: (m: { line: number; from: string; to: string }) => void
   /** a NEW event saved: its row and first day (the Events list rings it — the walk's F3) */
   onSaved?: (line: number, from: string) => void
 }) {
@@ -426,13 +422,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      (under "This day" they are not saved). So what is put back is no change, nor is what the app fills in or the presets bring. */
   const kindNow = preset ? preset.kind : pick === 'other' ? otherKind : null
   const openKind = typeof openPick === 'number' ? defs[openPick]!.kind : openPick === 'other' ? kindOf(orig) : null
-  /* (row by row, so a question can say what is not saved. The kind is the one that takes effect, a preset's too: with the same one lit it differs under "Other…"
-     alone, so it asks nothing of its own. `letters` is no row: the letters shown change by themselves with the name, and it says whether any of his own would be saved) */
-  const differs = {
-    name: textNow !== openName, lit: pick !== openPick, kind: kindNow !== openKind, grid: letters !== openLetters, letters: !lettersAsIs && (letters !== openLetters || letters !== (own ?? hint)),
-    days: scope !== asOpened.scope || (scope === 'range' && changedBoxes([mode, range], [asOpened.mode, asOpened.range]) > 0),
-  }
-  const changed = differs.name || differs.lit || differs.kind || differs.grid || differs.days
+  /* (the kind is the one that takes effect, a preset's too: with the same one lit it differs under "Other…" alone) */
+  const changed = textNow !== openName || pick !== openPick || kindNow !== openKind || letters !== openLetters
+    || scope !== asOpened.scope || (scope === 'range' && changedBoxes([mode, range], [asOpened.mode, asOpened.range]) > 0)
   /* TWO FORMS, each asked about on its own (D3413 144 A): the event, still at risk while its presets show, and their ＋ row, which asks from two boxes. A
      preset's own boxes save as they are left: never counted (D3613 Q-G). `closesAt`: an Undo or Redo that changes the events closes both; the presets opened by
      themselves stay. The event's `record` is the war's own, which its Save writes; none for a new one.
@@ -487,49 +479,19 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const [tries, setTries] = useState(0)
   useEventFoot(said, `${otherRow}|${outOfDate}|${problem}|${tries}`, !!problem, view === 'event')
 
-  /* "MOVE…" WITH SOMETHING NOT SAVED ASKS FIRST (his D4993, D4994): the card hangs from it, in this window, so it goes with it. Every part not saved is named, by what Save would
-     write (eventmovewords.ts). "Save and move" is Save itself and then the move, from where the event was SAVED; not offered where the save leaves a word repeated on several
-     days, for a move takes one day or one bar. Judged by what is picked: one day of a repeated event is that day (his D4920) */
-  const [moveAt, setMoveAt] = useState<HTMLElement | null>(null)
-  const goMove = (m: { line: number; from: string; to: string }) => { onClose(); onMove?.(m) }
-  const moveAsSaved = () => goMove({ line, from: band ? band.from : date, to: band ? band.to : date })
-  const firstDay = scope === 'day' ? date : range?.from, lastDay = scope === 'day' ? date : range?.to
-  const repeats = scope === 'range' && mode === 'repeat' && firstDay !== lastDay
-  const sameDays = firstDay === asOpened.range?.from && lastDay === asOpened.range?.to
-  const moveWords = () => moveAskWords(orig?.text ?? '', {
-    name: !differs.name ? null : textNow ? 'new' : 'emptied', kind: differs.kind && pick !== null, pick: differs.lit && !differs.name && !differs.kind, letters: differs.letters,
-    days: !differs.days ? null : !sameDays ? (firstDay === lastDay ? 'day' : 'days') : { button: scope === 'day' ? 'This day' : mode === 'repeat' ? 'Repeat each day' : 'One merged bar' },
-  }, repeats)
-  const keepEditing = () => { backToHisBox([moveAt?.closest<HTMLElement>('.bidsheet') ?? null], moveAt); setMoveAt(null) }
-
-  /* what the window itself still asks for before a save, '' where nothing */
-  const unready = (): string => {
-    if (pick === null) return 'Pick a preset, or type a name.'
-    if (pick === 'other' && !text.trim()) return 'Type a name for it.'
-    /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
-    if (pick === 'other' && kindSaved === null && named >= 0) return `“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`
-    if (fresh && !range) return 'Pick its day — or its first and last day — on the calendar.'
-    return !draft || (scope !== 'day' && !range) ? 'Pick the dates first.' : ''
-  }
-  /* SAVE WOULD CHANGE NOTHING (the preset of the very kind it has, one day "repeated" over itself): "Move…" has nothing to ask about and moves it as it stands (his D4993:
-     nothing changed, no question). Asked, "Save and move" saved nothing, and the second of the two presses of Undo he was told of took back something older */
-  const nothingToSave = !!landing && landing.idle && !landing.taken.length && !unready()
-
-  const apply = (move = false) => {
+  const apply = () => {
     setProblem('')
     setTries(n => n + 1)
-    const why = unready()
-    if (why || !draft) return setProblem(why)
-    /* A DAY PICKED ALREADY HOLDS THIS SAME EVENT, another of it (`taken`, state/store.ts): Save leaves that one event there (D4950), and "Save and move" would carry away one nobody
-       had opened. Refused before anything is saved (his D4993: a refused save moves nothing and the window says why), in the move's own words */
-    if (move && landing?.taken.length) return setProblem(DAYS_TAKEN)
+    if (pick === null) return setProblem('Pick a preset, or type a name.')
+    if (pick === 'other' && !text.trim()) return setProblem('Type a name for it.')
+    /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
+    if (pick === 'other' && kindSaved === null && named >= 0) return setProblem(`“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`)
+    if (fresh && !range) return setProblem('Pick its day — or its first and last day — on the calendar.')
+    if (scope !== 'day' && !range) return setProblem('Pick the dates first.')
+    if (!draft) return setProblem('Pick the dates first.')
     const r = saveEvent(draft)
-    if (!r.ok) return setProblem(r.message)
-    if (fresh && landing) onSaved?.(landing.line, range!.from)
-    if (!move || !landing || !firstDay) return onClose()
-    /* (its row as worked out before the save: asked now, the event would stand in its own way. Its days as they stand after it: saved as a bar, that bar) */
-    const bar = bandAt(getState().period.bands, landing.line, firstDay)
-    goMove({ line: landing.line, from: bar?.from ?? firstDay, to: bar?.to ?? firstDay })
+    if (r.ok) { if (fresh && landing) onSaved?.(landing.line, range!.from); return onClose() }
+    setProblem(r.message)
   }
 
   const del = () => {
@@ -836,26 +798,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
           (owner, 31 Aug 26 — "move the save and delete buttons to the right …
           Save … make it blue cyan like how it is usually"). Save is `dchip save`,
           not the green `approve` the scope toggles use, so it reads as the one
-          commit button. */}
+          commit button. No "Move…" between them: an event is moved from the
+          small box its tap opens, beside "Edit" (his D5012, Matrix.tsx). */}
       <div className="bidsheet-row evactions">
-        {/* MOVE an existing event (owner, 31 Aug 26 — "drag an existing event to
-            move it, like LL"). Shown only for a placed event/band; it hands the
-            event's own span to the matrix, which runs the same drag-to-a-day move
-            mode the roster uses. Closes the sheet first, exactly like the roster
-            Move button. */}
-        {/* …but not for a run of one word on several days opened whole, from the Events list or by a drag over all of it (`whole`, the walk's F1): a move
-            takes one day or one band, so it would split the run (the code read's R2, 29 Oct 26) — its window offers
-            Repeat and Delete over the run, as the spec lists. */}
-        {onMove && !isNew && !whole && (band || (day && day.events[line])) && (
-          <button
-            className="dchip move"
-            data-testid="event-move"
-            onClick={e => { if (changed && !nothingToSave) setMoveAt(e.currentTarget); else moveAsSaved() }}
-          >
-            Move…
-          </button>
-        )}
-        <button className="dchip save" data-testid="event-apply" onClick={() => apply()}>
+        <button className="dchip save" data-testid="event-apply" onClick={apply}>
           Save
         </button>
         {!isNew && (band || (day && day.events[line])) && (
@@ -866,19 +812,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
       </div>
       </div>
       </div>
-      {moveAt && changed && <MoveCard at={moveAt} words={moveWords()} onKeep={keepEditing} onDiscard={moveAsSaved} onSave={repeats ? undefined : () => { setMoveAt(null); apply(true) }} />}
     </Sheet>
-  )
-}
-
-/** The question at "Move…" (his D4993, D4994), in the app's one look for question cards; a press beside it is Keep editing */
-function MoveCard({ at, words, onSave, onDiscard, onKeep }: { at: HTMLElement; words: { question: string; unsaved: string }; onSave?: () => void; onDiscard: () => void; onKeep: () => void }) {
-  return (
-    <AskCard at={at} onCancel={onKeep} testid="event-move-ask" label={words.question} question={words.question} sub={words.unsaved}>
-      {onSave && <button type="button" className="abtn" data-testid="event-move-save" onClick={onSave}>Save and move</button>}
-      <button type="button" className="abtn danger" data-testid="event-move-discard" onClick={onDiscard}>Discard and move</button>
-      <button type="button" className="abtn primary" data-testid="event-move-keep" onClick={onKeep}>Keep editing</button>
-    </AskCard>
   )
 }
 

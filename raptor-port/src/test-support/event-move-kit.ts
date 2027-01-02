@@ -1,9 +1,8 @@
-/* THE HELPERS OF ui/eventwindow-move*.test.tsx ("Move…" in the Leave War's event window with something not saved, and the move waiting for a day, in the whole app): one suite in
+/* THE HELPERS OF ui/event-move-*.test.tsx ("⇄ Move" in the small box a tap on a Leave War event opens, and the move waiting for a day, in the whole app: his D5012): one suite in
    several files, so that they run side by side. Each calls withThird() itself and hands `ended` to its own afterEach. */
 import { act } from '@testing-library/react'
 import { expect } from 'vitest'
 import { $, app, doing, goLeaveWar, guardTeardown, press, settle, tid, typeIn } from './msq-guard-testkit'
-import { setConflictChecker } from '../command'
 import { getState, saveEvent, type EventSave } from '../leavewar/state/store'
 import { _timelineEntries } from '../undo/timeline'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -14,9 +13,9 @@ export const put = (date: string, text: string, more: Partial<EventSave> = {}) =
 export const on = (iso: string, line = 0) => { const p = getState().period, x = p.bands.find(r => r.line === line && r.from <= iso && iso <= r.to), d = p.days.find(r => r.date === iso)!
   return x ? [x.text, x.kind ?? null, x.from, x.to] : d.events[line] ? [d.events[line], d.eventKinds?.[line] ?? null] : null }
 export const steps = () => _timelineEntries().filter(s => !s.undone).length
-export const up = () => [tid('event-sheet') !== null, tid('event-move-ask') !== null, tid('event-move-banner') !== null]
-export const WINDOW = [true, false, false], CARD = [true, true, false], MOVING = [false, false, true], GRID = [false, false, false]
-export const red = () => tid('event-problem')?.textContent ?? null
+/** which are up: the small box, the event window, the bar of a waiting move */
+export const up = () => [tid('event-peek') !== null, tid('event-sheet') !== null, tid('event-move-banner') !== null]
+export const BOX = [true, false, false], WINDOW = [false, true, false], MOVING = [false, false, true], GRID = [false, false, false]
 export const named = (v: string) => typeIn('[data-testid="event-text"]', v)
 export const undo = () => press($('#undoBtn'))
 
@@ -34,34 +33,28 @@ export const one = async (el: Element, kind: 'mouse' | 'touch', x: number, detai
 /** a day tapped on the grid, away from every button pressed before */
 export const land = async (n: number, line = 0) => { await one($(`[data-testid="event-${line}-${day(n)}"]`)!, 'mouse', 900) }
 
-/* Camp, an Off day on Tue 14 Jul, opened from its cell on the grid; "Camp A" typed over it */
-export async function camp(typed = true) {
-  await app('hunter'); await goLeaveWar(); await put(a, 'Camp', { kind: 'free' })
-  await press(tid(`event-0-${a}`)); await press(tid('event-peek-edit')); expect(up()).toEqual(WINDOW)
-  if (typed) await named('Camp A')
-}
+/** the admin's Leave War, with these events, each an Off day unless it says otherwise */
+export const world = async (...made: [number, string, Partial<EventSave>?][]) => { await app('hunter'); await goLeaveWar(); for (const [n, text, more] of made) await put(day(n), text, { kind: 'free', ...more }) }
+/** the small box of the event on a day, or of the bar that starts there */
+export const box = async (n: number) => { await press(tid(`event-0-${day(n)}`) ?? tid(`event-band-0-${day(n)}`)); expect(up(), 'the box').toEqual(BOX) }
+export const move = async (n: number) => { await box(n); await press(tid('event-peek-move')); expect(up(), 'the move waits').toEqual(MOVING) }
+/** the move waiting on Camp, an Off day on Tue 14 Jul */
+export async function waiting() { await world([14, 'Camp']); await move(14); expect(on(a)).toEqual(['Camp', 'free']) }
 
-/* THE MOVE WAITING ON AN EVENT OF 14 JUL, the two ways it comes to wait: "Move…" with nothing changed, and "Save and move" */
-export const WAYS = [['“Move…” with nothing changed', false], ['“Save and move”', true]] as const
-/** …on Camp, or on "Camp A", as saved then: its name */
-export async function waiting(saved: boolean) {
-  await camp(saved); await press(tid('event-move')); if (saved) await press(tid('event-move-save'))
-  const name = saved ? 'Camp A' : 'Camp'; expect([up(), on(a)], 'the move waits').toEqual([MOVING, [name, 'free']]); return name
-}
 /** every event of the period on screen, its name, kind and place */
 export const events = () => { const p = getState().period; return JSON.stringify([p.bands.map(b => [b.line, b.from, b.to, b.text]).sort(), p.days.flatMap(d => d.events.map((t, l) => [d.date, l, t, d.eventKinds?.[l]])).filter(x => x[2])]) }
 /* ⚙, and the two windows it opens that leave the move waiting */
 export const gear = async (id: string) => { await press(tid('settings-open')); await press(tid(id)) }
 export const shut = async () => { for (const id of ['win-days-x', 'events-close', 'settings-close']) if (tid(id)) await press(tid(id)) }
+/* (a second and more on: what has just come up takes no tap for half a second, his D4790) */
+export const rest = () => act(async () => { await new Promise(done => setTimeout(done, 700)) })
 /** the move has ended: no bar, and a day tapped then moves nothing */
 export async function over() {
   expect(up(), 'the bar is gone').toEqual(GRID); await shut(); const was = events(); await rest(); await land(20); await land(20, 1); expect(events(), 'a day tapped moves nothing').toBe(was)
 }
 /** the move still waits, and a day tapped takes the event picked there, with its kind */
-export async function goesOn(name: string, kind: string | null = 'free', line = 0) {
-  expect(up(), 'the bar stands').toEqual(MOVING); await shut(); await rest(); await land(21, line); expect([up(), on(a, line), on(day(21), line)]).toEqual([GRID, null, [name, kind]])
+export async function goesOn(name = 'Camp', kind: string | null = 'free') {
+  expect(up(), 'the bar stands').toEqual(MOVING); await shut(); await rest(); await land(21); expect([up(), on(a), on(day(21))]).toEqual([GRID, null, [name, kind]])
 }
-/* (a second and more on: what has just come up takes no tap for half a second, his D4790) */
-const rest = () => act(async () => { await new Promise(done => setTimeout(done, 700)) })
 
-export const ended = async () => { setConflictChecker(null); await guardTeardown() }
+export const ended = guardTeardown
