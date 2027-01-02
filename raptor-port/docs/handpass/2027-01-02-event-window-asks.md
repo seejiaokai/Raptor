@@ -118,6 +118,8 @@ Part 2, each put back: the signal taken out (8 tests), not put off to the end (4
 Part 3, each put back: the card skipped, the move from the day or the row opened, the days from the landing, a refusal ignored or moved on from, a programmer's words let through, "Save and move" offered for a repeated word, the kind or the letters left out of the grey line, letters counted that none would save,
 the keys not given back, "Discard and move" saving, the row not wrapping, a second press on "Move…" or on an answer let through: each caught by one test or more. The last was missed at first (only a day of the grid lay under the finger); "Cancel" and Undo under it were added.
 
+The walk's mends, each put back: the refused "Save and move" taken out (4 tests), or kept only where nothing at all would be written (2), the move always the newest for Escape (1), the member view not ending the move (`eventwindow-move-away.test.tsx`): each caught.
+
 ## Older tests that now expect something else (D4503)
 Part 1: the plan's table, and `msq-guard-discard-oil` "…the add row two boxes: it asks on its own" (one number for the window, now the two forms apart; D4992). Part 2: none.
 Part 3: none changed its answer; `msq-guard-rollcall` lists one card more in `EventSheet.tsx` (D4993).
