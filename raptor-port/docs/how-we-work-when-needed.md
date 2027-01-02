@@ -229,7 +229,6 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Sizing and running a walk
 
-- One-off, the walk of the published record's look-back fixes (PR 1088): Astra, not Opus, plans it. The agent's readings: a fresh one, having written neither of the two scenario lists, joins them, sizes the walk and writes what each walker does; the host checks its plan against his rulings and tells him anything it changes; all else stands [D4690, D4340, D4856, D607, D608, D4345].
 - Name the checks and estimate walk size and time at once. Confirm both after listing affected places and before walking [D4059].
 - Every walk of a screen has a plain-user round: the area's everyday tasks end to end, every control that opens or closes pressed, every other place that should show the result looked at, with pictures — on top of the change's own scenarios, never instead of them [D1557]. On a phone, a picture right after each tap as well as the settled one; a standing test that a dense screen's controls never turn a pinned cell see-through [D1281].
 - A long hand pass is fanned out across Sonnet walkers (Opus until he says to go back, D4365), each in its own world, driving a scripted real browser; the host opens their pictures and reproduces every finding before it enters the evidence sheet [D16, D17, D588, D3472, D595, D4365].

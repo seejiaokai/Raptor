@@ -201,6 +201,15 @@ Filed besides: lines 30 to 33, the Leave War's dates under "reduce motion" first
 
 A template is the one press left that makes two plans differ in the order of meetings nobody dragged: put to him as Question 16 (§12, 55).
 
+### The fourth walk, 2 Jan 27: a day template and the order of the meetings (D5001)
+
+Sized by the host before it started (D607):
+1. **Type:** a change to what an act saves, on a path two pages share (G, D); nothing new to press. Read first (D4692), no fault in it.
+2. **What only a walk finds:** the order drawn on Edit Schedule, the Scheduler Board and View-only Sched; the amber button; a finger's drag before and after; a name half typed; the lock and the names on a day signed; what a reload and another week bring back. The fitting itself is held by 2,000 random pairs and 17 tests.
+3. **The ledger:** the three walks of this job found the faults of this piece only where two acts met (a template and a pick, a time and a pick), so the cases pair acts.
+4. **Chosen:** high risk, saved data: two fresh Opus, apart, on his PC, 15 cases in two parts (what he sees; what is kept, and hurried hands), phone and desktop, about 30 minutes each side by side. The cases: an Astra's 12 and a fresh Opus's 13, joined. The order: `../superpowers/briefs/2027-01-02-template-order-walk-w8.md`. Lessons of §7.11 held against it: 2 and 20 (a fast press and a fast drag: a4, b3), 10 (left and come back to: a3), 12 (a window opened from both pages: b7), 25 (not only where the demo has it: b5, b6), 57 (pressed twice: b3), 63 (a yes is no proof: every order read from the page, and after a reload); the rest speak of gestures, windows and sizes this change does not touch.
+5. **After it:** TO FILL.
+
 ## 6. Cases carried by a test
 | Case | Test, in `raptor-port/src` | What it proves |
 |---|---|---|
