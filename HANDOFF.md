@@ -21,12 +21,13 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/db-limits-notes-658 -->
-### CHAT 657 (after 634) — [DB-LIMITS-TEST]'s notes on `main`'s side: the next batch — written 29 Dec 26, 23:20 — verify before use
+### CHAT 718 (after 657, 634) — [DB-LIMITS-TEST]'s notes on `main`'s side: the next batch — written 2 Jan 27, 15:45 — verify before use
 - **What:** notes only, on branch `claude/db-limits-notes-658`, no pull request yet. The first batch (findings, IT guide, 66 rulings, the table list, the practice jobs as text) went live as pull request 1106 on 29 Dec. The test itself goes on, on its own branch, which is never merged: its block is in `HANDOFF.md` of C:/Users/User/projects/Raptor-trial329.
-- **On it so far:** his answer on licences (each person applies for Power Apps Premium themselves), in the IT guide's section 3 part B and [IT-QUESTIONS]. Read by a fresh Opus, its points taken.
-- **To come here:** the result of his try of A and B (one save lets a person in, with a role), put off by him to 30 Dec; IT's reply on the one account for TALON. The findings, the report and the IT guide are written HERE, never on the test's branch.
-- **With him:** nothing but his try. The two finished trial branches stay (D4805). By the minute: `D:/raptor-work/657/STATE.md`.
-- **Rulings:** D4805; the next free number is past it · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 658 or the next free one by the live titles · **Model:** Opus 5.6, high.
+- **On it so far:** his answer on licences (each person applies for Power Apps Premium themselves), in the IT guide's section 3 part B and [IT-QUESTIONS], read by a fresh Opus, its points taken. The four reads of the safety stop that stood only on the test's branch, copied whole into `raptor-port/docs/superpowers/briefs/` (`2026-12-20-db-limits-round4-reads.md`, `2026-12-20-db-limits-fix5-reads.md`, `2026-12-22-db-limits-first-look-reads.md`, `2026-12-23-db-limits-first-look-design-3-reads.md`), read for private details first (D4770).
+- **To come here:** the result of his try of A and B (one save lets a person in, with a role); IT's reply on the one account for TALON; 19 skill notes from the test's branch, with fresh numbers, after `main` is brought in. The findings, the report and the IT guide are written HERE, never on the test's branch.
+- **With him:** he extends the trial environment first (by 6 Jan; it ends about 7 Jan), and does his try after (his choice, 2 Jan). The two finished trial branches stay (D4805). By the minute: `D:/raptor-work/718/STATE.md`.
+- **Bringing `main` in:** once, after his try; on 1 Jan it clashed in `HANDOFF.md`, `DECISIONS.md` and `.claude/decisions-full/how-we-work.md`.
+- **Rulings:** none since D4805 · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** by the live titles · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/plan-not-last-admin-632 -->
 ### CHAT 644 (after 632, 633, 637, 639 and 643): A SQUADRON'S FIRST ADMIN OF ITS OWN (C10, his D4720) — written 29 Dec 26, 11:14 — verify before use
