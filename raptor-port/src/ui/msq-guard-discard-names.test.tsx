@@ -18,9 +18,10 @@ import { withThird } from '../test-support/msq-world'
 import { PEOPLE } from '../engine/people'
 import { setWarSheetsProbe, warSheetCounts } from '../state/guard'
 import { discardName, formsAtRisk, guardRow } from './guard'
-import { DISCARD_NAMES, discardLine } from './discard-names'
+import { DISCARD_NAMES, asGiven, discardLine } from './discard-names'
+import { setPage } from '../state/view'
 import {
-  $, tid, app, press, settle, typeIn, guardTeardown, openUserRow, openArchRow, openAddForm, openHolImport, OPEN,
+  $, tid, app, doing, press, settle, typeIn, guardTeardown, openUserRow, openArchRow, openAddForm, openHolImport, OPEN,
   goTracker, trkDo, ev0, C, goLeaveWar,
 } from '../test-support/msq-guard-testkit'
 import { pickDate } from './datecal-testkit'
@@ -131,19 +132,23 @@ describe('the Leave War\'s sheets: named from the head a person sees, never its 
   })
 
   /* the real sheets, drawn */
-  it('a new event: "New event"; an existing line: "Event 1" — never "Edit event"', async () => {
+  it('a new event: "New event"; an existing line: "Event 1" — never "Edit event"; from another page, in full', async () => {
     await app('hunter')
     let r: ReturnType<typeof render> | null = null
     await act(async () => { r = render(createElement(EventSheet, { line: 0, date: '2026-07-15', onClose: () => {} })) })
+    expect(lastSheetName(), 'the schedule is the page shown').toBe(asGiven('New Leave War event, 15 Jul'))
+    await doing(() => { setPage('leavewar') })
     expect(lastSheetName()).toBe(tid('event-sheet')!.querySelector('.who')!.textContent === 'NEW EVENT' ? 'New event' : 'Event 1')
     expect(lastSheetName()).not.toBe('Edit event')
     act(() => { r?.unmount() })
   })
-  it('the event\'s presets: "Event presets"', async () => {
+  it('the event\'s presets: "Event presets"; from another page, in full', async () => {
     await app('hunter')
     let r: ReturnType<typeof render> | null = null
     await act(async () => { r = render(createElement(EventSheet, { line: 0, date: '2026-07-15', presets: true, onClose: () => {} } as any)) })
     expect(tid('event-types-sheet'), 'the premise: the presets drawn').not.toBeNull()
+    expect(lastSheetName(), 'the schedule is the page shown').toBe(asGiven('Leave War event presets'))
+    await doing(() => { setPage('leavewar') })
     expect(lastSheetName()).toBe('Event presets')
     act(() => { r?.unmount() })
   })

@@ -223,7 +223,7 @@ export function rawOnPurpose(): void { installed.checker?.raw() }
    page). Never read from the sheet's record: the war's settings record is coarse, and would ask where the sheet stays open */
 export type WarSheet = { showOnly: boolean; close: () => void | boolean; key?: object; count?: () => FormCount | null; lost?: () => FormCount | null; goesAt?: 'restore'; closeOnSignOut?: boolean }
 /* HOW MUCH A FORM HOLDS THAT A DOOR WOULD LOSE (G1-1 — ui/guard.ts useGuardCount says what a count is): its boxes filled
-   or changed, `always` for a sheet read in or a file picked, and the record it edits where it has one. Here so the war's
+   or changed, `always` for a sheet read in, a file picked, or a form that asks at one change (the Leave War's event window, D4992), and the record it edits where it has one. Here so the war's
    list can carry one with no import of a screen */
 /* `parts` (the fix round's item 6, chat 325 — his D3413 144 A, "each form is counted on its own, never added up"): a window
    holding two forms (the OIL tracker's award editor and its credit bar) hands one count a form. Read in two ways, as built
@@ -232,7 +232,7 @@ export type WarSheet = { showOnly: boolean; close: () => void | boolean; key?: o
    the window's own ✕, Escape and tap outside decide by the window's one count and, since G1-fix2 item 6, name each part
    that asks (leavewar/ui/sheetask.ts askSheet). `name` — the words a form gives itself
    on the card's grey line, printed as given (the credit bar's "OIL credits · Cinch" — his D3442 reading 13); none, the
-   window's head names it. `sel` — where a part stands inside its window, for Keep editing at the window's own card */
+   window's head names it; it may be a getter, read as the question is asked (the event window's depends on the page shown). `sel` — where a part stands inside its window, for Keep editing at the window's own card */
 /* `closesAt` — a form that an Undo or Redo closes only where the step changes what it stands on: it says so itself, of that step's own changes (the
    Leave War's event window, leavewar/ui/EventSheet.tsx: the events). None: no step but the ones above closes it.
    `holds` — a box of this form, left by the press now being made, refused its words, and the reason is to be read: so that press does nothing else. Asked once a

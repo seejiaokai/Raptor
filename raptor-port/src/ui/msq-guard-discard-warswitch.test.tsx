@@ -862,8 +862,9 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     if (field) fireEvent.change(tid(field)!, { target: { value } })
     const counts = () => warSheetCounts().map(c => c.boxes)
     const before = counts()
-    const asks = name === 'Credit bar' // person picked and reason typed
-    expect(Math.max(...before)).toBe(asks ? 2 : 1)
+    /* the credit bar: a person picked and a reason typed; the event window: one change (his D4992), a yes or no and no count */
+    const event = name === 'Event', asks = name === 'Credit bar' || event
+    expect([Math.max(...before), warSheetCounts().some(c => c.always)]).toEqual([event ? 0 : asks ? 2 : 1, event])
     await doing(() => { expect(grantOil([PID.hunter], 1, '2026-07-16', 'Local')).toBeNull() })
     for (const step of [globalUndo, globalRedo]) {
       await doing(() => { expect(step().ok).toBe(true) })

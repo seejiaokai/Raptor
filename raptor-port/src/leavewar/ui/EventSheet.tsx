@@ -73,10 +73,12 @@ import {
 import { compactSpan } from '../engine/compactspan'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet, SheetX } from './Sheet'
-import { changedBoxes, formsOneByOne } from './sheetcount'
+import { changedBoxes } from './sheetcount'
 import { askSheet, sheetCountAsks } from './sheetask'
-import { closingForDoor } from '../../state/guard'
+import { closingForDoor, type FormCount } from '../../state/guard'
+import { CURPAGE } from '../../state/view'
 import { discardStanding } from '../../ui/discard'
+import { oneName } from '../../ui/discard-names'
 import { outOfDateSaid } from '../../ui/oilday'
 import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
@@ -203,6 +205,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const [range, setRange] = useState<Range | null>(
     fresh ? null : band ? { from: band.from, to: band.to } : { from: date, to: to ?? date },
   )
+  const [asOpened] = useState({ text, scope, mode, range })
   const [view, setView] = useState<'event' | 'types'>(presets ? 'types' : 'event')
   /* ONE VIEW COME IN THE OTHER'S PLACE at a press: "Done" stands where Save and Delete come, so pressed twice quickly it saved, or deleted, the event
      (a blind read, 31 Dec 26). What came takes nothing from the second tap (gridguard.ts); to the grid it is one window, so it is told here */
@@ -369,7 +372,6 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      typed": the suggestion prints anyway). An event's own saved short form counts as typed — but not one that is what the
      app would suggest: an event left by its preset carries those (engine/presetkeep.ts), and another name has its own. */
   const ownLetters = (e: typeof orig) => (e?.short && e.short !== shortOf(defs, e.text, null) ? e.short : '')
-  const openGrid = ownLetters(orig)
   /* (the letters it would take onto ANOTHER name: settled once, as the window opens, never worked out again from presets changed behind it) */
   const [carry] = useState(() => {
     /* …nor the standard preset's own for the name it stands under, on an event its preset left behind (OFF on an old Off day: an old PH's were re-suggested, its were not),
@@ -379,51 +381,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   })
   const [grid, setGrid] = useState('')
   const [gridTyped, setGridTyped] = useState(false)
-  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
-     docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 8). The event's boxes against how it opened:
-     its name, the preset pressed, the kind under "Other…", On grid — only once typed (the app suggests it until then, as
-     the new war's name), the one day or a range, the bar or repeat, the dates. Its presets view is a window of its own
-     (the event's is not drawn while it shows), so it hands the SAME count: the event's draft stays counted there, and the add row's three
-     boxes beside them (AddType hands its count up): a door there closes the event too (the survey's finding 2, G1-2's), so
-     its boxes are lost with it — one count for the window, as one door loses both; but the two are two forms, each counted on
-     its own, never added up (G1-6a: his D3413 144 A, the reader finding of 9 Dec 26 — sheetcount.ts formsOneByOne: one box
-     in the event and one in the add row ask nothing). A preset's own name,
-     short form and kind save as they are left or tapped: never counted (Q-G). Its record, an event already on the day:
-     the one its Save writes in the change stream — the war's own record, `lw.war/<id>`, which holds every event of the
-     war (state/store.ts lwDecompose, saveEvent); none for a new event or the presets alone.
-     EACH CONTROL BY WHAT IT SHOWS (the fix round's item 4, chat 325 — Astra's finding 5; his D3613 Q-B, one control one box,
-     counted if changed from how it opened): never the window's own working values (`pressed`, `otherKind`), which an
-     already-lit preset pressed again changed twice while the preset shown and the event saved stayed the same —
-     - the Name: what he typed, but a preset's own name is the preset's (rule B, above: "it was never a name of this event's
-       own"), so typing one lights its preset and counts once, and pressing another preset, which empties it, counts once. KNOWN TO MISCOUNT where the two part (a preset's
-       name in other capitals, or emptied): two cures of 2 Jan 27 each opened another road, and both are out ([EVENT-WINDOW-LEADS] 63: never a third before his answer);
-     - the preset row: the preset it lights, once he has pressed one or the Name lights one; else as it opened;
-     - the Kind row: only while it is shown, under "Other…", and only once it differs from the kind the app last put there —
-       as it opened, or carried in from the preset lit when "Other…" was pressed (D3613's row, told on his page and not
-       contradicted: a box the app fills itself is not counted — applied here to the kind carried in, which is not in
-       his words: READING D3613; `kindAt`, below). */
-  const [openText] = useState(text)
-  /* (what it would show untouched, on the event as it stands now: what is written on it behind the window counts as no change of his) */
-  const openPick = pickFor(openText, startedOn, kindOf(orig))
-  const [hisKindAt, setKindAt] = useState<EventKind | null | undefined>(undefined)
-  const kindAt = hisKindAt !== undefined ? hisKindAt : kindOf(orig)
-  /* (the Name and On grid against how they opened, read by the presets of now: one renamed here is no change of the Name) */
-  const nameBox = (t: string) => (presetNamed(defs, t) >= 0 ? '' : t)
-  const evBoxes: unknown[] = [
-    nameBox(text) !== nameBox(openText),
-    (pressed !== null || named >= 0) && pick !== openPick,
-    pick === 'other' && otherKind !== kindAt,
-    (gridTyped ? grid : openGrid) !== openGrid, scope, mode, range,
-  ]
-  const [evOpened] = useState(() => evBoxes)
+  /* (what it would show untouched, on the event and the presets as they stand now: what is written on either behind the window is no change of his) */
+  const openPick = pickFor(asOpened.text, startedOn, kindOf(orig))
+  const openName = asOpened.text.trim() || (typeof openPick === 'number' ? defs[openPick]!.name : '')
   const [addBoxes, setAddBoxes] = useState(0)
-  const count = {
-    boxes: formsOneByOne(changedBoxes(evBoxes, evOpened), addBoxes),
-    ...(orig && !presets ? { record: { coll: 'lw.war', id: period.id } } : {}),
-    ...(presets ? {} : { closesAt: stepChangesEvents }),
-    /* (Undo and Redo, in reach over the window on a phone or a tablet, stop at a reason not yet read, as Done does) */
-    ...(view === 'types' ? { holds: heldOnce } : {}),
-  }
   // "‹" back to the event (G1-fix2 item 8): asks only for the add row's own count, the card at "‹"
   const askTypesBack = (at: HTMLElement) => {
     const panel = at.closest<HTMLElement>('.bidsheet')
@@ -449,10 +410,48 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      holidayOutOfDate). A line, never a question: Save is not held by it: `days`, below. */
   /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; under another name, untouched, the letters it takes
      there (`carry`), else none — it then prints its preset's or one from its name, and follows them if they change.
-     Untouched while its name stands, or emptied where that changes nothing the box shows, it is not handed in. */
+     Untouched while its name stands, put back to what the box showed, or emptied where that changes nothing it shows, it is not
+     handed in: written, the letters of its own preset made it an event that no longer follows it (his D4971). */
   const own = !orig ? null : sameText ? orig.short : (carry || null)
-  const lettersAsIs = !gridTyped || (grid.trim() === '' && (!own || own === hint)) || (own === NO_LETTERS && grid.trim() === own)
+  const letters = gridTyped ? grid.trim() || hint : own ?? hint, openLetters = orig?.short ?? shortOf(defs, openName, null)
+  const lettersAsIs = !gridTyped || (sameText && letters === openLetters) || (grid.trim() === '' && (!own || own === hint))
   const short: string | null | undefined = !lettersAsIs ? grid : sameText ? undefined : own
+  /* WHAT CLOSING IT WOULD LOSE: ONE CHANGE ASKS (his D4992, for this window alone), and it is a yes or no, never a count of boxes: the count missed a name in
+     other capitals, and each cure of it missed another road ([EVENT-WINDOW-LEADS] 63). Changed is what differs from the window untouched: the name Save would
+     write, letter for letter; the preset lit, or "Other…"; the kind under it; the letters to print; the days, and, for a range alone, its dates and its shape
+     (under "This day" they are not saved). So what is put back is no change, nor is what the app fills in or the presets bring. */
+  const kindNow = preset ? preset.kind : pick === 'other' ? otherKind : null
+  const openKind = typeof openPick === 'number' ? defs[openPick]!.kind : openPick === 'other' ? kindOf(orig) : null
+  /* (row by row, so a question can say what is not saved. The kind is the one that takes effect, a preset's too: with the same one lit it differs under "Other…"
+     alone, so it asks nothing of its own. `gridTyped` is no row: the letters shown change by themselves with the name, and it says whether he typed them) */
+  const differs = {
+    name: textNow !== openName, lit: pick !== openPick, kind: kindNow !== openKind, grid: letters !== openLetters, gridTyped,
+    days: scope !== asOpened.scope || (scope === 'range' && changedBoxes([mode, range], [asOpened.mode, asOpened.range]) > 0),
+  }
+  const changed = differs.name || differs.lit || differs.kind || differs.grid || differs.days
+  /* TWO FORMS, each asked about on its own (D3413 144 A): the event, still at risk while its presets show, and their ＋ row, which asks from two boxes. A
+     preset's own boxes save as they are left: never counted (D3613 Q-G). `closesAt`: an Undo or Redo that changes the events closes both; the presets opened by
+     themselves stay. The event's `record` is the war's own, which its Save writes; none for a new one.
+     THE NAME EACH IS GIVEN on that question is read as it is asked, for a page change does not draw this again. On the Leave War, the window's own: its head says it
+     (none given), but the presets' head does not say the event's. From another page that says nothing ("Event 1"), so there it is given in full, by the name and dates
+     it was opened with, never what he typed. */
+  const nameOf = (form: 'event' | 'types', full: boolean): string | undefined => {
+    if (form === 'types') return full ? 'Leave War event presets' : undefined
+    if (!full) return view === 'event' ? undefined : fresh ? 'New event' : `Event ${line + 1}`
+    const days = asOpened.range ? `, ${compactSpan(asOpened.range.from, asOpened.range.to)}` : ''
+    return (first ? `Leave War event: ${oneName(first.text)}` : 'New Leave War event') + days
+  }
+  const elsewhere = () => CURPAGE !== 'leavewar'
+  const closesAt = presets ? {} : { closesAt: stepChangesEvents }
+  const count: FormCount = {
+    boxes: addBoxes, always: !presets && changed,
+    parts: [
+      ...(presets ? [] : [{ boxes: 0, always: changed, ...(orig ? { record: { coll: 'lw.war', id: period.id } } : {}), ...closesAt, get name() { return nameOf('event', elsewhere()) } }]),
+      ...(view === 'types' ? [{ boxes: addBoxes, ...closesAt, get name() { return nameOf('types', elsewhere()) } }] : []),
+    ],
+    /* (Undo and Redo, in reach over the window on a phone or a tablet, stop at a reason not yet read, as Done does) */
+    ...(view === 'types' ? { holds: heldOnce } : {}),
+  }
   /* ONE DRAFT for what the window says and for Save alike: one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet.
      The row is the writer's to settle (state/store.ts eventPlan): a new event from the list has none, an event that meets another gets a free one */
   const draft = ((): EventSave | null => {
@@ -520,8 +519,6 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     setProblem('')
     const carried = pick === 'other' ? otherKind : preset ? preset.kind : null
     setOtherKind(carried)
-    /* (the kind the app puts in the Kind row — his own choice, made under "Other…" already, is never reset as the app's) */
-    if (pick !== 'other') setKindAt(carried)
     setPressed('other')
   }
   /* Choose a kind in the Kind row; the one already lit, pressed again, goes back to Note. */

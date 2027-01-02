@@ -12,7 +12,7 @@ import { sheetFormName } from '../../ui/discard-names'
 import { guardRow, countAsks, closeAsADoor, closeNamedForm, pageLostIds } from '../../ui/guard'
 import { askDiscardAt, warSheetCounts, warSheetKeyOf, warSheetGoesAt, closeWarAll, closeWarPicked, warPickedOpen, whileLeavingBy, type WayOut, type FormCount, type GuardOpts } from '../../state/guard'
 
-/** a Leave War window's count asks (two boxes, or a file picked — the guard's own threshold for its `lwsheet` row) */
+/** a Leave War window's count asks (two boxes, a file picked, or any change of the event window, D4992 — the guard's own threshold for its `lwsheet` row) */
 export function sheetCountAsks(c: FormCount | null | undefined): boolean {
   const row = guardRow('lwsheet')
   return !!c && !!row && countAsks(row, c)

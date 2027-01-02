@@ -291,17 +291,17 @@ describe('G1-6a (2) — the editor and the bar counted one by one (reader findin
     expect(card(), 'closed quietly').toBeNull()
     expect(closed).toBe(1)
   })
-  it('the event\'s presets opened from an event: the event\'s draft one box, the add row one — two forms of one box, closed quietly at Escape', async () => {
+  it('the event\'s presets opened from an event: the event\'s draft one box, the add row one: Escape asks for the event alone (his D4992; it closed quietly before)', async () => {
     let shut = 0
     render(<><EventSheet line={0} date="2026-01-05" onClose={() => { shut++ }} /><DiscardCard /></>)
     await type('event-text', 'CO visit')
     await click(tid('event-edit-types'), 'Edit presets')
     await type('evtype-add-name', 'Stand-down')
-    expect(warSheetCounts().map(c => c.boxes), 'what a door reads: neither form asks').toEqual([1])
+    expect(warSheetCounts().map(c => [!!c.always, c.boxes]), 'what a door reads: the event asks, the add row\'s one box does not').toEqual([[true, 0], [false, 1]])
     await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' }) })
     await settle()
-    expect(card(), 'closed quietly').toBeNull()
-    expect(shut).toBe(1)
+    expect(card()?.querySelector('.askcard-sub')?.textContent, 'the event alone').toBe('New Leave War event, 5 Jan')
+    expect(shut).toBe(0)
   })
   it('…the add row two boxes: it asks on its own', async () => {
     render(<><EventSheet line={0} date="2026-01-05" onClose={() => {}} /><DiscardCard /></>)

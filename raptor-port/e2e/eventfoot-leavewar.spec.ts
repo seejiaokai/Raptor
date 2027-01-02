@@ -363,7 +363,8 @@ test('D4742: the calendar down, no space above Save before the words; once they 
   expect(room).toBeGreaterThan(20)
   await press(tid('event-quick-1')); await expect(tid('event-outofdate')).toHaveCount(0)
   expect([await gap(page), moved(was, await tops(page, [PH, 'event-quick-1']))], 'the words gone').toEqual([room, still(2)])
-  await press(tid('event-cancel')); await expect(tid(WIN)).toHaveCount(0)
+  /* (the ✕ asks "Discard what you typed?" at one change since his D4992) */
+  await press(tid('event-cancel')); await press(tid('discard-go')); await expect(tid(WIN)).toHaveCount(0)
   await opens(page, tid('event-0-2026-01-13'))
   expect(await gap(page), 'opened afresh').toBe(0)
 })

@@ -505,7 +505,7 @@ function useKeyboardInset(panelRef: { current: HTMLDivElement | null }) {
    more boxes lost; the G1-6 brief's Revision 3 and its two Fable checks). Asked at the way out — the head ✕, a tap outside
    (the scrim's click on a desktop, the shield's on a touch screen) and Escape — never inside the window's close, which is
    also its Save's, its Cancel's and the doors' own closer (MARK, above; the first check's F3). The window's own count
-   decides (`count`, two boxes or a file picked — sheetask.ts sheetCountAsks); fewer, it closes at once as before.
+   decides (`count`, two boxes, a file picked, or any change of the event window — sheetask.ts sheetCountAsks); fewer, it closes at once as before.
    - THE ✕ is every window's own guarded close, handed down to its head (SheetX, below — every head ✕ of the Leave War uses
      it, counted or not, for the box left first: the check's question 5 and F6; a roll-call test holds the list).
    - WHERE THE CARD HANGS: from the ✕ pressed; at Escape from the window's own ✕ (READING D1628, of a key, told to him on
