@@ -52,7 +52,8 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 
 **Signing in and out: Works in this way.** On 28 December a tiny Power App of our own, "Sign out", with one button, really signed you out on your PC, tried once in a private window: TALON's link then asked for the account and its password. Sign out in Microsoft's purple bar does it too. After Microsoft's general sign-out page, TALON still opened without asking.
 - **A button inside TALON can open it:** tried once on 2 January, in a new tab and in the same tab; Microsoft stopped neither. In the same tab it takes TALON's place, and after signing out the Back arrow led to Microsoft's "Pick an account", not to TALON. So the same tab is the better way (the agent's suggestion): nothing of TALON stays open in it.
-- **One click more:** Microsoft first asks which account to sign out of. Somebody who walks away before that click may still be signed in.
+- **The small app needs no button of its own:** tried once on 2 January, it signs out by itself as it opens. So signing out takes two clicks: Sign out in TALON, then your account on Microsoft's page.
+- **That second click:** Microsoft first asks which account to sign out of. Somebody who walks away before that click may still be signed in.
 - **A TALON tab left open** still showed the schedule, and you could still change it, until it was reloaded. Then it asked who you are.
 *So when we build it:* TALON's Logout first asks about anything not saved, as you decided (D129, D2592, D2594, D3436). Our plan: it then locks TALON in every open tab, so that nobody can see or change anything there, opens the Sign out app, and tells the person to finish there. This matters most on shared PCs.
 
