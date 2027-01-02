@@ -2,15 +2,15 @@
 /* THE TRIAL'S OWN CHECKS (redesign 3, 2 Jan 27): an input that came while a plan was parked is written on that plan as at the moment it came.
    TWINS: plans that are copies of one another, with nothing typed, dragged or sorted since, must read the same after ANY string of presses on inputs.
    Then the named cases of the brief. Never part of the app. */
-import { describe, expect, it } from 'vitest'
-import { PID, signInAs, useMsqWorld } from '../test-support/msq-world'
+import { afterAll, describe, expect, it } from 'vitest'
+import { on, PID, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { accept, amend, as, copyPlan, FRI, friday, live, load, meeting, moveTo, plainDay, plan, plans, publish, remove, save, settle, type, useFriday, version } from '../test-support/waiting-doors'
 import { arrow, press } from '../test-support/waiting-kit'
 import * as K from '../test-support/ground-load-kit'
 import { addDayTpl, DAYTPL_CFG } from '../engine/daytpl'
 import { dayDrafts, dayFromPlan } from '../engine/drafts'
 import { elogLoad } from '../engine/editlog'
-import { INPUTS } from '../engine/inputs'
+import { idsOf, INPUTS } from '../engine/inputs'
 import { drawnGround } from '../engine/order'
 import { dayApproved, dayShownPendCount } from '../engine/publish'
 import { loadWeek } from '../state/store'
@@ -45,7 +45,16 @@ const drag = async (p: string, q: string) => { const at = (s: string) => `mv:g.$
 const undo = async (k = 1) => { for (let i = 0; i < k; i++) { expect(globalUndo().ok).toBe(true); await settle() } }
 const redo = async (k = 1) => { for (let i = 0; i < k; i++) { expect(globalRedo().ok).toBe(true); await settle() } }
 
+/* a button pressed: it was there, and it took */
+const acc = async (dest: 'g' | 'u' | 'x', t = 'Review') => { expect(await accept(dest, t), `${t}: the button ${dest}`).toBe(true) }
+/* off Ground to Unavailable, and back from wherever it stands off the programme: each road goes by Reject, as on screen */
+const away = async (t = 'Review') => { await acc('x', t); await acc('u', t); expect(meeting(t).acc).toBe('u') }
+const back = async (t = 'Review') => { if (meeting(t).acc === 'u') await acc('x', t); await acc('g', t) }
+const forAll = (t: string) => idsOf(meeting(t)).map(String).includes('allavail')
+const turnAll = async (t: string) => { const was = forAll(t); await save({}, t, was ? ['pike'] : ['allavail']); expect(forAll(t), `${t}: ALL AVAIL or named`).toBe(!was) }
+
 /* ---- twins ---- */
+const took = { undo: 0, redo: 0, away: 0, all: 0 }
 const STEPS = 45
 const [FIRST, LAST] = String(process.env.TWIN_SEEDS || '1-30').split('-').map(Number) as [number, number]
 const TITLES = ['Review', 'Lunch', 'Safety', 'Brief', 'Yarn'], TIMES = ['07:00', '08:00', '09:00', '09:00', '10:00', '11:00', '14:00', null] as const
@@ -53,7 +62,8 @@ const TITLES = ['Review', 'Lunch', 'Safety', 'Brief', 'Yarn'], TIMES = ['07:00',
 async function twins(seed: number, log: string[]) {
   const r = rand(seed), of = <T,>(l: readonly T[]): T => l[Math.floor(r() * l.length)]!
   let n = 0
-  const clock = () => as('saber', 7 + Math.floor(n / 60), n % 60)
+  /* (the clock alone: a sign-in, the same person's too, ends the Undo list) */
+  const clock = () => on(15, 7 + Math.floor(n / 60), n % 60)
   const onDay = (t: string) => !!meeting(t) && (friday().ground as Row[]).some(g => g.src && !g.kept && String(g.src) === String(meeting(t).iid))
   const itsDay = (t: string) => !!meeting(t) && String(meeting(t).date) === 'Jul 17'
   plainDay(); as('saber', 6)
@@ -63,24 +73,26 @@ async function twins(seed: number, log: string[]) {
   await copyPlan(); if (r() < 0.5) await copyPlan()
   const same = (why: string) => { for (const id of others()) expect(timed(look(id)), `${why}: plan ${id} against the live day`).toBe(timed()) }
   same(`seed ${seed}, the copies`)
+  const all = () => JSON.stringify([live(), timed(), others().map(id => [id, timed(look(id))])])
   const ACTS: [name: string, weight: number, can: () => boolean, go: () => Promise<unknown>][] = [
     ['file', 6, () => TITLES.some(t => !meeting(t)), () => fileAt([of(['pike', 'badger'])], of(TITLES.filter(x => !meeting(x))), of(TIMES))],
-    ['a member files', 2, () => TITLES.some(t => !meeting(t)), async () => { signInAs('ranger'); await fileAt([PID.ranger], of(TITLES.filter(x => !meeting(x))), of(TIMES)); clock(); await settle() }],
+    ['a member files', 2, () => TITLES.some(t => !meeting(t)), async () => { signInAs('ranger'); await fileAt([PID.ranger], of(TITLES.filter(x => !meeting(x))), of(TIMES)); as('saber', 7 + Math.floor(n / 60), n % 60); await settle() }],
     ['re-time', 8, () => TITLES.some(onDay), () => retime(of(TIMES.filter(Boolean)) as string, of(TITLES.filter(onDay)))],
     ['all day', 1, () => TITLES.some(onDay), async () => { const t = of(TITLES.filter(onDay)); await save(meeting(t).allday ? { allday: false, sTime: '09:00', eTime: '10:00' } : { allday: true }, t) }],
-    ['reject', 2, () => TITLES.some(onDay), () => accept('x', of(TITLES.filter(onDay)))],
-    ['unavailable', 1, () => TITLES.some(onDay), () => accept('u', of(TITLES.filter(onDay)))],
-    ['accept', 4, () => TITLES.some(t => itsDay(t) && !onDay(t)), () => accept('g', of(TITLES.filter(t => itsDay(t) && !onDay(t))))],
-    ['reject and accept', 3, () => TITLES.some(onDay), async () => { const t = of(TITLES.filter(onDay)); await accept('x', t); await accept('g', t) }],
+    ['reject', 2, () => TITLES.some(onDay), () => acc('x', of(TITLES.filter(onDay)))],
+    ['unavailable', 2, () => TITLES.some(t => onDay(t) && !forAll(t)), async () => { await away(of(TITLES.filter(t => onDay(t) && !forAll(t)))); took.away++ }],
+    ['accept', 4, () => TITLES.some(t => itsDay(t) && !onDay(t)), () => back(of(TITLES.filter(t => itsDay(t) && !onDay(t))))],
+    ['reject and accept', 3, () => TITLES.some(onDay), async () => { const t = of(TITLES.filter(onDay)); await acc('x', t); await acc('g', t) }],
     ['delete', 1, () => TITLES.some(t => meeting(t)), () => remove(of(TITLES.filter(t => meeting(t))))],
     ['to Thursday', 1, () => TITLES.some(onDay), () => moveTo(3, of(TITLES.filter(onDay)))],
     ['back to Friday', 3, () => TITLES.some(t => meeting(t) && !itsDay(t)), () => moveTo(FRI, of(TITLES.filter(t => meeting(t) && !itsDay(t))))],
-    ['ALL AVAIL or named', 1, () => TITLES.some(onDay), async () => { const t = of(TITLES.filter(onDay)), m = meeting(t); await save({}, t, (m.people || []).some((p: Row) => /allavail/.test(String(p.id || p))) || m.person === 'allavail' ? ['pike'] : ['allavail']) }],
+    ['ALL AVAIL or named', 2, () => TITLES.some(onDay), async () => { await turnAll(of(TITLES.filter(onDay))); took.all++ }],
     ['copy', 2, () => plans().length < 4, () => copyPlan()],
     ['pick', 6, () => plans().length > 1, async () => { const was = timed(); await plan(of(others())); expect(timed(), `seed ${seed}, press ${n}: the pick of a twin changed the day`).toBe(was) }],
     ['another week and back', 1, () => true, async () => { loadWeek('20/07/2026'); await settle(); loadWeek('13/07/2026'); await settle(); elogLoad(); clock() }],
-    ['Undo', 4, () => true, async () => { globalUndo(); await settle() }],
-    ['Redo', 3, () => true, async () => { globalRedo(); await settle() }],
+    /* one that took is gone back and forth once, and each side comes back exactly, on every plan; one refused changes nothing */
+    ['Undo', 4, () => true, async () => { const was = all(), ok = globalUndo().ok; await settle(); const now = all(); if (!ok) { expect(now).toBe(was); return } took.undo++; await redo(); expect(all(), `seed ${seed}, press ${n}: Redo of that Undo`).toBe(was); await undo(); expect(all(), `seed ${seed}, press ${n}: that Undo again`).toBe(now) }],
+    ['Redo', 3, () => true, async () => { const was = all(), ok = globalRedo().ok; await settle(); const now = all(); if (!ok) { expect(now).toBe(was); return } took.redo++; await undo(); expect(all(), `seed ${seed}, press ${n}: Undo of that Redo`).toBe(was); await redo(); expect(all(), `seed ${seed}, press ${n}: that Redo again`).toBe(now) }],
   ]
   for (n = 1; n <= STEPS; n++) {
     const can = ACTS.filter(a => a[2]()), sum = can.reduce((s, a) => s + a[1], 0)
@@ -93,6 +105,7 @@ async function twins(seed: number, log: string[]) {
 }
 describe('twins: plans that are copies, nothing typed or dragged since, read the same after every press on the inputs', () => {
   const seeds = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i)
+  afterAll(() => { if (seeds.length >= 20) for (const [what, n] of Object.entries(took)) expect(n, `how often it was really pressed: ${what}`).toBeGreaterThan(10) })
   it.each(seeds)('seed %i', async seed => {
     const log: string[] = []
     try { await twins(seed, log) } catch (e) { (e as Error).message = `${(e as Error).message}\n  the presses: ${log.join(' | ')}`; throw e }
@@ -125,12 +138,13 @@ it.each(['rejected and accepted', 'deleted and undone', 'to Unavailable and back
   await start(); await fileAt(['pike'], 'Review', '09:00'); await fileAt(['badger'], 'Lunch', '10:00')
   const b = await copyPlan(), a = plans().find(x => x !== b)!
   await retime('12:00', 'Lunch')
-  if (how === 'rejected and accepted') { await accept('x'); await retime('08:00', 'Lunch'); await accept('g') }
+  if (how === 'rejected and accepted') { await acc('x'); expect(rows()).toBe('LUNCH'); await retime('08:00', 'Lunch'); await acc('g') }
   else if (how === 'deleted and undone') { await remove(); await undo() }
-  else if (how === 'to Unavailable and back') { await accept('u'); await retime('08:00', 'Lunch'); await accept('g') }
-  else if (how === 'to Thursday and back') { await moveTo(3); await retime('08:00', 'Lunch'); await moveTo(FRI) }
-  else { await save({}, 'Review', ['allavail']); await retime('08:00', 'Lunch'); await save({}, 'Review', ['pike']) }
+  else if (how === 'to Unavailable and back') { await away(); expect(rows()).toBe('LUNCH'); await retime('08:00', 'Lunch'); await back() }
+  else if (how === 'to Thursday and back') { await moveTo(3); expect(rows()).toBe('LUNCH'); await retime('08:00', 'Lunch'); await moveTo(FRI) }
+  else { await turnAll('Review'); await retime('08:00', 'Lunch'); await turnAll('Review') }
   await retime('13:00', 'Lunch'); await retime('07:00')
+  expect(rows()).toBe(how === 'deleted and undone' ? 'REVIEW LUNCH' : 'LUNCH REVIEW')   // (an Undo puts it back where it stood; each other way on goes to its time)
   const was = timed()
   expect(timed(look(a))).toBe(was); await plan(a); expect(timed()).toBe(was); await plan(b); expect(timed()).toBe(was)
 })
@@ -148,7 +162,7 @@ it('typed lines on the other plan only, and its own dragged order: the arrival g
   await retime('15:00'); await fileAt(['badger'], 'Lunch', '12:00'); expect(rows()).toBe('MAP. REVIEW TEA. LUNCH')
   const seen = rows(look(b))
   /* B's own lines as they stood; REVIEW by 10:00 and LUNCH by 12:00 (REVIEW then at 15:00) where they break B's order least */
-  expect(seen.replace(/ ?(REVIEW|LUNCH)/g, '').trim()).toBe('TEA. MAP. EXTRA.')
+  expect(seen).toBe('TEA. MAP. EXTRA. LUNCH REVIEW')
   await retime('06:00'); await retime('05:00', 'Lunch'); expect(rows(look(b))).toBe(seen)               // a new time moves no line on a parked plan
   await plan(b); expect(rows()).toBe(seen); await plan(a); expect(rows()).toBe('MAP. REVIEW TEA. LUNCH'); await plan(b); expect(rows()).toBe(seen)
   await undo(3); expect(rows()).toBe('MAP. REVIEW TEA. LUNCH')

@@ -235,19 +235,20 @@ describe('Y. a day nobody saved', () => {
 
 /* ANY ROAD, AGAINST A MODEL. The model is the ruling written out (D4882, D4785): each plan is a list of the lines that show and nothing else; a drag moves one line of it;
    an Auto sort puts it in order; one that comes, for the first time or again, goes to its time: the gap where the fewest of the lines that show are against it, of equal
-   gaps the lowest; a new time moves none; a plan that is not in use is brought level as the plan in use is left: an input that came since goes to its time there too, each
-   after the ones that came before it. After every act the app shows the
+   gaps the lowest; a new time moves none, on any plan; one that comes takes its place on EVERY plan then, by the times the lines have then, each among that plan's own lines
+   (D5000), and one that goes leaves every plan. After every act the app shows the
    model's list. Weeks closed and opened, saves for other reasons, publishing, Undo with and without Redo among the acts. */
 describe('R. any road, against the ruling written out', () => {
   const [from, to] = (process.env.ORDER_SEEDS || '1-6').split('-').map(Number) as [number, number]
   const rand = (seed: number) => { let s = seed * 2654435761 % 4294967296; return (n: number) => { s = (s * 1664525 + 1013904223) % 4294967296; return Math.floor(s / 4294967296 * n) } }
-  type L = { n: string; t: string; input: boolean; k: number; came?: number }
+  type L = { n: string; t: string; input: boolean; k: number }
   const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3)
   const cmp = (a: L, b: L) => mins(a.t) - mins(b.t) || Number(a.input) - Number(b.input) || a.k - b.k
   const land = (f: L[], x: L) => { let best = f.length, least = Infinity; for (let n = 0; n <= f.length; n++) { const bad = f.filter((y, j) => (j < n ? cmp(x, y) < 0 : cmp(y, x) < 0)).length; if (bad <= least) { least = bad; best = n } } f.splice(best, 0, x) }
-  it.each(Array.from({ length: to - from + 1 }, (_, i) => from + i))('seed %i', async seed => {
+  /* (8417: filed at 14:00 while the other plan was parked, then given 07:00: last on both) */
+  it.each([...new Set([...Array.from({ length: to - from + 1 }, (_, i) => from + i), ...(process.env.ORDER_SEEDS ? [] : [8417])])])('seed %i', async seed => {
     const r = rand(seed), pick = <T,>(l: T[]): T => l[r(l.length)]!, T = ['Review', 'Lunch', 'Safety'], TIMES = ['07:00', '08:30', '09:00', '09:30', '11:00', '14:00'], log: string[] = [], here = String(CURWEEK)
-    await base(); let k = 10, comings = 0; const M = { sheets: new Map<string, L[]>(), live: '' }
+    await base(); let k = 10; const M = { sheets: new Map<string, L[]>(), live: '' }
     M.sheets.set('', [{ n: 'STORES', t: '08:00', input: false, k: 1 }, { n: 'BRIEF', t: '10:00', input: false, k: 2 }])
     let out = false; if (r(3) === 0) { await publish(); out = true }
     if (!out && r(2)) { const { b } = await two(), l = M.sheets.get('')!; M.sheets.clear(); for (const p of plans()) M.sheets.set(p, l.map(x => ({ ...x }))); M.live = b; if (r(2)) { const c = await copyPlan(); M.sheets.set(c, l.map(x => ({ ...x }))); M.live = c } }
@@ -255,13 +256,10 @@ describe('R. any road, against the ruling written out', () => {
     /* what the input is now: its start, and whether it stands on Friday's Ground Programme */
     const inp = new Map<string, { t: string; k: number; day: string; all: boolean; rej: boolean }>()
     const stands = (t: string) => { const i = inp.get(t); return !!i && i.day === 'fri' && !i.all && !i.rej }
-    const come = (f: L[], t: string) => { const i = inp.get(t)!; land(f, { n: t.toUpperCase(), t: i.t, input: true, k: i.k, came: ++comings }) }
+    const come = (f: L[], t: string) => { const i = inp.get(t)!; land(f, { n: t.toUpperCase(), t: i.t, input: true, k: i.k }) }
     const go = (f: L[], t: string) => { f.splice(f.findIndex(y => y.n === t.toUpperCase()), 1) }
-    /* the live sheet follows each act at once */
-    const settleM = (t: string, was: boolean) => { const now = stands(t); if (now && !was) come(F(), t); else if (!now && was) go(F(), t); else if (now) F().find(y => y.n === t.toUpperCase())!.t = inp.get(t)!.t }
-    const level = () => { for (const [p, f] of M.sheets) { if (p === M.live) continue
-      for (const x of [...f]) if (x.input) { const l = F().find(y => y.n === x.n && y.came === x.came); if (l) x.t = l.t; else f.splice(f.indexOf(x), 1) }
-      for (const y of F().filter(y => y.input && !f.some(x => x.n === y.n)).sort((a, b) => a.came! - b.came!)) land(f, { ...y }) } }
+    /* every sheet follows each act at once: what the app writes on a parked one only as the live one is left must read the same (D5000) */
+    const settleM = (t: string, was: boolean) => { const now = stands(t); for (const f of M.sheets.values()) { if (now && !was) come(f, t); else if (!now && was) go(f, t); else if (now) f.find(y => y.n === t.toUpperCase())!.t = inp.get(t)!.t } }
     const copy = () => ({ s: new Map([...M.sheets].map(([p, f]) => [p, f.map(x => ({ ...x }))])), l: M.live, i: new Map([...inp].map(([a, b]) => [a, { ...b }])) })
     let closed = false
     /* half of the days with plans begin with the presses that a leftover visit came back through (the first go of this design): filed, away, back on another plan, this one picked */
@@ -276,7 +274,7 @@ describe('R. any road, against the ruling written out', () => {
       else if (act === 10 && i && i.day === 'fri' && !closed) { w = i.rej ? `accept ${t}` : `reject ${t}`; await accept(i.rej ? 'g' : 'x', t); i.rej = !i.rej; settleM(t, was) }
       else if (act < 13 && !closed && F().length > 1) { const v = [...F()], x = pick(v), y = pick(v.filter(z => z !== x)), down = v.indexOf(y) > v.indexOf(x); w = `drag ${x.n} on ${y.n}`; await drag(x.n, y.n); const f = F(); f.splice(f.indexOf(x), 1); f.splice(f.indexOf(y) + (down ? 1 : 0), 0, x) }
       else if (act < 15 && !closed) { w = 'sort'; await sort(); M.sheets.set(M.live, [...F()].sort(cmp)) }
-      else if (act === 15 && !closed && M.sheets.size > 1) { const p = g?.[1] || pick([...M.sheets.keys()].filter(p => p !== M.live)); w = `pick ${p}`; level(); expect(look(p), [...log, w, 'look'].join(' > ')).toBe(shown(M.sheets.get(p)!)); await plan(p); M.live = p }
+      else if (act === 15 && !closed && M.sheets.size > 1) { const p = g?.[1] || pick([...M.sheets.keys()].filter(p => p !== M.live)); w = `pick ${p}`; expect(look(p), [...log, w, 'look'].join(' > ')).toBe(shown(M.sheets.get(p)!)); await plan(p); M.live = p }
       else if (act === 16 && !closed) { if (out && r(2)) { w = 'amend'; await amend() } else { w = 'remark'; await type(`gr:${FRI}.${at('BRIEF')}.rmks`, `R${n}`) } }
       else if (act === 17) { w = closed ? 'open' : 'close'; loadWeek(closed ? here : '20/07/2026'); board(); await settle(); closed = !closed }
       else if (act === 18 && !closed) { w = 'reload'; await again() }

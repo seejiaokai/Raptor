@@ -14,7 +14,7 @@
    of the app. */
 import { writeFileSync } from 'node:fs'
 import { afterAll, describe, expect, it } from 'vitest'
-import { PID, useMsqWorld } from '../test-support/msq-world'
+import { on, PID, useMsqWorld } from '../test-support/msq-world'
 import { accept, amend, as, copyPlan, file, FRI, friday, live, load, meeting, moveTo, plainDay, plan, plans, publish, redBox, remove, said, save, seat, settle, type, useFriday, version, withdraw } from '../test-support/waiting-doors'
 import { arrow, press } from '../test-support/waiting-kit'
 import { addDayTpl, DAYTPL_CFG } from '../engine/daytpl'
@@ -111,7 +111,11 @@ async function round(seed: number, log: string[]) {
   const most = of([2, 3, 3, 4, 4])
   let n = 0, lines = 0
   DAYTPL_CFG.splice(0)
-  const who = () => { const w = r() < 0.5 ? 'saber' : 'hunter'; as(w, 7 + Math.floor(n / 60), n % 60); return w }
+  /* (signed in only as the person changes: a sign-in ends the Undo list) */
+  let here = 'saber'
+  const who = () => { const w = r() < 0.5 ? 'saber' : 'hunter', h = 7 + Math.floor(n / 60); if (w === here) on(15, h, n % 60); else as(w, h, n % 60); here = w; return w }
+  const all = () => JSON.stringify([live(), shown(friday()), others().map((t: Row) => [String(t.id), shown(dayFromPlan(FRI, t.d, { id: t.id }).day)])])
+  let moved = false
   const at = (p: string) => friday().ground.findIndex((g: Row) => g.prog === p && (!!g.src || /^OWN/.test(p)))
   const mine = () => (friday().ground as Row[]).filter(g => !g.src && /^OWN/.test(String(g.prog)))
   const onDay = (t: string) => !!meeting(t) && (friday().ground as Row[]).some(g => g.src && !g.kept && String(g.src) === String(meeting(t).iid))
@@ -188,8 +192,8 @@ async function round(seed: number, log: string[]) {
     ['sign', 2, () => true, async () => { for (const role of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, role, PID.saber); await settle() }],
     ['out', 4, () => !out(), () => publish()],
     ['amendment', 3, () => out(), () => amend()],
-    ['Undo', 3, () => true, async () => { if (globalUndo().ok) tally.undo++; await settle() }],
-    ['Redo', 2, () => true, async () => { if (globalRedo().ok) tally.redo++; await settle() }],
+    ['Undo', 3, () => true, async () => { const was = all(); moved = globalUndo().ok; await settle(); const now = all(); if (!moved) { expect(now).toBe(was); return } tally.undo++; expect(globalRedo().ok).toBe(true); await settle(); expect(all(), `seed ${seed}, press ${n}: Redo of that Undo`).toBe(was); expect(globalUndo().ok).toBe(true); await settle(); expect(all(), `seed ${seed}, press ${n}: that Undo again`).toBe(now) }],
+    ['Redo', 2, () => true, async () => { const was = all(); moved = globalRedo().ok; await settle(); if (!moved) { expect(all()).toBe(was); return } tally.redo++ }],
   ]
   await copyPlan(); lookAll(`seed ${seed}, the first copy`)
   /* in most rounds two plans have a line the first has not, before anything else is pressed: a road by the first is then one by a plan that cannot say */
@@ -198,8 +202,8 @@ async function round(seed: number, log: string[]) {
     const can = ACTS.filter(a => a[2]()), sum = can.reduce((s, a) => s + a[1], 0)
     let x = r() * sum; const act = can.find(a => (x -= a[1]) < 0) ?? can[0]!
     const by = who(); log.push(`${n} ${by}: ${act[0]}`)
-    await act[3]()
-    lookAll(`seed ${seed}, press ${n} (${act[0]})`, act[0] === 'Undo' || act[0] === 'Redo')
+    moved = false; await act[3]()
+    lookAll(`seed ${seed}, press ${n} (${act[0]})`, moved)
   }
 }
 
