@@ -499,6 +499,17 @@ over ["event-sheet: not there","events-sheet: FREE","win-days: FREE","win-holida
 calendar shut => NO QUESTION | up events-sheet | page-leavewar | keys: on nothing | note: no note
 DONE
 
+===== a3c-day2-P (43 s, 7 pictures)
+undo Undid: Blade’s Brief
+the day's head pressed => NO QUESTION | up event-sheet,win-days | page-inputs | keys: days-tab-holidays | note: no note
+an ✕ in sight ["win-sansday-x"]
+the day shut => NO QUESTION | up event-sheet,win-days | page-inputs | keys: inSansMode | note: no note
+save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-leavewar | keys: discard-stay | note: no note
+Discard => NO QUESTION | up events-sheet,win-days,win-holiday | page-leavewar | keys: hol-save-more | note: no note
+after: FORM name "" grid "OFF" ::  Pick a start date Saved: Visit, Tue 21 Jul. Cancel Save and add another Save
+after: list ["Tue 14 Jul Camp Off day ✕","Tue 21 Jul Visit Off day ✕","Tue 14 Jul Camp OFF","Tue 21 Jul Visit OFF"]
+DONE
+
 ===== a4b-P (58 s, 5 pictures)
 AWAY ["page-inputs",["event-sheet"]]
 moved to 2028: FORM name "Camp" grid "CAM" ::  4 Jan 28 Delete Cancel Save
@@ -1120,6 +1131,228 @@ back => NO QUESTION | up event-sheet | page-leavewar | keys: Leave War | note: n
 back: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
 DONE
 
+===== a8a2-P (36 s, 0 pictures)
+   (brought into sight: event-0-2026-07-20; before, "off screen" was there)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8a1-P (37 s, 0 pictures)
+   (brought into sight: event-0-2026-07-20; before, "off screen" was there)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8b1-P (37 s, 0 pictures)
+   (brought into sight: event-0-2026-07-20; before, "off screen" was there)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8b2-P (34 s, 0 pictures)
+   (brought into sight: event-0-2026-07-20; before, "off screen" was there)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8cd-P (35 s, 0 pictures)
+   (brought into sight: event-0-2026-07-20; before, "off screen" was there)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8a1-D (35 s, 0 pictures)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8a2-D (34 s, 0 pictures)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8b1-D (35 s, 0 pictures)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8b2-D (35 s, 0 pictures)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a8cd-D (34 s, 0 pictures)
+OIL list: ⠿ OIL — Thu 16 Jul Public holiday ✕ Thu 16 Jul is now a public holiday. 2 TO ANSWER Yes to all No to all till 17 Jul NomadOD Overseas duty — exercise, off island Yes · FO No 17:00–18:30 RangerAPPOINTMENT Medical / PHA Yes · HO No What is left goes to the schedulers’ bells Later Save
+!! STOPPED after event-tag-off :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== a9b1-P (21 s, 0 pictures)
+one box, back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+one box on coming back 
+one box, Done => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+presets PRESETS name · on grid · kind ‹ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ＋ Reset to standard Done
+DONE
+
+===== a9b-P (27 s, 5 pictures)
+one box, Escape => Discard what you typed? Event 1 Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+two boxes, Escape => Discard what you typed? Event 1 · Event presets Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+boxes Range RG
+two boxes, back => Discard what you typed? Event presets Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+up ["event-types-sheet"]
+back again => Discard what you typed? Event presets Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+Discard at back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+x => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+DONE
+
+===== a9a-P (27 s, 5 pictures)
+Edit presets => NO QUESTION | up event-types-sheet | page-leavewar | keys: on nothing | note: no note
+back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+back: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+Done => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+Done: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+Escape => Discard what you typed? Event 1 Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   kept ["event-types-sheet"] keys evtype-name-0
+outside => Discard what you typed? Event 1 Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   kept ["event-types-sheet"] keys evtype-name-0
+Undo => Discard what you typed? Event 1 Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   kept ["event-types-sheet"] keys evtype-name-0
+end: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== a9c-P (22 s, 1 pictures)
+one box, back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+then x => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+two boxes, back => Discard what you typed? Event presets Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+event: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+then x => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+DONE
+
+===== a9f-P (21 s, 7 pictures)
++ Event => NO QUESTION | up event-sheet | page-leavewar | keys: settings-open | note: no note
+its month July 2026 ›
+new: Name "" On grid "" lit [] dates "Pick a start date" problem "null"
+Move… there? false Delete? false
+x untouched => NO QUESTION | up events-sheet | page-leavewar | keys: events-add | note: no note
+Trip, x => Discard what you typed? New event Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+kept: Name "Trip" On grid "TRI" lit ["Other…","Note"] dates "Pick a start date" problem "null"
+keys event-text
+16 Jul: Name "Trip" On grid "TRI" lit ["Other…","Note","16"] dates "16 Jul 26" problem "null"
+Move… there? false
+with a day, x => Discard what you typed? New event Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+Discard => NO QUESTION | up events-sheet | page-leavewar | keys: events-add | note: no note
+DONE
+
+===== a9d-P (31 s, 8 pictures)
+after the delete => NO QUESTION | up event-types-sheet | page-leavewar | keys: on nothing | note: no note
+presets PRESETS name · on grid · kind ‹ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ＋ Reset to standard Done
+presets: Undo — a Leave War setting || GREY: Nothing to redo.
+Done => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+x => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+Reset => NO QUESTION | up event-types-sheet | page-leavewar | keys: types-reset | note: no note
+reset says Reset to standard
+Reset 2 => NO QUESTION | up event-types-sheet | page-leavewar | keys: types-reset | note: no note
+presets PRESETS name · on grid · kind ‹ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ＋ Reset to standard Done
+presets PRESETS name · on grid · kind ‹ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ＋ Reset to standard Done
+Done => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+x => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+DONE
+
+===== a9a-D (24 s, 4 pictures)
+Edit presets => NO QUESTION | up event-types-sheet | page-leavewar | keys: on nothing | note: no note
+back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+back: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+Done => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+Done: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+Escape => Discard what you typed? Event 1 Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   kept ["event-types-sheet"] keys evtype-name-0
+outside => Discard what you typed? Event 1 Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+   kept ["event-types-sheet"] keys evtype-name-0
+end: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== a9b-D (26 s, 5 pictures)
+one box, Escape => Discard what you typed? Event 1 Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+two boxes, Escape => Discard what you typed? Event 1 · Event presets Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+boxes Range RG
+two boxes, back => Discard what you typed? Event presets Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+up ["event-types-sheet"]
+back again => Discard what you typed? Event presets Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+Discard at back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+x => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+DONE
+
+===== a9b1-D (20 s, 0 pictures)
+one box, back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+one box on coming back 
+one box, Done => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+presets PRESETS name · on grid · kind ‹ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ＋ Reset to standard Done
+DONE
+
+===== a9c-D (24 s, 1 pictures)
+one box, back => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+then x => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+two boxes, back => Discard what you typed? Event presets Discard Keep editing | up event-types-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+event: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+then x => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+DONE
+
+===== a9f-D (20 s, 7 pictures)
++ Event => NO QUESTION | up event-sheet | page-leavewar | keys: settings-open | note: no note
+its month July 2026 ›
+new: Name "" On grid "" lit [] dates "Pick a start date" problem "null"
+Move… there? false Delete? false
+x untouched => NO QUESTION | up events-sheet | page-leavewar | keys: events-add | note: no note
+Trip, x => Discard what you typed? New event Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+kept: Name "Trip" On grid "TRI" lit ["Other…","Note"] dates "Pick a start date" problem "null"
+keys event-text
+16 Jul: Name "Trip" On grid "TRI" lit ["Other…","Note","16"] dates "16 Jul 26" problem "null"
+Move… there? false
+with a day, x => Discard what you typed? New event Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+Discard => NO QUESTION | up events-sheet | page-leavewar | keys: events-add | note: no note
+DONE
+
+===== a9d-D (32 s, 8 pictures)
+after the delete => NO QUESTION | up event-types-sheet | page-leavewar | keys: on nothing | note: no note
+presets PRESETS name · on grid · kind ‹ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ＋ Reset to standard Done
+presets: Undo — a Leave War setting || GREY: Nothing to redo.
+Done => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+x => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+Reset => NO QUESTION | up event-types-sheet | page-leavewar | keys: types-reset | note: no note
+reset says Reset to standard
+Reset 2 => NO QUESTION | up event-types-sheet | page-leavewar | keys: types-reset | note: no note
+presets PRESETS name · on grid · kind ‹ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ＋ Reset to standard Done
+presets PRESETS name · on grid · kind ‹ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ✕ PH Off day No leave Work ＋ Reset to standard Done
+Done => NO QUESTION | up event-sheet | page-leavewar | keys: event-text | note: no note
+event: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+x => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+DONE
+
+===== a9e-P (31 s, 5 pictures)
+presets by themselves => NO QUESTION | up event-types-sheet | page-leavewar | keys: settings-open | note: no note
+Undo of the meeting => NO QUESTION | up event-types-sheet | page-inputs | keys: undoBtn | note: Undid: Blade’s Brief
+holiday saved => NO QUESTION | up event-types-sheet,win-days | page-inputs | keys: hol-add | note: no note
+saved: list ["Tue 21 Jul Fair OFF"]
+back => NO QUESTION | up event-types-sheet | page-leavewar | keys: burger | note: no note
+boxes ["Range","RG"]
+DONE
+
+===== a9f-away-P (32 s, 5 pictures)
+left: Name "Trip" On grid "TRI" lit ["Other…","Note"] dates "Pick a start date" problem "null"
+Undo of the meeting => NO QUESTION | up event-sheet | page-inputs | keys: undoBtn | note: Undid: Blade’s Brief
+Save => Discard what you typed? New Leave War event Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up events-sheet,win-days | page-inputs | keys: hol-add | note: no note
+Discard: list ["Tue 21 Jul Fair OFF"]
+war => NO QUESTION | up events-sheet | page-leavewar | keys: burger | note: no note
+DONE
+
+===== a9f-away-day-P (32 s, 5 pictures)
+left: Name "Trip" On grid "TRI" lit ["Other…","Note","16"] dates "16 Jul 26" problem "null"
+Undo of the meeting => NO QUESTION | up event-sheet | page-inputs | keys: undoBtn | note: Undid: Blade’s Brief
+Save => Discard what you typed? New Leave War event Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up events-sheet,win-days | page-inputs | keys: hol-add | note: no note
+Discard: list ["Tue 21 Jul Fair OFF"]
+war => NO QUESTION | up events-sheet | page-leavewar | keys: burger | note: no note
+DONE
+
 ===== a10-D (217 s, 52 pictures)
 --- step 1
 159.0.8154.112 Wed Jul 15 2026 10:00:09 GMT+0800 (GMT+08:00) 142
@@ -1393,4 +1626,76 @@ after reload ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
 events ["Fri 24 Jul Fest A Public holiday ✕","Tue 28 Jul Camp Off day ✕","Thu 30 – Fri 31 Jul Visit Public holiday ✕"]
 holidays ["Fri 24 Jul Fest A PH","Tue 28 Jul Camp OFF","Thu 30 – Fri 31 Jul Visit PH"]
 up ["win-days"] | page page-inputs | note no note
+DONE
+
+===== o2-delete-D (23 s, 2 pictures)
+Delete, one change => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+grid []
+after: Undo — removing the event “Camp” on 14 Jul || GREY: Nothing to redo.
+grid []
+undo Undid: removing the event “Camp” on 14 Jul ["0-07-14=CAM"]
+DONE
+
+===== o2-delete-P (24 s, 2 pictures)
+Delete, one change => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+grid []
+after: Undo — removing the event “Camp” on 14 Jul || GREY: Nothing to redo.
+grid []
+undo Undid: removing the event “Camp” on 14 Jul ["0-07-14=CAM"]
+DONE
+
+===== o1-letters-P (39 s, 1 pictures)
+name typed: FORM name "Fair B" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+the box left: FORM name "Fair B" grid "FAI" ::  9 Jul 26 Delete Cancel Save
+!! STOPPED after [data-testid="hol-list"] [data-from="2026-07-21"] :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+
+===== o3-samename-P (30 s, 5 pictures)
+   (brought into sight: event-0-2026-07-15; before, "stage" was there)
+grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=VIS"]
+typed: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+card Move “Visit” with or without your changes? The new name isn’t saved yet. Save and move Discard and move Keep editing | Save and move there? true
+bar Tap a day to move this event Cancel | problem null | up ["event-move-banner"] | grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=CAM"]
+moved ["0-07-14=CAM","0-07-15=CAM","0-07-20=CAM"]
+moved: Undo — the war’s dates or name || GREY: Nothing to redo.
+DONE
+
+===== o4-oil-P (41 s, 2 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days,win-oilday | page-inputs | keys: win-oilday | note: no note
+OIL list ⠿ OIL — Thu 23 Jul Public holiday · Fest ✕ Fest is now a public holiday. 1 TO ANSWER Yes to all No to all 10:00–11:00 Drifter, Echo, Ranger, SaberMEETING Flight safety brief By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save
+OIL list: ⠿ OIL — Thu 23 Jul Public holiday · Fest ✕ Fest is now a public holiday. 1 TO ANSWER Yes to all No to all 10:00–11:00 Drifter, Echo, Ranger, SaberMEETING Flight safety brief By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save
+end: list ["Tue 14 Jul Camp OFF","Thu 23 Jul Fest PH"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+DONE
+
+===== o5-twice-F (35 s, 3 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+   twice on hol-save | under the second press: hol-save
+Save twice => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+1: list ["Tue 14 Jul Camp OFF"]
+   twice on discard-stay | under the second press: win-holiday
+Keep editing twice => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+form: FORM name "Fair" grid "FAI" ::  21 Jul 26 Cancel Save and add another Save
+   twice on discard-go | under the second press: days-parts
+Discard twice => NO QUESTION | up win-days | page-inputs | keys: hol-add | note: no note
+2: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF"]
+2: Undo — an Off day on 21 Jul || GREY: Nothing to redo.
+DONE
+
+===== o6-month-P (34 s, 4 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+a date stepped => NO QUESTION | up event-sheet,win-days | page-inputs | keys: win-days | note: no note
+stepped: Undo — the event “Camp” on 14 Jul || Redo — Blade’s Brief
+war => NO QUESTION | up event-sheet | page-leavewar | keys: burger | note: no note
+event: Name "camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+DONE
+
+===== o7-reload-P (33 s, 2 pictures)
+AUG => Discard what you typed? Event 1 Discard Keep editing | up event-sheet,discard-card | page-leavewar | keys: discard-stay | note: no note
+after => NO QUESTION | up  | page-leavewar | keys: month-AUG | note: no note
+opened again: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+grid ["0-07-14=CAM"]
+a Work event is no holiday: list []
+after reload: list []
 DONE

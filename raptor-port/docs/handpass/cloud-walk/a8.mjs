@@ -8,7 +8,7 @@ const build = async k => {
   await k.press('event-0-' + J(16), 900); await k.press('event-quick-0', 300); await k.press('event-apply', 900); if (await k.has('win-oilday')) await h(k).later()
   await k.press('event-0-' + J(17), 900); await k.press('event-quick-3', 300); await k.press('event-apply', 900)
   await k.press('event-0-' + J(21), 900); await k.press('event-other', 300); await k.type('event-text', 'Bar'); await k.press('event-tag-free', 300); await k.press('event-scope-range', 400); await k.date(J(21)); await k.date(J(23)); await k.press('event-apply', 900)
-  await k.make(27, 'ph', 'off'); await k.make(29, 'Zed', 'free'); k.say('grid', await k.grid())
+  await k.press('event-0-' + J(27), 900); await k.press('event-other', 300); await k.type('event-text', 'ph'); await h(k).ev('ph typed in a new event'); if (await k.has('event-tag-off')) await k.press('event-tag-off', 300); await h(k).ev('before Save'); await k.press('event-apply', 900); if (await k.has('win-oilday')) await h(k).later(); await k.make(29, 'Zed', 'free'); k.say('grid', await k.grid())
 }
 const nw = async k => { await k.press('event-0-' + J(28), 900) }
 const ev = d => k => k.open(d)
