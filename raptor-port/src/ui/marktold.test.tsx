@@ -74,7 +74,7 @@ it('a marked jet moved above its neighbour: the bubble is headed by the number i
   expect(bubble({ bfld: `fr:0.0.${li}.0` }).head).toBe(`${f.cs} ${f.msn} · #1`)
 })
 
-/* (walker of 2 Jan 27: a remark typed after the red box headed the bubble "VL · #2 REMARKS", typed before it "VL BFM · #1") */
+/* (before 2 Jan 27 a remark typed after the red box headed the bubble "VL · #2 REMARKS", typed before it "VL BFM · #1") */
 it('a marked jet with a remark typed too: the bubble is headed by the jet, whichever came last', async () => {
   const li = day().waves[0].formations.findIndex((f: any) => f.aircraft.length > 1), f = day().waves[0].formations[li], key = `fr:0.0.${li}.1`, head = `${f.cs} ${f.msn} · #2`
   as('saber', 9); press({ lflag: `0.0.${li}.1` }); as('saber', 10); await type(key, 'ROOM 6')
