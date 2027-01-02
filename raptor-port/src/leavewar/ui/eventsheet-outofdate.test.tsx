@@ -12,7 +12,7 @@ import { resetSched, setDayApproved, signOf } from '../../engine/publish'
 import { stashClear } from '../../engine/weekstash'
 import { UNIT } from '../../engine/unitview'
 import { loadWeek, switchUnit } from '../../state/store'
-import { addEventBand, addEventRow, deleteEvent, eventDays, getState, holidayAdd, lwRedo, lwUndo, saveEvent, setDayEvent, worldUnit, type EventPlace } from '../state/store'
+import { addEventBand, addEventRow, deleteEvent, eventLanding, getState, holidayAdd, lwRedo, lwUndo, saveEvent, setDayEvent, updateEventType, worldUnit, type EventSave } from '../state/store'
 import { dayFacts, publishedDaysOf } from '../sync'
 import { dayEventKind } from '../engine/period'
 import { askLw } from './lwnav'
@@ -170,15 +170,17 @@ describe('its days are the ones Save would write', () => {
     expect(said(), 'Thursday alone went out as a working day').toBe('Thu 16 Jul is already published. Publish it again so the crew earn OIL.')
   })
 
-  it('"Repeat each day" names no day it would skip: one that carries a merged event on the same line', () => {
+  it('"Repeat each day" over a merged event on the same line skips no day, so all are named (his D4950)', () => {
     at142(WED, THU, FRI)
     act(() => { addEventBand(0, THU, FRI, 'Ex Valiant') })
     open(WED)
     press(PH); press('event-scope-range'); press('event-mode-repeat'); press(`event-day-${FRI}`)
-    expect(said()).toBe(ONE)
+    expect(said()).toBe(THREE)
+    expect(el('event-otherrow').textContent).toBe('“Ex Valiant” is already on 16–17 Jul, so Save puts this event on the Event 2 row.')
+    expect(el('event-otherrow').nextElementSibling, 'the amber line stands over the green words').toBe(el('event-outofdate'))
     press('event-apply')
     expect(screen.queryByTestId('event-sheet')).toBeNull()
-    expect([WED, THU, FRI].map(d => dayFacts(d).kind), 'as said: Wednesday alone').toEqual(['ph', null, null])
+    expect([WED, THU, FRI].map(d => dayFacts(d).kind), 'as said: all three').toEqual(['ph', 'ph', 'ph'])
   })
 
   it('a merged bar made a repeat over its own days names them all: its own bar is not another', () => {
@@ -220,9 +222,9 @@ describe('its days are the ones Save would write', () => {
     press(`event-day-${WED}`); press('event-scope-day'); expect(foot(), 'opened on Thursday').toEqual([true, false, parts, null])
   })
 
-  it('"One merged bar" over another merged bar, which Save refuses, names no day; beside it, it does', () => {
+  it('"One merged bar" with no Event row free, which Save refuses, names no day; beside the events there, it does', () => {
     at142(WED, THU, FRI)
-    act(() => { addEventBand(0, THU, FRI, 'Ex Valiant') })
+    act(() => { for (let l = 0; l < getState().eventRows; l++) addEventBand(l, THU, FRI, 'Ex Valiant') })
     open(WED)
     press(PH); press('event-scope-range'); expect(said()).toBe(ONE)
     press(`event-day-${FRI}`); expect(said(), 'nothing would be saved').toBeNull()
@@ -300,7 +302,37 @@ describe('it is a line and nothing more', () => {
   })
 })
 
+/* THE DAYS OF ONE EVENT MAY STORE DIFFERENT THINGS: one follows its preset, one carries a holiday's kind. The line names a day by what Save writes on THAT day */
+describe('a repeated event whose days store different things, its preset made Work in the window', () => {
+  const made = (first: string, second: string, extra = () => {}) => {
+    at142(THU); act(() => { holidayAdd({ kind: 'ph', name: 'PH', from: first, to: first }); setDayEvent(second, 0, 'PH'); extra() })
+    render(<EventSheet line={0} date={WED} to={THU} run onClose={() => {}} />)
+    press('event-edit-types'); press('evtype-kind-0-work'); press('types-done')
+  }
+  it('the published day follows the preset, so Save leaves it a working day: not named, whichever day comes first', () => {
+    made(WED, THU); expect(said()).toBeNull()
+    press('event-apply'); expect([dayFacts(WED).kind, dayFacts(THU).kind]).toEqual(['ph', null])
+  })
+  it('the published day carries the holiday and the day tapped follows the preset: a holiday already, so this Save changes nothing of it: not named; PH pressed, its one new day is', () => {
+    made(THU, WED); expect(said()).toBeNull()
+    press('event-apply'); expect([dayFacts(WED).kind, dayFacts(THU).kind]).toEqual([null, 'ph'])
+    cleanup(); act(() => { setDayEvent(THU, 0, 'PH') }); render(<EventSheet line={0} date={WED} to={THU} run onClose={() => {}} />)
+    press('event-other'); press('event-tag-off'); expect(said()).toContain('Thu 16 Jul is already published.')
+  })
+  it('made longer over another event, so the whole goes on another row: the same', () => {
+    made(WED, THU, () => { setDayEvent(FRI, 0, 'Visit') }); press('event-day-' + WED); press('event-day-' + FRI)
+    expect([screen.getByTestId('event-otherrow').textContent, said()]).toEqual([expect.stringContaining('Event 2'), null])
+    press('event-apply'); expect(dayFacts(THU).kind).toBeNull()
+  })
+})
+
 describe('only its own squadron’s days (D2195)', () => {
+  it('142’s preset PH renamed: 149’s event of that name follows 149’s own preset still', () => {
+    signInAs('saber'); act(() => { switchUnit('u149') }); setDayEvent(WED, 0, 'PH'); act(() => { switchUnit('u142') })
+    const tag = () => dayEventKind(getState().period.days.find(d => d.date === WED)!, 0)
+    setDayEvent(WED, 0, 'PH'); updateEventType(0, { name: 'Holiday' }); expect(tag()).toBe('off')
+    act(() => { switchUnit('u149') }); expect([tag(), getState().eventDefs[0]!.name]).toEqual([null, 'PH'])
+  })
   it('149’s window names 149’s published day and never 142’s; 142’s names its own', () => {
     at142(WED)
     act(() => { switchUnit('u149') })   // the master admin picks 149
@@ -475,7 +507,7 @@ it('no press scrolls the window by script, whatever comes above Save or goes', (
   expect(set).not.toHaveBeenCalled()
 })
 
-/* THE LINE AND SAVE READ ONE DRAFT, and the writer alone says which days it writes (state/store.ts eventDays) */
+/* THE LINE AND SAVE READ ONE DRAFT, and the writer alone says which row and days it writes (state/store.ts eventLanding) */
 it('an Event row taken away by Undo under the open window: Save would refuse, so no day is named; back by Redo, it is', () => {
   at142(WED)
   act(() => { addEventRow(); notify() })
@@ -484,20 +516,21 @@ it('an Event row taken away by Undo under the open window: Save would refuse, so
   press('event-apply'); expect(el('event-problem').textContent).toBe('That Event row is no longer there.')
   act(() => { lwRedo(); notify() }); expect(said()).toBe(ONE)
 })
-it('at every place, the days named are exactly those a Save there writes, and none where it refuses', () => {
+it('at every place, the row and days named are exactly those a Save there writes, and none where it refuses', () => {
   at142(WED)
   act(() => { addEventBand(0, '2026-07-20', '2026-07-22', 'SC'); notify() })
-  const places: EventPlace[] = [
+  const places: Omit<EventSave, 'text' | 'kind'>[] = [
     { line: 0, date: WED, scope: 'day' }, { line: 0, date: WED, scope: 'merge', from: WED, to: '2026-07-17' }, { line: 0, date: WED, scope: 'merge', from: WED, to: '2026-07-20' },
     { line: 0, date: WED, scope: 'repeat', from: WED, to: '2026-07-23' }, { line: 0, date: '2026-07-21', scope: 'repeat', from: '2026-07-20', to: '2026-07-22' }, { line: 9, date: WED, scope: 'day' },
     { line: 0, date: WED, scope: 'repeat', from: WED, to: '2026-07-14' }, { line: 0, date: WED, scope: 'merge', from: '2025-12-30', to: WED }, { line: -1, date: WED, scope: 'day' },
+    { line: 0, date: WED, scope: 'day', anyRow: true, was: null }, { line: 0, date: '2026-07-20', scope: 'merge', from: '2026-07-20', to: '2026-07-21', was: null },
   ]
   for (const at of places) {
-    const days = eventDays(at), r = saveEvent({ ...at, text: 'ZZ', kind: null }), p = getState().period
-    expect(r.ok, JSON.stringify(at)).toBe(days !== null)
+    const e = { ...at, text: 'ZZ', kind: null }, to = eventLanding(e), r = saveEvent(e), p = getState().period
+    expect(r.ok, JSON.stringify(at)).toBe(to !== null)
     if (!r.ok) continue
-    const wrote = p.days.map(d => d.date).filter(iso => p.days.find(d => d.date === iso)!.events[at.line] === 'ZZ' || p.bands.some(b => b.text === 'ZZ' && b.from <= iso && b.to >= iso))
-    expect(wrote, JSON.stringify(at)).toEqual(days)
+    const wrote = p.days.map(d => d.date).filter(iso => p.days.find(d => d.date === iso)!.events[to!.line] === 'ZZ' || p.bands.some(b => b.line === to!.line && b.text === 'ZZ' && b.from <= iso && b.to >= iso))
+    expect(wrote, JSON.stringify(at)).toEqual(to!.days)
     act(() => { lwUndo(); notify() })
   }
 })

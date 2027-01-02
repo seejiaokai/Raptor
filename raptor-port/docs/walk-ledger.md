@@ -31,7 +31,7 @@ Once all affected places are listed, tell him the fourth line, why and how long 
    **First ten jobs needing both checks (D4692, §5).** At the close of each job, count it once. Record which came first,
    what the first caught before the second, and which reads or walks had to be repeated. After ten, compare with similar
    walk-first jobs and tell him what appears to have been saved, or that the evidence is too thin. Record the answer
-   under D4692 and remove this paragraph. **Counted, 5 of 10:**
+   under D4692 and remove this paragraph. **Counted, 6 of 10:**
    1. [SHARED-INPUT-WHO], 28 Dec 26, read first. The reads caught four real faults, one a press could meet, all mended before the
       walk; the walk, 56 rows, then found none in the change. Repeated: two short reads of the fixes, no walk.
    2. [SHARED-INPUT-KEEPS], 29 Dec 26, walk first (new things to press). The walk, 42 rows by four in the cloud, found two small faults in the
@@ -44,6 +44,9 @@ Once all affected places are listed, tell him the fourth line, why and how long 
       short read of the reads' own fix.
    5. [EVENT-WINDOW-SAVE-FOOT], 31 Dec 26, walk first (a window laid out anew). The walk, 22 scenarios by three, found five faults in the change; the
       reads after it found three more a press could meet and one older. Repeated: one walk of the mends, 7 rows, and three short reads of the reads' own fixes.
+   6. [EVENT-WINDOW-LEADS] 27, 28, 42, 45 and 57, 1 Jan 27, walk first (new lines on screen, a drag that opens something else). The walk, 21 scenarios by
+      three, found two faults in the change, and the walks of their mends three more; the reads after them found twelve, most of them older or at the
+      edge. Repeated: five walks, 6, 6, 8, 8 and 7 rows, and three short reads of the reads' own fixes: each mend of a mend opened the next.
 
 ## The types of change
 
@@ -552,3 +555,4 @@ record informs the choice, it does not make it.
 | 2027-01-01 | Its two mends (`ui/sheetfocus.ts`; the same branch, chat 723) | C | The re-walk, of what the fixes touched; SIZED by the host, 5 scenarios: a fresh Opus in Claude's cloud, signs off | 25 min; 531 pictures; tokens not shown | 0 in the change | 2 older, filed | 0 | THE READS come after | the same sheet, "The re-walk of the two mends" |
 | 2027-01-02 | What is held down, in one list, and a carry put back at a switch to another window (D4980, D4981; the same branch, chat 723) | C, D | FULL, high risk, READ FIRST (D4692: nothing new to press); SIZED by the host from two blind lists (Astra, a fresh Opus), 16 scenarios: two fresh Opus in Claude's cloud, i signs off, j breaks; phone, its side, computer | 53 and 57 min, side by side; 703 and 439 pictures; tokens not shown | 0 | 2 small, filed | 1 (the browser's own menu: the order's line, no ruling's) | THE READS came first (U1 to U12, V1 to V8); one last read after | the same sheet, "The walk of D4981's build" |
 | 2027-01-02 | Its last mends (a click with no let-go told, the chart's late tap, a pen cancelled; the same branch, chat 723) | C, D | The re-walk, of what the mends touched; SIZED by the host, 4 scenarios: a fresh Opus in Claude's cloud, signs off; phone, computer | 42 min; 376 pictures; tokens not shown | 0 | 2 older, filed | 1 (the test browser's own lost click, said so by the walker) | THE FULL CHECK found what no walk could: 38 tests red, a press whose let-go is never told | the same sheet, "The re-walk of the mends" |
+| 2027-01-01 | [EVENT-WINDOW-LEADS] 27, 28, 42, 45 and 57: an event saved over another keeps both, a renamed preset leaves its events as they were, the event window closes at his own Undo (D4950, D4951, D4970, D4971, D4990; claude/event-over-event-706, pull request 1122, chats 706 to 730) | C, D, G | FULL, high risk, WALK FIRST (D4692); SIZED by the host from two blind lists, 21 scenarios: three fresh Opus in Claude's cloud side by side; then five re-walks, one fresh Opus each: r 6, s 6, t 8 in the cloud, u 8, v 7 on his PC | 51 min side by side, 2,111 pictures; r 31, s 37, t 39, u 39 min, 442, 697, 963, 421 pictures; tokens not shown for the cloud; v: 41 min, 470 pictures, 341 thousand tokens | 2 in the change (one holiday shown as three lines; red words that stayed), then 3 of the mends (a press lost as the words went; a renamed preset splitting an event, two roads), each put right by a fresh Fable or by his own simpler rule | 0 | 0 | THE READS, after the walk: 12 more, then 10 and 5 in two short reads of the mends, and a third that took one mend out again; two questions for him | `handpass/2027-01-01-event-over-event.md` |

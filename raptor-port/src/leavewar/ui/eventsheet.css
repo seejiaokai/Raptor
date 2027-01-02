@@ -357,11 +357,25 @@
   padding-top: 10px;
   background: linear-gradient(var(--edge), var(--edge)) 12px 0 / calc(100% - 12px - var(--side)) 1px no-repeat, var(--panel);
 }
+.bidsheet .evsaid > .evotherrow,
 .bidsheet .evsaid > .evoutofdate,
 .bidsheet .evsaid > .note.warn {
   flex: none;
   margin: 0;
   overflow-wrap: anywhere;
+}
+/* saved, but on another row: amber (his D4950). Not saved: the Holidays form's own red (.every-err), so the two never look alike (his D4951) —
+   here alone, the presets' messages keep their amber (bidpicker.css) */
+.bidsheet .evotherrow {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #F2C879;
+}
+.bidsheet .evsaid > .note.warn {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FF7A84;
 }
 /* the green, size and weight of the Holidays form's line (.hol-saved), so the two forms say it alike (his D4740) */
 .bidsheet .evoutofdate {
