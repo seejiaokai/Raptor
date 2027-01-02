@@ -365,7 +365,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MASTER-OVERSEAS-ARCHIVE] — to be proved: a person made master admin after their Overseas posting was set may be archived on its date with no master admin agreeing; low until proved.
 - [MSQ-FABLE-REVIEW] — Fable reviews what it has not read: the kinds of sign-in together first (who edits, who only views, is each guarded), then the areas ranked by risk; his D2259 (21 Nov 26).
 - [MSQ-TOPBAR-LIST-KEYS] — the desktop top bar's "149 ▾" opened by the keys leaves the focus on the button, and Shift+Tab out leaves it open (older, found 23 Nov 26); with the readers' tidiness notes on D2381–D2384.
-- [GUARD-RAIL-FIRST] — his D2404: the bug-check order's fix step asks "would a guard rail remove these faults?" before any patch; a working-guide change, read by Astra and a fresh Opus before his approval.
+- [GUARD-RAIL-FIRST] — his D5010: the bug-check order's fix step asks "is this design right, and as simple and intuitive as it can be?" and "would a guard rail remove these faults?" before any patch; a working-guide change, read by Astra and a fresh Opus before his approval.
 - [RO-LINE-ADMIN-UNTRUE] — an input opened read only says "Only Ranger or an admin can change this.", untrue when the reader is himself an admin (found 28 Nov 26, chat A211); one wording family for him, drawn first
 - [SQN-MOVE-WAITING] — a squadron's move that starts tomorrow does not show on its own row today, and Save there cancels it (27 Dec 26); small, a drawing first, after the multi-squadron build is live.
 - [BELL-SHOW-ROW-HIDES] — on a desktop the bell's Show row cuts off a fourth squadron and hides a fifth, with no sign more is there, and a mouse wheel cannot slide it (older; chat A282's walk, 5 Dec 26) — his D3323: draw it for him, then build.
@@ -1877,8 +1877,8 @@ recommended "stop that Save with the same note"); U6's three questions beside th
 **Where:** People & accounts; `raptor-port/src/ui/SquadronMenu.tsx`, `ui/Drawer.tsx`, `ui/InputWindow.tsx`, `state/store.ts`.
 **State (24 Nov 26, chat 153):** its two key faults are built and checked on pull request 826; the tidiness notes stay open.
 
-### [GUARD-RAIL-FIRST] The fix step asks for a guard rail before a patch (his D2404, 24 Nov 26, chat 162) — OPEN
-**What it is:** his D2404 — before fixing a fault, and always when one feature keeps breeding faults, the agent asks whether a guard rail (the app refusing the state the faults come from and saying why) would remove them, and puts it to him before patching each fault. The rule is live on the general page; this item is its place in the method.
+### [GUARD-RAIL-FIRST] The fix step asks if the design is right, and for a guard rail, before a patch (his D5010, 2 Jan 27, which restates D2404 of 24 Nov 26) — OPEN
+**What it is:** his D5010 (the design itself first: right, simple, intuitive; then, as D2404 had it) — before fixing a fault, and always when one feature keeps breeding faults, the agent asks whether a guard rail (the app refusing the state the faults come from and saying why) would remove them, and puts it to him before patching each fault. The rule is live on the general page; this item is its place in the method.
 **To do:** add the question to `raptor-port/docs/bug-check-order.md` (the fix step of §5, beside "A fix is new code") and its checklist's step 18, and to the fix-list template a fix helper is briefed from; the change read by Astra and a fresh, blind Opus reader before his approval (D1761), merged on his "merge live".
 **Where:** How we work; `raptor-port/docs/bug-check-order.md`, `raptor-port/docs/bug-check-checklist.md`.
 
