@@ -100,7 +100,7 @@ The lists: `../superpowers/briefs/2027-01-02-event-window-asks-scenarios-opus.md
 **Set aside:** A29's other people (who may change an event or a holiday is as before: question 7; c looks once as a member); A28's every page one by one (a page change closes nothing, one test for all: `eventwindow-ways-out.test.tsx`; a7 walks two);
 A's print and zoomed-out checks (nothing printed or fitted is changed). The demo's own public holidays are not used: they carry a mark of the seed alone (D56).
 **His to decide, from the lists, to put to him with pictures of the built screens:** (1) the Calendar over the event window, Keep editing: the keys on the holiday form's button, or in his box (D3413, D3442)? (2) Delete with something not saved: ask nothing (D4992)? (3) one day
-given its neighbours' name: "Save and move" shows (D4993, D4920)?
+given its neighbours' name: "Save and move" shows (D4993, D4920)? (4, from the walk) "Save and move" where the day picked already holds the same event: refused, as built since the walk, or that other event moved, as the plan had it (D4993, D4950)?
 
 ## The orders walked
 - **pc** (V-ff46067d, this PC, a fresh Opus 5.6 on high, 17:44 to 17:55): b1 and b7's part for 320 wide and the phone turned, on 477beffa45, bundle `index-rArUpsVu.js`. 2 of 2 done, 201 pictures, all in `D:/raptor-work/735/walks/2027-01-02-event-window-asks-pc`. It signs off nothing.
@@ -122,7 +122,7 @@ The walk's mends, each put back: the refused "Save and move" taken out (4 tests)
 
 ## Older tests that now expect something else (D4503)
 Part 1: the plan's table, and `msq-guard-discard-oil` "…the add row two boxes: it asks on its own" (one number for the window, now the two forms apart; D4992). Part 2: none.
-Part 3: none changed its answer; `msq-guard-rollcall` lists one card more in `EventSheet.tsx` (D4993).
+The walk's mend: `leavewar/ui/eventwindow-move.test.tsx`, this job's own and never live, "the 15th alone picked beside its own bar… the whole bar": it expected the bar to move, as the cleared plan said (its parts 2 and 5); it now expects the refusal. No ruling names the case (D4993 and D4950 are the nearest), so it is put to him before it goes live: question 4. Part 3: none changed its answer; `msq-guard-rollcall` lists one card more in `EventSheet.tsx` (D4993).
 
 ## Errors seen
 None: no page error in a, b or c. Each walker's stopped runs were its own scripts' slips, walked again.
@@ -153,6 +153,7 @@ landing, the name or the two ends not asked: each caught. Left as it was: in the
 ## What the code reads found, and what became of each
 
 ## The checks
+**The walk's mends and their 71 neighbouring test files** (GitHub, c99bb81307, in four parts, 2 Jan 27): all passed but the one test named under D4503 above, put right after; build, types and the code check passed here.
 **The first full check** (f6781a3094, 2 Jan 27, before the waiting move's mend): every part of it that runs tests passed, the browser tests among them. Two small ones did not: the code check, one `!` in a test helper (mended), and the docs guard, the plan's second part not yet cleared then (V-d1e1ede4 since).
 
 ## Pictures

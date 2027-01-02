@@ -153,8 +153,6 @@ describe('“Save and move”: saved as Save does, and the move starts from wher
     ['a bar over an Off day, two Event rows: on the row it went to', () => { Camp(); two(16, 'Off day') }, () => range(14, 18), a, { line: 1, from: a, to: day(18) }, { 14: null, 16: ['Off day', null, null] }],
     ['one day on another row', () => { Camp(); two(16, 'Off day') }, () => range(16, 16), a, { line: 1, from: c, to: c }, { 14: ['Camp', 'free', null], 16: ['Off day', null, null] }],
     ['one day, 16 to 18 picked as a bar: the day stays, as with Save', Camp, () => { range(16, 16); days(18) }, a, { line: 0, from: c, to: day(18) }, { 14: ['Camp', 'free', null], 16: ['Camp', 'free', null, c, day(18)] }],
-    ['the 15th alone picked beside its own bar on 15 to 17, “Repeat each day”: the whole bar, and the 14th stays', () => { Camp(); bar(15, 17) },
-      () => { range(15, 15); tap('event-mode-repeat') }, a, { line: 0, from: b, to: day(17) }, { 14: ['Camp', 'free', null], 15: ['Camp', 'free', null, b, day(17)] }],
     ['the middle day of three, its letters changed: that day alone', () => [14, 15, 16].forEach(n => two(n, 'Camp', { kind: 'free' })), () => grid('XY'), b, { line: 0, from: b, to: b },
       { 14: ['Camp', 'free', null], 15: ['Camp', 'free', 'XY'], 16: ['Camp', 'free', null] }],
     ['one day given its neighbours’ name: that day alone', () => { two(14, 'Camp', { kind: 'free' }); two(15, 'Visit', { kind: 'free' }); two(16, 'Camp', { kind: 'free' }) }, () => name('Camp'), b, { line: 0, from: b, to: b },
@@ -165,6 +163,12 @@ describe('“Save and move”: saved as Save does, and the move starts from wher
     for (const [n, x] of Object.entries(stands)) expect(on(day(+n)), `the ${n}th`).toEqual(x)
     /* …and that is an event the move can take */
     expect(moveEvent(at.line, at.from, at.to, 6)).toBe('moved')
+  })
+  /* (the plan had the whole bar move here: it was never opened, and nothing of his was saved; the walk, 2 Jan 27. In the whole app: ui/eventwindow-move-walk.test.tsx) */
+  it('the 15th alone picked beside another Camp on 15 to 17, “Repeat each day”: refused, nothing moves, both stay', () => {
+    Camp(); bar(15, 17); asks(() => { range(15, 15); tap('event-mode-repeat') }, a); expect(buttons()).toEqual(THREE); tap('event-move-save')
+    expect([closed, moves, el('event-problem').textContent]).toEqual([0, [], 'Those days already carry an event on this line.'])
+    expect([on(a), on(b)]).toEqual([['Camp', 'free', null], ['Camp', 'free', null, b, day(17)]])
   })
   it('a PH that follows its preset, its dates alone changed, saved and moved: it follows it still', () => {
     put('PH'); asks(() => range(14, 16)); tap('event-move-save'); const at = moves[0]!
