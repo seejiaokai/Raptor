@@ -102,13 +102,15 @@ describe('wireRowDrag', () => {
     const was = DAYS[di].allhands.map((x: any) => x.prog)
     host.innerHTML = rowsHTML([0, 1, 2].map(i => `mv:p.${di}.${i}`))
     const [a, b, c] = [...host.querySelectorAll('.sb-grip')]
-    const other = (kind: string, el: Element) => el.dispatchEvent(new PointerEvent(kind, { bubbles: true, pointerId: 2 }))
-    down(a); over(b)
+    /* (both said to be fingers, as a phone says: a press that says nothing is a mouse's, and there is one mouse: ui/holds.ts) */
+    const finger = (n: number) => (kind: string, el: Element) => el.dispatchEvent(new PointerEvent(kind, { bubbles: true, pointerId: n, pointerType: 'touch', isPrimary: n === 1 }))
+    const first = finger(1), other = finger(2)
+    first('pointerdown', a); first('pointermove', b)
     other('pointerdown', c); other('pointermove', c); other('pointerup', c)
     expect(DAYS[di].allhands.map((x: any) => x.prog), 'still in the hand').toEqual(was)
     other('pointercancel', c)
     expect(host.querySelectorAll('.rowdrag').length).toBe(1)
-    up()
+    first('pointerup', b)
     expect(DAYS[di].allhands.map((x: any) => x.prog), 'dropped where the first finger was').toEqual([was[1], was[0], ...was.slice(2)])
   })
 

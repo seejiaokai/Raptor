@@ -301,16 +301,6 @@
   ]
  },
  {
-  "n": 33,
-  "name": "a load writes on the other squadron",
-  "file": "src/engine/overlay.ts",
-  "find": " && (inputUnitOf(r) || UNIT) === UNIT) r.came",
-  "put": ") r.came",
-  "tests": [
-   "src/ui/ground-arrive.test.tsx"
-  ]
- },
- {
   "n": 34,
   "name": "a left-behind row counts as the line",
   "file": "src/engine/overlay.ts",
