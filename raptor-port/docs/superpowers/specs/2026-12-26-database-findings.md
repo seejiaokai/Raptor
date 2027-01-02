@@ -51,6 +51,7 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 *So when we build it (decided, D4803):* TALON alone decides who may do what; its admins choose each person's account type. TALON checks every rule at every save, against the person's rights then, and keeps squadrons apart (D2209). A refused change leaves the screen, with TALON's own words. Licences stay with IT.
 
 **Signing in and out: Works in this way.** On 28 December a tiny Power App of our own, "Sign out", with one button, really signed you out on your PC, tried once in a private window: TALON's link then asked for the account and its password. Sign out in Microsoft's purple bar does it too. After Microsoft's general sign-out page, TALON still opened without asking.
+- **A button inside TALON can open it:** tried once on 2 January, in a new tab and in the same tab; Microsoft stopped neither. In the same tab it takes TALON's place, and after signing out the Back arrow led to Microsoft's "Pick an account", not to TALON. So the same tab is the better way (the agent's suggestion): nothing of TALON stays open in it.
 - **One click more:** Microsoft first asks which account to sign out of. Somebody who walks away before that click may still be signed in.
 - **A TALON tab left open** still showed the schedule, and you could still change it, until it was reloaded. Then it asked who you are.
 *So when we build it:* TALON's Logout first asks about anything not saved, as you decided (D129, D2592, D2594, D3436). Our plan: it then locks TALON in every open tab, so that nobody can see or change anything there, opens the Sign out app, and tells the person to finish there. This matters most on shared PCs.
@@ -111,7 +112,7 @@ Most of this is built when TALON moves to the database. Each new screen or butto
 | Word search | Looks through everything | Recent months first, then "Search older" | Decided |
 | Old data and files | Stay, but an admin can clear old calendar pucks and day notes | Archived by period; deleted up to a chosen date*. No Undo for a delete | Decided |
 | Signing in | TALON's own username and password | Microsoft's sign-in, matched once by work email | Decided |
-| Logout | Leaves TALON | Asks first about anything not saved. Then locks TALON in every open tab*, and signs out of Microsoft through a small "Sign out" app* | You asked for it; the small app tried by hand, works |
+| Logout | Leaves TALON | Asks first about anything not saved. Then locks TALON in every open tab*, and signs out of Microsoft through a small "Sign out" app* | You asked for it; the small app, and a button inside TALON that opens it, tried by hand: both work |
 | Purple bar | Not there | Hidden, once Logout works* | Decided |
 | No internet | An open page carries on | Changes wait, and the screen says so* | Not tried at Microsoft |
 
