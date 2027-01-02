@@ -1,0 +1,7 @@
+/* b6 (c)'s lead with two single days; and how "Reset to standard" is drawn beside the other buttons, at rest and under the pointer */
+import { run } from './ev-lib.mjs'
+const state = async (k, lab) => k.say(lab, '| up', await k.up(), '| bar', await k.text('event-move-banner'), '| amber', await k.text('event-otherrow'), '| grid', await k.grid(), '| undo', await k.arrow(), '| note', await k.note())
+await run([
+  ['own4-singles', 'D', async k => { await k.war(); await k.make(14, 'Camp', 'free'); await k.make(15, 'Camp', 'free'); await state(k, 'before'); await k.open(14); await k.press('event-scope-range', 400); await k.date('2026-07-15'); await k.date('2026-07-15'); await k.press('event-mode-repeat', 300); k.say('picked', await k.text('event-selection')); await state(k, 'ready'); await k.press('event-move', 600, 'card'); k.say('CARD', await k.card()); await k.press('event-move-save', 800); await state(k, 'saved'); await k.land(21); await k.pic('landed'); await state(k, 'landed'); await k.undo(); await k.undo(); await state(k, 'two Undos') }],
+  ['own4-reset', 'D', async k => { await k.war(); await k.list(); await k.press('events-presets', 800); await k.p.mouse.move(5, 5); await k.wait(300); await k.pic('presets'); k.say('the two buttons', await k.p.evaluate(() => ['types-reset', 'types-done'].map(i => { const c = getComputedStyle(document.querySelector(`[data-testid="${i}"]`)); return [i, c.backgroundColor, c.color, c.borderStyle, c.borderColor] }))) }],
+], 1)

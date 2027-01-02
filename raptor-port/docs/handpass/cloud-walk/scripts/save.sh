@@ -3,9 +3,9 @@
 set -e
 R=/home/user/Raptor; D=$R/raptor-port/docs/handpass/cloud-walk
 mkdir -p $D/pics $D/scripts
-cp -n /tmp/walk/pics/*.png $D/pics/ 2>/dev/null || true
+cp /tmp/walk/pics/*.png $D/pics/ 2>/dev/null || true
 (cd /tmp/walk/scripts && cp --parents *.mjs *.sh live-P/*.mjs live-D/*.mjs $D/scripts/)
-cat /tmp/walk/*.log > $D/steps.txt
+cp /tmp/walk/steps.txt $D/steps.txt
 for l in P D; do for f in /tmp/walk/scripts/live-$l/*.out; do echo "--- plain round $l, step $(basename $f .out)"; cat $f; done; done >> $D/steps.txt
 [ -f /tmp/walk/report.md ] && cp /tmp/walk/report.md $D/report.md
 cd $R
