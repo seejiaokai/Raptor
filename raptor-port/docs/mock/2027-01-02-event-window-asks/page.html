@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Event window, step by step</title>
+<meta name="claude:search" content="A short picture guide to the Leave War's event window: three things that changed, then two questions with steps and choices A and B. Each step is one line and one marked phone screenshot; tap a picture to enlarge it. Also known as a mock-up page or questions page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#111418,#f1f3f5);--soft:light-dark(#4d5660,#aab3bd);--line:light-dark(#d5dae0,#333a42);--band:light-dark(#f1f3f5,#171a1f);--go:light-dark(#0b6b3c,#6fdc9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+section{padding:36px max(16px,5vw)}section>*{max-width:980px;margin-inline:auto}
+section:nth-of-type(even){background:var(--band)}
+h1{font-size:34px;line-height:1.1;margin:0 auto 12px}h2{font-size:27px;line-height:1.15;margin:0 auto 12px}h3{font-size:19px;line-height:1.3;margin:28px auto 8px}
+p{margin:0 auto 12px}.soft{color:var(--soft)}
+ol,.row{list-style:none;padding:0;margin:16px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:start}
+li p,figcaption{margin:0 0 8px}figure{margin:0}
+button.pic{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:none;cursor:zoom-in}
+img{display:block;width:100%;height:auto}
+.box{border:2px solid var(--line);border-radius:14px;padding:18px;margin-top:20px;background:var(--bg)}
+.box.yes{border-color:var(--go)}.box h3{margin-top:0}.box .pic{max-width:440px}
+.tag{display:inline-block;font-size:14px;font-weight:600;border:1px solid;border-radius:6px;padding:1px 8px;margin-bottom:8px;color:var(--soft)}.yes .tag{color:var(--go)}
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1013;overflow:auto}
+dialog img{width:min(100%,804px);margin:64px auto 24px}
+#shut{position:fixed;top:10px;right:12px;min-height:44px;padding:0 18px;font:600 16px system-ui,sans-serif;border:0;border-radius:10px;background:#fff;color:#111}
+a[href]{color:light-dark(#0b57c4,#7db4ff);font-weight:600}
+:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
+</style></head><body>
+
+<section>
+<h1>The event window, step by step</h1>
+<h3 style="margin-top:8px">Two questions for you</h3>
+<p><a href="#q1">Question 1.</a> Should the window also close when you change a holiday on the Inputs page? I recommend yes, 1A.</p>
+<p><a href="#q2">Question 2.</a> Should it ask "Discard what you typed?" after just one change? I recommend yes, 2A.</p>
+<p>First, the three main changes you already agreed, now built. None of it is live yet.</p>
+<p class="soft">The pictures are the real app at a phone's size. A white gap means a part was left out. Tap one to enlarge it.</p>
+
+<h3>Change 1. A new event no longer wipes out the one under it</h3>
+<p>Wed 18 Nov is an Off day. You add a PH from Mon 16 to Fri 20 Nov. The pictures show up to Wed 18.</p>
+<div class="row">
+<figure><figcaption><b>Live app today:</b> the Off day on the 18th is gone.</figcaption><button class="pic"><img src="a1.png" width="729" height="423" alt="PH on 16, 17 and 18 Nov on the Event 1 row, no Off day"></button></figure>
+<figure><figcaption><b>New, before Save:</b> an amber line says where it will go.</figcaption><button class="pic"><img src="a2.png" width="804" height="200" alt="Amber line: Off day is already on 18 Nov, so Save puts this event on the Event 2 row"></button></figure>
+<figure><figcaption><b>New, after Save:</b> both are kept, on two rows.</figcaption><button class="pic"><img src="a3.png" width="729" height="423" alt="OFF on the Event 1 row on 18 Nov, PH on the Event 2 row"></button></figure>
+</div>
+
+<h3>Change 2. Renaming a preset leaves old events alone</h3>
+<p>Mon 16 Nov is a PH, green for a public holiday. You rename the PH preset to "Old holiday".</p>
+<div class="row">
+<figure><figcaption><b>Live app today:</b> Monday loses its green. It is no longer a public holiday.</figcaption><button class="pic"><img src="b1.png" width="730" height="423" alt="PH on Mon 16 Nov, the day not green"></button></figure>
+<figure><figcaption><b>New:</b> Monday stays a public holiday.</figcaption><button class="pic"><img src="b2.png" width="730" height="423" alt="PH on Mon 16 Nov, the day green"></button></figure>
+<figure><figcaption><b>New:</b> if you then make a new PH preset and use it on Tuesday, each has its own line in the Events list.</figcaption><button class="pic"><img src="b3.png" width="804" height="574" alt="Events list: Mon 16 Nov PH and Tue 17 Nov PH, both Public holiday"></button></figure>
+</div>
+
+<h3>Change 3. The window closes when your Undo changes an event</h3>
+<p>This is the "A" you chose last night, for a phone or tablet.</p>
+<div class="row">
+<figure><figcaption><b>1.</b> You changed Camp from Off day to Work. You open it again and press Undo.</figcaption><button class="pic"><img src="c1.png" width="804" height="613" alt="Camp&#39;s event window, its kind Work; the Undo arrow ringed"></button></figure>
+<figure><figcaption><b>2.</b> Camp is an Off day again, in grey, and the window closes. Open it again if you need it.</figcaption><button class="pic"><img src="c2.png" width="804" height="492" alt="The grid with no window, the 16th grey, and the note: Undid: the event Camp on 16 Nov"></button></figure>
+</div>
+<p style="margin-top:16px">Redo does the same. So does an Undo of any other event, Event row or preset in that leave period, and a new event's window closes too. An Undo of anything else, such as a leave bid, leaves it open. If you had changed two or more things in the window, it asks "Discard what you typed?" first. A single change is lost without asking.</p>
+</section>
+
+<section id="q1">
+<h2>Question 1. Should the window also close when you change a holiday on the Inputs page?</h2>
+<p><b>When it happens:</b> rarely, on a phone or tablet. An event is open and your Undo takes you to another page.</p>
+<h3>Today</h3>
+<ol>
+<li><p><b>1.</b> Camp is an Off day on 14 and 15 Jul. You open it and press Undo.</p><button class="pic"><img src="q1s1.png" width="804" height="640" alt="Camp&#39;s event window, 14 to 15 Jul, Off day; the Undo arrow ringed"></button></li>
+<li><p><b>2.</b> The Undo was for a meeting, so the app goes to Inputs. Camp&#39;s window stays open on the Leave War, out of sight.</p><button class="pic"><img src="q1s2.png" width="804" height="314" alt="The Inputs page with the note: Undid: Saber&#39;s Meeting"></button></li>
+<li><p><b>3.</b> On Inputs you open the Holidays list. You cut Camp to 14 Jul, and add 15 Jul as a public holiday, also called Camp.</p><button class="pic"><img src="q1s3.png" width="804" height="722" alt="The Holidays list on Inputs: Tue 14 Jul Camp OFF, Wed 15 Jul Camp PH"></button></li>
+<li><p><b>4.</b> Back on the Leave War, the old window still says 14 to 15 Jul. You press Delete.</p><button class="pic"><img src="q1s4.png" width="804" height="532" alt="Camp&#39;s old window still says 14 Jul to 15 Jul; Delete ringed"></button></li>
+<li><p><b>5.</b> Both days go, the public holiday too. Anvil (member) is on leave on the 15th. The public holiday made that day free. Now it costs a day, so 19 days left becomes 18. The small amber 1 is that day, used.</p><button class="pic"><img src="q1s5.png" width="739" height="423" alt="The July grid: no Camp on 14 or 15 Jul, Anvil has 18 days left"></button></li>
+</ol>
+<div class="box yes"><span class="tag">Recommended: will build</span>
+<h3>1A. Yes, the window closes by itself</h3>
+<p>At step 4 there is no old window. You see what is really there: Camp the Off day in grey, Camp the public holiday in green. Anvil (member) keeps 19.</p>
+<button class="pic"><img src="q1a.png" width="739" height="423" alt="The July grid with no window: CAM on 14 Jul, grey, and CAM on 15 Jul, green; Anvil has 19 days left"></button>
+<p class="soft" style="margin-top:8px">Not built yet. This is today's app with no window open, which is how it would look.</p>
+<p>You chose the same for Undo last night. That did not cover a change made on Inputs, so I am asking. It is for now only: later the window will stay open and update itself, as you already ruled.</p>
+<p>If you had typed in the window, it asks "Discard what you typed?" first, by the rule in question 2.</p>
+<p><b>Cost:</b> you open the event again.</p></div>
+<div class="box"><span class="tag">Not built</span>
+<h3>1B. No, leave it</h3>
+<p>Steps 1 to 5 can still happen. If you notice, one Undo brings both days back, as here.</p>
+<button class="pic"><img src="q1b.png" width="739" height="524" alt="The July grid with both Camps back, Anvil at 19, and the note: Undid: removing the event Camp on 14 to 15 Jul"></button></div>
+</section>
+
+<section id="q2">
+<h2>Question 2. Should the window ask "Discard what you typed?" after just one change?</h2>
+<p><b>When it happens:</b> any time you close an event's window without saving.</p>
+<h3>Today</h3>
+<p>It asks only after two or more changes, and sometimes it counts wrong.</p>
+<ol>
+<li><p><b>1.</b> You open PH, type ph as the name and XY in On grid. That is two changes. You press the ✕.</p><button class="pic"><img src="q2s1.png" width="804" height="614" alt="PH&#39;s window with ph typed in Name and XY in On grid; the cross ringed"></button></li>
+<li><p><b>2.</b> The app counted one, so it closes without asking. Both changes are lost.</p><button class="pic"><img src="q2s2.png" width="730" height="423" alt="The grid with no window, PH unchanged on 16 Nov"></button></li>
+</ol>
+<div class="box yes"><span class="tag">Recommended: will build</span>
+<h3>2A. Yes, ask after any change</h3>
+<p>One change is enough, so there is nothing to count.</p>
+<button class="pic"><img src="q2a.png" width="804" height="614" alt="The question Discard what you typed? over PH&#39;s window, with Discard and Keep editing"></button>
+<p class="soft" style="margin-top:8px">Put together from two screenshots. The question looks as it does in the app today.</p>
+<p>On 23 Dec you chose this for the windows where you enter a man's leave. That is not built yet. For this window your 5 Dec rule, two or more, still stands, so I am asking. "Edit presets" stays as it is: it asks after two or more.</p>
+<p><b>Cost:</b> one more press when you leave after a single change.</p></div>
+<div class="box"><span class="tag">Not built</span>
+<h3>2B. No, keep it at two</h3>
+<p>It can still close without asking, as in step 2. That is rare, and it was there before this job.</p>
+<button class="pic"><img src="q2s2.png" width="730" height="423" alt="The grid with no window, PH unchanged on 16 Nov"></button></div>
+</section>
+
+<section>
+<h2>What you do now</h2>
+<p><b>1.</b> Reply in the chat with your two answers. "1A 2A" takes both recommendations.</p>
+<p><b>2.</b> Look at the preview link in the chat, then say "merge live" when you are happy.</p>
+<p>The two questions do not hold up the merge. Your answers are built after it, as a small job.</p>
+</section>
+
+<dialog id="big" aria-label="Picture, enlarged"><button id="shut">Close</button><img id="bigpic" alt=""></dialog>
+<script>{
+const d=document.getElementById('big'),p=document.getElementById('bigpic');
+document.querySelectorAll('button.pic').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');p.src=i.src;p.alt=i.alt;d.showModal();d.scrollTop=0}));
+document.getElementById('shut').addEventListener('click',()=>d.close());p.addEventListener('click',()=>d.close());
+}</script>
+</body></html>
+<!--
+RULINGS held against this page
+D2840, D4480, D1237, D4029, D3165, D4622, D2439, D4990, D4970, D4971, D4950, D3442, D3413, D3121, D1222, D3263, D2920, D3483, D4035: follows
+D3349: differs: For this window your 5 Dec rule, two or more, still stands, so I am asking
+D3613: differs: For this window your 5 Dec rule, two or more, still stands, so I am asking
+D4360: differs: It is for now only: later the window will stay open and update itself, as you already ruled
+D4451: differs: It is for now only: later the window will stay open and update itself, as you already ruled
+D2184, D2195, D2263, D2592, D2825, D3364, D4005, D4249, D4331, D4332, D4452, D4740, D4744, D4830, D4831, D4832, D793: does not touch this
+Gone through for 07a1ebde: the second check's one point (the role beside Anvil in 1A) and its four small additions put in; pictures unchanged
+-->
