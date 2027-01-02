@@ -474,8 +474,8 @@
  {
   "file": "src/engine/drafts.ts",
   "name": "a load asks a plan's rule of the version",
-  "find": "dayFromPlan(di, snap.d, [], true)",
-  "put": "dayFromPlan(di, snap.d)",
+  "find": "dayFromPlan(di, snap.d, null)",
+  "put": "dayFromPlan(di, snap.d, { id: '' })",
   "tests": [
    "src/ui/load-inputs.test.tsx"
   ],
@@ -484,8 +484,8 @@
  {
   "file": "src/engine/drafts.ts",
   "name": "the button counts a plan's rule, not the load's",
-  "find": "dayFromPlan(di, snapDay, [], true).day",
-  "put": "dayFromPlan(di, snapDay).day",
+  "find": "dayFromPlan(di, snapDay, null).day",
+  "put": "dayFromPlan(di, snapDay, { id: '' }).day",
   "tests": [
    "src/ui/load-inputs.test.tsx"
   ],
