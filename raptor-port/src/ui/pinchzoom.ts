@@ -341,8 +341,8 @@ export function wirePinch(opts: PinchOpts): PinchOff {
     for (const a of l.tops) { a.el.style.transform = ''; a.el.style.transformOrigin = '' }
     l.spacer?.remove()
     if (wheelTimer) { clearTimeout(wheelTimer); wheelTimer = null }
-    document.removeEventListener('touchend', end, true)
-    document.removeEventListener('touchcancel', cancel, true)
+    window.removeEventListener('touchend', end, true)
+    window.removeEventListener('touchcancel', cancel, true)
     opts.onEnd?.()
   }
   /* the pinch begins about the screen point (x, y), two fingers d apart (a Ctrl+scroll: 1, its zoom read from the notches) */
@@ -427,9 +427,10 @@ export function wirePinch(opts: PinchOpts): PinchOff {
     live = { z0, d0: Math.max(1, p.d), sx: p.x, sy: p.y, cx: p.x, cy: p.y, k: 1, anchor, anchorY, fx, fy, ox: (p.x - r.left) / z0, oy: (p.y - r.top) / z0, spacer: holdWidth(t), also, xy, keep, pin, ys, tl, ins, tops, floor, floorTop, fixed, wheel, edge, lo }
     t.style.willChange = 'transform'
     /* a finger that landed off the surface lifts off it too: its touchend goes there, so the pinch listens on the page
-       until it ends (the code read's finding 6) */
-    document.addEventListener('touchend', end, true)
-    document.addEventListener('touchcancel', cancel, true)
+       until it ends (the code read's finding 6). On the window: a press the app eats has its touch ends stopped there (AskCard.tsx
+       swallowRest), and the grid stayed stretched until the next touch (31 Dec 26) */
+    window.addEventListener('touchend', end, true)
+    window.addEventListener('touchcancel', cancel, true)
     return true
   }
   const start = (e: TouchEvent) => {

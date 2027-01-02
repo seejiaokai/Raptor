@@ -1623,3 +1623,265 @@ test.describe('Keep editing on a desktop: the box stands clear of the buttons st
     await keptClear(page, HOLIDAY, was)
   })
 })
+
+/* THE QUESTION STAYS, AND IS IN REACH, WHEREVER IT IS ASKED (his D4942, 1 Jan 27; [FIRST-ADMIN-WALK-LEADS] (45), its plan's test 8). A press beside it does
+   nothing, so its two answers must always be there to press: a phone has no Escape. Only a real browser can say what is on top. The rest of the rule is
+   ui/askcard-off-press-moves.test.tsx; on Admin → Users, e2e/users-fit.spec.ts */
+/** the card stands whole on the screen and each answer is what a press at its middle meets */
+async function inReach(page: Page) {
+  await keepAndGoAreThemselves(page)
+  const r = (await page.locator(CARD).boundingBox())!, v = page.viewportSize()!
+  expect([r.x >= 0, r.y >= 0, r.x + r.width <= v.width, r.y + r.height <= v.height], `whole on the screen (${JSON.stringify(r)})`).toEqual([true, true, true, true])
+  return r
+}
+/** pressed all over the screen beside the card, whatever stands there: it stays where it was, the keys on its safe answer, and so does all that `up` names */
+async function pressesBeside(page: Page, up: string[]) {
+  const now = () => page.evaluate(sels => ({
+    page: (window as any).CURPAGE, y: scrollY, keys: (document.activeElement as HTMLElement | null)?.dataset.testid, unit: document.querySelector('#sqnMenuBtn')?.getAttribute('aria-label'),
+    up: sels.map(s => document.querySelectorAll(s).length), at: (({ left, top }) => [Math.round(left), Math.round(top)])(document.querySelector('[data-testid="discard-card"]')!.getBoundingClientRect()),
+  }), up)
+  const was = await now(), c = (await page.locator(CARD).boundingBox())!, v = page.viewportSize()!
+  expect(was.keys, 'the premise: the keys on Keep editing').toBe('discard-stay')
+  expect(was.up.every(n => n > 0), `the premise: all of it up (${was.up})`).toBe(true)
+  let pressed = 0
+  for (const fy of [0.03, 0.2, 0.4, 0.6, 0.8, 0.97]) for (const fx of [0.05, 0.35, 0.65, 0.95]) {
+    const x = v.width * fx, y = v.height * fy
+    if (x > c.x - 3 && x < c.x + c.width + 3 && y > c.y - 3 && y < c.y + c.height + 3) continue
+    await page.mouse.click(x, y); pressed++
+    expect(await page.locator(CARD).count(), `the card after a press at ${Math.round(x)}, ${Math.round(y)}`).toBe(1)
+  }
+  expect(pressed).toBeGreaterThan(12)
+  await page.waitForTimeout(300)
+  expect(await now(), 'nothing moved, closed or was pressed').toEqual(was)
+}
+const keepEditing = async (page: Page) => { await page.locator('[data-testid="discard-stay"]').click(); await expect(page.locator(CARD)).toHaveCount(0) }
+
+test.describe('the question asked from a window dragged low on his iPhone, the slim Changes bar at the screen\'s foot (402 × 874, touch)', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  test('it stands clear of the bar, both answers in reach; presses beside it, on the bar too, do nothing', async ({ page }) => {
+    await login(page)
+    await page.evaluate(() => (window as any).go('inputs'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+    await page.locator('#inGear').click()
+    await page.locator('[data-testid="iset-days"]').click()
+    await expect(page.locator('[data-testid="win-days"]')).toBeVisible()
+    await page.locator('[data-testid="days-wd-0"]').click()
+    const win = page.locator('[data-testid="win-every"]')
+    await expect(win).toBeVisible()
+    await page.locator('[data-testid^="every-cls-"][aria-pressed="false"]').first().click()
+    await page.locator('[data-testid="every-until-date"]').click()
+    /* Edit Schedule, its changes window hidden to the slim bar (the page's own calls for those presses: the Calendar lies over the top bar here) */
+    await page.evaluate(() => (window as any).go('editsched'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'editsched')
+    await expect(win, 'the premise: the form goes with him').toBeVisible()
+    await page.locator('#histBtn').evaluate(e => (e as HTMLElement).click())
+    await page.locator('.chgwin .win-hide').evaluate(e => (e as HTMLElement).click())
+    const bar = page.locator('.chgwin.bar')
+    await expect(bar).toBeVisible()
+    /* dragged down by its title as far as it goes */
+    const t = (await win.locator('.win-ttl').boundingBox())!
+    await page.mouse.move(t.x + 30, t.y + 8); await page.mouse.down()
+    await page.mouse.move(t.x + 30, 860, { steps: 10 }); await page.mouse.up()
+    const b = (await bar.boundingBox())!
+    await expect.poll(async () => b.y - (await win.boundingBox())!.y, 'the premise: only its title stands above the bar').toBeLessThan(80)
+    await page.locator('[data-testid="win-every-x"]').click()
+    await page.waitForSelector(CARD)
+    expect(await page.locator(`[data-testid="win-every"] ${CARD}`).count(), 'the premise: it hangs in the window').toBe(1)
+    const r = await inReach(page)
+    expect(r.y + r.height, `its foot 8 clear of the bar (${b.y})`).toBeLessThanOrEqual(b.y - 7.5)
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+    await pressesBeside(page, ['[data-testid="win-every"]', '[data-testid="win-days"]', '.chgwin.bar'])
+    await keepEditing(page)
+    await expect(win, 'Keep editing: the form as it was').toBeVisible()
+    await expect(page.locator('[data-testid="every-until-date"]')).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+/* ONE FINGER RESTING ON THE QUESTION, A SECOND TAPPING THE WINDOW BEHIND (a walk, 1 Jan 27): that press is the page's (D3288) and brought the Calendar in front of
+   the question; every tap was then one beside it, and only a reload got him out. Chrome's own touch input: two fingers at once */
+test.describe('two fingers on his iPhone (402 × 874, touch), the question asked from one of two windows', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  test('a second finger on the window behind leaves the question in front, both answers in reach', async ({ page }) => {
+    await login(page)
+    await page.evaluate(() => (window as any).go('inputs'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+    await page.locator('#inGear').click()
+    await page.locator('[data-testid="iset-days"]').click()
+    await page.locator('[data-testid="days-wd-0"]').click()
+    const win = page.locator('[data-testid="win-every"]')
+    await expect(win).toBeVisible()
+    await page.locator('[data-testid^="every-cls-"][aria-pressed="false"]').first().click()
+    await page.locator('[data-testid="every-until-date"]').click()
+    await page.locator('[data-testid="win-every-x"]').click()
+    await page.waitForSelector(CARD); await inReach(page)
+    const behind = await page.evaluate(() => {
+      for (let y = 60; y < innerHeight; y += 6) for (let x = 12; x < innerWidth; x += 12) {
+        const t = document.elementFromPoint(x, y)
+        if (t?.closest('[data-testid="win-days"]') && !t.closest('button, input, select')) return { x, y }
+      }
+      return null
+    })
+    expect(behind, 'the premise: some of the Calendar shows behind').not.toBeNull()
+    const c = (await page.locator(CARD).boundingBox())!, one = { x: c.x + 30, y: c.y + 14, id: 1 }, two = { ...behind!, id: 2 }
+    const touch = await page.context().newCDPSession(page)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [one] }); await page.waitForTimeout(120)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [one, two] }); await page.waitForTimeout(80)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [one] }); await page.waitForTimeout(80)
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(400)
+    await inReach(page)
+    await keepEditing(page)
+    await expect(page.locator('[data-testid="every-until-date"]')).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+/* A LEAVE WAR WINDOW CUTS OFF WHAT REACHES PAST IT, and may be dragged until a strip of it is left: both answers lay under the screen's edge and every tap was one
+   beside the question, which does nothing (D4942; a code read, 1 Jan 27) */
+test.describe('on his iPhone (402 × 874, touch), the question asked from a Leave War window dragged to the foot', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  for (const answer of ['discard-stay', 'discard-go']) test(`both answers are in reach, and ${answer} is heard`, async ({ page }) => {
+    await login(page)
+    await page.evaluate(() => (window as any).go('leavewar'))
+    await page.locator('[data-testid="settings-open"]').tap(); await page.waitForTimeout(700)   // (a window takes no finger's tap in its first half second)
+    await page.locator('[data-testid="counter-add"]').tap(); await page.waitForTimeout(700)
+    await page.locator('[data-testid="cform-name"]').fill('abc')
+    await page.locator('[data-testid="cform-mode-team"]').tap()
+    const win = page.locator('[data-testid="counter-form"]'), head = (await win.locator('.bidsheet-hd').boundingBox())!
+    const touch = await page.context().newCDPSession(page), x = head.x + 25, y = head.y + 10
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let i = 1; i <= 10; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + (870 - y) * i / 10 }] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect.poll(async () => (await win.locator('.bidsheet-hd').boundingBox())!.y, 'premise: at the foot').toBeGreaterThan(780)
+    await page.waitForTimeout(700)
+    await page.locator('[data-testid="cform-close"]').tap()
+    await page.waitForSelector(CARD); await page.waitForTimeout(700); await inReach(page)
+    await page.locator(`[data-testid="${answer}"]`).tap(); await expect(page.locator(CARD)).toHaveCount(0)
+    if (answer === 'discard-go') await expect(win).toHaveCount(0)
+    else await expect(page.locator('[data-testid="cform-name"]')).toHaveValue('abc')
+  })
+})
+
+for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a desktop', width: 1536, height: 864 }]) {
+  test(`presses beside the question in the bell's list do nothing, on the list itself too: both stay, then it answers (${size.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height })
+    await login(page)
+    const iid = await an142Input(page)
+    await pick149(page); await users(page); await addPersonTwo(page); await pushLine(page, iid)
+    await page.locator('#notifyBell').click()
+    await page.locator('[data-testid="bell-line-e2eg12b"]').click()
+    await page.waitForSelector(CARD)
+    await inReach(page)
+    await pressesBeside(page, ['[data-testid="bell-list"]', '#accAddBlock'])
+    await keepEditing(page)
+    await expect(page.locator('#accAddIni')).toHaveValue('BK')
+    expect(await page.locator('#sqnMenuBtn').getAttribute('aria-label'), 'still 149').toMatch(/^Squadron 149 /)
+  })
+
+  test(`presses beside the question in the top bar's squadron list do nothing: both stay, then Escape answers (${size.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height })
+    await login(page); await users(page); await addPersonTwo(page); await openMenuPress149(page)
+    await inReach(page)
+    await pressesBeside(page, ['#sqnMenu', '#accAddBlock'])
+    await page.keyboard.press('Escape'); await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(page.locator('#accAddIni')).toHaveValue('BK')
+  })
+}
+
+/* RAISED BY THE KEYS OVER AN OPEN WINDOW ([G1-CARD-UNDER-POPUP-KEYS]: it stood behind the window then; what opens last is drawn in front since 22 Dec 26) */
+test.describe('the question raised by the keys over an open window', () => {
+  const byKeys = async (page: Page, door: string) => {
+    await page.locator(door).focus(); await page.keyboard.press('Enter'); await page.waitForSelector(CARD)
+  }
+  async function inputOne(page: Page) {
+    await page.evaluate(() => (window as any).go('inputs'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+    await page.locator('#inpCal [data-icday]').nth(10).click({ position: { x: 8, y: 8 } })
+    await page.locator('#icPopAdd').click()
+    await expect(page.locator('[data-testid="win-inputedit"]')).toBeVisible()
+    await page.fill('#inpEditRmk', 'one change')
+  }
+  test('over the Input window on a desktop: in front, both answers in reach, presses beside it do nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page); await inputOne(page)
+    await byKeys(page, '#roleBadge')
+    await inReach(page)
+    await pressesBeside(page, ['[data-testid="win-inputedit"]'])
+    await keepEditing(page)
+    await expect(page.locator('#inpEditRmk')).toHaveValue('one change')
+  })
+  test('over the Input window on his iPhone: in front, both answers in reach, presses beside it do nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 402, height: 874 })
+    await login(page); await inputOne(page)
+    await page.locator('#sqnMenuBtn').focus(); await page.keyboard.press('Enter')
+    await byKeys(page, '#sqnMenu .sqm-row[data-unit="u149"]')
+    await inReach(page)
+    await pressesBeside(page, ['[data-testid="win-inputedit"]', '#sqnMenu'])
+    await keepEditing(page)
+    await expect(page.locator('#inpEditRmk')).toHaveValue('one change')
+  })
+  test('over the Calendar and its holiday form on a desktop: in front, both answers in reach, presses beside it do nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page); await calendarHoliday(page)
+    await byKeys(page, '#logout')
+    await inReach(page)
+    await pressesBeside(page, ['[data-testid="win-holiday"]', '[data-testid="win-days"]'])
+    await page.keyboard.press('Escape'); await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
+  })
+})
+
+/* THE WINDOW MADE NARROW AND WIDE AGAIN UNDER THE QUESTION (a walk, 1 Jan 27): Admin shows its list of pages alone while it is narrow, and his form came back as
+   the newest thing Escape closes, so Escape answered nothing. The Calendar's window stands beside it, which is drawn anew by width too */
+test.describe('the window made narrow and wide again under the question: both answers in reach, and Escape is still Keep editing', () => {
+  const narrowAndWide = async (page: Page) => {
+    await page.waitForSelector(CARD)
+    for (const width of [768, 1536]) { await page.setViewportSize({ width, height: 864 }); await page.waitForTimeout(400); await inReach(page) }
+    await page.keyboard.press('Escape'); await expect(page.locator(CARD)).toHaveCount(0)
+  }
+  test('over "Add a person" on Admin → Users, come to with no page of Admin\'s list pressed', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page); await page.evaluate(() => (window as any).go('admin')); await page.waitForSelector('#accList')
+    await addPersonTwo(page)
+    await page.locator('#topnav [data-page="quals"]').click()
+    await page.waitForSelector(CARD); await page.setViewportSize({ width: 768, height: 864 })
+    await expect(page.locator('#accAddBlock'), 'the premise: Users goes while it is narrow').toBeHidden()
+    await narrowAndWide(page)
+    await expect(page.locator('#accAddIni')).toHaveValue('BK')
+  })
+  test('over the Calendar\'s holiday form', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page); await calendarHoliday(page)
+    await page.locator('[data-testid="win-holiday-x"]').click()
+    await narrowAndWide(page)
+    await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
+  })
+})
+
+/* A LEAVE WAR WINDOW'S TITLE HELD BY THE MOUSE (his D4980, 1 Jan 27: ask him before changing): no key brings the question up until he lets go; then it comes up whole, the window left at
+   the screen's foot */
+test('a Leave War window held by its title: Escape brings no question up; let go at the foot, it does, both answers on the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await page.evaluate(() => (window as any).go('leavewar'))
+  await page.locator('[data-testid="settings-open"]').click()
+  await page.locator('[data-testid="counter-add"]').click()
+  await page.locator('[data-testid="cform-name"]').fill('abc')
+  await page.locator('[data-testid="cform-mode-team"]').click()
+  const head = (await page.locator('[data-testid="counter-form"] .bidsheet-hd').boundingBox())!
+  const x = head.x + 25, y = head.y + 12
+  await page.mouse.move(x, y); await page.mouse.down()
+  await page.keyboard.press('Escape')
+  const card = page.locator('[data-testid="discard-card"]')
+  await page.waitForTimeout(300); await expect(card).toHaveCount(0)
+  await page.mouse.move(x, 500, { steps: 5 }); await page.keyboard.press('Escape'); await page.mouse.move(x, 860, { steps: 10 }); await page.mouse.up()
+  await page.waitForTimeout(500); await expect(card).toHaveCount(0)
+  await page.keyboard.press('Escape'); await expect(card).toBeVisible()
+  await expect.poll(async () => (await page.locator('[data-testid="counter-form"] .bidsheet-hd').boundingBox())!.y, 'premise: the window is at the foot').toBeGreaterThan(740)
+  for (const answer of ['discard-stay', 'discard-go']) {
+    const met = await page.evaluate(s => {
+      const el = document.querySelector(`[data-testid="${s}"]`)!, r = el.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return { top: Math.round(r.top), foot: innerHeight, itself: !!hit && el.contains(hit) }
+    }, answer)
+    expect(met.itself, `${answer}: ${JSON.stringify(met)}`).toBe(true)
+  }
+})

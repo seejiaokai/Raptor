@@ -9,6 +9,7 @@ import { useTrkFormCount } from './formcount.js';
 import { ResetGlyph, SrchGlyph } from './Glyphs.jsx';
 import { edgeAutoScroll } from '../../ui/edgescroll';
 import { escHeld } from '../../ui/sheetfocus';
+import { carried, holdOf } from '../../ui/holds';
 import { markLand, paintLand } from '../../ui/lift';
 
 /* ---------- generic in-page dialog (uiConfirm / uiPrompt / uiAlert / uiChoice) ---------- */
@@ -439,7 +440,6 @@ function OrdModalInner({ mode }) {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
       letGo();
-      window.removeEventListener('blur', lost);
       dragEnd.current = null;
       setDrag(null); setOver(null);
       if (!commit || target == null) return;
@@ -451,13 +451,12 @@ function OrdModalInner({ mode }) {
     };
     const up = ev => { if (ev.pointerId === pid) end(true); };
     const cancel = ev => { if (ev.pointerId === pid) end(false); };
-    const lost = () => end(false);                // the window lost focus mid-carry (F2)
-    /* Escape ends the drag, not the window: what is in the hand is the newest thing (ui/sheetfocus.ts) */
+    /* Escape ends the drag, not the window: what is in the hand is the newest thing (ui/sheetfocus.ts); and so does the window losing the
+       keys mid-carry (F2; ui/holds.ts) */
     const letGo = escHeld(() => end(false));
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
-    window.addEventListener('blur', lost);
     dragEnd.current = end;
     hoverAt(x0, y0);
     return move;
@@ -474,7 +473,8 @@ function OrdModalInner({ mode }) {
     if (e.target.closest && e.target.closest('button')) return;
     const rowEl = e.currentTarget, x0 = e.clientX, y0 = e.clientY, pid = e.pointerId;
     const stop = () => {
-      window.removeEventListener('pointermove', wait); window.removeEventListener('pointerup', done); window.removeEventListener('pointercancel', done); window.removeEventListener('blur', stop);
+      window.removeEventListener('pointermove', wait); window.removeEventListener('pointerup', done); window.removeEventListener('pointercancel', done);
+      off();
       pressEnd.current = null;
     };
     const done = ev => { if (ev.pointerId === pid) stop(); };
@@ -488,7 +488,7 @@ function OrdModalInner({ mode }) {
     window.addEventListener('pointermove', wait);
     window.addEventListener('pointerup', done);
     window.addEventListener('pointercancel', done);
-    window.addEventListener('blur', stop);
+    const off = carried(holdOf(e), stop);   // the window losing the keys ends the wait too
     pressEnd.current = stop;
   };
   /* What can come back: deleted built-in syllabi, and deleted courses (owner,

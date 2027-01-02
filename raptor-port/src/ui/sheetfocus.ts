@@ -28,7 +28,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { blocks, drawnAt, drawOrder, frameOf } from './layers'
 import { joined, sightIs } from './opened'
-import { forgetLastPress, pressNow, pressOf, type Press } from './presses'
+import { carried, holdNow, type Hold } from './holds'
+import { forgetLastPress, pressesNothing, pressNow, pressOf, type Press } from './presses'
 
 /* WHO HAS THE KEYS AS A THING OPENS, to be given them back as it closes. A control pressed with the caret in a schedule box leaves the box first, then
    acts (ui/textedit.ts boxToLeave), so by then nothing has them: it is the control pressed, named by that press for as long as it acts. Its redraw
@@ -268,6 +269,9 @@ export function locate(el: HTMLElement): () => HTMLElement | null {
    allow for: testing/escape-checker.ts fails any test in which something stands on the page and is not here.
    THE RULES, all in `escTop`:
    - THE NEWEST IN SIGHT ANSWERS. Newest: opened, or brought forward by a press, last. What hangs inside a thing goes before it.
+   - A QUESTION THAT KEEPS THE KEYS GOES BEFORE WHAT IS DRAWN IN THE PAGE'S OWN FLOW, whichever joined last: a row drawn anew under it is no new
+     opening. (A window made narrow and wide again: Admin's open row came back as the newest and Escape no longer answered "Discard what you
+     typed?", a walk of 1 Jan 27.) Not before what is carried in the hand, nor where a newer window stands over the question.
    - OUT OF SIGHT IS PASSED OVER, NOT FORGOTTEN: a window left up behind another tab answers again when he comes back to it.
    - WORDS HE HAS TYPED AND NOT SAVED ARE A THING TOO, as new as the typing: the keys in such a box, typed in since the newest thing
      opened, or inside that thing whenever it came forward (a press in his own box to move the caret brings its window forward), Escape
@@ -323,6 +327,10 @@ const within = (outer: HTMLElement, b: HTMLElement): boolean => outer !== b && o
 /** THE ONE DECISION: what the next Escape closes. */
 function front(): { entry: EscEntry; box: HTMLElement } | null {
   let best = newest()
+  if (best?.entry.inPlace && best.box !== document.body) {
+    const over = newest(x => !x.inPlace)
+    if (over?.entry.holds === 'each') best = over
+  }
   while (best && !best.entry.inPlace) {
     const outer: HTMLElement = best.box, inner = newest((_x, b) => within(outer, b))
     if (!inner) break
@@ -454,24 +462,25 @@ if (typeof window !== 'undefined') window.addEventListener('pointerdown', e => {
   if (p) pressedOn.set(p, new Set(escs.filter(x => { const b = seen(x); return !!b && !!holding(x, b) && b.contains(e.target as Node) })))
 }, true)
 /** A THING CARRIED IN THE HAND (a bar, a note, a row, a puck): newer than anything on the page while it is held, so Escape puts it back, and
-    letting go afterwards presses nothing. */
-export const escHeld = (putBack: () => void): (() => void) => escCloses(() => document.body, () => { eatLetGo(); putBack() }, null, { inPlace: true })
-/* the click a browser sends as he lets go, where he pressed and let go on one thing: not a press. It comes at once after the let-go, or not
-   at all, and the next press is his own */
-function eatLetGo(): void {
-  const eat = (e: Event) => { e.stopPropagation(); e.preventDefault(); off() }
-  const off = () => { window.removeEventListener('click', eat, true); window.removeEventListener('pointerdown', off, true); window.removeEventListener('pointerup', soon, true) }
-  const soon = () => { setTimeout(off, 0) }
-  window.addEventListener('click', eat, true); window.addEventListener('pointerdown', off, true); window.addEventListener('pointerup', soon, true)
+    letting go afterwards presses nothing. AND A SWITCH TO ANOTHER WINDOW PUTS IT BACK (his D4981), as the loss of the button that carries it does
+    (ui/holds.ts). `by`: the hold that carries it, which whoever lifts it by a timer, or after a wait, keeps from its going down; else the one being heard */
+export const escHeld = (putBack: () => void, by: Hold | null = holdNow()): (() => void) => {
+  const off = escCloses(() => document.body, () => { if (by?.down) pressesNothing(by.down); putBack() }, null, { inPlace: true })
+  const done = carried(by, putBack, true)
+  return () => { off(); done() }
 }
 /** Is anything up that Escape would close? Asked by the Scheduler Board, the ground everything opens over (ui/boardescape.ts). */
 export const escUp = (): boolean => !!front()
 /** The window named `id`, opened again or pressed, answers the next Escape first and is drawn in front: "Escape closes what opened
-    last" read as the one he last brought forward. What hangs inside it goes with it (`front`, and ui/layers.ts). */
+    last" read as the one he last brought forward. What hangs inside it goes with it (`front`, and ui/layers.ts).
+    NEVER IN FRONT OF A QUESTION STANDING OVER IT: that one, with the window it hangs in, comes forward after it. A second finger's press is the page's while
+    one rests on the question (D3288), and brought the window behind over both its answers; a press beside "Discard what you typed?" does nothing (D4942), so
+    no tap got him out (a walk, 1 Jan 27) */
 export function escToTop(id: string): void {
   const e = escs.find(x => x.id === id)
   if (!e) return
-  escs.splice(escs.indexOf(e), 1); e.at = nextTurn(); escs.push(e)
+  const asks = newest(x => x.holds === 'each' && x.at > e.at)?.entry
+  for (const x of asks ? [e, asks] : [e]) { escs.splice(escs.indexOf(x), 1); x.at = nextTurn(); escs.push(x) }
   moved()
 }
 /** the window named `id` leaves the list now, whatever its own way out does later */

@@ -12,7 +12,7 @@
    The world: three squadrons (test-support/msq-world.ts withThird); Hunter 142's admin with Plan of 149. */
 import { describe, it, expect, afterEach } from 'vitest'
 import { act } from '@testing-library/react'
-import { withThird, ACCT, SIGN, mem } from '../test-support/msq-world'
+import { withThird, third, ACCT, SIGN, mem } from '../test-support/msq-world'
 import { updateAccount, signIn, sessionFor } from './accounts'
 import { SESSION, ME, setSession, setMe } from './auth'
 import { isAdmin } from './perms'
@@ -24,7 +24,9 @@ import { notify } from './store'
 import { setEntryChecker, type EntryChecker } from './guard'
 import { INSTALLED } from '../testing/entry-checker'
 import { setDaysWin } from '../ui/pops'
+import { discardStanding } from '../ui/discard'
 import { $, tid, app, press, settle, typeIn, guardTeardown, openAddForm, goTracker, chartEdit, C } from '../test-support/msq-guard-testkit'
+import { drawerPick } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -36,10 +38,11 @@ async function deskPress(el: Element | null, what: string) {
   await press(el, what)
 }
 /* his Plan of 149 taken away — written straight into the store, as another admin's save would land */
-function dropHuntersPlanOf149(): void {
+const dropHuntersPlanOf149 = () => dropHunters('u149')
+function dropHunters(unit: string): void {
   for (const k of store.keys('grant:')) {
     const g: any = store.get(k, null)
-    if (g && g.account === ACCT.hunter && g.unit === 'u149') delete mem['sqn142_' + k]
+    if (g && g.account === ACCT.hunter && g.unit === unit) delete mem['sqn142_' + k]
   }
   unitsLoad()
 }
@@ -77,6 +80,33 @@ describe('G1-6d (c) — a pick answered Discard after his right to that squadron
     } finally { seen.done() }
     expect(seen.to, 'the pick itself stops: no entry of 149 by his press').not.toContain('u149')
     expect(UNIT, 'still 142').toBe('u142')
+  })
+  /* the same from either squadron list, its row of 149 alone gone or the whole list (one squadron left him). What it hangs in stays on the page, and so does the
+     question, for only an answer closes it (D4942): but for the top bar's with one squadron left, which goes whole, its button too; the question, unseen from then
+     on, goes with it as Keep editing */
+  const DOORS: [string, string, () => Promise<void>][] = [
+    ['the top bar', '#sqnMenu', async () => { await deskPress($('#sqnMenuBtn'), 'the squadron button'); await deskPress($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the row of 149') }],
+    ['the ☰ menu', '#drawerSqnList', () => drawerPick('u149')],
+  ]
+  it.each(DOORS.flatMap(d => ['its row', 'the whole list'].map(w => [d[0], w, d[1], d[2]] as const)))('asked from %s, %s gone while the card stands: it stays on the page while its box does, and no answer enters 149', async (door, what, list, ask) => {
+    const units = what === 'its row' ? ['u149'] : ['u149', third.u150]
+    await app('hunter')
+    await openAddForm()
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    await ask()
+    expect([!!tid('discard-card'), !!$(list)], 'the premise: the card stands in the list').toEqual([true, true])
+    await act(async () => { for (const u of units) dropHunters(u); notify() })
+    await settle()
+    expect([!!$(`${list} .sqm-row[data-unit="u149"]`), !!$(list)], 'the premise: what is gone').toEqual([false, units.length === 1])
+    if (door === 'the top bar' && what === 'the whole list') {
+      expect([$('.sqm-wrap'), tid('discard-card'), discardStanding(), UNIT, ($('#accAddCs') as HTMLInputElement | null)?.value]).toEqual([null, null, null, 'u142', 'Bandit'])
+      return
+    }
+    expect(tid('discard-card'), 'the card still stands').not.toBeNull()
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([tid('discard-card'), UNIT]).toEqual([null, 'u142'])
   })
   it('(control) his Plan of 149 still his: Discard enters 149, as before', async () => {
     await pickAsked()

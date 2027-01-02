@@ -32,6 +32,7 @@
    has only ever been part of the Inputs page. Its overlay half went with this re-make — the page's scroll lock, its
    own close cross, its failed-save band, and an Escape that left the calendar "back to the list". */
 import { escHeld, useStands } from './sheetfocus'
+import { carried, holdOf } from './holds'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { INPUTS, inputsListed, inputCoversDate, sansShownOn, isSansAvail, sansLetters, idsOf, isPlaceholderInput, typeMatches } from '../engine/inputs'
 import { flyAnswer, flyMonth, unitDayFacts, useWarFacts } from '../leavewar/sync'
@@ -816,7 +817,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
     const startPkDrag = (e: React.PointerEvent, rowId: string, personId: string, fromIx: number) => {
       if (e.button != null && e.button !== 0) return       // left button / touch only
       const chip = e.currentTarget as HTMLElement
-      const x0 = e.clientX, y0 = e.clientY
+      const x0 = e.clientX, y0 = e.clientY, by = holdOf(e)
       let dragging = false
       try { chip.setPointerCapture(e.pointerId) } catch (_) { /* older engines */ }
       /* which slot is the finger over? cell null / ix -1 when the point is
@@ -848,7 +849,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
         if (!dragging && Math.abs(ev.clientX - x0) < 6 && Math.abs(ev.clientY - y0) < 6) return
         if (!dragging) {
           dragging = true; chip.classList.add('pk-drag'); document.body.classList.add('ic-dragging')
-          letGo = escHeld(() => done(null))
+          letGo = escHeld(() => done(null), by)
           // the edge scroll starts with the drag itself — a press that never drifts is a tap and scrolls nothing
           auto = edgeAutoScroll({ from: chip, axis: 'y', touch: e.pointerType === 'touch', x: x0, y: y0, onScroll: follow })
         }
@@ -861,7 +862,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
         window.removeEventListener('pointermove', move)
         window.removeEventListener('pointerup', up)
         window.removeEventListener('pointercancel', cancel)
-        letGo()
+        letGo(); wait()
         if (dragCancelRef.current === cancel) dragCancelRef.current = null
         clearLit()
         chip.classList.remove('pk-drag'); chip.style.transform = ''
@@ -891,6 +892,8 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       /* …and a puck carried off its note the same (W1 S23c's twin): once it is lifted, Escape seats it back; a press that
          never drifted is no carry and leaves Escape alone */
       let letGo = () => {}
+      /* (not lifted yet, another window or the let-go missed ends it too, or a free mouse would lift him: his D4981, ui/holds.ts) */
+      const wait = carried(by, () => done(null))
       window.addEventListener('pointermove', move)
       window.addEventListener('pointerup', up)
       window.addEventListener('pointercancel', cancel)

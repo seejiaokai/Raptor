@@ -14,7 +14,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { UNIT } from '../engine/unitview'
 import { menuSquadrons } from '../state/perms'
 import { pickSquadron } from '../state/pick'
-import { discardStanding } from './discard'
+import { discardIn, discardStanding } from './discard'
 import { TalonMark } from './icons'
 import { escCloses } from './sheetfocus'
 import { useVersion } from './useStore'
@@ -60,7 +60,7 @@ export function SquadronMenu({ num }: { num: string }) {
   }, [shown, placed, open])
   useEffect(() => {
     if (!shown) return
-    const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(null) }
+    const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node) && !discardIn(wrap.current)) setOpen(null) }
     const off = escCloses(() => panel.current, () => { setOpen(null); btn.current?.focus() }, btn.current)
     /* pressed with the caret in a schedule box, the press only leaves the box (ui/textedit.ts) and nothing holds the keys: the
        arrows go into the list all the same. The button is not given the keys: after typing, a browser would draw its keyboard
