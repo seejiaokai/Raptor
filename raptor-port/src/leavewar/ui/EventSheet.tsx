@@ -64,7 +64,7 @@ import {
   getState,
   removeEventType,
   resetEventTypes,
-  eventNameAt, saveEvent,
+  saveEvent,
   stepChangesEvents,
   updateEventType,
   type EventLanding,
@@ -429,7 +429,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   /* (row by row, so a question can say what is not saved. The kind is the one that takes effect, a preset's too: with the same one lit it differs under "Other…"
      alone, so it asks nothing of its own. `letters` is no row: the letters shown change by themselves with the name, and it says whether any of his own would be saved) */
   const differs = {
-    name: textNow !== openName, lit: pick !== openPick, kind: kindNow !== openKind, grid: letters !== openLetters, letters: letters !== openLetters && !lettersAsIs,
+    name: textNow !== openName, lit: pick !== openPick, kind: kindNow !== openKind, grid: letters !== openLetters, letters: !lettersAsIs && (letters !== openLetters || letters !== (own ?? hint)),
     days: scope !== asOpened.scope || (scope === 'range' && changedBoxes([mode, range], [asOpened.mode, asOpened.range]) > 0),
   }
   const changed = differs.name || differs.lit || differs.kind || differs.grid || differs.days
@@ -502,23 +502,27 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   }, repeats)
   const keepEditing = () => { backToHisBox([moveAt?.closest<HTMLElement>('.bidsheet') ?? null], moveAt); setMoveAt(null) }
 
+  /* what the window itself still asks for before a save, '' where nothing */
+  const unready = (): string => {
+    if (pick === null) return 'Pick a preset, or type a name.'
+    if (pick === 'other' && !text.trim()) return 'Type a name for it.'
+    /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
+    if (pick === 'other' && kindSaved === null && named >= 0) return `“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`
+    if (fresh && !range) return 'Pick its day — or its first and last day — on the calendar.'
+    return !draft || (scope !== 'day' && !range) ? 'Pick the dates first.' : ''
+  }
+  /* SAVE WOULD CHANGE NOTHING (the preset of the very kind it has, one day "repeated" over itself): "Move…" has nothing to ask about and moves it as it stands (his D4993:
+     nothing changed, no question). Asked, "Save and move" saved nothing, and the second of the two presses of Undo he was told of took back something older */
+  const nothingToSave = !!landing && landing.idle && !landing.taken.length && !unready()
+
   const apply = (move = false) => {
     setProblem('')
     setTries(n => n + 1)
-    if (pick === null) return setProblem('Pick a preset, or type a name.')
-    if (pick === 'other' && !text.trim()) return setProblem('Type a name for it.')
-    /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
-    if (pick === 'other' && kindSaved === null && named >= 0) return setProblem(`“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`)
-    if (fresh && !range) return setProblem('Pick its day — or its first and last day — on the calendar.')
-    if (scope !== 'day' && !range) return setProblem('Pick the dates first.')
-    if (!draft) return setProblem('Pick the dates first.')
-    /* THE DAYS PICKED ALREADY HOLD THIS SAME EVENT, away from the day that was opened: Save leaves it as it stands (D4950), or writes it over itself, so nothing of his would be saved
-       and "Save and move" took the one standing there, a bar nobody had opened (the walk, 2 Jan 27). Refused before anything is saved (his D4993: a refused save moves nothing and the
-       window says why), in the move's own words */
-    if (move && landing && firstDay && lastDay) {
-      const onlyDays = !differs.name && !differs.lit && !differs.kind && !differs.grid, away = date < firstDay || date > lastDay
-      if (!landing.days.length || (onlyDays && away && eventNameAt(landing.line, firstDay, lastDay) !== null)) return setProblem(DAYS_TAKEN)
-    }
+    const why = unready()
+    if (why || !draft) return setProblem(why)
+    /* A DAY PICKED ALREADY HOLDS THIS SAME EVENT, another of it (`taken`, state/store.ts): Save leaves that one event there (D4950), and "Save and move" would carry away one nobody
+       had opened. Refused before anything is saved (his D4993: a refused save moves nothing and the window says why), in the move's own words */
+    if (move && landing?.taken.length) return setProblem(DAYS_TAKEN)
     const r = saveEvent(draft)
     if (!r.ok) return setProblem(r.message)
     if (fresh && landing) onSaved?.(landing.line, range!.from)
@@ -846,7 +850,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
           <button
             className="dchip move"
             data-testid="event-move"
-            onClick={e => { if (changed) setMoveAt(e.currentTarget); else moveAsSaved() }}
+            onClick={e => { if (changed && !nothingToSave) setMoveAt(e.currentTarget); else moveAsSaved() }}
           >
             Move…
           </button>

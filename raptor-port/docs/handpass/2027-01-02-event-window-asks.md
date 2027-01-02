@@ -161,6 +161,8 @@ landing, the name or the two ends not asked: each caught. Left as it was: in the
 **Opus 3. Two rulings pages still say "Not built"** of D4990 to D4993 (`leave-war.md`, `people-accounts.md`): with the closing records.
 **Opus, suspected, his to decide:** a bar picked wider than the same event already there takes it in, as Save does, and "Save and move" then moves the whole. Walker r saw the same (r8, "swallow"). To the redesign first.
 
+**The redesign, built 2 Jan 27, about 20:45** (`../superpowers/briefs/2027-01-02-save-and-move-redesign-fable.md`): Save's own dry run says which days picked would hold after it the very event they held before (`taken`), and whether it would change anything (`idle`); "Save and move" is refused at the first, "Move…" asks nothing at the second. The first mend is out. `ui/eventwindow-move-taken.test.tsx`: 20 cases, failing first. With it: letters typed beside a new name are named on the card even where they are the ones it opened with. **For D4503:** two rows of this job's own test ("a preset of the kind it had", "one day, Repeat each day over that day") asked for the card and now ask for none, by his D4993, "Nothing changed, no question".
+
 ## The checks
 **The walk's mends and their 71 neighbouring test files** (GitHub, c99bb81307, in four parts, 2 Jan 27): all passed but the one test named under D4503 above, put right after; build, types and the code check passed here.
 **The first full check** (f6781a3094, 2 Jan 27, before the waiting move's mend): every part of it that runs tests passed, the browser tests among them. Two small ones did not: the code check, one `!` in a test helper (mended), and the docs guard, the plan's second part not yet cleared then (V-d1e1ede4 since).

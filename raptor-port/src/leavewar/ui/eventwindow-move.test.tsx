@@ -65,9 +65,7 @@ describe('the card’s words: every change named, by what Save would write', () 
     ['a bar, other dates', () => bar(14, 15), () => days(14, 16), 'The new days aren’t saved yet.'],
     ['a bar made its tapped day', () => bar(14, 15), () => tap('event-scope-day'), 'The new day isn’t saved yet.'],
     ['“Other…” on a preset’s event', PH, () => tap('event-other'), 'Your pick under Presets isn’t saved yet.'],
-    ['a preset of the kind it had', () => Camp({ kind: 'work' }), () => preset('SC'), 'Your pick under Presets isn’t saved yet.'],
     ['one day made a bar over that day', Camp, () => tap('event-scope-range'), '“One merged bar” isn’t saved yet.'],
-    ['one day, “Repeat each day” over that day', Camp, () => tap('event-scope-range', 'event-mode-repeat'), '“Repeat each day” isn’t saved yet.'],
     ['a bar over one day made that day', () => bar(14, 14), () => tap('event-scope-day'), '“This day” isn’t saved yet.'],
     ['name and kind', Camp, () => { name('Camp A'); tap('event-tag-work') }, 'The new name and kind aren’t saved yet.'],
     ['name and kind by a preset of its own name', Camp, () => { name(''); preset('PH') }, 'The new name and kind aren’t saved yet.'],
@@ -139,6 +137,16 @@ describe('“Discard and move”: as last saved', () => {
   ])('%s', (_what, before, how, date, at, stands) => {
     before(); const was = JSON.stringify(getState().period); asks(how, date); tap('event-move-discard')
     expect([closed, moves, on(a), JSON.stringify(getState().period) === was]).toEqual([1, [at], stands, true])
+  })
+})
+
+/* (they asked, and "Save and move" had nothing to save: his D4993, nothing changed, no question; three readers, 2 Jan 27) */
+describe('a control pressed, and Save would change nothing: no card, the event moves as it stands', () => {
+  it.each<[string, () => void, () => void]>([
+    ['a preset of the kind it had', () => Camp({ kind: 'work' }), () => preset('SC')],
+    ['one day, “Repeat each day” over that day', () => Camp(), () => tap('event-scope-range', 'event-mode-repeat')],
+  ])('%s', (_what, before, how) => {
+    before(); open(a); how(); tap('event-move'); expect([closed, moves]).toEqual([1, [{ line: 0, from: a, to: a }]])
   })
 })
 
