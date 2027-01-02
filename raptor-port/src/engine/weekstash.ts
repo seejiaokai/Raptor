@@ -149,6 +149,12 @@ export function stashSched(v:any){
     return {dayOK:p.ok||{},cur:p.cv||{},als:p.a||[],orig:p.o||{},drafts:p.dr||{},amV:p.am};
   }catch(_e){ return null; }
 }
+/** the plans of one day of a saved week that is not on screen, and which of them is the live one (`dr`, `cd`: state/history.ts schedFields); none where
+ *  the week was never saved or will not parse. Read only: an input that comes to that day takes its place on each (state/sched-commit.ts keepCame). */
+export function stashPlans(v:any,di:number):{list:any[],cur:any}{
+  const s=stashGet(v); if(!s)return {list:[],cur:undefined};
+  try{ const p=JSON.parse(s); return {list:((p.dr||{})[di])||[],cur:(p.cd||{})[di]}; }catch(_e){ return {list:[],cur:undefined}; }
+}
 /* stashEditDays / stashEditWeek — the two writers that edited a SAVED week in place (the hand-over's OIL clear,
    [OIL-XWEEK-DENY]; the delete's strip, [POST-OUT-OUTCOMES]) — were removed by the FULL check of [DB-READINESS]
    phase 6 (30 Sep 26): phase 6 (a) and (d) took their last callers away (a hand-over and a delete write no week; the

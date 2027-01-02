@@ -223,8 +223,8 @@
   "n": 25,
   "name": "a new time moves an unsaved line",
   "file": "src/engine/overlay.ts",
-  "find": "asCame ? inputOf(row.src)?.came : null",
-  "put": "null",
+  "find": "asCame ? inputOf(row.src)?.came : undefined",
+  "put": "undefined",
   "tests": [
    "src/ui/ground-arrive.test.tsx"
   ]

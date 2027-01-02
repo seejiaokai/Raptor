@@ -18,7 +18,7 @@
    switches go, and the day's working sign-offs and its saved plans lose him. Days before it keep him (D297). */
 import { onCommon } from './grouprows'
 import { drawnGround, nameOf, placeBack, ruledPlace, ruleOrder } from './order'
-import type { Came } from './schema'
+import type { Came, CamePlace } from './schema'
 import { PEOPLE, whoId } from './people'
 import { whoArr } from './slots'
 import { dayIso } from './verid'
@@ -472,7 +472,7 @@ function reconcileRequestRows(days: any[], info: ViewDayInfo[], ctx: ViewCtx, sa
 /** An Accept's newly placed row, till the command ends and its arrival is numbered (state/sched-commit.ts keepCame) */
 export const NEW = 'new'
 const inputOf = (id: any): any => (INPUTS as any[]).find((r: any) => r && String(r.iid || '') === String(id))
-function comeTo(d: any, row: any, came?: Came | null): number {
+function comeTo(d: any, row: any, came?: CamePlace | null): number {
   const list: any[] = d.ground = d.ground || []
   const at = onCommon(row) ? list.length : (came ? placeBack(list, came) : null) ?? ruledPlace(list, row)
   list.splice(at, 0, row)
@@ -481,22 +481,35 @@ function comeTo(d: any, row: any, came?: Came | null): number {
 export const placeRequestRow = (d: any, row: any): number => comeTo(d, row)
 /** THE ROWS THAT COME TO THE GROUND PROGRAMME OF `d`: `sent`, those it holds that go to another place (one that goes on to the Common Programme keeps
  *  its stored place: nothing on screen asks for another), and `come`, those it has not. Each sees the ones that arrived before it. `asCame`: beside
- *  the lines they came between, if they are here. */
-export function placeRows(d: any, sent: Iterable<any>, come: any[] = [], asCame = false): void {
+ *  the lines they came between, if they are here.
+ *  `asCame` a plan's id: on that plan's sheet, beside the lines they came between THERE (Came.plans), for the arrival the row wears. */
+export function placeRows(d: any, sent: Iterable<any>, come: any[] = [], asCame: boolean | string = false): void {
   const off = new Set([...sent].filter(row => !onCommon(row)))
   if (off.size) d.ground = d.ground.filter((x: any) => !off.has(x))
   const first = (a: any, b: any) => (a.arr && b.arr ? (a.arr < b.arr ? -1 : a.arr > b.arr ? 1 : 0) : a.arr ? -1 : b.arr ? 1 : 0) || ruleOrder(a, b)
-  for (const row of [...off, ...come].sort(first)) comeTo(d, row, asCame ? inputOf(row.src)?.came : null)
+  const where = (row: any): CamePlace | null | undefined => {
+    const came: Came | undefined = asCame ? inputOf(row.src)?.came : undefined
+    return typeof asCame === 'string' ? (came && came.t === row.arr ? came.plans?.[asCame] : null) : came
+  }
+  for (const row of [...off, ...come].sort(first)) comeTo(d, row, where(row))
 }
-/** An input's arrival, numbered `t`, on `d` (dayNow's copy, which takes its row so that the next to arrive finds it there) */
-export function arrives(r: any, d: any, t: string): Came {
-  const id = String(inpId(r)), row = { ...requestRowFields(r), src: id, arr: t }, at = String(row.str || ''), own = (g: any): boolean => !!g && !g.kept && String(g.src || '') === id
-  if (!d || onCommon(row)) return { t, over: [], under: [], at }
-  const stands = d.ground.find((g: any) => own(g) && !onCommon(g))   // (put there by the same press, an Accept: that place)
-  if (stands) stands.arr = t
-  else { d.ground = d.ground.filter((g: any) => !own(g)); comeTo(d, row) }
-  const rows = drawnGround(d).map(x => x.row), k = rows.findIndex(own), names = (part: any[]) => part.map(nameOf).filter(Boolean)
-  return { t, over: names(rows.slice(0, k)), under: names(rows.slice(k + 1)), at }
+/** An input's arrival, numbered `t`, on `d` (dayNow's copy, which takes its row so that the next to arrive finds it there); and on `sheets`, each plan
+ *  of that day that is parked, by its id, as it would read were it picked at this moment (drafts.ts parkedAsNow), which take its row the same way. THE
+ *  PLACE ON EVERY SHEET IS WORKED OUT HERE, AT THE ONE MOMENT WHEN ALL IT HANGS ON IS KNOWN: the lines that stand on each sheet and the time each has
+ *  now. A time given later, to it or to another, is never asked again (D4882). */
+export function arrives(r: any, d: any, t: string, sheets: Record<string, any> = {}): Came {
+  const id = String(inpId(r)), row = { ...requestRowFields(r), src: id, arr: t }, own = (g: any): boolean => !!g && !g.kept && String(g.src || '') === id
+  if (!d || onCommon(row)) return { t, over: [], under: [] }
+  const into = (day: any): CamePlace => {
+    const stands = day.ground.find((g: any) => own(g) && !onCommon(g))   // (put there by the same press, an Accept: that place)
+    if (stands) stands.arr = t
+    else { day.ground = day.ground.filter((g: any) => !own(g)); comeTo(day, { ...row }) }
+    const rows = drawnGround(day).map(x => x.row), k = rows.findIndex(own), names = (part: any[]) => part.map(nameOf).filter(Boolean)
+    return { over: names(rows.slice(0, k)), under: names(rows.slice(k + 1)) }
+  }
+  const plans: Record<string, CamePlace> = {}
+  for (const [plan, day] of Object.entries(sheets)) if (day && Array.isArray(day.ground)) plans[plan] = into(day)
+  return { t, ...into(d), ...(Object.keys(plans).length > 0 && { plans }) }
 }
 /** a day as an arrival finds it: a copy of its list, each input's line as its input now is, less those whose input is off the day (they left in the same
  *  command) */
@@ -508,7 +521,7 @@ export function dayNow(day: any): any {
 /** A template put on: the inputs of the day go by the times it then shows, not beside the lines they once came between. This squadron's alone: the other's
  *  stand on a day of their own, which nobody touched, and its inputs are not this day's holder's to write */
 export function forgetPlaces(dt: any): void {
-  for (const r of INPUTS as any[]) if (r?.came && (r.came.over.length || r.came.under.length) && dateOrd(r.date, r.yr) === dateOrd(dt) && (inputUnitOf(r) || UNIT) === UNIT) r.came = { t: r.came.t, over: [], under: [], at: String(requestRowFields(r).str || '') }
+  for (const r of INPUTS as any[]) if (r?.came && (r.came.over.length || r.came.under.length) && dateOrd(r.date, r.yr) === dateOrd(dt) && (inputUnitOf(r) || UNIT) === UNIT) r.came = { t: r.came.t, over: [], under: [], ...(r.came.plans && { plans: r.came.plans }) }   // (the plans that were parked keep theirs: no template touched them)
 }
 /** does the row go on to the Common Programme, or come off it */
 export const sentAnew = (was: any, now: any): boolean => onCommon(was) !== onCommon(now)

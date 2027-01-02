@@ -65,7 +65,7 @@ const settled = () => (friday().ground as Row[]).every(g => !g.src || (!g.kept &
 const looked0 = () => dayFromPlan(FRI, others()[0]!.d).day as Row
 
 /** B, C and F of one plan, by a look. The day the pick would give */
-function looked(t: Row, why: string): Row {
+function looked(t: Row, why: string, trust = false): Row {
   const L = friday(), record = JSON.stringify(t)
   const N = dayFromPlan(FRI, t.d).day, again = dayFromPlan(FRI, t.d).day
   expect(JSON.stringify(t), `${why}: a look wrote into the record of ${t.name}`).toBe(record)
@@ -77,7 +77,12 @@ function looked(t: Row, why: string): Row {
   /* C */
   expect(own(N), `${why}: the own rows of ${t.name}`).toEqual(own(t.d))
   /* B */
-  const rows = (d: Row) => new Map(drawn(d).map(g => [key(g), g])), then = rows(t.d), now = rows(N)
+  /* (against the plan as it read at the look before, one command ago: so the times of today are the times of the moment each came, and a new time since
+     moves no line (D4882). `trust`: after an Undo or a Redo, which puts lines back where they stood: the look is only kept) */
+  const base = trust ? undefined : SEEN.get(String(t.id))
+  SEEN.set(String(t.id), N)
+  if (trust) return N
+  const rows = (d: Row) => new Map(drawn(d).map(g => [key(g), g])), then = rows(base ?? t.d), now = rows(N)
   /* (stood: the same arrival of it, by the number an input's row wears; the rest have come since the sheet was laid down) */
   const stood = (k: string) => { const g = then.get(k), h = now.get(k); return !!g && !!h && (!h.src || g.arr === h.arr) }, since = [...now.keys()].filter(k => !stood(k)).map(k => now.get(k)!)
   expect([...now.keys()].filter(stood), `${why}: the order of ${t.name}`).toEqual([...then.keys()].filter(stood))
@@ -89,7 +94,8 @@ function looked(t: Row, why: string): Row {
 const others = () => dayDrafts(FRI).filter((t: Row) => String(t.id) !== live())
 /* what was pressed; PLAN_PLACE_TALLY=<file> writes it down */
 const tally = { came: 0, picks: 0, roads: 0, steps: 0, sheets: 0, loads: 0, withdrawn: 0, undo: 0, redo: 0 }
-const lookAll = (why: string) => { for (const t of others()) looked(t, why) }
+const SEEN = new Map<string, Row>()
+const lookAll = (why: string, trust = false) => { const parked = new Set(others().map((t: Row) => String(t.id))); for (const k of [...SEEN.keys()]) if (!parked.has(k)) SEEN.delete(k); for (const t of others()) looked(t, why, trust) }
 /** a plan picked: F */
 async function pick(id: string, why: string) {
   const t = dayDrafts(FRI).find((x: Row) => String(x.id) === id)!, N = looked(t, why)
@@ -110,7 +116,7 @@ async function round(seed: number, log: string[]) {
   const mine = () => (friday().ground as Row[]).filter(g => !g.src && /^OWN/.test(String(g.prog)))
   const onDay = (t: string) => !!meeting(t) && (friday().ground as Row[]).some(g => g.src && !g.kept && String(g.src) === String(meeting(t).iid))
   const itsDay = (t: string) => !!meeting(t) && String(meeting(t).date) === 'Jul 17'
-  plainDay(); as('saber', 6)
+  plainDay(); as('saber', 6); SEEN.clear()
   /* a start: one or two meetings and a line, then the first copy */
   const tpl = addDayTpl(FRI, 'Usual')!.id
   await file(['pike']); if (r() < 0.5) await file(['badger'], 'Lunch')
@@ -123,7 +129,7 @@ async function round(seed: number, log: string[]) {
     await type(`gr:${FRI}.${i}.prog`, 'OWN' + ++lines); if (r() < 0.9) { await type(`gr:${FRI}.${i}.str`, s); await type(`gr:${FRI}.${i}.end`, e) }
   }
   const ACTS: [name: string, weight: number, can: () => boolean, go: () => Promise<unknown>][] = [
-    ['file', 3, () => TITLES.some(t => !meeting(t)), async () => { const t = of(TITLES.filter(x => !meeting(x))); await file([of(['pike', 'badger'])], t); if (r() < 0.6) { const [sTime, eTime] = of(TIMES); await save({ sTime, eTime }, t) } }],
+    ['file', 3, () => TITLES.some(t => !meeting(t)), async () => { const t = of(TITLES.filter(x => !meeting(x))); await file([of(['pike', 'badger'])], t); lookAll(`seed ${seed}, press ${n} (filed)`); if (r() < 0.6) { const [sTime, eTime] = of(TIMES); await save({ sTime, eTime }, t) } }],
     ['re-time', 3, () => TITLES.some(onDay), async () => { const [sTime, eTime] = of(TIMES); await save({ sTime, eTime }, of(TITLES.filter(onDay))) }],
     ['all day', 1, () => TITLES.some(onDay), async () => { const t = of(TITLES.filter(onDay)); await save(meeting(t).allday ? { allday: false, sTime: '09:00', eTime: '10:00' } : { allday: true }, t) }],
     ['reject', 2, () => TITLES.some(onDay), () => accept('x', of(TITLES.filter(onDay)))],
@@ -193,7 +199,7 @@ async function round(seed: number, log: string[]) {
     let x = r() * sum; const act = can.find(a => (x -= a[1]) < 0) ?? can[0]!
     const by = who(); log.push(`${n} ${by}: ${act[0]}`)
     await act[3]()
-    lookAll(`seed ${seed}, press ${n} (${act[0]})`)
+    lookAll(`seed ${seed}, press ${n} (${act[0]})`, act[0] === 'Undo' || act[0] === 'Redo')
   }
 }
 

@@ -201,8 +201,11 @@ export type InputPerson = {
 
 /** AN ARRIVAL ON THE PROGRAMME (D4882). `t`: its number, a fresh id, one an arrival; the row it puts there wears it (GroundRow.arr), so the app
  *  can tell a line that stands from one that left and came back. `over`, `under`: the lines over and under the place it was given (order.ts
- *  nameOf), asked only while no saved day has its row. `at`: the start it came with, for a plan put in later: a new time moves no line (drafts.ts levelGround). */
-export type Came = { t: string; over: string[]; under: string[]; at?: string }
+ *  nameOf), asked only while no saved day has its row. `plans`: THE SAME FOR EACH PLAN OF THAT DAY THAT WAS PARKED AS IT CAME, by the plan's id: the
+ *  lines over and under the place it takes on THAT plan's sheet, worked out at the same moment, by that sheet's own lines and the times everything had
+ *  then (state/sched-commit.ts keepCame). Asked only until the plan's sheet is written, when the live day is next left (drafts.ts levelGround). */
+export type CamePlace = { over: string[]; under: string[] }
+export type Came = CamePlace & { t: string; plans?: Record<string, CamePlace> }
 /** One filed input (leave / away / medical / activity). */
 export type Input = {
   /** Stable opaque id (`newId('i')`, engine/newid.ts), minted at creation — engine (`mintInpIds` at boot, `inpId` on add). What filing/accept/undo/edit address by (13 Sep 26, ARCH-STACK 1A). Absent only inside a seed literal before boot. */

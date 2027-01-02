@@ -87,6 +87,20 @@ it.each(['rejected and accepted', 'filed'])('%s on one plan, then given a new ti
   await K.undo(3); expect([rows(), str()]).toEqual(['MIDDLE. REVIEW LUNCH.', '07:00'])
   await K.undo(); expect([rows(), str()]).toEqual(['MIDDLE. REVIEW LUNCH.', '09:00'])
 })
+/* …AND BY THE TIMES THE OTHERS HAD AS IT CAME (2 Jan 27): of two that came on, one given a new time between or after, a pick changes no place */
+it.each([['both while it was parked, the first given its new time before the second came', false, true], ['the first on both plans, given its new time after the second came', true, false]] as const)('two that came on, %s: the plan picked after stands as the live day, and nothing waits', async (_, onBoth, before) => {
+  await go(FRI); if (onBoth) await file(['pike'], FRI); const b = await K.copyPlan(FRI), a = K.plans(FRI).find(x => x !== b)!
+  if (!onBoth) await file(['pike'], FRI); const later = () => K.save({ sTime: '11:00', eTime: '12:00' })
+  if (before) expect(await later()).toBe(true); await file(['rocky'], FRI, FRI, 'Sync', 10); if (!before) expect(await later()).toBe(true)
+  const was = before ? 'SYNC REVIEW' : 'REVIEW SYNC', rows = () => names(DAYS[FRI]); expect(rows()).toBe(was)
+  await pub(FRI); for (const p of [a, b, a]) { await K.plan(FRI, p); expect([rows(), pend(FRI)]).toEqual([was, 0]) }
+  await K.undo(3); expect([rows(), pend(FRI)]).toEqual([was, 0])
+})
+it('a version loaded that never had it: by its time now, not the one it came with', async () => {
+  await go(FRI); await line(FRI, 'MAP', '09:00'); await pub(FRI); const v = ver(FRI); await file(['pike'], FRI, FRI, 'Review', 8)
+  expect(await K.save({ sTime: '11:00', eTime: '12:00' })).toBe(true); expect(day()).toBe('REVIEW MAP.'); await drag(FRI, 'REVIEW', 'MAP'); expect(day()).toBe('MAP. REVIEW')
+  expect(await amend(FRI)).toBe(true); await K.txt(`gr:${FRI}.0.prog`, 'CHART'); await load(FRI, v); expect([day(), pend(FRI)]).toEqual(['MAP. REVIEW', 0])
+})
 it('…given the new time first and then rejected and accepted: at the new time on both', async () => {
   await go(FRI); await line(FRI, 'MIDDLE', '09:00'); await file(['pike'], FRI); const b = await K.copyPlan(FRI), a = K.plans(FRI).find(x => x !== b)!
   await K.save({ sTime: '07:00', eTime: '08:00' }); expect(K.names(K.sheet(FRI))).toBe('MIDDLE. REVIEW')
