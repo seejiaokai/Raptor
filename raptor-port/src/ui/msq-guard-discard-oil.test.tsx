@@ -309,7 +309,8 @@ describe('G1-6a (2) — the editor and the bar counted one by one (reader findin
     await click(tid('event-edit-types'), 'Edit presets')
     await type('evtype-add-name', 'Stand-down')
     await type('evtype-add-short', 'SD')
-    expect(warSheetCounts().map(c => c.boxes)).toEqual([2])
+    /* (the two forms read apart since D4992: the event, a yes or no, then the add row's own count; one number for both before) */
+    expect(warSheetCounts().map(c => [!!c.always, c.boxes]), 'the event asks; the add row asks by its two').toEqual([[true, 0], [false, 2]])
   })
   it('the editor two boxes, the bar one: the editor alone asks', async () => {
     await tracker()
