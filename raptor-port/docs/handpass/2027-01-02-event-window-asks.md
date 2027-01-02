@@ -103,6 +103,7 @@ A's print and zoomed-out checks (nothing printed or fitted is changed). The demo
 given its neighbours' name: "Save and move" shows (D4993, D4920)?
 
 ## The orders walked
+- **pc** (V-ff46067d, this PC, a fresh Opus 5.6 on high, 17:44 to 17:55): b1 and b7's part for 320 wide and the phone turned, on 477beffa45, bundle `index-rArUpsVu.js`. 2 of 2 done, 201 pictures, all in `D:/raptor-work/735/walks/2027-01-02-event-window-asks-pc`. It signs off nothing.
 
 ## Carried by a test
 Part 2 (commit 6a33e02cb6): 96 new tests, run again by the host: `src/ui/eventwindow-holiday.test.tsx` (67), `src/leavewar/holidays-eventwindow.test.ts` (27), `src/ui/eventwindow-otherpage.test.tsx` (2). Its neighbours on GitHub, by the builder: 179 files, 5,075 passed, 9 skipped.
@@ -123,6 +124,9 @@ Part 3: none changed its answer; `msq-guard-rollcall` lists one card more in `Ev
 ## What was not walked, and why
 
 ## What the walk found, and what became of each
+**pc, 1. A name of 40 wide letters with no space ran out of the "Move…" card** (every size): MENDED, `overflow-wrap: anywhere` on a question card's question (`27-ask-card.css`); its browser test, in `e2e/eventfoot-leavewar.spec.ts`, failed first on phone and computer; the whole file passed after the mend (33 passed, 13 meant for the other screen).
+**pc, 2. At 320 wide the card's two side edges are cut off by the window:** FILED, not mended, [EVENT-WINDOW-LEADS] 70. The card's least width, 304, is every question card's (D4346) and held by tests; whole from 344 up, his phone is 402. Nothing readable is lost.
+**pc, looked at and passed:** the card beside its drawing (P, D, D at 125%), every line of its words in 21 cases at P and D, each button pressed at 320 and with the phone turned, the card up as the phone is turned and back.
 **Before the walk, from the scenario designers, shown in tests:** a waiting move takes another event put in its place (older than this job; it can move the wrong public holiday). Being mended: `../superpowers/plans/2027-01-02-event-window-asks-plan-2.md`, part A.
 Its plan was cleared by one fresh Opus (V-d1e1ede4). It did not get the two blind reads of an important plan: it is the mend of one fault, by D4856 (nearby cases, tests, the simplest complete cure), and the job's three code readers read it (the host's judgement).
 **Mended, tests first:** the move remembers the event's name beside its row and days, and ends where that is gone. 52 new tests in five files over every road that can change the event while the bar stands; 20 failed before the mend as they should (one planned proof, a bar saved unchanged, was only ever run with the mend in). Taken out again, at the bar or at the
@@ -134,3 +138,4 @@ landing, the name or the two ends not asked: each caught. Left as it was: in the
 **The first full check** (f6781a3094, 2 Jan 27, before the waiting move's mend): every part of it that runs tests passed, the browser tests among them. Two small ones did not: the code check, one `!` in a test helper (mended), and the docs guard, the plan's second part not yet cleared then (V-d1e1ede4 since).
 
 ## Pictures
+Kept, `kept/2027-01-02-event-window-asks/`: the card beside its drawing and its words (a phone), the long name before its mend, the edges at 320.

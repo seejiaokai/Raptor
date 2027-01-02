@@ -534,3 +534,27 @@ test('a computer whose scroll bar takes room: no box, date or button moves sidew
     }
   } finally { await browser.close() }
 })
+/* THE CARD AT "Move…" HOLDS ANY NAME (his D4994; the walk of 2 Jan 27): a name of 40 letters with no space ran out of the card, over the On grid box on a
+   computer and cut off at a phone's edge. Every letter and the closing quote inside the card, on his phone's width and the narrowest */
+test('D4994: a name of 40 wide letters with no space breaks inside the card at "Move…", none of it past the card\'s edge', async ({ page }) => {
+  const tid = tidOf(page), LONG = 'W'.repeat(40)
+  await ready(page)
+  await opens(page, tid('event-0-2026-01-20')); await press(tid('event-other')); await tid('event-text').fill(LONG); await press(tid('event-tag-work')); await press(tid('event-apply'))
+  await expect(tid(WIN)).toHaveCount(0)
+  await press(tid('event-0-2026-01-20')); await stands(page); await opens(page, tid('event-peek-edit'))
+  await tid('event-text').fill('Camp'); await press(tid('event-move'))
+  await expect(tid('event-move-ask')).toBeVisible()
+  const past = () => page.evaluate(() => {
+    const card = document.querySelector<HTMLElement>('[data-testid="event-move-ask"]')!, q = card.querySelector<HTMLElement>('.askcard-q')!, c = card.getBoundingClientRect()
+    const words = document.createRange(); words.selectNodeContents(q)
+    const lines = [...words.getClientRects()]
+    return { said: q.textContent, out: lines.filter(r => r.left < c.left || r.right > c.right).length, lines: lines.length }
+  })
+  for (const width of isPhone() ? [402, 320] : [page.viewportSize()!.width]) {
+    await page.setViewportSize({ width, height: page.viewportSize()!.height })
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+    const now = await past()
+    expect(now.said).toContain(`“${LONG}”`)
+    expect(now.out, `${width} wide: lines of the question past the card`).toBe(0)
+  }
+})
