@@ -85,7 +85,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Blade `
 
 ## Not findings
 
-- A line that stands elsewhere on a plan whose OWN typed lines are others, or stand in another order, than on the live plan; a line dragged, or a list sorted, on one plan alone, so that a pick shows "1 pending" for the order: ruled (D5000). Two meetings turned round on plans whose own lines are the same and in the same order is always a finding.
+- A line that stands elsewhere on a plan whose OWN typed lines are others, or stand in another order, than on the live plan; a line dragged, or a list sorted, on one plan alone, so that a pick shows "1 pending" for the order: ruled (D5000). Two meetings turned round on plans whose own lines are the same and in the same order is always a finding, unless a published version was loaded on one of the plans: a load sets the order of the plan it is loaded onto alone.
 - "earlier" in place of a name after a rare order of presses, with lines, placeholders (ALL, ALL AVAIL) or people that look alike: RECORD it with the presses. A WRONG name is always a finding.
 - A published day that NAMES the person (a seat, a desk, a row, his own input), before the date of his posting out, reading "1 pending" with "Posted out": ruled (D321). A published day BEFORE that date where he is only in the ALL AVAIL crowd must read nothing pending for it (D327): one that does is a finding. From the date on he is out of the crowd, so a published day then rightly waits, on the line "‹row› · who it stands for": never a finding.
 - A line about Logic values, the brief setting on a day saved before names were kept, and a meeting the app itself put on as a day went out: no name is right.
@@ -196,7 +196,7 @@ The following expectations apply to every row below.
 | History, D4078, D4135 | Open **History → All changes**, by **Item** and **Who**. One genuine drag writes one order line. A moving section sort writes **Ground · Auto sorted**. A moving day sort writes **Every section on Fri sorted**. A sort that moves nothing says **Already in order** and writes nothing. Check the latter as the promised behaviour of this build. |
 | Restoration, D98, D103, D178 | **0** means no waiting line, count or amendment. Restoring signed working content restores its four names. Publishing uses the working names. Undo restores the whole previous list on each plan, including a dragged place. Redo restores the whole result. Neither inserts afresh. The issued face keeps its issued rows, times and signatures until the next issue. |
 | Plans, D4781, D4783, D4785 | One input on every plan or none. Each plan keeps its own typed lines and order. A look writes nothing. Picks and loads give no ring. A draft has History and no pending count. |
-| Loads, D4885 | **Load V** = look at version V on Edit Schedule or the Board → **Load onto working copy** → where it asks, **Discard N edits & load — confirm**. It puts no input on a day and takes none off, that day or any other. An input that is on goes to V's place for it, or to the time it has at the load if V never had it. N counts no change to an input. **Box X, reason** = the box "Left out when V was loaded" on that day of the live copy, one line an input: name, people, reason. **No box** = check both pages. Read the passing note each time. |
+| Loads, D4885 | **Load V** = look at version V on Edit Schedule or the Board → **Load onto working copy** → where it asks, **Discard N edits & load — confirm**. It puts no input on a day and takes none off, that day or any other. An input that is on goes to V's place for it, or to the time it has at the load if V never had it. N counts no change to an input, but it does count the order that an input off and on again made. **Box X, reason** = the box "Left out when V was loaded" on that day of the live copy, one line an input: name, people, reason. **No box** = check both pages. Read the passing note each time. |
 | Marks, D2619 | A changed time waits with a dotted underline. On the newest issued amendment it has a solid underline. Returning the value clears its waiting mark. |
 
 Read an unchanged count even when the order changes. Check for an extra line as carefully as a missing one. A mere opening, look or confirmation question leaves the working day unchanged. Apply the ring rules even in rows that only give the order and count. A Board + Item also rings when added. For an arrival from Inputs go straight to the destination Board inside six seconds. Repeat from the saved start for the lists if necessary. A member cannot see his Board ring. A later sign-in never inherits it.
@@ -223,14 +223,14 @@ Start from `base`, all on Friday, in the order of the table. Form 1 is the very 
 | S: + Alt Plan (Plan B, now live). Files REVIEW for Ranger, 09:00–10:00. | REVIEW. |
 | S gives REVIEW 11:00–12:00 on Inputs. Files SYNC for Nomad, 10:00–10:30. | SYNC, REVIEW. |
 | S signs and publishes. | SYNC, REVIEW, **0**. |
-| H signs in (`K.later`, 10:20) and picks Plan A. | **SYNC, REVIEW**, **0**, the four names standing, nothing in "To go out". |
-| H picks B, then A. Undo, then Redo. Reload, S signs in, picks B. | The same rows, **0**, the four names, at each. |
+| H signs in (`K.later`, 10:20) and picks Plan A. | **SYNC, REVIEW**, **0**, the four names on the **Signed** line as they were (the four working boxes are empty after a publish: as built), nothing in "To go out". |
+| H picks B, then A. Undo, then Redo. Reload, S signs in, picks B. | The same rows, **0**, the same **Signed** line, at each. |
 
 | Form 2, the other way round (a fresh `base`) | EXPECTED |
 |---|---|
 | S files REVIEW 09:00–10:00. + Alt Plan (B). Files SYNC for Nomad, 10:00–10:30. | REVIEW, SYNC. |
 | S gives REVIEW 11:00–12:00. Signs and publishes. | REVIEW, SYNC still, **0**. |
-| H picks A, then B, then A. | **REVIEW, SYNC**, **0**, the four names, at each. |
+| H picks A, then B, then A. | **REVIEW, SYNC**, **0**, the same **Signed** line, at each. |
 
 | Form 3, a load (a fresh `base`) | EXPECTED |
 |---|---|
@@ -299,7 +299,7 @@ Try to make a pick turn two lines round, or a line jump with nobody having moved
 
 ### Q2. The same, filed by a member from another week (phone; about 6 minutes)
 
-Start from `base`. S: + Alt Plan on Friday (B), logs out. R signs in on the phone, the week of 13 July on the schedule (`K.away(w, 'R')`), and files REVIEW for himself, Friday 24, 09:00–10:00. R gives it 11:00–12:00. H signs in, files SYNC for Nomad 10:00–10:30, reads B, signs and publishes, then picks A. **EXPECTED** SYNC, REVIEW on B and on A alike, **0** after the pick, the four names standing. Reload, H signs in: the same on both.
+Start from `base`. S: + Alt Plan on Friday (B), logs out. R signs in on the phone, the week of 13 July on the schedule (`K.away(w, 'R')`), and files REVIEW for himself, Friday 24, 09:00–10:00. R gives it 11:00–12:00. H signs in, files SYNC for Nomad 10:00–10:30, reads B, signs and publishes, then picks A. **EXPECTED** SYNC, REVIEW on B and on A alike, **0** after the pick, the four names on the **Signed** line as they were. Reload, H signs in: the same on both.
 **Picture:** A after the pick, and after the reload.
 
 ### A4. A new time while a plan has not been picked since (about 7 minutes)
@@ -319,7 +319,7 @@ Start from `base`, all on Friday. S files REVIEW for Ranger and then LUNCH for N
 
 **Form 2: a meeting filed after the copies.** S on B files TALK for Blade (`slash`), Friday 09:00–09:30: MIDDLE, REVIEW, LUNCH, **TALK**, **1** S. C is not picked. S gives TALK 07:00–07:30 on Inputs. **EXPECTED** B unchanged in order, **1** S. H picks C: **MIDDLE, REVIEW, LUNCH, TALK**, **1** S. H picks A: REVIEW, LUNCH, TALK, **2**: TALK S, MIDDLE missing H. Undo twice: C, then B, each as before.
 
-**Form 3: the other way round.** S on B gives REVIEW 07:00–08:00, then Reject, then → Ground. **EXPECTED** it comes on at its new time: **REVIEW, MIDDLE, LUNCH**, ring REVIEW, on B and, picked by H, on C; no name but S's.
+**Form 3: the other way round.** S on B gives REVIEW 07:00–08:00, then Reject, then → Ground. **EXPECTED** it comes on at its new time: **REVIEW, MIDDLE, LUNCH** on B and, picked by H, on C; ring REVIEW on B, as S accepts it, and none at H's pick; no name but S's.
 
 **Picture:** C's rows at H's first pick in each form, with the plan's name in sight.
 
