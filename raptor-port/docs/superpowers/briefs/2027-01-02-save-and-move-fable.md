@@ -53,4 +53,6 @@ Begin it with `REDESIGN 735-23` and end it with `END 735-23`.
 
 ## The other readers' cases
 
-(none yet)
+From a fresh Astra, run here and failing (`raptor-port/src/zz-735-astra2/a.test.tsx` in the spare copy, A1 and A4):
+12. Visit on the 14th, a bar Camp on 16 to 17, one kind. The 14th opened, its name typed to "Camp", 16 to 17 picked as one bar: the bar goes to the 21st. (A road of cases 1 to 4.)
+13. **A save that writes nothing, for the event's own day.** Camp, an Off day by its Kind, on the 14th, opened; the preset "Off day" pressed, or "A range" with "Repeat each day" over the 14th alone, or both: the card asks, "Save and move" is offered, and nothing is there to save. The move is then the one Undo step, where his D4993 was told as two presses, the move first, then the changes: his second Undo takes back something older, here the making of Camp itself. Either the card does not ask, or it does not offer "Save and move", or another way: yours to design with the rest, since both are "Save and move" where the save writes nothing of his.
