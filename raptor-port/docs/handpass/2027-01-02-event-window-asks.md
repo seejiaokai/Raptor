@@ -57,6 +57,13 @@ Something new he will see: the two cards, both shown to him before they were bui
 | A phone: a grey line of three lines or more | | | |
 
 ## The sizing lines
+1. **Type:** C (new buttons, and a question at presses that had none), B (the "Move…" card), G (when a holiday is written; Undo steps; reloads).
+2. **What only a walk could find:** what stands in front of what (the event window, the Calendar over it, the Events list, the OIL list over a waiting move), none of which a test draws; where the keys and the page are after each answer, from another page too; the card beside its drawing, its row that wraps, the phone's keyboard;
+   whether a person sees that something was saved. Tests hold the rest: 193 new ones, every road and answer by the app's own controls, in a page that draws nothing.
+3. **The ledger:** the last two walks of this window, 22 and 21 scenarios by three, found five and two faults in the change, and the walks of their mends more; earlier ones of the holiday form, 14 to 16 by two, 30 to 55 minutes side by side.
+4. **The walk chosen:** 23 scenarios and two rounds of their own, three fresh Opus (D4365), phone 402 and desktop 1536: a signs off; b, part 3; c, the second Opus of a high-risk walk. In Claude's cloud, side by side, each over 15 minutes (D4424); what judges fit, wrapping and exact looks (b1, b7's 320 wide and the phone
+   turned) on his PC, by a fourth, short. Expected: about an hour, side by side. Beyond the two sizes: 320 wide and the phone turned, for the cards alone.
+5. **After the walk:** to come.
 
 ## The two scenario lists joined
 The lists: `../superpowers/briefs/2027-01-02-event-window-asks-scenarios-opus.md` (E1 to E31) and `-astra.md` (A01 to A30), each blind to the other. Three walkers: **a**, parts 1 and 2; **b**, part 3;
@@ -117,6 +124,7 @@ Part 3: none changed its answer; `msq-guard-rollcall` lists one card more in `Ev
 
 ## What the walk found, and what became of each
 **Before the walk, from the scenario designers, shown in tests:** a waiting move takes another event put in its place (older than this job; it can move the wrong public holiday). Being mended: `../superpowers/plans/2027-01-02-event-window-asks-plan-2.md`, part A.
+Its plan was cleared by one fresh Opus (V-d1e1ede4). It did not get the two blind reads of an important plan: it is the mend of one fault, by D4856 (nearby cases, tests, the simplest complete cure), and the job's three code readers read it (the host's judgement).
 
 ## What the code reads found, and what became of each
 
