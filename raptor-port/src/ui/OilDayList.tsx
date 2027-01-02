@@ -33,7 +33,6 @@ import { LONGEST_RUN } from '../leavewar/absences'
 import { holidayOwnNameOf, nonWorkingFor, oilOpenOn, unitDayFacts, useWarFacts, type OilOpen } from '../leavewar/sync'
 import { eatAnswerTwin } from './AskCard'
 import { FloatWin } from './FloatWindow'
-import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
 import { cardOf, cardWhen } from './inputcard-model'
 import { monthItems } from './inputscal-model'
@@ -203,9 +202,7 @@ function Body({ from, to, unit, name, said, plain, hold, asked }: { from: string
     const said = new Set(pickOf(x.o)?.days)
     return x.o.days.some(d => !said.has(d) && holidayLineAny(d, unit))
   })
-  const close = (e?: React.MouseEvent<HTMLButtonElement>) => {
-    // A click can put focus inside the list too. Only Escape or a keyboard press should bring the day back.
-    if (!e || e.detail === 0) keysAfterOilList()
+  const close = () => {
     setOilList(null)
     notify()
   }
@@ -226,8 +223,8 @@ function Body({ from, to, unit, name, said, plain, hold, asked }: { from: string
      Escape close the list as ever, and the hold goes with it — nothing is signed, and the next press asks again.
      (`quiet` is read off the list AS OPEN NOW, not as this body was drawn: the bell's line pressed while the list a holiday opened is
      up makes it the bell's, whose answers are told — D781, D4762) */
-  const save: ButtonPress = e => { if (hold ? holdSave(hold, from, unit, picks) : saveOilDay(from, to, picks, unit, !!OILLIST?.quiet) >= 0) close(e) }
-  const later: ButtonPress = e => { if (hold) holdLater(hold, from, unit); close(e) }
+  const save: ButtonPress = () => { if (hold ? holdSave(hold, from, unit, picks) : saveOilDay(from, to, picks, unit, !!OILLIST?.quiet) >= 0) close() }
+  const later: ButtonPress = () => { if (hold) holdLater(hold, from, unit); close() }
   /* SHOWN ONLY WHILE IT WOULD BE WRITTEN (walker w3's finding 1, 22 Nov 26): the list stays up while the page behind it
      works, and a week, a squadron or a saved plan changed under it leaves a hold that Save and Later no longer write
      (ui/oilsign.ts holdStands) — the list then promised "Later: Ace signs" and signed nothing. Read on every draw: back
@@ -261,7 +258,7 @@ function Body({ from, to, unit, name, said, plain, hold, asked }: { from: string
   return (
     /* (`asked`: put up again for the same days, it comes forward, whichever door asked: it stayed behind the window opened since) */
     <FloatWin id="oilday" shows={asked} title={`OIL — ${titleRun(from, to, unit)}`} sub={plain ? undefined : name ? `Public holiday · ${name}` : 'Public holiday'}
-      testid="win-oilday" className="oildaywin" onClose={(e?: React.MouseEvent<HTMLButtonElement>) => { eatAnswerTwin(); close(e) }}>
+      testid="win-oilday" className="oildaywin" onClose={() => { eatAnswerTwin(); close() }}>
       {/* a holiday with no name of its own is named by its day — never by the preset's word ("PH is now…": the walk, E1) */}
       {said && <p className="odl-lead" data-testid="odl-lead">{leadSaid(name, said.from, said.to)}</p>}
       {rows.length === 0

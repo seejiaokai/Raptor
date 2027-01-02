@@ -13,11 +13,11 @@ import { WARN, validate, WCODE, wlbl, fltNoLenMsg } from '../engine/validate'
 import { shownWarns, hideTitle, hideKey } from '../engine/warnhide'
 import { hhmm, hm24, fmtHM, minus, parseHM } from '../engine/time'
 import { VCONF } from '../engine/rules'
-import { slotVal, txtGet, txtSet, acRef, rollCx, whoArr, unacceptInput, TIME_TXT } from '../engine/slots'
+import { slotVal, txtGet, txtSet, acRef, rollCx, whoArr, acceptInput, unacceptInput, TIME_TXT } from '../engine/slots'
 import { standsOn } from '../engine/overlay'
 import { markEdit, markDeletion, deletionWasIssued, markStructuralAdd, alAttr, dayApproved, dayCurVer, dayShownPendCount, dayHasChanges, verLabel, nextSeq, dropRowMarks, protectedWeek, dayVersions, publishReadPass } from '../engine/publish'
 import { keyLabel, logAction } from '../engine/editlog'
-import { groundOrder } from '../engine/order'
+import { logMark, logOrders, ordersOf, rowName } from './rowlines'
 import { waveValue } from '../engine/restore'
 import { hideHistBub } from './histbubble'
 import { touchDragBusy } from './drag'
@@ -32,15 +32,14 @@ import { reqRowText } from './reqrow'
 import { STORE_CFG, DUTYTPL_CFG, blockFromTpl, DAYTPL_CFG, applyDayTpl, addDayTpl, dayTplSave, dayTplSummary, secOrder, waveInsertSlot, waveKindOf, moveWave } from '../engine'
 import { DAYTPL_PUBLISHED_MSG } from '../engine/daytpl'
 import { commit, isOk } from '../command'
-import { schedStore, SCHED_TYPES, schedWrite } from '../state/sched-commit'
-import { reconcileIssuedMarks } from '../engine/drafts'
+import { schedStore, SCHED_TYPES, schedWrite, schedWriteValue } from '../state/sched-commit'
 import { withFreshMissionRoles } from '../state/mission-roles'
 import { missionTracking } from '../engine/insights-config'
 import { resolveMissionRole } from '../engine/mission-role'
 import { dayDrafts, curDraftId, draftDup, draftSelect, ROWSLEFT, rowsLeftSentences } from '../engine/drafts'
 import { carryTimeRed } from './timegap-paint'
-import { oilPutBackWatch, oilNeedSaid } from './oilputback'
-import { setTplEdit, setDayTplEdit, setDraftsEdit, setWaveEdit, OILLIST } from './pops'
+import { setTplEdit, setDayTplEdit, setDraftsEdit, setWaveEdit } from './pops'
+import { leftOutWatch } from './leftout'
 import { noteOpener, menuEscape, menuKeys, locate, keysBack } from './sheetfocus'
 import { openAvailWinFrom } from './availopen'
 import { shownBuiltins, shownTemplates, waveFromTpl, kindLabel, WAVE_BUILTIN, WAVETPL_CFG } from '../engine/wavetpl'
@@ -755,13 +754,6 @@ export function askCx(o: any, key: any, label: any, after?: any, via?: (cancel: 
   CXT = { o, key, after: after || null, label: label || 'this line', via: via || null }
   notify()
 }
-/* A CANCELLED ROW'S NAME, as its other lines of the history have it — "Ground · PLANNING · ", a jet of a line of two "RU ACM
-   · #2 " — with room for what happened after it. A jet is marked by its remarks box, which names the callsign alone; its
-   seat names the line. */
-function cxName(key: string): string {
-  const jet = key.startsWith('fr:'), l = keyLabel(jet ? key.slice(3) + '.p' : key), i = l.lastIndexOf(' · ')
-  return i < 0 ? l + ' · ' : l.slice(0, i + 3) + (jet ? l.slice(i + 3).replace(/FCP$/, '') : '')
-}
 export function cxCommit(cancel: boolean, reason: string) {
   if (!CXT) return
   /* the standard guard, added here for the first time (reviewer-found
@@ -806,7 +798,7 @@ export function cxCommit(cancel: boolean, reason: string) {
      the row's own item (ui/changesmodel.ts cxWords), a press goes there, and the row's box wears the History dot */
   const words = cancel ? cxText(o) : 'Restored'
   if (key == null) logAction(null, words)
-  else logAction(keyDay(key), cxName(key) + words, { key: ridKey(key, DAYS), pl: `cx:${ridKey(key, DAYS)}`, pv: [before, value()] })
+  else logAction(keyDay(key), rowName(key) + words, { key: ridKey(key, DAYS), pl: `cx:${ridKey(key, DAYS)}`, pv: [before, value()] })
   toast(cancel ? cxText(o) : 'Restored')
 }
 
@@ -892,7 +884,7 @@ export function sortAllCommit() {
      wrote its words by its old place */
   const typing = document.activeElement as HTMLElement | null
   if (typing && typing !== document.body && (typing.isContentEditable || typing.getAttribute('contenteditable') === 'true' || /^(INPUT|TEXTAREA)$/.test(typing.tagName))) typing.blur()
-  const d = DAYS[di]
+  const d = DAYS[di], was = ordersOf(di)
   HIST.lock = true
   let any = false
   try { any = sortDay(di) } finally { HIST.lock = false }
@@ -900,8 +892,10 @@ export function sortAllCommit() {
      paths mark keys without changing a value, so the log stays silent through
      all of it by construction — the same shape as HIST.lock above, and for the
      same reason: this was one action. */
-  if (any) { logAction(di, `Every section on ${d.dow} sorted`); afterSchedMutate(); toast(`Every section on ${d.dow} sorted`) }
-  else { notify(); toast('Already in order') }
+  const words = `Every section on ${d.dow} sorted`, moved = any && logOrders(di, was, words)
+  if (any) afterSchedMutate()
+  else notify()
+  toast(moved ? words : 'Already in order')
 }
 
 /* A STRUCTURAL CHANGE — a line, wave, row or note added or removed — said
@@ -963,6 +957,19 @@ const whoText = (row: any) => {
 
 
 
+/* The row's ✕ and the input's own buttons are the same filing. Begin the command BEFORE
+   the engine pushes history. Every push then sees the complete step, including markMoved
+   and the placement recorded at command end. A filing with an OIL answer has its own batch. */
+export function fileOnBoard(di: number, inp: any, dest: string) {
+  return schedWriteValue(SCHED_TYPES.mutate, () => {
+    const ok = dest === 'x' ? unacceptInput(di, inp) : acceptInput(di, inp, dest)
+    if (!ok) return false
+    markMoved(inp) // D1388
+    view.rawSchedEpilogue() // already inside sched.mutate
+    return true
+  })
+}
+
 /* the board's delegated .mbtn click handler, verbatim bodies */
 export function boardMbtn(e: MouseEvent) {
   /* previewing a published version: the panels render no controls, but a stale
@@ -1020,7 +1027,8 @@ export function boardMbtn(e: MouseEvent) {
       .filter(x => (x as HTMLElement).dataset && (x as HTMLElement).dataset.move) as HTMLElement[]
     const i = rows.indexOf(row), j = up ? i - 1 : i + 1
     if (i < 0 || j < 0 || j >= rows.length) return
-    if (applyMove(row.dataset.move, rows[j].dataset.move)) { afterSchedMutate(); notify() }
+    const di = Number(row.dataset.move!.split('.')[1]), was = ordersOf(di)
+    if (applyMove(row.dataset.move, rows[j].dataset.move)) { logOrders(di, was); afterSchedMutate(); notify() }
     return
   }
   /* ⇅ Auto sort — one control per section, dispatched by the address's own
@@ -1040,22 +1048,7 @@ export function boardMbtn(e: MouseEvent) {
     if (typing && typing !== document.body && (typing.isContentEditable || typing.getAttribute('contenteditable') === 'true' || /^(INPUT|TEXTAREA)$/.test(typing.tagName))) typing.blur()
     const [kind, ...rest] = String(ds.sortsec).split('.')
     const n = rest.map(Number)
-    /* Ground is the one section where "changed" can be true with the row
-       order untouched: sortGround always clears gman, so a day that was
-       frozen in manual mode but already happened to read in time order
-       comes back changed=true with the SAME row array (engine/reorder.ts
-       never reassigns it on that path) — read here before the call so the
-       toast can tell that apart from a real reorder, rather than staying
-       silent about the one thing that DID happen (review fix, 9 Aug 26). */
-    const gDay = kind === 'g' ? DAYS[n[0]] : null
-    /* the rows' ORDER, not the list object: since [DB-READINESS] phase 6 (c) the working-out after the command may put an
-       equal copy of the day's rows in place, so "the same array" no longer tells a reorder from none */
-    const gSig = (r: any) => JSON.stringify([r && r.prog, r && r.str, r && r.end, r && r.src])
-    const gWasMan = !!(gDay && gDay.gman), gRowsBefore: string[] = gDay ? (gDay.ground || []).map(gSig) : []
-    /* the Ground Programme's rows as they are DRAWN: in time order by themselves until someone drags one, so a sort of the
-       stored rows alone moves nothing anyone sees */
-    const gDrawn = () => (gDay ? groundOrder(gDay.ground, gDay.gman).map((x: any) => x.row).filter((r: any) => !onCommon(r)) : [])
-    const gWas = gDrawn()
+    const was = ordersOf(n[0]!)
     let changed = false
     /* a wave's ⇅ orders its In-time / Rally lines too (D594) — both run, never one short-circuiting the other */
     if (kind === 'w') { const f = sortWave(n[0], n[1]); const l = sortInTimes(n[0], n[1]); changed = f || l }
@@ -1069,11 +1062,8 @@ export function boardMbtn(e: MouseEvent) {
          command; only where a row moved */
       const list = kind === 'w' ? DAYS[n[0]].waves[n[1]].label || 'Wave' : kind === 'd' ? keyLabel(`dl:${n[0]}.${n[1]}`)
         : kind === 's' ? `Sim · ${rest[1]!.toUpperCase()}` : kind === 'g' ? 'Ground' : 'Programme'
-      if (kind !== 'g' || gDrawn().some((r: any, i: number) => r !== gWas[i])) logAction(n[0], `${list} · Auto sorted`)
+      logOrders(n[0]!, was, `${list} · Auto sorted`)
       afterSchedMutate(); notify()
-      const before = new Set(gRowsBefore)
-      const gNow = kind === 'g' ? ((DAYS[n[0]] || {}).ground || []).map(gSig).filter((x: string) => before.has(x)) : []
-      if (kind === 'g' && gWasMan && gNow.join('|') === gRowsBefore.join('|')) toast('Ground programme back to time order')
     }
     else toast('Already in order')
     return
@@ -1085,7 +1075,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.lcx != null) { const r = acRef(ds.lcx); if (!r || !r.a) return; return askCx(r.a, `fr:${ds.lcx}`, 'this line', () => rollCx(r.f)) }
   if (ds.lflag != null) {
     const r = acRef(ds.lflag); if (!r || !r.a) return
-    r.a.flag = !r.a.flag; markEdit(`fr:${ds.lflag}`); afterSchedMutate(); notify()
+    r.a.flag = !r.a.flag; markEdit(`fr:${ds.lflag}`); logMark(`fr:${ds.lflag}`, 'flag', r.a.flag); afterSchedMutate(); notify()
     return toast(r.a.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
   if (ds.ldel != null) {
@@ -1177,7 +1167,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.pcx != null) { const [di, ri] = ds.pcx.split('.').map(Number); return askCx(DAYS[di].allhands[ri], `ap:${di}.${ri}.prog`, 'this item') }
   if (ds.pflag != null) {
     const [di, ri] = ds.pflag.split('.').map(Number); const x = DAYS[di].allhands[ri]
-    x.flag = !x.flag; markEdit(`ap:${di}.${ri}.prog`); afterSchedMutate(); notify()
+    x.flag = !x.flag; markEdit(`ap:${di}.${ri}.prog`); logMark(`ap:${di}.${ri}.prog`, 'flag', x.flag); afterSchedMutate(); notify()
     return toast(x.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
   /* the ⓘ info-only flip (owner, 1 Sep 26) rides the same shape as the red box:
@@ -1186,7 +1176,7 @@ export function boardMbtn(e: MouseEvent) {
      point — the item's warnings appear/vanish the moment it is flipped. */
   if (ds.pinfo != null) {
     const [di, ri] = ds.pinfo.split('.').map(Number); const x = DAYS[di].allhands[ri]
-    x.info = !x.info; markEdit(`ap:${di}.${ri}.prog`); afterSchedMutate(); notify()
+    x.info = !x.info; markEdit(`ap:${di}.${ri}.prog`); logMark(`ap:${di}.${ri}.prog`, 'info', x.info); afterSchedMutate(); notify()
     return toast(x.info ? 'This item is info only: no longer checked against the rules, and earns nobody any OIL' : 'This item is checked against the rules again and can earn OIL')
   }
   /* ---- duty / sim / ground rows (the panels added Aug 26) ---------------
@@ -1256,7 +1246,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.drcx != null) { const [di, wi, ri] = ds.drcx.split('.').map(Number); return askCx(DAYS[di].dutywaves[wi].rows[ri], `dr:${di}.${wi}.${ri}.role`, 'this duty') }
   if (ds.drflag != null) {
     const [di, wi, ri] = ds.drflag.split('.').map(Number); const x = DAYS[di].dutywaves[wi].rows[ri]
-    x.flag = !x.flag; markEdit(`dr:${di}.${wi}.${ri}.role`); afterSchedMutate(); notify()
+    x.flag = !x.flag; markEdit(`dr:${di}.${wi}.${ri}.role`); logMark(`dr:${di}.${wi}.${ri}.role`, 'flag', x.flag); afterSchedMutate(); notify()
     return toast(x.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
   if (ds.sradd != null) {
@@ -1295,7 +1285,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.srcx != null) { const [di, kind, ri] = ds.srcx.split('.'); return askCx(DAYS[+di].sims[kind][+ri], `sr:${di}.${kind}.${ri}.label`, 'this sim') }
   if (ds.srflag != null) {
     const [di, kind, ri] = ds.srflag.split('.'); const x = DAYS[+di].sims[kind][+ri]
-    x.flag = !x.flag; markEdit(`sr:${di}.${kind}.${ri}.label`); afterSchedMutate(); notify()
+    x.flag = !x.flag; markEdit(`sr:${di}.${kind}.${ri}.label`); logMark(`sr:${di}.${kind}.${ri}.label`, 'flag', x.flag); afterSchedMutate(); notify()
     return toast(x.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
   if (ds.gradd != null) {
@@ -1318,10 +1308,10 @@ export function boardMbtn(e: MouseEvent) {
     /* …only when this row IS its request's row: a dead `kept` row (the holder's version row, on a day its request cannot
        stand on — D363) is his own to remove, by the plain delete below ([DB-READINESS] phase 6 (c); overlay.ts standsOn) */
     const inp = row && row.src && standsOn(DAYS[di], row.src) === row ? srcInput(row) : null
-    if (inp && unacceptInput(di, inp)) {
-      /* his row removed is a Reject — a scheduler's move, marked before the command records it (his D1388) */
-      markMoved(inp)
-      afterSchedMutate(); notify()
+    const removed = inp && fileOnBoard(di, inp, 'x')
+    if (inp && removed == null) return // command refused and rolled back
+    if (removed) {
+      notify()
       /* said to him, not written as a line: the request's own filing line ("… filed: on the programme → taken off the
          programme", the change history's one writer) is this act's one line (D114 — one act, one change; Fable's final
          read, F1) */
@@ -1355,7 +1345,7 @@ export function boardMbtn(e: MouseEvent) {
       if (rowMark(`g:${di}.${ri}`, 'flag', on) !== 'done') return
       return toast(on ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
     }
-    x.flag = !x.flag; markEdit(`gr:${di}.${ri}.prog`)
+    x.flag = !x.flag; markEdit(`gr:${di}.${ri}.prog`); logMark(`gr:${di}.${ri}.prog`, 'flag', x.flag)
     afterSchedMutate(); notify()
     return toast(x.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
@@ -1367,7 +1357,7 @@ export function boardMbtn(e: MouseEvent) {
       if (rowMark(`g:${di}.${ri}`, 'info', on) !== 'done') return
       return toast(on ? 'This item is info only: no longer checked against the rules, and earns nobody any OIL' : UNMARKED.info)
     }
-    x.info = !x.info; markEdit(`gr:${di}.${ri}.prog`)
+    x.info = !x.info; markEdit(`gr:${di}.${ri}.prog`); logMark(`gr:${di}.${ri}.prog`, 'info', x.info)
     afterSchedMutate(); notify()
     return toast(x.info ? 'This item is info only: no longer checked against the rules, and earns nobody any OIL' : 'This item is checked against the rules again and can earn OIL')
   }
@@ -1510,7 +1500,7 @@ export function boardChange(e: Event) {
     /* the write recorded as a text command NAMING its box, as the week's does (textedit.ts commitText), so Undo says what it
        took back — "a brief time", an SC line's B "an in-time" — not "a change to the schedule" (walker C, the batch's
        walk, 19 Oct 26 — [SC-B-CHANGE-SAYS-BRIEF]); the epilogue after it then finds nothing left to record */
-    schedWrite(SCHED_TYPES.text, () => { reconcileIssuedMarks(); markEdit() }, { key: p })
+    schedWrite(SCHED_TYPES.text, () => markEdit(), { key: p })
     afterSchedMutate()
     notify()
     /* THE BOX LEFT SHOWS THE TIME AS SAVED ([BOARD-TAB-FOLD], 20 Oct 26): a time typed "1000" is saved 10:00, but the box
@@ -1905,7 +1895,6 @@ export function dayTplMenu(anchor: HTMLElement, di: any) {
   })
 }
 /* MAKE ANOTHER DRAFT THE LIVE DAY — the banner, the plans menu and Manage plans share this path.
-   Only a keyboard press passes the week or board as surface so the OIL list can return focus there.
    draftSelect stows the outgoing live day into its own entry
    first, so nothing is lost by switching away and back; the engine refuses
    the already-selected id (toasted as already-live rather than silence).
@@ -1918,7 +1907,7 @@ export function dayTplMenu(anchor: HTMLElement, di: any) {
    restore/applyDayTpl contract draftSelect documents. Any frozen preview on
    this day is dropped: the scheduler just chose a live document, and a
    banner claiming to show a stowed copy of it would lie. */
-export function switchDraft(di: any, id: any, surface: Element | null = null) {
+export function switchDraft(di: any, id: any) {
   if (!canEditSched() || !HOOKS.editMode()) return false
   di = +di
   const d = DAYS[di]; if (!d) return false
@@ -1927,19 +1916,16 @@ export function switchDraft(di: any, id: any, surface: Element | null = null) {
   if (id === curDraftId(di)) { toast(`"${t.name}" is already the live ${d.dow}`); return false }
   const pub = dayApproved(di), cv = pub ? dayCurVer(di) : null
   if (view.ARM && view.ARM.di === di) view.disarmSlot()   // the swap may remove the armed row
-  /* what the switch PUTS BACK that still needs an OIL answer is read before it and told after it — the load's own
-     reading (owner D865, 15 Oct 26 — "as recommend": the load's short note and list; ui/oilputback.ts). On a published
-     day a plan without an input's row unfiles it and nothing lands it again, so the plan with the row brings it back. */
-  const oilAfter = oilPutBackWatch(di)
+  const picked = leftOutWatch(di)   // (what a load left out is no word on another plan)
   if (!draftSelect(di, id)) return false
   view.setDayPreview(di, null)
-  afterSchedMutate(); notify()
+  afterSchedMutate(); picked(); notify()
   /* a whole-day swap passes no key through the funnel — the sentence is the
      record, exactly as it is for a rollback or an applied template */
   /* THE NOTE IS SHORT PLAIN SENTENCES, as the load's (owner D865 — "the same way" as D863): what the day is now; a row
-     the plan held for a request now on another day stayed out — named (D175), before the count it explains; on a
-     published day what is pending against the version that went out; and how many inputs need an OIL answer. (The long
-     form it replaced: "Switched to "<plan>" — this is now the live <day> · <who> · <what> left out — … · N differences
+     the plan held for a request now on another day stayed out — named (D175), before the count it explains; and on a
+     published day what is pending against the version that went out. It brings no input back (D4781), so it never has an
+     OIL answer to ask for. (The long form it replaced: "Switched to "<plan>" — this is now the live <day> · <who> · <what> left out — … · N differences
      from AL1 pending".) */
   const the = (v: any) => { const l = verLabel(v); return l === 'Original' ? 'the Original' : l }
   let said = `${d.dow} is now "${t.name}".` + rowsLeftSentences(ROWSLEFT)
@@ -1950,9 +1936,6 @@ export function switchDraft(di: any, id: any, surface: Element | null = null) {
     said += n ? ` ${n} difference${n > 1 ? 's' : ''} from ${the(cv)} ${n > 1 ? 'are' : 'is'} pending.`
       : ` Nothing is pending: it matches ${the(cv)}.`
   }
-  const need = oilAfter()   // opens the one list where an input it put back needs an answer
-  if (need) noteOilPlan(surface, di)
-  said += oilNeedSaid(need)
   /* PER-PLAN SIGN-OFFS (owner, 15 Sep 26 — item 1a): each plan owns its four
      sign-offs (draftSelect stows the outgoing plan's and loads the incoming plan's),
      so a switch no longer "resets" anything — an unsigned plan simply shows its own
@@ -1960,24 +1943,7 @@ export function switchDraft(di: any, id: any, surface: Element | null = null) {
      note is gone with the day-level signature it described. */
   logAction(di, said)
   toast(said)
-  /* the list was opened after the redraw above, and the plans menu's own caller draws nothing more — draw it now */
-  if (need) notify()
   return true
-}
-
-/* A keyboard load or switch can remove its own button. Remember the day it came from, even if the
-   unanswered input is for another day (D862). Both keep that return across ✓ Done (D4004).
-   Each opening has its own list object, even when the window stays up, so a later bell or
-   sign-off list can never inherit this return. */
-const oilPlans = new WeakMap<NonNullable<typeof OILLIST>, { surface: Element; di: number; nav: number }>()
-export function noteOilPlan(surface: Element | null, di: number) {
-  if (surface && OILLIST) oilPlans.set(OILLIST, { surface, di, nav: view.navGen() })
-}
-export function takeOilPlan() {
-  if (!OILLIST) return
-  const back = oilPlans.get(OILLIST)
-  oilPlans.delete(OILLIST)
-  if (back && back.nav === view.navGen()) return back
 }
 
 /* THE PLANS MENU (owner, 15 Sep 26 — the redesign, replacing the old drafts
@@ -2069,7 +2035,7 @@ export function planMenu(anchor: HTMLElement, di: any) {
     if (pv) { close(); view.setDayPreview(di, pv.dataset.planpv); notify(); e.stopPropagation(); return }
     const b = e.target.closest('[data-plansel]'); if (!b) return
     close()
-    switchDraft(di, b.dataset.plansel, e.detail === 0 ? anchor.closest('#schedBoard, #eWeek') : null)
+    switchDraft(di, b.dataset.plansel)
     e.stopPropagation()
   })
 }
@@ -2490,13 +2456,6 @@ export function takeKeysIn(): boolean { const k = KEYSIN; KEYSIN = false; return
    apart. */
 export function closeScheduler() {
   KEYSIN = false
-  // D4004: ✓ Done hides the board and counts as navigation. After a keyboard load or switch,
-  // carry the return to the week only if it still belongs to the board's current day.
-  const day = view.SBDAY
-  const back = day == null ? undefined : takeOilPlan()
   view.closeBoardState()
-  if (back?.surface.id === 'schedBoard' && back.di === day) {
-    noteOilPlan(document.getElementById('eWeek'), back.di)
-  }
   notify()
 }

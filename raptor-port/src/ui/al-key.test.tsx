@@ -19,6 +19,7 @@ import { setSession } from '../state/auth'
 import { setPage, DPREV, VWORK, setUnpubArm, setRestArm } from '../state/view'
 import { dayHTML, viewDayHTML, dayPreviewHTML, withDaySnap } from './html'
 import { boardHTML, boardSignHTML } from './board'
+import { noRecordAsked } from '../testing/record-rule'
 
 const MON = 0
 const TIME = `gr:${MON}.0.str`, NAME = `d:${MON}.0.1`, NOTE = `dn:${MON}.0`
@@ -111,7 +112,7 @@ describe('[AL-LOOK] step 5 — the "Changed in" line', () => {
     /* a plain Ground Programme row — not a request's (a request's row is the request: taking it off is its own door) */
     const g = (DAYS[MON] as any).ground, last = g.map((r: any, i: number) => r.src ? -1 : i).filter((i: number) => i >= 0).pop()
     expect(last, 'the seed has a plain ground row').toBeGreaterThanOrEqual(0)
-    writeDelete(() => { g.splice(last, 1) }, MON, 'ground')
+    noRecordAsked("a row taken out by the store call alone: the board writes its line (ui/board.ts)"); writeDelete(() => { g.splice(last, 1) }, MON, 'ground')
     expect(key(weekEdit()), 'a deletion waiting, which marks nothing, still shows "waiting"').toEqual(['AL1|1', 'AL2*|2', 'AL3 waiting~|3'])
     publishAL(MON)
     expect(key(weekEdit()), 'AL3 out: listed and drawn the newest, though no word wears its colour').toEqual(['AL1|1', 'AL2|2', 'AL3*|3'])

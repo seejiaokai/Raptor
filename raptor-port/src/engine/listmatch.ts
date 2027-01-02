@@ -28,6 +28,7 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
   // never a reason: two deleted at the top and two typed at the foot are four, and nobody moved a line.
   const reordered = to.filter(j => j >= 0).length > run.length
   if (reordered) { gapA.fill(0); gapB.fill(0) }
+  const stood = inTurn(a, to)
   // A cell that reads the same on both days is the copy that stood, so no line names it. Its twin takes over the
   // partner it had, and with it the gap, so that neither the leftovers nor their number change.
   const place = new Map(b.map((y, j) => [y.at, j]))
@@ -40,7 +41,18 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
     if (oldTo >= 0) { from[oldTo] = oldFrom; gapB[oldTo] = gapB[j] }
   })
   const loose = (other: number[], gap: number[]): Loose[] => other.flatMap((x, i) => x < 0 ? [{ i, gap: gap[i] }] : [])
-  return { reordered, left: loose(to, gapA), came: loose(from, gapB) }
+  return { reordered, stood, left: loose(to, gapA), came: loose(from, gapB) }
+}
+/* WHERE EACH ENTRY THAT STOOD STANDS NOW, equal ones in the order they stand on both days: nobody can tell two copies apart, so two
+   copies never changed places. Two entries that did are here exactly where the list is said to be in a new order (reordered): were
+   there none, the run would have been longer. */
+function inTurn(a: Entry[], to: number[]): Place[] {
+  const copies = new Map<string, number[]>()
+  a.forEach((x, i) => { if (to[i] >= 0) copies.set(x.word, [...(copies.get(x.word) ?? []), i]) })
+  return [...copies.values()].flatMap(is => {
+    const js = is.map(i => to[i]).sort((x, y) => x - y)
+    return is.map((i, k): Place => [i, js[k]])
+  })
 }
 
 /* WHICH LINES OF A WAVE ARE THE SAME LINE ON BOTH DAYS (D4531), as places: where it stood, where it stands.
@@ -315,7 +327,10 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   const typed = a.length > b.length ? null : wordsAdded(a, b, grown(0), alone(0), like)
   if (typed) return { places: typed, whole: false }
   const deleted = b.length > a.length ? null : wordsAdded(b, a, grown(1), alone(1), (x, y) => like(y, x))
-  if (deleted) return { places: deleted.map(([j, i]): Place => [i, j]), whole: false }
+  if (deleted) {
+    const places = deleted.map(([j, i]): Place => [i, j])
+    return { places, whole: false }
+  }
   const shared = a.length - looseA.length
 
   // THE TESTS. Of what did not stand, what no look-alike is left for on the other day.
@@ -482,6 +497,11 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
    likeness of what is left (D3336), and the number is the same whichever it is. Not so where `whole` says the places are
    every line that stood (after Q2, sameLines): then each of them is one word to the lineup too, and no copy is chosen again. */
 export function pairLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like = remembered(), whole = false) {
+  const { reordered, lines } = matchLines(a, b, same, like, whole)
+  return { reordered, lines }
+}
+/* …and with them which lines stood, and where each stands now: who put them so is asked of these (engine/waiting.ts) */
+export function matchLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like = remembered(), whole = false) {
   const differs = ([i, j]: Place) => a[i].word !== b[j].word
   const changed = whole ? same : same.filter(differs)
   // One word for the two readings of such a line, which no typed line can equal; likeness is asked of what was typed.
@@ -491,7 +511,7 @@ export function pairLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like
   })
   const typed = (word: string, side: 0 | 1) =>
     word.startsWith('line ') ? word.slice(5) : [a, b][side][changed[+word.slice(5)][side]].word
-  const { reordered, left, came } = match(lineup(a, 0), lineup(b, 1), (x, y) => like(typed(x, 0), typed(y, 1)))
+  const { reordered, stood, left, came } = match(lineup(a, 0), lineup(b, 1), (x, y) => like(typed(x, 0), typed(y, 1)))
   const lines: Pair<number>[] = changed.filter(differs)
   for (const gap of new Set([...left, ...came].map(x => x.gap))) {
     let old = left.filter(x => x.gap === gap).map(x => x.i), live = came.filter(x => x.gap === gap).map(x => x.i)
@@ -512,7 +532,7 @@ export function pairLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like
     }
     lines.push(...old.map((i): Pair<number> => [i, undefined]), ...live.map((j): Pair<number> => [undefined, j]))
   }
-  return { reordered, lines }
+  return { reordered, lines, stood }
 }
 
 /* One out with one in, test by test, each side in the order given. What finds nobody comes back alone. */

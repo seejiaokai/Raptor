@@ -30,7 +30,7 @@ import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
-import { linesFor, byWho, byItem, whoEntry, weekRows, type CLine, type Entry } from './changesmodel'
+import { linesFor, byWho, byItem, whoEntry, anyDot, type CLine, type Entry } from './changesmodel'
 import { weekDates, elogWhen } from '../engine/editlog'
 import { affectsSchedule } from '../engine/histclass'
 import { CURWEEK } from '../engine/waves'
@@ -81,7 +81,7 @@ function EntryChange({ e }: { e: Entry }) {
    below their heading, and a man taken off one place is one line with his being put on the next. ListBox holds the line being read by it */
 const lineId = (e: Entry) => `${Math.min(...e.line.seqs)}.${e.move || ''}`
 function EntryLine({ e, title, onGo, go: may }: { e: Entry; title?: string; onGo: (e: Entry) => void; go: boolean }) {
-  const who = <span className="cw-who">{e.line.who} · {elogWhen(e.t)}</span>
+  const who = <span className="cw-who">{[e.line.who, elogWhen(e.t)].filter(Boolean).join(' · ')}</span>
   const change = <EntryChange e={e} />
   /* the men of one filing, listed once under its line (D663 — ui/changesmodel.ts mergeFiled) */
   const names = e.names ? <span className="cw-names" data-testid="cw-names">{e.names.join(' · ')}</span> : null
@@ -320,7 +320,7 @@ export function ChangesWindow() {
   const histHere = CURPAGE === 'editsched' && (SBDAY == null || !DPREV.has(SBDAY))
   /* the hint promises gold dots, so only where there can be some: a change on this week that has a place on the schedule
      (a seat, a box, an input's row) — a week of publishes and day lines alone has none (Fable's final read, F3) */
-  const anyDots = histHere && weekRows().some((r: any) => r.key || r.iid)
+  const anyDots = histHere && anyDot()
 
   const set = (patch: Partial<ChgWin>) => { setChgWin({ ...w, ...patch }); notify() }
   const close = closeChanges
@@ -482,7 +482,7 @@ export function ChangesWindow() {
             <div className="cw-g" key={g.key} data-last={g.lines[0]!.seqs.join('.')}>
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
-                <span className="cw-ghname">{g.who} · {g.lines.length} entr{g.lines.length === 1 ? 'y' : 'ies'}</span>
+                <span className="cw-ghname">{g.who && `${g.who} · `}{g.lines.length} entr{g.lines.length === 1 ? 'y' : 'ies'}</span>
                 <span className="cw-ghwhen">{when}</span>
               </button>
               {/* Who keeps its sittings, its lines item-first — a move once, under the item he reached (D345) */}

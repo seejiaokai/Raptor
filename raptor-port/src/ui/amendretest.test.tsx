@@ -20,6 +20,7 @@ import { readSchedulerCss } from '../testing/scheduler-css'
      (and so the admin's View-as-member flip, which changes page) left them armed, so the
      second tap after coming back skipped the warning (walk S13; Fable 5-8, Astra rank 33). */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { noRecordAsked } from '../testing/record-rule'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { DAYS } from '../engine/data'
@@ -167,6 +168,7 @@ describe('AM23 — every count of a day\'s unpublished changes agrees with the d
   })
 
   it('switching plans on a published day reports the same number the day head shows', () => {
+    noRecordAsked('its one row is put on the day by hand')
     ;(DAYS[SAT] as any).ground = [{ prog: 'FAMILY DAY', str: '09:00', end: '17:00', who: 'bane' }]
     ensureRowIds(DAYS)
     publishDay(SAT)
@@ -310,21 +312,22 @@ describe('taking an issued input off and putting it back is a round trip, not an
   /* the final code read (Fable #5, 24 Sep 26): it went back at its ISSUED index — which, once an issued row
      before it had been removed, or under a hand-set order, is not where its neighbours now are, so the day
      read "1 removal · 1 reorder" for a row that went back where it was */
-  it('with a hand-set order and an earlier row removed, it goes back beside its issued neighbours (AM20)', () => {
+  it('in a list set by hand, put back it goes to its time as a new one does: the same row, and one new order waits (D4882)', () => {
     const inp = meeting()
     const d: any = DAYS[MON]
     d.ground = [{ prog: 'A FIRST', str: '07:00', end: '07:30', who: '' }]
     expect(acceptInput(MON, inp, 'g')).toBe(true)          // [A, the input's row]
     d.ground.push({ prog: 'C LAST', str: '06:00', end: '06:30', who: '' })   // [A, B, C] — out of time order
-    d.gman = true                                           // the order on screen is the hand-set one
     ensureRowIds(DAYS)
     publishDay(MON)
     d.ground.splice(0, 1)                                   // A removed: a real removal
     expect(unacceptInput(MON, inp)).toBe(true)              // B taken off…
     expect(acceptInput(MON, inp, 'g')).toBe(true)          // …and put back
     const delta = dayDelta(MON)
-    expect(delta.filter((e: any) => e.kind === 'move'), 'no reorder').toEqual([])
+    expect(d.ground.map((g: any) => g.prog === 'C LAST'), 'C at 06:00, then the input at its time').toEqual([true, false])
+    expect(delta.filter((e: any) => e.kind === 'move').map((e: any) => e.addr), 'the new order').toEqual([`mov:${MON}.ground`])
     expect(delta.filter((e: any) => e.kind === 'delete').length, 'the one removal, A').toBe(1)
+    expect(delta.filter((e: any) => e.kind === 'add').length, 'the same row, none added').toBe(0)
   })
 })
 
@@ -353,18 +356,17 @@ describe('a removal survives a plan switched away and back (Fable final read #2,
    the dead control: "→ Ground" on it did nothing and said nothing. Whether a load should also put the input back
    on is a question for him ([AMEND-LOAD-FILING]); the final read (Fable #2) showed the first attempt to re-file
    it turned removals into fresh inputs elsewhere. */
-describe('an input brought back by a load (W4-F3)', () => {
-  /* D98 (owner, 25 Sep 26 — back to what was published means nothing pending) REPLACES "the load leaves the filing
-     alone": a load puts back what the version had filed too, from its own frozen record, in the load alone (the
-     plan-switch round trip just above still keeps a deliberate removal removed — the general reconcile is untouched). */
-  it('the load puts the request back as the version had it — the day reads exactly as that version (D98)', () => {
+describe('an input taken off, and a load (W4-F3)', () => {
+  /* TURNED 1 Jan 27 (his "Yes" to Question 8, changing D98): from 25 Sep 26 a load put back what the version had filed too, and the day read exactly as that
+     version. A load leaves every filed input as it is now, as the plan-switch round trip just above does. */
+  it('the load leaves the request off, and its removal still waits', () => {
     const inp = meeting()
     acceptInput(MON, inp, 'g'); publishDay(MON)
     unacceptInput(MON, inp)                                 // off the programme: parked 'r'
     expect(dayDelta(MON).length, 'taking it off is pending').toBeGreaterThan(0)
     expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
-    expect(inp.acc, 'on the programme again, as the version filed it').toBe('g')
-    expect(dayDelta(MON), 'nothing pending: the day is the version').toEqual([])
+    expect(inp.acc, 'still off').toBe('r')
+    expect(dayDelta(MON).length, 'still pending').toBeGreaterThan(0)
   })
   /* [REQ-ORPHAN-ROW] 3 (28 Sep 26 — Fable's D176 read F3): this stuck state — a request reading "taken off" while its own
      row stands (a load used to leave it; a plan switched in still can) — no longer answers "already on the programme":
@@ -484,14 +486,14 @@ describe('the issued face never wears the working copy\'s pending count (W1-3, A
 describe('publishing an amendment never freezes a stale mark into the issued record (W1-1, AM20, AM19)', () => {
   it('a mark on a detail back at its issued value does not come out as "changed at AL1"', () => {
     publishDay(MON)
-    const g0: any = (DAYS[MON] as any).ground?.[0]
-    expect(g0, 'the demo Monday has a ground row').toBeTruthy()
-    const was = g0.prog
+    const g0 = (): any => (DAYS[MON] as any).ground?.[0]      // (read afresh: the app may draw the row again after an edit)
+    expect(g0(), 'the demo Monday has a ground row').toBeTruthy()
+    const was = g0().prog
     writeText(`dn:${MON}.0`, 'A REAL CHANGE')                // the real amendment
     writeText(`gr:${MON}.0.prog`, 'MOVED ON')                 // a second edit leaves its dotted mark…
     const k = Object.keys(SCHED.pending).find((x) => x.startsWith(`gr:${MON}.`))!
     expect(k, 'the edit is marked').toBeTruthy()
-    g0.prog = was                                             // …and the detail goes back by a path that re-checks nothing
+    g0().prog = was                                           // …and the detail goes back by a path that re-checks nothing
     sign(MON)
     commitPublishALDay(MON)
     expect((SCHED.als as any[]).length, 'AL1 went out').toBe(1)

@@ -1419,6 +1419,9 @@ export function undoMark(): number {
   return u ? u.seq : -1
 }
 
+/** is this step undone now: for what a screen shows of a step only while it stands (ui/leftout.ts). Read only. */
+export const stepUndone = (seq: number): boolean => !!bySeq.get(seq)?.undone
+
 /** THE COMMANDS ONE STEP IS MADE OF — its own and every change the app folded into it (rootOfSeq), for the change
  *  history's Undo and Redo lines to name ([DRAFT-COUNT-AFTER-UNDO] — state/changelines.ts logReversed). Read only. */
 export function stepSeqs(entry: { seq: number }): number[] {

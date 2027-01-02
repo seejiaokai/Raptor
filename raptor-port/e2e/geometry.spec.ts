@@ -2571,7 +2571,7 @@ test('a phone row DRAG reorders a row and the board still reads correctly', asyn
   await landedOnce(page, 'the row that was landed on flashes where it ended up')
   await expect(page.locator('#sbBoard .lift'), 'the picked-up box is gone on release').toHaveCount(0)
   await expect(page.locator('#sbBoard .lift-land'), 'the flash clears itself').toHaveCount(0, { timeout: 1500 })
-  expect(await names(), 'the dragged ground row moved (gman set, re-rendered in model order)').not.toEqual(before)
+  expect(await names(), 'the dragged ground row moved').not.toEqual(before)
   expect((await names())[2], 'and the row that flashed is the one carried').toBe(before[0])
 })
 

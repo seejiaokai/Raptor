@@ -2,7 +2,7 @@
 /* WHICH ANSWERS THE BELL TELLS OF, DOOR BY DOOR ([SHARED-INPUT-KEEPS], 29 Dec 26; the plan
    docs/superpowers/plans/2026-12-29-shared-input-keeps-plan.md §4 "Told to nobody"). His rulings: D4762 — every OIL answer is told to
    those in the input and to whoever filed it; D781, D818, D865 — but for those given in the list that OPENED BY ITSELF, as a day was
-   made a holiday or a published version or a plan was loaded back. The same list opened by anyone's press tells: the bell's line, a
+   made a holiday or a published version was loaded back (a plan picked opens none: D4781). The same list opened by anyone's press tells: the bell's line, a
    sign-off box, a filing on the Leave War. What the line says: state/sharedinput-keeps-bell.test.ts. */
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -25,7 +25,6 @@ import { commitInput, draftOf } from './inputedit'
 import { switchDraft } from './board'
 import { routeClick } from './interactions'
 import { OilDayList } from './OilDayList'
-import { oilPutBackWatch } from './oilputback'
 import { signPick } from './oilsign'
 import { OILLIST, setInpEdit, setOilList } from './pops'
 import { openNotice } from './topstate'
@@ -57,15 +56,7 @@ describe('the list that opens by itself tells nobody of the answers given in it 
     await answerInList()
     expect([the().oil[FRI] > 0, told(HEX), told(RANGER)]).toEqual([true, [], []])
   })
-  it('as a published version or a plan is loaded back', async () => {
-    filed('ranger', [HEX, OUTLAW], DUTY); signInAs('hunter')
-    const stand = (acc: string) => { expect(writeInputsBatch(() => { the().acc = acc })).toBe(true); afterSchedMutate() }
-    stand('r'); const after = oilPutBackWatch(5); stand('g')
-    expect(after()).toBe(1); expect(OILLIST).toMatchObject({ from: SAT, quiet: true })
-    NOTICES.length = 0; await answerInList()
-    expect([the().oil[SAT] > 0, told(HEX), told(RANGER)]).toEqual([true, [], []])
-  })
-  /* the two doors themselves, not only the reading they share: the presses of ui/interactions.ts and ui/board.ts, on a day that went out */
+  /* the doors that replace a day: a published version loaded (ui/interactions.ts), a plan picked (ui/board.ts) */
   const SATDI = 5
   const routed = (set: (b: HTMLElement) => void): void => {
     const b = document.createElement('button'); set(b); document.body.appendChild(b)
@@ -73,27 +64,21 @@ describe('the list that opens by itself tells nobody of the answers given in it 
   }
   const publish = (): void => { Object.assign(signOf(SATDI), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); setDayApproved(SATDI, true) }
   const onProg = (): boolean => DAYS[SATDI].ground.some((g: { src?: unknown }) => String(g.src) === iid())
-  const quietOnly = async (): Promise<void> => {
-    expect([onProg(), OILLIST]).toMatchObject([true, { from: SAT, quiet: true }])
-    NOTICES.length = 0; await answerInList()
-    expect([the().oil[SAT] > 0, told(HEX), told(OUTLAW), told(RANGER)]).toEqual([true, [], [], []])
-  }
-  it('…the published version really loaded: "Load onto working copy" pressed (D818)', async () => {
+  it('…and "Load onto working copy" opens no such list: it puts no input back (turned 1 Jan 27; it opened one, D818)', () => {
     filed('ranger', [HEX, OUTLAW], DUTY); signInAs('hunter'); resetSched(); setPage('editsched')
     expect(onProg(), 'the premise: on the programme').toBe(true)
     publish(); const ver = String(dayCurVer(SATDI))
     routed(b => { b.dataset.acc = 'x'; b.dataset.accd = String(SATDI); b.dataset.acck = iid() })
     expect([onProg(), OILLIST], 'the premise: taken off since it went out').toEqual([false, null])
-    for (let i = 0; i < 2 && !onProg(); i++) routed(b => { b.dataset.restore = String(SATDI); b.dataset.rver = ver })
-    await quietOnly()
+    for (let i = 0; i < 2; i++) routed(b => { b.dataset.restore = String(SATDI); b.dataset.rver = ver })
+    expect([onProg(), OILLIST]).toEqual([false, null])
   })
-  it('…the plan really switched: "Switch to this plan" (D865)', async () => {
+  it('…and "Switch to this plan" opens no such list: it puts no input back (D4781, narrowing D865)', () => {
     signInAs('hunter'); resetSched(); setPage('editsched')
     draftDup(SATDI); const b = curDraftId(SATDI)!, a = dayDrafts(SATDI).find((t: { id: string }) => t.id !== b)!.id
     filed('ranger', [HEX, OUTLAW], DUTY); signInAs('hunter'); setPage('editsched'); publish()
-    expect(switchDraft(SATDI, a)).toBe(true); expect([onProg(), OILLIST], 'the premise: Plan A is without it').toEqual([false, null])
-    expect(switchDraft(SATDI, b)).toBe(true)
-    await quietOnly()
+    expect(switchDraft(SATDI, a)).toBe(true); expect([onProg(), OILLIST], 'Plan A, parked before it was filed, has it too').toEqual([true, null])
+    expect(switchDraft(SATDI, b)).toBe(true); expect([onProg(), OILLIST]).toEqual([true, null])
   })
   it('…but an input answered in its own window while that list stands is an answer as any other', () => {
     holiday(); NOTICES.length = 0

@@ -1,0 +1,413 @@
+[WAITING-NAMES-RARE]: the readers' own failing tests, 29 Dec 26, as they wrote them. Several test files in one: cut at the marks and put each in raptor-port/src/zz-reader/ to run it.
+===== FILE astra2-places.test.tsx (red: the placeholders, the separators, seed 123) =====
+// @vitest-environment jsdom
+import {it,expect} from 'vitest'
+import {ACCT, PID, useMsqWorld, signOut} from '../test-support/msq-world'
+import {arrow, press, route} from '../test-support/waiting-kit'
+import {as, plainDay, friday, FRI, publish, amend, withdraw, version, load, file, save, remove, accept, meeting, moveTo, redBox, plan, two, copyPlan, settle, seat, type, intime, traffic, note, said, whoFor, useFriday} from '../test-support/waiting-doors'
+import {elogLoad} from '../engine/editlog'
+import {saveAccess} from '../state/accounts'
+import {withDaySnap} from '../ui/html'
+import {boardHTML,askSortAll,sortAllCommit} from '../ui/board'
+import {applyDrop, dragFrom, setDrag} from '../ui/drag'
+useMsqWorld(); useFriday()
+const start=()=>{as('saber',6); saveAccess(ACCT.kestrel,{grants:{u142:'plan'}}); plainDay(); as('saber',7)}
+const person=(who:Parameters<typeof as>[0],hour:number)=>{signOut();as(who,hour)}
+const read=()=>{const l=said();elogLoad();expect(said()).toEqual(l);return l}
+const drop=async (v:string|number,slot='+')=>{
+ const host=document.createElement('div'); host.innerHTML=boardHTML(FRI);document.body.append(host)
+ try{
+ if(typeof v==='string'){setDrag({kind:'roster',id:v} as any); const b=host.querySelector(`[data-${slot==='+'?'fill':'slot'}="a:${FRI}.0.${slot}"]`);expect(b).toBeTruthy();expect(applyDrop(b!,0,0)).toBe(true)}
+ else{const b=host.querySelector(`[data-slot="a:${FRI}.0.${v}"]`);expect(b).toBeTruthy();setDrag(dragFrom(b!));expect(applyDrop(document.body,0,0)).toBe(true)}
+ }finally{host.remove()}
+ await settle()
+}
+
+it.each(['allavail','all'])('last one on the row removed, %s',async x=>{
+ start();friday().allhands[0].who=[x];await publish();person('saber',8);await drop(x);expect(friday().allhands[0].who).toEqual([x,x]);person('hunter',9);await drop(0);expect(friday().allhands[0].who).toEqual(['',x]);expect(whoFor(/ALL/)).toEqual([])
+ person('saber',10);await drop(1);expect([friday().allhands[0].who].flat().filter(Boolean)).toEqual([])
+ const l=read();expect(l.find(r=>/ALL/.test(r.what))?.who,JSON.stringify(l)).toBe('Saber')
+})
+it('two identical replacements remain after displaced people return',async()=>{
+ start();friday().allhands[0].who=[PID.ranger,'pike'];await publish()
+ person('saber',8);await drop('allavail','0')
+ person('hunter',9);await drop('allavail','1');expect(friday().allhands[0].who).toEqual(['allavail','allavail']);expect(whoFor(/ALL AVAIL/)).toEqual(['Hunter','Saber'])
+ await drop(PID.ranger);await drop('pike');expect(friday().allhands[0].who).toEqual(['allavail','allavail',PID.ranger,'pike'])
+ const l=read();expect(whoFor(/ALL AVAIL/),JSON.stringify(l)).toEqual(['Hunter','Saber'])
+})
+it('preview and pick show the current input as it now stands',async()=>{
+ start();await file([PID.ranger]);const {a}=await two();await publish();person('hunter',8)
+ await save({sTime:'09:20'},'Review',['pike'])
+ const row=()=>friday().ground.find((g:any)=>g.src===meeting().iid)
+ const now=structuredClone(row());expect(now.str).toMatch(/9:20/)
+ const eye=withDaySnap(FRI,'d:'+a,(ok:boolean)=>{expect(ok).toBe(true);return structuredClone(row())})
+ person('saber',9);await plan(a);expect(row().str).toEqual(now.str)
+ expect([eye.str,eye.who]).toEqual([now.str,now.who])
+})
+for(const [label,door] of [['In-time',intime],['Traffic',traffic]] as const){
+ it(label+' load removes the last copy across an unchanged separator',async()=>{
+ start();await door(0,'BUS');await door(1,'JET');await publish();const v=version()
+ await door(2,'ALPHA');expect(await amend()).toBe(true)
+ person('saber',8);await door(2,'BUS');expect(whoFor(/ALPHA/)).toEqual(['Saber'])
+ person('hunter',9);await load(v)
+ const l=read();expect(whoFor(/ALPHA/),JSON.stringify(l)).toEqual(['Hunter'])
+ })
+ it(label+' last removed after one in each order',async()=>{
+ start();await door(0,'BUS');await publish();person('saber',8);await door(1,'BUS');person('hunter',9);await door(0,null)
+ person('saber',10);await door(0,null)
+ const l=read();expect(whoFor(/BUS/),JSON.stringify(l)).toEqual(['Saber'])
+ })
+ it(label+' two new copies on 4 plans, amend, take back, clear and remove',async()=>{
+ start();const {a,b}=await two();await publish();person('saber',8);await door(0,'BUS');const c=await copyPlan()
+ person('hunter',9);await door(1,'BUS');const d=await copyPlan()
+ person('kestrel',10);await plan(a);expect(read()).toEqual([]);await plan(b);expect(whoFor(/BUS/)).toEqual(['Saber'])
+ await plan(c);expect(whoFor(/BUS/)).toEqual(['Hunter','Saber']);await plan(d);expect(await amend()).toBe(true);expect(await withdraw()).toBe(true)
+ expect(whoFor(/BUS/)).toEqual(['Hunter','Saber']);await door(0,'');if(label==='Traffic')await door(0,null)
+ const l=read();expect(whoFor(/BUS/),JSON.stringify(l)).toEqual(['Hunter'])
+ })
+}
+
+import {dayHTML,dayPreviewHTML} from '../ui/html'
+import {DPREV,setDayPreview} from '../state/view'
+it('the name in the Ground Programme look and pick agrees after a rename',async()=>{
+ start();await file([PID.ranger]);const {a}=await two();await publish();person('hunter',8)
+ await save({title:'Breakfast',sTime:'09:20'},'Review',['pike'])
+ const look=()=>{setDayPreview(FRI,'d:'+a);try{return String(dayPreviewHTML(FRI,DPREV.get(FRI),false))}finally{setDayPreview(FRI,null)}}
+ const titles=(html:string)=>['REVIEW','BREAKFAST'].filter(n=>html.includes('>'+n))
+ const preview=titles(look());person('saber',9);await plan(a)
+ expect(titles(String(dayHTML(FRI,false,false)))).toEqual(['BREAKFAST'])
+ expect(preview).toEqual(['BREAKFAST'])
+})
+it('from issue to switch should keep a re-accepted same-time row in place',async()=>{
+ start();await file([PID.ranger]);await file(['pike'],'Lunch');const {a}=await two()
+ expect(await accept('x')).toBe(true);expect(await accept('g')).toBe(true);await publish()
+ const names=()=>friday().ground.filter((g:any)=>g.src).map((g:any)=>[g.prog,g.rid])
+ const was=names();expect(read()).toEqual([]);person('hunter',8);await plan(a)
+ expect([dayShownPendCount(FRI),names(),read()]).toEqual([0,was,[]])
+})
+it('removed before the return still credits the last removal',async()=>{
+ start();friday().allhands[0].who=['allavail','pike'];await publish();person('saber',8);await drop(0);person('hunter',9);await drop('allavail');person('kestrel',10);await drop(2)
+ expect(whoFor(/ALL AVAIL/),JSON.stringify(read())).toEqual(['Kestrel'])
+})
+
+import {act,createElement} from 'react'
+import {createRoot} from 'react-dom/client'
+import {AvailWindow} from '../ui/AvailWindow'
+import {boardArmClick,boardMbtn} from '../ui/board'
+import {holidayAdd} from '../leavewar/state/store'
+import {oilBlanketOn,oilModeOn,toggleOilMode} from '../ui/oilmode'
+import {setOilList,setAvailWin} from '../ui/pops'
+import {globalUndo,globalRedo} from '../undo/timeline'
+const HOL = '2026-07-17', EARNS = 'What this day earns'
+/** Friday made a public holiday by Saber, with these people on MASS BRIEF from 06:00 to 09:00 */
+const holiday = (...people: string[]) => {
+  as('saber', 7); expect(holidayAdd({ kind: 'ph', name: 'Founders', from: HOL, to: HOL } as any).ok).toBe(true); setOilList(null)
+  plainDay(); Object.assign(friday().allhands[0], { end: '09:00', who: people }); as('saber', 7)
+}
+const inOil = async (press: () => void) => { if (!oilModeOn(FRI)) toggleOilMode(FRI); try { press() } finally { if (oilModeOn(FRI)) toggleOilMode(FRI) } await settle() }
+/** the day's "No OIL earned" switch */
+const none = () => inOil(() => { const i = document.createElement('input'); i.type = 'checkbox'; i.dataset.oilblank = String(FRI); boardMbtn({ target: i } as unknown as MouseEvent) })
+/** a person's puck tapped on MASS BRIEF, as the board draws it in OIL Earn */
+const tap = (person: string) => inOil(() => {
+  const host = document.createElement('div'); host.innerHTML = boardHTML(FRI); document.body.append(host)
+  try {
+    const puck = [...host.querySelectorAll<HTMLElement>(`[data-oilp="${person}"]`)].find(x => x.dataset.oilitem === 'r:mb'); expect(puck, `${person} can earn on MASS BRIEF`).toBeTruthy()
+    boardArmClick({ target: puck!, stopPropagation() {}, preventDefault() {} } as unknown as MouseEvent)
+  } finally { host.remove() }
+})
+const earns = () => said().filter(l => l.where === EARNS || / · who it stands for$/.test(l.where)).map(l => [l.who, l.when])
+const hit=(target:Element)=>boardArmClick({target,stopPropagation(){},preventDefault(){}} as unknown as MouseEvent)
+const row=()=>inOil(()=>{ const host=document.createElement('div');host.innerHTML=boardHTML(FRI);document.body.append(host)
+ try{const b=host.querySelector('.oilitem[data-oilitem="r:mb"]');expect(b).toBeTruthy();hit(b!)}finally{host.remove()}
+})
+it('event, blanket and person, through a copy, a switch and undo',async()=>{
+ holiday(PID.ranger,'pike');const {a,b}=await two();await publish();person('saber',8);await tap('pike');expect(earns()[0]?.[0]).toBe('Saber')
+ person('hunter',9);await row();expect(earns()[0]?.[0],JSON.stringify(read())).toBe('Hunter')
+ await copyPlan();await plan(a);expect(earns()).toEqual([]);await plan(b);expect(earns()[0]?.[0]).toBe('Hunter')
+ person('saber',10);await none();expect(earns()[0]?.[0]).toBe('Saber');expect(globalUndo().ok).toBe(true);await settle();expect(earns()[0]?.[0]).toBe('Hunter')
+ expect(globalRedo().ok).toBe(true);await settle();await none();expect(earns()[0]?.[0]).toBe('Hunter')
+ await row();expect(earns()[0]?.[0],JSON.stringify(read())).toBe('Saber')
+})
+it('tap a crowd member inside the ALL AVAIL window',async()=>{
+ holiday('allavail');await publish();person('hunter',8)
+ ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true
+ toggleOilMode(FRI)
+ const host=document.createElement('div');host.innerHTML=boardHTML(FRI);document.body.append(host)
+ const d=document.createElement('div');document.body.append(d);const root=createRoot(d)
+ try{
+ const chip=host.querySelector('[data-oilsent]');expect(chip).toBeTruthy();hit(chip!)
+ await act(async()=>root.render(createElement(AvailWindow)))
+ const oilTab=d.querySelectorAll<HTMLButtonElement>('.win-tab')[1];expect(oilTab).toBeTruthy();await act(async()=>oilTab!.click())
+ const human=d.querySelector<HTMLElement>('[data-oilp]');expect(human).toBeTruthy();await act(async()=>human!.click());await settle()
+ expect(earns()[0]?.[0],JSON.stringify(read())).toBe('Hunter')
+ } finally{await act(async()=>root.unmount());setAvailWin(null);d.remove();host.remove();if(oilModeOn(FRI))toggleOilMode(FRI)}
+})
+
+import {postOut} from '../leavewar/sync'
+import {pastMidnight} from '../test-support/msq-world'
+import {updatePersonField} from '../state/quals-write'
+import {dayShownPendCount} from '../engine/publish'
+it('delete prospect turned overseas on same day, beside mark, run signed out',async()=>{
+ start();await publish();person('saber',8);expect(postOut(PID.ranger,'2026-07-16','delete')).toBe(true);await settle()
+ person('hunter',9);expect(postOut(PID.ranger,'2026-07-16','overseas')).toBe(true);await settle()
+ person('saber',10);expect(updatePersonField(PID.ranger,{tick:'sxo'} as any)).toBeNull();await settle()
+ signOut();pastMidnight();await settle();as('saber',8,0,16)
+ expect(whoFor(/Posted out/),JSON.stringify(read())).toEqual(['Hunter'])
+})
+it('hide only a rejected input across 3 plans, old load brings a deleted row, picker drops it',async()=>{
+ start();await file([PID.ranger]);const {a,b}=await two();await publish();const v=version()
+ person('hunter',8);expect(await accept('x')).toBe(true);const c=await copyPlan()
+ person('saber',9);for(const id of [a,b,c]){await plan(id);expect(meeting().acc).toBe('r');expect(whoFor(/Review/i),JSON.stringify(read())).toContain('Hunter')}
+ person('hunter',10);await remove();person('saber',11);await load(v)
+ const row=()=>friday().ground.some((x:any)=>String(x.prog).toUpperCase()==='REVIEW')
+ expect(row()).toBe(true);expect(whoFor(/deleted/i),JSON.stringify(read())).toContain('Hunter')
+ await plan(a);expect(row()).toBe(false);await plan(c);expect(row()).toBe(false)
+})
+it('same line typed over, shared by two hands survives drag, Auto sort and Sort all',async()=>{
+ start();await intime(0,'07:00H');await publish();person('saber',8);await intime(1,'BUS 08:00H')
+ arrow('mv:it.4.0.0','mv:it.4.0.1');await settle()
+ person('hunter',9);await intime(2,'BUS 08:00H');person('kestrel',10)
+ press({sortsec:'w.4.0'});await settle();expect(friday().waves[0].intimes).toEqual(['07:00H','BUS 08:00H','BUS 08:00H'])
+ arrow('mv:it.4.0.0','mv:it.4.0.1');await settle()
+ askSortAll(FRI);sortAllCommit();await settle();await intime(1,null)
+ expect(whoFor(/BUS/),JSON.stringify(read())).toEqual(['Hunter'])
+})
+it('moving away and back before publication should not leave a phantom change on a plan pick',async()=>{
+ start();await file([PID.ranger]);const {a}=await two();await moveTo(3);await moveTo(FRI);await publish()
+ const row=()=>friday().ground.find((g:any)=>g.src===meeting().iid)
+ const rid=row().rid;expect(read()).toEqual([]);person('hunter',8);await plan(a)
+ expect([dayShownPendCount(FRI),read(),row()?.rid]).toEqual([0,[],rid])
+})
+
+it.each(['allavail','all'])('the extra put back by a third hand, %s',async x=>{
+ start();friday().allhands[0].who=[x];const {a,b}=await two();await publish();person('saber',8);await drop(x)
+ person('hunter',9);await drop(0);person('kestrel',10);await drop(x);await plan(a);await plan(b)
+ const l=read();expect(l.find(r=>/ALL/.test(r.what))?.who,JSON.stringify(l)).toBe('Kestrel')
+})
+it('one existing placeholder shifted to another cell before taking out the last one, no switch',async()=>{
+ start();friday().allhands[0].who=['allavail','pike'];await publish()
+ person('saber',8);await drop('allavail');person('hunter',9);await drop(0)
+ person('kestrel',10);await drop(2)
+ expect(whoFor(/ALL AVAIL/),JSON.stringify(read())).toEqual(['Kestrel'])
+})
+
+it('unchanged order, retime Lunch before adding Safety at the same time, no rejections or dragging',async()=>{
+ start();await file([PID.ranger]);await file(['pike'],'Lunch');await save({sTime:'08:00'},'Lunch')
+ const {a}=await two();await save({sTime:'09:00'},'Lunch');await file(['rocky'],'Safety');await publish()
+ const names=()=>friday().ground.filter((g:any)=>g.src).map((g:any)=>[String(g.prog).toUpperCase(),g.str])
+ const drawn=()=>{const h=String(dayHTML(FRI,false,false));return ['REVIEW','LUNCH','SAFETY'].sort((x,y)=>h.lastIndexOf('>'+x)-h.lastIndexOf('>'+y))}
+ const was=names();expect(was).toEqual([['REVIEW','09:00'],['LUNCH','09:00'],['SAFETY','09:00']]);expect(drawn()).toEqual(was.map((x:any)=>x[0]))
+ expect(read()).toEqual([]);person('hunter',8);await plan(a)
+ expect([dayShownPendCount(FRI),drawn(),read()]).toEqual([0,['REVIEW','LUNCH','SAFETY'],[]])
+})
+
+import {PEOPLE} from '../engine/people'
+import {hideKey} from '../engine/warnhide'
+import {validate} from '../engine/validate'
+import {displayedByDay} from '../state/view'
+import {commitInput,draftOf} from '../ui/inputedit'
+it.each(['model','board'])('waiting crowd seed 123, the last ALL is a fresh addition, %s',async mode=>{
+ start();friday().allhands[0].who=['all','split'];await publish()
+ person('saber',8);await drop('all','1');person('hunter',9)
+ if(mode==='model'){await drop(0);await seat('a:4.0.0','rocky')}else{await drop('rocky','0')}
+ await drop(PID.ranger,'0')
+ expect(friday().allhands[0].who).toEqual([PID.ranger,'all'])
+ expect(whoFor(/\bALL\b/)).toEqual([])
+ person('kestrel',10);await drop('all')
+ expect(friday().allhands[0].who).toEqual([PID.ranger,'all','all'])
+ expect(whoFor(/\bALL\b/),JSON.stringify(read())).toEqual(['Kestrel'])
+})
+it('18th deletion leaves the 17th front seat, midnight hide stays Hunter',async()=>{
+ start();await publish();person('saber',8);expect(postOut('rocky','2026-07-18','delete')).toBe(true);await settle()
+ signOut();for(let i=0;i<3;i++){pastMidnight();await settle()}
+ as('hunter',0,2,18);validate()
+ expect(PEOPLE.rocky!.deleted).toBeTruthy();expect(friday().waves[0].formations[0].aircraft[0].p).toBe('rocky')
+ const warns=(displayedByDay(FRI) as any).warns, i=warns.findIndex((w:any)=>w.code==='DOUBLE_BOOK'&&w.who.includes('split'))
+ expect(i).toBeGreaterThanOrEqual(0);route({woff:'4.'+i,wkey:hideKey(warns[i])});await settle()
+ expect(whoFor(/hidden/i),JSON.stringify(read())).toContain('Hunter')
+})
+it('person on an input tapped off for OIL on a holiday, back after 4 plans and a withdrawal',async()=>{
+ holiday(PID.ranger);await file(['pike']);const r=meeting()
+ expect(commitInput(r,draftOf(r),['pike'],{oil:{[HOL]:1}} as any)).toBe(true);await settle()
+ const {a,b}=await two();await publish();person('hunter',8)
+ await inOil(()=>{const host=document.createElement('div');host.innerHTML=boardHTML(FRI);document.body.append(host)
+ try{const puck=host.querySelector('[data-oilp="pike"][data-oilitem^="i:"]');expect(puck).toBeTruthy();hit(puck!)}finally{host.remove()}})
+ expect(earns(),JSON.stringify(read())).toEqual([['Hunter','15/7 08:00']]);person('saber',9)
+ await copyPlan();const d=await copyPlan();await plan(a);expect(read()).toEqual([]);await plan(b);await plan(d)
+ expect(await amend()).toBe(true);expect(await withdraw()).toBe(true)
+ expect(earns(),JSON.stringify(read())).toEqual([['Hunter','15/7 08:00']])
+})
+
+
+===== FILE astra1-gone.test.tsx (was red: a meeting deleted by postings on two dates; cured the same day, all green) =====
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { useMsqWorld, PID, pastMidnight, signOut } from '../test-support/msq-world'
+import { as, plainDay, publish, file, save, moveTo, accept, redBox, meeting, remove, FRI, friday, two, copyPlan, plan, settle, useFriday, said, whoFor, seat, type, load, version, amend, withdraw } from '../test-support/waiting-doors'
+import { dayHTML, dayPreviewHTML, withDaySnap } from '../ui/html'
+import { setDayPreview } from '../state/view'
+import { dayShownPendCount } from '../engine/publish'
+import { elogLoad } from '../engine/editlog'
+import { globalUndo, globalRedo } from '../undo/timeline'
+import { postOut, undoPostOut, archivePerson, restoreArchivedPerson } from '../leavewar/sync'
+import { updatePersonField } from '../state/quals-write'
+import { PEOPLE } from '../engine/people'
+useMsqWorld(); useFriday()
+const R=PID.ranger
+const post=async(pid:string,d:number,action:'overseas'|'delete'|'sans'|'none'='delete')=>{
+ expect(postOut(pid,'2026-07-'+d,action)).toBe(true);await settle()
+}
+const run=async()=>{pastMidnight();await settle();elogLoad()}
+const lines=()=>said().filter(l=>/Review/.test(l.where))
+it.each([['rocky','pike'],['pike']])('last attendee deleted after membership edit, first %s',async (first,second)=>{
+ plainDay();as('saber',7);await file(second?[first,second]:[first]);const {a}=await two();await publish()
+ await post('rocky',16);signOut();as('hunter',9);await save({},'Review',['rocky']);await plan(a)
+ await run();expect(PEOPLE.rocky!.deleted).toBeTruthy();expect(meeting()).toBeUndefined()
+ expect(lines()).toMatchObject([{who:'Saber',what:expect.stringMatching(/deleted/)}])
+})
+it('move a delete then return its date before publication',async()=>{
+ plainDay();as('saber',7);await file(['rocky']);await post('rocky',16);signOut()
+ as('hunter',8);await post('rocky',17);await post('rocky',16);await publish();await run()
+ expect(PEOPLE.rocky!.deleted).toBeTruthy()
+ expect(said().filter(l=>/Review|FCP/.test(l.where))).toMatchObject([{who:'Hunter'},{who:'Hunter'}])
+})
+it('last attendee deleted, person previously added then original attendee removed',async()=>{
+ plainDay();as('saber',7);await file(['pike']);await publish();await post('rocky',16);signOut()
+ as('hunter',9);await save({},'Review',['pike','rocky']);await save({},'Review',['rocky']);await run()
+ expect(PEOPLE.rocky!.deleted).toBeTruthy();expect(meeting()).toBeUndefined()
+ expect(lines()).toMatchObject([{who:'Saber',what:expect.stringMatching(/deleted/)}])
+})
+it('new member and original both deleted, the new one last',async()=>{
+ plainDay();as('saber',7);await file(['pike']);await publish();await post('pike',16);signOut()
+ as('hunter',9);await save({},'Review',['pike','rocky']);await post('rocky',17);await run();expect(meeting()).toBeDefined();expect(PEOPLE.pike!.deleted).toBeTruthy();expect(PEOPLE.rocky!.deleted).toBeFalsy();await run();expect(PEOPLE.rocky!.deleted).toBeTruthy()
+ expect(meeting()).toBeUndefined()
+ expect(lines()).toMatchObject([{who:'Hunter',what:expect.stringMatching(/deleted/)}])
+})
+it.each(['sans','overseas','delete'] as const)('posting changed to %s, taken back, then put on again',async outcome=>{
+ plainDay();as('saber',7);await publish();await post('rocky',17,'overseas')
+ signOut();as('hunter',8);await post('rocky',16,outcome)
+ expect(undoPostOut('rocky')).toBe(true);await settle();expect(said()).toEqual([])
+ await post('rocky',16,outcome);await run()
+ expect(whoFor(outcome==='delete'?/FCP/:outcome==='sans'?/SANS/:/Posted out/),JSON.stringify(said())).toContain('Hunter')
+})
+it('manual archive and restore after a future posting',async()=>{
+ plainDay();as('saber',7);await publish();await post(R,16,'overseas');signOut()
+ as('hunter',8);expect(archivePerson(R).bad).toBeNull();await settle();expect(whoFor(/Posted out/)).toEqual(['Hunter'])
+ expect(restoreArchivedPerson(R,'2026-07-15')).toBe(true);await settle();expect(said()).toEqual([])
+})
+it('SANS hidden by moving the posting, shown on its return, hidden again if taken back',async()=>{
+ plainDay();as('saber',7);await post('rocky',17,'sans')
+ const {commitNewInput}=await import('../ui/inputedit')
+ expect(commitNewInput({_new:true,person:'rocky',type:'SANS Availability',start:'2026-07-17',allday:true,s:360,e:1080,sans:{f:true}} as any)).toBe(true);await settle()
+ const {a,b}=await two();await publish();signOut();as('hunter',8);await post('rocky',18,'sans');await plan(a)
+ expect(whoFor(/availability/i)).toEqual(['Hunter']);await post('rocky',17,'sans');expect(said()).toEqual([])
+ as('saber',9);expect(undoPostOut('rocky')).toBe(true);await settle();await plan(b);elogLoad()
+ expect(whoFor(/availability/i)).toEqual(['Saber'])
+})
+it('a posting truncates a meeting crossing the cutoff and leaves Friday without it',async()=>{
+ plainDay();as('saber',7);await file(['rocky']);await save({start:'2026-07-15',end:'2026-07-17'});await publish()
+ await post('rocky',16);signOut();as('hunter',9);await run()
+ expect(PEOPLE.rocky!.deleted).toBeTruthy();expect(meeting()).toBeDefined()
+ expect(lines(),JSON.stringify(said())).toMatchObject([{who:'Saber'}])
+})
+it('the deletion stays the first posting’s though a former attendee is subsequently deleted',async()=>{
+ plainDay();as('saber',7);await file(['rocky','pike']);await publish()
+ await post('rocky',16);signOut();as('hunter',9);await save({},'Review',['rocky']);await post('pike',17)
+ await run();expect(meeting()).toBeUndefined();const before=lines();await run()
+ expect(PEOPLE.pike!.deleted).toBeTruthy()
+ expect([before,lines()]).toMatchObject([[{who:'Saber'}],[{who:'Saber'}]])
+})
+
+
+===== FILE opus-r8.test.tsx (red: a person on a row an older version brought back) =====
+// @vitest-environment jsdom
+import { expect, it } from 'vitest'
+import { useMsqWorld } from '../test-support/msq-world'
+import { as, file, FRI, friday, load, plainDay, publish, remove, save, seat, useFriday, version, whoFor } from '../test-support/waiting-doors'
+import { lines, put } from './kit'
+useMsqWorld(); useFriday()
+const at = () => friday().ground.findIndex((g: any) => g.src)
+it('a person put on a row a version brought back: whoever put them there', async () => {
+  plainDay(); as('saber', 7); await file(['pike']); await publish(); const v0 = version()
+  as('saber', 8); await remove(); await load(v0); as('hunter', 9); await seat(`g:${FRI}.${at()}`, 'bullet')
+  put('N one act', lines()); expect(whoFor(/replaces/)).toEqual(['Hunter'])
+})
+it('…though another had put them in the meeting before it was deleted', async () => {
+  plainDay(); as('saber', 7); await file(['pike']); await publish(); const v0 = version()
+  as('hunter', 8); await save({}, 'Review', ['pike', 'bullet']); as('saber', 9); await remove(); await load(v0); as('saber', 10); await seat(`g:${FRI}.${at()}`, 'bullet')
+  put('N two hands', lines()); expect(whoFor(/replaces/)).toEqual(['Saber'])
+})
+it('…or had taken them out', async () => {
+  plainDay(); as('saber', 7); await file(['pike', 'bullet']); await publish(); const v0 = version()
+  as('hunter', 8); await save({}, 'Review', ['pike']); as('saber', 9); await remove(); await load(v0); as('saber', 10); await seat(`g:${FRI}.${at()}.x0`, '')
+  put('N taken out', lines(), friday().ground[at()]); expect(whoFor(/taken/)).toEqual(['Saber'])
+})
+
+===== FILE opus-r6.test.tsx (red: typed work on such a row, gone at a pick) =====
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest'
+import { signInAs, useMsqWorld } from '../test-support/msq-world'
+import { accept, as, file, FRI, friday, load, plainDay, plan, publish, remove, save, two, type, useFriday, version } from '../test-support/waiting-doors'
+import { DAYS } from '../engine/data'
+import { dayDrafts, dayFromPlan } from '../engine/drafts'
+import { HOOKS } from '../engine/hooks'
+import { INPUTS } from '../engine/inputs'
+import { groundOrder } from '../engine/order'
+import { parseHM } from '../engine/time'
+import { setDayPreview, setPage } from '../state/view'
+import { viewDayHTML } from '../ui/html'
+import { around, lines, put, rows } from './kit'
+useMsqWorld(); useFriday()
+const talk = (rid: string, prog: string, str: string, end: string) => ({ rid, prog, str, end, who: '', rmks: '' })
+const own = () => { friday().ground = [talk('e', 'EARLY', '09:00', '09:30'), talk('l', 'LATE', '11:00', '11:30')] }
+const blob = (id: string) => dayDrafts(FRI).find((x: any) => x.id === id).d
+/* the mend proposed: an input's row is the live day's row, whole; and on a list nobody dragged it stands where the live day has it */
+const mended = (planDay: any) => {
+  const live = DAYS[FRI] as any, nd = dayFromPlan(FRI, planDay).day, c = (x: any) => JSON.parse(JSON.stringify(x))
+  const of = (id: any) => live.ground.find((g: any) => g.src && String(g.src) === String(id))
+  if (nd.gman) { for (const g of nd.ground) if (g.src) { const on = c(of(g.src)); for (const k of Object.keys(g)) delete g[k]; Object.assign(g, on) } return nd }
+  const inputs = new Set(nd.ground.filter((g: any) => g.src).map((g: any) => String(g.src)))
+  nd.ground = nd.ground.filter((g: any) => !g.src)
+  const order = groundOrder(live.ground, live.gman || !nd.gman).map((x: any) => x.row), same = (a: any, b: any) => a && b && (a.src && b.src ? a.src === b.src : a.rid === b.rid)
+  order.forEach((g: any, i: number) => {
+    if (!g.src || !inputs.has(String(g.src))) return
+    const beside = (fits: (x: any) => boolean) => { for (let j = i - 1; j >= 0; j--) { const at = nd.ground.findIndex((x: any) => same(x, order[j]) && fits(x)); if (at >= 0) return at + 1 } for (let j = i + 1; j < order.length; j++) { const at = nd.ground.findIndex((x: any) => same(x, order[j]) && fits(x)); if (at >= 0) return at } return -1 }
+    let at = beside(x => parseHM(x.str) === parseHM(g.str)); if (at < 0) at = beside(() => true)
+    nd.ground.splice(at < 0 ? nd.ground.length : at, 0, c(g))
+  })
+  return nd
+}
+const drawn = (d: any) => groundOrder(d.ground, d.gman).map((x: any) => [x.row.prog, x.row.str, x.row.who, x.row.rid].join())
+describe('a member looks at a saved plan on View-only Sched', () => {
+  it('reads the person and the time the meeting has now', async () => {
+    plainDay(); as('saber', 7); await file(['pike']); const { a } = await two(); await save({ sTime: '09:20' }, 'Review', ['bullet'])
+    signInAs('ranger' as any); setPage('viewsched'); setDayPreview(FRI, null); const now = around(viewDayHTML(FRI), 'REVIEW', 34)
+    setDayPreview(FRI, 'd:' + a); const seen = around(viewDayHTML(FRI), 'REVIEW', 34); setDayPreview(FRI, null)
+    put('M now', now, '| look', seen); expect(seen).toBe(now)
+  })
+})
+it('what a scheduler typed on a row a version brought back is there when the plan is picked again, or the note says it is not', async () => {
+  const heard: string[] = []; vi.spyOn(HOOKS, 'toast').mockImplementation((m: any) => { heard.push(String(m)) })
+  plainDay(); as('saber', 7); await file(['pike']); const { a, b } = await two(); await publish(); const v0 = version(); await remove()
+  as('hunter', 9); await load(v0); const i = friday().ground.findIndex((g: any) => g.src); await type(`gr:${FRI}.${i}.str`, '09:30'); await type(`gr:${FRI}.${i}.rmks`, 'BIG ROOM'); put('L typed', rows(), lines())
+  heard.length = 0; await plan(a); await plan(b); put('L back', rows(), heard)
+  expect(rows().length || heard.some(h => /REVIEW|Review/.test(h))).toBeTruthy()
+})
+it('the mend: the order of two inputs of one start, and the look', async () => {
+  plainDay(); own(); as('saber', 6); await file(['pike'], 'Lunch'); await file(['badger']); const { a } = await two(); await accept('x', 'Lunch'); await accept('g', 'Lunch'); await save({ sTime: '09:20' }, 'Review', ['bullet'])
+  put('P live', drawn(DAYS[FRI]), 'as built', drawn(dayFromPlan(FRI, blob(a)).day), 'mended', drawn(mended(blob(a)))); expect(drawn(mended(blob(a)))).toEqual(drawn(DAYS[FRI])); void INPUTS
+  await save({ sTime: '09:00' }); expect(drawn(mended(blob(a)))).toEqual(drawn(DAYS[FRI])); put('P2 live', drawn(DAYS[FRI]), 'as built', drawn(dayFromPlan(FRI, blob(a)).day))
+})
+
+===== FILE kit.ts (the Opus's helper) =====
+import { appendFileSync } from 'node:fs'
+import { meeting, FRI, friday, said } from '../test-support/waiting-doors'
+import { dayShownPendCount } from '../engine/publish'
+import { DPREV, setDayPreview } from '../state/view'
+import { dayPreviewHTML } from '../ui/html'
+export const put = (...x: unknown[]) => appendFileSync((process.env.ZZ || 'src/zz-reader/said.txt'), x.map(v => typeof v === 'string' ? v : JSON.stringify(v)).join(' ') + '\n')
+export const rows = () => friday().ground.filter((g: any) => g.src).map((g: any) => `${g.rid} ${g.prog} ${g.str} ${[g.who, ...(g.more || [])]} ${g.rmks || ''}${g.kept ? ' kept' : ''}`)
+export const lines = () => said().map(l => [l.where, l.what, l.who, l.when].join(' | '))
+export const log = (t: string, title = 'Review') => put(t, { acc: meeting(title)?.acc ?? null, rows: rows(), n: dayShownPendCount(FRI), said: lines() })
+export const look = (a: string) => { setDayPreview(FRI, 'd:' + a); try { return String(dayPreviewHTML(FRI, DPREV.get(FRI) as any, false)) } finally { setDayPreview(FRI, null) } }
+export const around = (h: string, word = 'REVIEW', w = 70) => { const d = document.createElement('div'); d.innerHTML = h; const t = (d.textContent || '').replace(/ +/g, ' '), i = t.indexOf(word); return i < 0 ? '(none)' : t.slice(Math.max(0, i - w), i + w) }

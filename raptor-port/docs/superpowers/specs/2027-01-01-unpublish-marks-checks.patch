@@ -1,0 +1,931 @@
+diff --git a/raptor-port/src/zz-reader/check.test.tsx b/raptor-port/src/zz-reader/check.test.tsx
+new file mode 100644
+index 00000000..9f97aec6
+--- /dev/null
++++ b/raptor-port/src/zz-reader/check.test.tsx
+@@ -0,0 +1,277 @@
++// @vitest-environment jsdom
++/* the design check's cases (D4856): the 14 ways to fail, by the app's own doors */
++import { appendFileSync } from 'node:fs'
++import { beforeEach, describe, expect, it } from 'vitest'
++import { signInAs, useMsqWorld } from '../test-support/msq-world'
++import { as, friday, FRONT, intime, note, plainDay, said, seat, traffic, useFriday } from '../test-support/waiting-doors'
++import { arrow, press } from '../test-support/waiting-kit'
++import { amend, file, FRI, go, inp, pend, pub, redo, SAT, settle, sheet, THU, txt, undo, unpub } from '../test-support/ground-load-kit'
++import { alAttr, SCHED } from '../engine/publish'
++import { rebaseDayPending } from '../engine/drafts'
++import { trafficRows } from '../engine/trafficmarks'
++import { noteText } from '../engine/note'
++import { commandStream } from '../command'
++import { deletePerson } from '../state/person-delete'
++import { commitSchedVoid, resyncSchedBaseline, schedBaselineClean, SCHED_TYPES } from '../state/sched-commit'
++import { baseSnapshot } from '../state/holderbase'
++import { setBoardDay, setPage } from '../state/view'
++import * as view from '../state/view'
++import { subscribe } from '../state/store'
++import { _timelineEntries } from '../undo/timeline'
++import { clearPreservedBlob, setPreservedBlob } from '../engine/weekstash'
++import { CURWEEK } from '../engine/waves'
++import { dayHTML, itMarks } from '../ui/html'
++import { applyDrop, dragFrom, setDrag } from '../ui/drag'
++import { logEdit } from '../engine/editlog'
++import { posKey } from '../engine/rowids'
++import { DAYS } from '../engine/data'
++
++const tell = (...a: unknown[]) => appendFileSync(process.env.CHECK_LOG!, a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n')
++
++useMsqWorld()
++useFriday()
++beforeEach(async () => { plainDay(); as('saber', 7); await settle() })
++const num = (a: string) => a.includes('data-aln=') ? -Number(a.match(/data-aln="(\d+)"/)![1]) : Number(a.match(/data-alc="(\d+)"/)?.[1] ?? 0)
++const at = (k: string) => num(alAttr(k))
++const wave = () => friday().waves[0]
++const N = (): string[] => friday().notes.map((n: unknown, i: number) => noteText(n) + ':' + at('dn:4.' + i))
++const T = (): string[] => itMarks(FRI, 0, wave()).lines.map((l, i) => wave().intimes[i] + ':' + num(l))
++const R = (): string[] => {
++  const w = wave(), rows = trafficRows(FRI, null, w.rid, 0, w.traffic)
++  return rows ? rows.map((r: any) => ('gone' in r ? 'gap' : w.traffic[r.line]) + ':' + (r.mark ? r.mark.seq * (r.mark.kind === 'waiting' ? -1 : 1) : 0)) : w.traffic.map((x: string) => x + ':0')
++}
++const three = async (i: number, v: string | null) => { await note(i, v); await intime(i, v); await traffic(i, v) }
++const book = () => JSON.stringify([SCHED.pending, SCHED.changes, SCHED.added].map(b => Object.keys(b || {}).sort().map(k => k + '=' + (b as any)[k])))
++const wrote = (from: number) => [...new Set(commandStream().slice(from).flatMap(e => e.changes)
++  .filter(c => ['days', 'sched.book', 'sched.mutes'].includes(c.collection)).map(c => c.id.slice(c.id.indexOf('#') + 1)))]
++
++describe('1 twins', () => {
++  it('1a the line above two equal lines taken off: the colour stays on the one AL1 changed', async () => {
++    await three(0, 'FOO'); await three(1, 'X'); await three(2, 'CHECK'); await pub(FRI)
++    await three(1, 'CHECK'); await amend(FRI)
++    expect.soft([N(), T(), R()], 'AL1 out').toEqual(Array(3).fill(['FOO:0', 'CHECK:1', 'CHECK:0']))
++    await three(0, null)
++    expect(pend(FRI)).toBe(3)
++    tell('1a', N(), T(), R())
++    expect.soft(R().filter(x => !x.startsWith('gap')), 'traffic').toEqual(['CHECK:1', 'CHECK:0'])
++    expect.soft(N(), 'notes').toEqual(['CHECK:1', 'CHECK:0'])
++    await amend(FRI)
++    expect.soft(N(), 'notes, AL2 out').toEqual(['CHECK:1', 'CHECK:0'])
++    await unpub(FRI)
++    expect.soft(N(), 'notes, AL2 withdrawn').toEqual(['CHECK:1', 'CHECK:0'])
++  })
++  it('1b a line added above two equal lines', async () => {
++    await note(0, 'X'); await note(1, 'CHECK'); await pub(FRI); await note(0, 'CHECK'); await amend(FRI)
++    expect(N()).toEqual(['CHECK:1', 'CHECK:0'])
++    await note(2, 'NEW'); arrow('mv:n.4.2', 'mv:n.4.0'); await settle()
++    expect(pend(FRI)).toBe(1)
++    expect.soft(N()).toEqual(['NEW:-2', 'CHECK:1', 'CHECK:0'])
++  })
++  it('1c the first copy and a line above gone: the copy AL1 added keeps its colour', async () => {
++    await note(0, 'EP'); await note(1, 'CHECK'); await note(2, 'FOD'); await pub(FRI)
++    await note(3, 'CHECK'); await amend(FRI)
++    expect(N()).toEqual(['EP:0', 'CHECK:0', 'FOD:0', 'CHECK:1'])
++    await note(0, null); await note(0, null)
++    expect(pend(FRI)).toBe(2)
++    expect.soft(N()).toEqual(['FOD:0', 'CHECK:1'])
++  })
++  it('1d the first of two equal notes taken off, AL1 on the second', async () => {
++    await note(0, 'CHECK'); await pub(FRI); await note(1, 'CHECK'); await amend(FRI); await note(0, null)
++    expect(pend(FRI)).toBe(1)
++    expect.soft(N()).toEqual(['CHECK:1'])
++  })
++  it('1e the in-times alone, a line above two equal ones taken off and another re-timed', async () => {
++    await intime(0, '05:00 GYM'); await intime(1, '06:10 VL'); await intime(2, '06:00 VL'); await intime(3, '07:00 RU'); await pub(FRI)
++    await intime(1, '06:00 VL'); await amend(FRI)
++    expect.soft(T()).toEqual(['05:00 GYM:0', '06:00 VL:1', '06:00 VL:0', '07:00 RU:0'])
++    await intime(0, null); await intime(2, '07:10 RU')
++    expect.soft(T()).toEqual(['06:00 VL:1', '06:00 VL:0', '07:10 RU:-2'])
++  })
++})
++
++it('2 words typed into each other\'s place: what is painted', async () => {
++  await three(0, 'AAA'); await three(1, 'BBB'); await pub(FRI)
++  await three(0, 'BBB'); await three(1, 'AAA')
++  tell('2', pend(FRI), N(), T(), R(), said().map(l => l.where + ' ' + l.what))
++  expect(pend(FRI)).toBe(3)
++  const some = (l: string[]) => l.some(x => x.endsWith(':-1'))
++  expect.soft(some(T()), 'in-times').toBe(true)
++  expect.soft(some(R()), 'traffic').toBe(true)
++  expect.soft(some(N()), 'notes').toBe(true)
++})
++
++it('2b a note typed with the words of one taken off', async () => {
++  await note(0, 'AAA'); await note(1, 'BBB'); await note(2, 'CCC'); await pub(FRI)
++  await note(0, null); await note(1, 'AAA')
++  tell('2b', pend(FRI), N(), said().map(l => l.where + ' ' + l.what))
++  expect.soft(N().some(x => x.endsWith(':-1'))).toBe(true)
++})
++
++it('3 moved and changed, AL1 colour, both press orders, typed back', async () => {
++  await note(0, 'X'); await note(1, 'B'); await pub(FRI); await note(0, 'A'); await amend(FRI)
++  for (const moveFirst of [true, false]) {
++    if (moveFirst) { arrow('mv:n.4.0', 'mv:n.4.1'); await settle(); await note(1, 'C') } else { await note(0, 'C'); arrow('mv:n.4.0', 'mv:n.4.1'); await settle() }
++    expect.soft(N(), 'moveFirst ' + moveFirst).toEqual(['B:0', 'C:-2'])
++    await amend(FRI); expect.soft(N()).toEqual(['B:0', 'C:2'])
++    await unpub(FRI); expect.soft(N()).toEqual(['B:0', 'C:-2'])
++    await note(1, 'A'); expect.soft(N()).toEqual(['B:0', 'A:1']); expect(pend(FRI)).toBe(1)
++    arrow('mv:n.4.1', 'mv:n.4.0'); await settle(); expect.soft([pend(FRI), N()]).toEqual([0, ['A:1', 'B:0']])
++  }
++})
++
++it('4 deleted, retyped, one added above, published: no leftover add', async () => {
++  await note(0, 'X'); await note(1, 'FOD'); await pub(FRI); await note(0, 'EP'); await amend(FRI)
++  await note(1, null); await note(1, 'FOD'); await note(2, 'NEW'); arrow('mv:n.4.2', 'mv:n.4.0'); await settle()
++  expect.soft(Object.keys(SCHED.added)).toEqual(['dn:4.0'])
++  expect.soft([pend(FRI), N()]).toEqual([1, ['NEW:-2', 'EP:1', 'FOD:0']])
++  await amend(FRI)
++  const c = SCHED.als[1].snap.c
++  expect.soft([c['dn:4.0'], c['dn:4.1'], c['dn:4.2']]).toEqual([2, 1, undefined])
++  await unpub(FRI); expect.soft(N()).toEqual(['NEW:-2', 'EP:1', 'FOD:0'])
++})
++
++it('5 and 6 others\' commands beside a stale mark: no published day written, the saved base the same', async () => {
++  await pub(THU); await pub(FRI)
++  await txt('wl:4.0', 'EARLY'); await txt('ap:4.1.prog', 'LATER'); await txt('gr:3.0.prog', 'OTHER'); await note(0, 'N1'); await note(1, 'N2')
++  SCHED.pending['ap:4.mb.prog'] = 1; resyncSchedBaseline()
++  const stale = () => SCHED.pending['ap:4.mb.prog']
++  await txt('gr:3.0.prog', 'AGAIN'); expect(stale(), 'an edit of Thursday mends no Friday').toBe(1)
++  const b0 = JSON.stringify(baseSnapshot()), k0 = book(), s = commandStream().length
++  signInAs('ranger'); setPage('inputs')
++  await file(['ranger'], 8, 8, 'MINE')
++  expect(inp('MINE')).toBeTruthy()
++  expect([wrote(s), schedBaselineClean(), JSON.stringify(baseSnapshot()) === b0, book() === k0]).toEqual([[], true, true, true])
++  as('saber', 8); await settle()
++  const s2 = commandStream().length
++  await file(['pike'], 8, 8, 'HIS'); await txt('gr:3.0.prog', 'ONCE MORE')
++  expect([wrote(s2), stale()]).toEqual([['3'], 1])
++})
++
++it('7 random presses: at most one step each, Undo and Redo give the same book, the rebuild agrees', async () => {
++  let x = 11
++  const rnd = (n: number) => { x = (x * 1103515245 + 12345) % 2147483648; return Math.floor(x / 65536) % n }
++  await note(0, 'AAA'); await note(1, 'BBB'); await intime(0, '06:00 VL'); await pub(FRI); await note(1, 'CCC'); await amend(FRI)
++  const W = ['AAA', 'BBB', 'CCC', 'DDD']
++  let undone = 0, quiet = 0
++  for (let i = 0; i < 70; i++) {
++    const before = book(), day = JSON.stringify(friday()), n = _timelineEntries().length, t = commandStream().length, k = rnd(9), len = friday().notes.length
++    if (k < 2) { if (len) await txt('dn:4.' + rnd(len), W[rnd(4)]!) }
++    else if (k === 2) { if (len > 1) { arrow('mv:n.4.0', 'mv:n.4.' + (len - 1)); await settle() } }
++    else if (k === 3) { if (len) { press({ ndel: '4.' + rnd(len) }); await settle() } }
++    else if (k === 4) { press({ nadd: '4' }); await settle() }
++    else if (k === 5) await seat(FRONT, ['rocky', 'pike', ''][rnd(3)]!)
++    else if (k === 6) await txt('ff:4.0.0.to', ['09:00', '09:10'][rnd(2)]!)
++    else if (k === 7) { arrow('mv:p.4.0', 'mv:p.4.1'); await settle() }
++    else await txt('wl:4.0', ['WAVE 1', 'EARLY'][rnd(2)]!)
++    const after = book(), dayAfter = JSON.stringify(friday()), steps = _timelineEntries().length - n
++    expect([0, 1], 'steps of press ' + i + ' kind ' + k).toContain(steps)
++    if (day === dayAfter) { expect([commandStream().length - t, after], 'nothing changed, press ' + i + ' kind ' + k).toEqual([0, before]); quiet++ }
++    rebaseDayPending(FRI); expect(book(), 'rebuild ' + i).toBe(after)
++    if (dayAfter !== day && steps === 1) {
++      await undo(); expect([JSON.stringify(friday()), book()], 'undo ' + i + ' kind ' + k).toEqual([day, before])
++      await redo(); expect([JSON.stringify(friday()), book()], 'redo ' + i + ' kind ' + k).toEqual([dayAfter, after])
++      undone++
++    }
++  }
++  tell('7 undone', undone, 'quiet', quiet)
++}, 200000)
++
++it('7c Undo, another week and back, Redo', async () => {
++  await pub(FRI); await txt('wl:4.0', 'EARLY'); await undo()
++  await go(7); await go(FRI); await redo()
++  expect([wave().label, at('wl:4.0')]).toEqual(['EARLY', -1])
++})
++
++it('8 a person deleted, another box edited and undone, a meeting filed after, another week\'s meeting', async () => {
++  await pub(FRI); setPage('admin'); expect(deletePerson('rocky')).toBeNull(); await settle(); await go(FRI)
++  expect.soft(at(FRONT), 'after').toBe(-1)
++  await txt('wl:4.0', 'EARLY'); await undo(); expect.soft(at(FRONT), 'undone').toBe(-1)
++  const s = commandStream().length; await file(['pike'], FRI); expect.soft([at(FRONT), wrote(s)], 'filed').toEqual([-1, []])
++  await undo(); expect.soft(at(FRONT), 'filing undone').toBe(-1)
++  const b = JSON.stringify(baseSnapshot()); await file(['pike'], 9, 9, 'FAR'); expect.soft(JSON.stringify(baseSnapshot()) === b).toBe(true)
++  const s2 = commandStream().length
++  signInAs('ranger'); setPage('inputs'); await file(['ranger'], 9, 9, 'MINE'); expect.soft([!!inp('MINE'), wrote(s2)], 'a member files').toEqual([true, []])
++  as('saber', 8); await settle()
++  await seat(FRONT, 'pike'); expect.soft(at(FRONT)).toBe(-1); await amend(FRI); expect.soft(at(FRONT)).toBe(1)
++  await unpub(FRI); expect.soft(at(FRONT)).toBe(-1)
++})
++
++it('9 a weekend drop that waits on its OIL question leaves everything as it was', async () => {
++  await file(['shaft'], SAT, SAT, 'Review', 9); await pub(SAT); await pub(FRI); await seat(FRONT, 'pike')
++  setBoardDay(null)
++  const h = document.createElement('div'); h.innerHTML = dayHTML(FRI, true) + dayHTML(SAT, true)
++  const from = h.querySelector('[data-slot="' + FRONT + '"]')!, to = h.querySelector('[data-fill^="g:5."]') ?? h.querySelector('[data-slot^="g:5."]')!
++  expect(from && to).toBeTruthy()
++  const n = _timelineEntries().length, k = book(), s = commandStream().length, b = JSON.stringify(baseSnapshot())
++  setDrag(dragFrom(from)); const landed = applyDrop(to, 0, 0); await settle()
++  tell('9 waits', !!view.OILWAIT, 'landed', landed)
++  if (view.OILWAIT) expect([landed, _timelineEntries().length, book() === k, wrote(s), JSON.stringify(baseSnapshot()) === b, schedBaselineClean()]).toEqual([false, n, true, [], true, true])
++})
++
++it('10 endings nested in one command: the last write decides, one step, one day', async () => {
++  await pub(FRI); await txt('wl:4.0', 'ONE'); await amend(FRI)
++  const n = _timelineEntries().length, s = commandStream().length
++  commitSchedVoid(SCHED_TYPES.mutate, () => {
++    commitSchedVoid(SCHED_TYPES.mutate, () => { wave().label = 'TWO' })
++    expect(at('wl:4.0'), 'after the child').toBe(-2)
++    wave().label = 'ONE'; friday().allhands[0].prog = 'BRIEF'; logEdit('ap:4.0.prog', 'MASS BRIEF', 'BRIEF')
++  })
++  await settle()
++  expect.soft([at('wl:4.0'), at('ap:4.0.prog'), _timelineEntries().length - n, wrote(s)]).toEqual([1, -2, 1, ['4']])
++  await undo(); expect.soft([at('wl:4.0'), at('ap:4.0.prog'), pend(FRI)]).toEqual([1, 0, 0])
++  await redo(); expect.soft([at('wl:4.0'), at('ap:4.0.prog')]).toEqual([1, -2])
++  const s2 = commandStream().length
++  commitSchedVoid(SCHED_TYPES.mutate, () => { commitSchedVoid(SCHED_TYPES.mutate, () => { wave().label = 'TWO' }); wave().label = 'ONE' })
++  await settle(); expect.soft([wrote(s2), at('wl:4.0'), schedBaselineClean()]).toEqual([[], 1, true])
++})
++
++it('11 the Traffic button and the in-time key are marked exactly where a line or a gap is', async () => {
++  for (const [i, v] of ['HELO 10:00', 'HELO 10:00', 'TANKER 11:00'].entries()) { await traffic(i, v); await intime(i, v) }
++  await pub(FRI)
++  for (const [i, v] of [[0, null], [0, 'HELO 10:10'], [1, 'HELO 10:00'], [0, null], [0, null]] as [number, string | null][]) {
++    await traffic(i, v); await intime(i, v)
++    const w = (l: string[]) => l.some(x => x.endsWith(':-1'))
++    expect.soft(at('tr:4.0') === -1, 'traffic ' + R()).toBe(w(R()))
++    if (T().length) expect.soft(at('it:4.0') === -1, 'in-times ' + T()).toBe(w(T()))
++  }
++})
++
++it('12 a read-only week: other commands leave it as it was', async () => {
++  await pub(FRI); SCHED.pending['ap:4.mb.prog'] = 1; resyncSchedBaseline()
++  const all = () => JSON.stringify([DAYS, SCHED]), was = all()
++  setPreservedBlob(CURWEEK, was)
++  try { commitSchedVoid(SCHED_TYPES.mutate, () => {}); await file(['pike'], 8, 8, 'FAR'); await settle(); expect(all() === was).toBe(true) } finally { clearPreservedBlob(CURWEEK) }
++})
++
++it('13 an id on two days: every mark names a live row', async () => {
++  await pub(THU); await pub(FRI)
++  commitSchedVoid(SCHED_TYPES.mutate, () => { friday().ground.push(JSON.parse(JSON.stringify(sheet(THU).ground.find((g: any) => g.rid)))); logEdit('gr:4.' + (friday().ground.length - 1) + '.prog', '', 'X') })
++  await settle()
++  const keys = Object.keys(SCHED.pending).filter(k => !/^(del|mov|inp):/.test(k))
++  expect(keys.length).toBeGreaterThan(0)
++  for (const k of keys) expect(posKey(k, DAYS), k).not.toBeNull()
++})
++
++it('14 speed: 30 notes turned round, and a press', async () => {
++  for (let i = 0; i < 30; i++) friday().notes.push({ t: 'NOTE ' + (i % 20), rid: 'n' + i })
++  await settle(); await pub(FRI)
++  friday().notes.reverse()
++  let t = performance.now(); for (let i = 0; i < 20; i++) rebaseDayPending(FRI)
++  const r = (performance.now() - t) / 20
++  await txt('wl:4.0', 'A'); t = performance.now(); for (let i = 0; i < 10; i++) await txt('wl:4.0', 'B' + i)
++  tell('14 rebuild ms', r, 'press ms', (performance.now() - t) / 10)
++})
++
++it('15 the last repaint a press asks for reads the finished marks', async () => {
++  await note(0, 'A'); await note(1, 'B'); await pub(FRI)
++  let seen = ''
++  const off = subscribe(() => { seen = book() })
++  try {
++    const doors: [string, () => unknown][] = [
++      ['note off', () => press({ ndel: '4.0' })], ['note added', () => press({ nadd: '4' })], ['moved', () => arrow('mv:n.4.0', 'mv:n.4.1')],
++      ['typed', () => txt('dn:4.1', 'B')], ['seat', () => seat(FRONT, 'pike')], ['in-time', () => intime(0, '06:00 VL')], ['traffic', () => traffic(0, 'HELO')],
++      ['undo', () => undo()], ['redo', () => redo()], ['amend', () => amend(FRI)], ['withdraw', () => unpub(FRI)],
++    ]
++    for (const [name, run] of doors) { await run(); await settle(); expect.soft(seen === book(), name).toBe(true) }
++  } finally { off() }
++})
+diff --git a/raptor-port/src/zz-reader/check2.test.tsx b/raptor-port/src/zz-reader/check2.test.tsx
+new file mode 100644
+index 00000000..eaccebf6
+--- /dev/null
++++ b/raptor-port/src/zz-reader/check2.test.tsx
+@@ -0,0 +1,124 @@
++// @vitest-environment jsdom
++/* the second check's cases, by the app's own doors: none of them in marks-words.test.tsx */
++import { appendFileSync } from 'node:fs'
++import { beforeEach, describe, expect, it } from 'vitest'
++import { useMsqWorld } from '../test-support/msq-world'
++import { as, friday, intime, note, plainDay, said, useFriday } from '../test-support/waiting-doors'
++import { arrow, press } from '../test-support/waiting-kit'
++import { amend, FRI, go, pend, pub, redo, settle, txt, undo, unpub } from '../test-support/ground-load-kit'
++import { alAttr, SCHED } from '../engine/publish'
++import { noteText } from '../engine/note'
++import { itMarks } from '../ui/html'
++
++const tell = (...a: unknown[]) => appendFileSync(process.env.CHECK_LOG!, a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n')
++useMsqWorld()
++useFriday()
++beforeEach(async () => { plainDay(); as('saber', 7); await settle() })
++const num = (a: string) => a.includes('data-aln=') ? -Number(a.match(/data-aln="(\d+)"/)![1]) : Number(a.match(/data-alc="(\d+)"/)?.[1] ?? 0)
++const N = (): string[] => friday().notes.map((n: unknown, i: number) => noteText(n) + ':' + num(alAttr('dn:4.' + i)))
++const T = (): string[] => itMarks(FRI, 0, friday().waves[0]).lines.map((l, i) => friday().waves[0].intimes[i] + ':' + num(l))
++const drag = async (i: number, j: number) => { arrow('mv:n.4.' + i, 'mv:n.4.' + j); await settle() }
++const dragT = async (i: number, j: number) => { arrow('mv:it.4.0.' + i, 'mv:it.4.0.' + j); await settle() }
++/** the marks now, once out, once withdrawn, and through Undo, Redo, another week */
++const round = async (waiting: string[], out: string[], read = N) => {
++  expect.soft(read(), 'waiting').toEqual(waiting)
++  await amend(FRI); expect.soft(read(), 'out').toEqual(out)
++  await unpub(FRI); expect.soft(read(), 'withdrawn').toEqual(waiting)
++  await undo(); expect.soft(read(), 'undone').toEqual(out)
++  await redo(); expect.soft(read(), 'redone').toEqual(waiting)
++  await go(7); await go(FRI); expect.soft(read(), 'another week and back').toEqual(waiting)
++}
++
++describe('put back, then another note dragged', () => {
++  it('P1 the last note taken off and typed again, then the first dragged to the foot', async () => {
++    await note(0, 'FOD'); await note(1, 'BRIEF'); await note(2, 'BUS'); await pub(FRI)
++    await note(2, null); await note(2, 'BUS')
++    expect([pend(FRI), N()]).toEqual([0, ['FOD:0', 'BRIEF:0', 'BUS:0']])
++    await drag(0, 2)
++    tell('P1', pend(FRI), N(), said().map(l => l.where + ' ' + l.what))
++    expect(pend(FRI)).toBe(1)
++    await round(['BRIEF:0', 'BUS:0', 'FOD:0'], ['BRIEF:0', 'BUS:0', 'FOD:0'])
++  })
++  it('P2 the same with AL1\'s colour on the note typed again', async () => {
++    await note(0, 'FOD'); await note(1, 'BRIEF'); await note(2, 'TAXI'); await pub(FRI); await note(2, 'BUS'); await amend(FRI)
++    await note(2, null); await note(2, 'BUS')
++    expect([pend(FRI), N()]).toEqual([0, ['FOD:0', 'BRIEF:0', 'BUS:1']])
++    await drag(0, 2)
++    tell('P2', pend(FRI), N())
++    await round(['BRIEF:0', 'BUS:1', 'FOD:0'], ['BRIEF:0', 'BUS:1', 'FOD:0'])
++  })
++  it('P3 two notes dragged round and their words typed back, then a third dragged to the top', async () => {
++    await note(0, 'FOD'); await note(1, 'BRIEF'); await note(2, 'BUS'); await pub(FRI)
++    await drag(0, 1); await note(0, 'FOD'); await note(1, 'BRIEF')
++    expect([pend(FRI), N()]).toEqual([0, ['FOD:0', 'BRIEF:0', 'BUS:0']])
++    await drag(2, 0)
++    tell('P3', pend(FRI), N())
++    expect.soft(N()).toEqual(['BUS:0', 'FOD:0', 'BRIEF:0'])
++  })
++  it('P4 the control: the same drag with nothing put back first', async () => {
++    await note(0, 'FOD'); await note(1, 'BRIEF'); await note(2, 'BUS'); await pub(FRI); await drag(0, 2)
++    await round(['BRIEF:0', 'BUS:0', 'FOD:0'], ['BRIEF:0', 'BUS:0', 'FOD:0'])
++  })
++})
++
++describe('equal notes', () => {
++  it('E1 three equal, coloured by the Original, AL1 and AL2; a line added above, then the middle one gone', async () => {
++    await note(0, 'GYM'); await pub(FRI); await note(1, 'GYM'); await amend(FRI); await note(2, 'GYM'); await amend(FRI)
++    expect(N()).toEqual(['GYM:0', 'GYM:1', 'GYM:2'])
++    await note(3, 'NEW'); await drag(3, 0)
++    await round(['NEW:-3', 'GYM:0', 'GYM:1', 'GYM:2'], ['NEW:3', 'GYM:0', 'GYM:1', 'GYM:2'])
++    await note(2, null)
++    await round(['NEW:-3', 'GYM:0', 'GYM:2'], ['NEW:3', 'GYM:0', 'GYM:2'])
++  })
++  it('E2 four equal, AL1 on the third; a twin typed over and back, then the first gone', async () => {
++    for (const [i, v] of ['GYM', 'GYM', 'POOL', 'GYM'].entries()) await note(i, v)
++    await pub(FRI); await note(2, 'GYM'); await amend(FRI)
++    await note(1, 'ZED'); expect.soft(N()).toEqual(['GYM:0', 'ZED:-2', 'GYM:1', 'GYM:0'])
++    await note(1, 'GYM'); expect.soft([pend(FRI), N()]).toEqual([0, ['GYM:0', 'GYM:0', 'GYM:1', 'GYM:0']])
++    await note(0, null)
++    await round(['GYM:0', 'GYM:1', 'GYM:0'], ['GYM:0', 'GYM:1', 'GYM:0'])
++  })
++  it('E3 a twin dragged past the other, nothing waits; then a line added above', async () => {
++    await note(0, 'POOL'); await note(1, 'GYM'); await pub(FRI); await note(0, 'GYM'); await amend(FRI)
++    await drag(0, 1); expect.soft([pend(FRI), N()]).toEqual([0, ['GYM:1', 'GYM:0']])
++    await note(2, 'NEW'); await drag(2, 0)
++    await round(['NEW:-2', 'GYM:1', 'GYM:0'], ['NEW:2', 'GYM:1', 'GYM:0'])
++  })
++  it('E4 in-times: three equal with two colours, a line above taken off, another re-timed', async () => {
++    for (const [i, v] of ['05:00 GYM', '06:10 VL', '06:20 VL', '06:00 VL', '07:00 RU'].entries()) await intime(i, v)
++    await pub(FRI); await intime(1, '06:00 VL'); await amend(FRI); await intime(2, '06:00 VL'); await amend(FRI)
++    expect.soft(T()).toEqual(['05:00 GYM:0', '06:00 VL:1', '06:00 VL:2', '06:00 VL:0', '07:00 RU:0'])
++    await intime(0, null); await intime(3, '07:10 RU')
++    await round(['06:00 VL:1', '06:00 VL:2', '06:00 VL:0', '07:10 RU:-3'], ['06:00 VL:1', '06:00 VL:2', '06:00 VL:0', '07:10 RU:3'], T)
++    await dragT(3, 0); tell('E4 dragged', pend(FRI), T())
++  })
++  it('E5 a second copy added and dragged above the first: which wears the dot', async () => {
++    await note(0, 'POOL'); await pub(FRI); await note(0, 'GYM'); await amend(FRI); await note(1, 'GYM'); await drag(1, 0)
++    tell('E5', pend(FRI), N()); expect(pend(FRI)).toBe(1)
++  })
++})
++
++describe('typed', () => {
++  it('Y1 three notes typed round', async () => {
++    await note(0, 'AAA'); await note(1, 'BBB'); await note(2, 'CCC'); await pub(FRI)
++    await note(0, 'BBB'); await note(1, 'CCC'); await note(2, 'AAA')
++    tell('Y1', pend(FRI), N())
++    await round(N(), N().map(x => x.replace('-', '')))
++  })
++  it('Y2 A, C: A taken off and A typed over C', async () => {
++    await note(0, 'AAA'); await note(1, 'CCC'); await pub(FRI); await note(0, null); await note(0, 'AAA')
++    tell('Y2', pend(FRI), N(), said().map(l => l.where + ' ' + l.what))
++    expect([pend(FRI), N()]).toEqual([1, ['AAA:0']])
++  })
++  it('Y3 a swap typed, then one of them dragged, and the day put back', async () => {
++    await note(0, 'AAA'); await note(1, 'BBB'); await note(2, 'CCC'); await pub(FRI)
++    await note(0, 'BBB'); await note(1, 'AAA'); await drag(2, 0)
++    tell('Y3', pend(FRI), N())
++    await drag(0, 2); await note(0, 'AAA'); await note(1, 'BBB')
++    expect.soft([pend(FRI), N(), Object.keys(SCHED.pending)]).toEqual([0, ['AAA:0', 'BBB:0', 'CCC:0'], []])
++  })
++  it('Y4 a typed note beside a box that was put back', async () => {
++    await note(0, 'AAA'); await note(1, 'BBB'); await pub(FRI); press({ ndel: '4.1' }); await settle(); await note(1, 'BBB'); await txt('wl:4.0', 'EARLY')
++    await round(['AAA:0', 'BBB:0'], ['AAA:0', 'BBB:0'])
++  })
++})
+diff --git a/raptor-port/src/zz-reader/check2-pure.test.ts b/raptor-port/src/zz-reader/check2-pure.test.ts
+new file mode 100644
+index 00000000..2d22b64e
+--- /dev/null
++++ b/raptor-port/src/zz-reader/check2-pure.test.ts
+@@ -0,0 +1,87 @@
++/* every short run of presses on a small list of notes, against what the presses say (no app, the matching alone) */
++import { appendFileSync } from 'node:fs'
++import { expect, it } from 'vitest'
++import { noteMatch } from '../engine/units'
++
++type Nt = { rid: string, t: string }
++type St = { l: Nt[], how: string[], typed: Set<string> }
++const tell = (...a: unknown[]) => appendFileSync(process.env.CHECK_LOG!, a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n')
++const day = (l: Nt[]) => ({ notes: l }) as any
++const words = (l: Nt[]) => l.map(n => n.t).join('')
++const W = ['A', 'B', 'C', 'D']
++let id = 0
++const ops = (s: St, ws: string[]): St[] => {
++  const out: St[] = [], go = (l: Nt[], h: string, typed?: string) => out.push({ l, how: [...s.how, h], typed: typed ? new Set([...s.typed, typed]) : s.typed })
++  s.l.forEach((n, i) => {
++    go(s.l.filter((_, j) => j !== i), 'x' + i)
++    for (const w of ws) if (w !== n.t) go(s.l.map((m, j) => j === i ? { rid: m.rid, t: w } : m), 'type' + i + w, n.rid)
++    s.l.forEach((_, j) => { if (j !== i) { const l = s.l.slice(); l.splice(j, 0, l.splice(i, 1)[0]!); go(l, 'drag' + i + '>' + j) } })
++  })
++  for (const w of ws) { const rid = 'n' + id++; go([...s.l, { rid, t: w }], 'add' + w, rid) }
++  return out
++}
++const bases = (ws: string[], max: number) => {
++  const out: string[] = []
++  const rec = (s: string) => { if (s) out.push(s); if (s.length < max) for (const w of ws) rec(s + w) }
++  rec(''); return out
++}
++const mk = (s: string): Nt[] => [...s].map((t, i) => ({ rid: 'o' + i, t }))
++
++it('runs of up to three presses', () => {
++  const seen: Record<string, { n: number, ex: string[] }> = {}
++  const note = (k: string, ex: string) => { const s = seen[k] ??= { n: 0, ex: [] }; s.n++; if (s.ex.length < 14) s.ex.push(ex) }
++  let runs = 0, thrown = 0
++  for (const bs of bases(['A', 'B', 'C'], 3)) {
++    const base = mk(bs), twins = new Set(bs).size < bs.length
++    let level: St[] = [{ l: base, how: [], typed: new Set() }]
++    for (let d = 0; d < (bs.length > 2 ? 2 : 3); d++) {
++      level = level.flatMap(s => ops(s, ['A', 'B', 'C']))
++      for (const s of level) {
++        runs++
++        let m: any, kept: number[]
++        try { m = noteMatch(day(base), day(s.l)); kept = m.kept } catch (e) { thrown++; note('THROWN', bs + ' ' + s.how); continue }
++        const say = bs + ' ' + s.how.join(' ') + ' => ' + s.l.map((n, j) => n.t + (kept[j]! < 0 ? '*' : kept[j])).join(' ')
++        const t = twins || new Set(words(s.l)).size < s.l.length ? ' (twins)' : ''
++        s.l.forEach((n, j) => {
++          const own = base.findIndex(b => b.rid === n.rid)
++          if (own >= 0 && !s.typed.has(n.rid)) {
++            if (kept[j]! < 0) note('untouched note dotted' + t, say)
++            else if (kept[j] !== own) note('untouched note wears another\'s colour' + t, say)
++          }
++          if (kept[j]! >= 0 && base[kept[j]!]!.t !== n.t) note('a colour from other words', say)
++          if (own >= 0 && base[own]!.t !== n.t && kept[j]! >= 0) note('typed, other words than it had, no dot' + t, say)
++          if (own < 0 && kept[j]! >= 0 && !bs.includes(n.t)) note('new words, no dot', say)
++        })
++        const used = kept.filter(i => i >= 0)
++        if (new Set(used).size !== used.length) note('one issued note twice', say)
++      }
++    }
++  }
++  tell('runs', runs, 'thrown', thrown)
++  for (const [k, v] of Object.entries(seen)) tell('\n## ' + k + ': ' + v.n + '\n' + v.ex.join('\n'))
++  expect(thrown).toBe(0)
++}, 200000)
++
++it('back to what went out, then one more press: the same as that press alone', () => {
++  const bad: string[] = []
++  let n = 0
++  for (const bs of [...bases(['A', 'B', 'C'], 3), 'ABCD', 'AABC', 'ABBC', 'AAAB']) {
++    const base = mk(bs)
++    /* ids a person's presses can leave under the same words: any order of the old ones, any of them replaced */
++    const perms = (l: string[]): string[][] => l.length < 2 ? [l] : l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map(r => [x, ...r]))
++    const sets = new Map<string, string[]>()
++    for (const p of perms(base.map(b => b.rid))) for (let mask = 0; mask < 1 << p.length; mask++) { const q = p.map((x, i) => mask >> i & 1 ? 'z' + i : x); sets.set(q.join(), q) }
++    for (const q of sets.values()) {
++      const back = base.map((b, i) => ({ rid: q[i]!, t: b.t }))
++      const a = ops({ l: base, how: [], typed: new Set() }, W), b = ops({ l: back, how: [], typed: new Set() }, W)
++      a.forEach((x, i) => {
++        n++
++        const k1 = noteMatch(day(base), day(x.l)).kept, k2 = noteMatch(day(base), day(b[i]!.l)).kept
++        if (k1.join() !== k2.join()) bad.push(bs + ' [' + q.join() + '] ' + x.how + ': alone ' + x.l.map((m, j) => m.t + (k1[j]! < 0 ? '*' : k1[j])).join(' ') + ', after the put-back ' + b[i]!.l.map((m, j) => m.t + (k2[j]! < 0 ? '*' : k2[j])).join(' '))
++      })
++    }
++  }
++  const distinct = bad.filter(x => new Set(x.split(' ')[0]).size === x.split(' ')[0]!.length)
++  tell('\n## put back, then one press: ' + n + ' tried, ' + bad.length + ' differ, ' + distinct.length + ' of them with no two equal notes\n' + distinct.slice(0, 25).join('\n') + '\n-- twins\n' + bad.filter(x => !distinct.includes(x)).slice(0, 20).join('\n'))
++  expect(bad.length).toBe(0)
++}, 200000)
+diff --git a/raptor-port/src/zz-reader/opinion.test.tsx b/raptor-port/src/zz-reader/opinion.test.tsx
+new file mode 100644
+index 00000000..cf5489a8
+--- /dev/null
++++ b/raptor-port/src/zz-reader/opinion.test.tsx
+@@ -0,0 +1,48 @@
++// @vitest-environment jsdom
++/* the second check's cases, by the app's own doors: none of them in marks-words.test.tsx */
++import { appendFileSync } from 'node:fs'
++import { beforeEach, describe, expect, it } from 'vitest'
++import { useMsqWorld } from '../test-support/msq-world'
++import { as, friday, intime, note, plainDay, said, useFriday } from '../test-support/waiting-doors'
++import { arrow, press } from '../test-support/waiting-kit'
++import { amend, FRI, go, pend, pub, redo, settle, txt, undo, unpub } from '../test-support/ground-load-kit'
++import { alAttr, SCHED } from '../engine/publish'
++import { noteText } from '../engine/note'
++import { itMarks } from '../ui/html'
++
++const tell = (...a: unknown[]) => appendFileSync(process.env.CHECK_LOG!, a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n')
++useMsqWorld()
++useFriday()
++beforeEach(async () => { plainDay(); as('saber', 7); await settle() })
++const num = (a: string) => a.includes('data-aln=') ? -Number(a.match(/data-aln="(\d+)"/)![1]) : Number(a.match(/data-alc="(\d+)"/)?.[1] ?? 0)
++const N = (): string[] => friday().notes.map((n: unknown, i: number) => noteText(n) + ':' + num(alAttr('dn:4.' + i)))
++const T = (): string[] => itMarks(FRI, 0, friday().waves[0]).lines.map((l, i) => friday().waves[0].intimes[i] + ':' + num(l))
++const drag = async (i: number, j: number) => { arrow('mv:n.4.' + i, 'mv:n.4.' + j); await settle() }
++const dragT = async (i: number, j: number) => { arrow('mv:it.4.0.' + i, 'mv:it.4.0.' + j); await settle() }
++/** the marks now, once out, once withdrawn, and through Undo, Redo, another week */
++const round = async (waiting: string[], out: string[], read = N) => {
++  expect.soft(read(), 'waiting').toEqual(waiting)
++  await amend(FRI); expect.soft(read(), 'out').toEqual(out)
++  await unpub(FRI); expect.soft(read(), 'withdrawn').toEqual(waiting)
++  await undo(); expect.soft(read(), 'undone').toEqual(out)
++  await redo(); expect.soft(read(), 'redone').toEqual(waiting)
++  await go(7); await go(FRI); expect.soft(read(), 'another week and back').toEqual(waiting)
++}
++
++describe('opinion', () => {
++  it('T1 twins, first in AL1, dragged past each other, the plain one deleted', async () => {
++    await note(0, 'POOL'); await note(1, 'GYM'); await pub(FRI); await note(0, 'GYM'); await amend(FRI)
++    tell('T1 out', pend(FRI), N()); await drag(0, 1); tell('T1 drag', pend(FRI), N(), friday().notes)
++    await note(0, null); tell('T1 del upper', pend(FRI), N(), friday().notes)
++  })
++  it('T1b same without the drag, the plain second deleted', async () => {
++    await note(0, 'POOL'); await note(1, 'GYM'); await pub(FRI); await note(0, 'GYM'); await amend(FRI)
++    await note(1, null); tell('T1b', pend(FRI), N())
++  })
++  it('T2 A C: A off, A typed over C', async () => {
++    await note(0, 'AAA'); await note(1, 'CCC'); await pub(FRI); await note(0, null); await note(0, 'AAA'); tell('T2', pend(FRI), N())
++  })
++  it('T3 A B C: A off, A typed over C', async () => {
++    await note(0, 'AAA'); await note(1, 'BBB'); await note(2, 'CCC'); await pub(FRI); await note(0, null); await note(1, 'AAA'); tell('T3', pend(FRI), N())
++  })
++})
+diff --git a/raptor-port/src/zz-reader/host-astra1.test.ts b/raptor-port/src/zz-reader/host-astra1.test.ts
+new file mode 100644
+index 00000000..f037196e
+--- /dev/null
++++ b/raptor-port/src/zz-reader/host-astra1.test.ts
+@@ -0,0 +1,131 @@
++// @vitest-environment jsdom
++import {beforeEach,expect,it} from 'vitest'
++import {useMsqWorld} from '../test-support/msq-world'
++import {as,plainDay,friday,useFriday,note,seat,intime}
++  from '../test-support/waiting-doors'
++import {press,arrow} from '../test-support/waiting-kit'
++import {pub,amend,unpub,go,undo,redo,settle,txt,pend}
++  from '../test-support/ground-load-kit'
++import {SCHED,alAttr} from '../engine/publish'
++import {dayHTML,itMarks} from '../ui/html'
++import {cxCommit} from '../ui/board'
++import {deletePerson} from '../state/person-delete'
++import {setPage} from '../state/view'
++
++useMsqWorld()
++useFriday()
++beforeEach(async()=>{
++  plainDay()
++  as('saber',7)
++  await settle()
++})
++
++const solid='data-alc="1"', front='4.0.0.0.p'
++const title=()=>txt('wl:4.0','EARLY')
++
++it('restored note words',async()=>{
++  await note(0,'FOD')
++  await note(1,'BRIEF')
++  await pub(4)
++  arrow('mv:n.4.0','mv:n.4.1')
++  await settle()
++  await note(0,'FOD')
++  await note(1,'BRIEF')
++  expect(pend(4)).toBe(0)
++  expect.soft([0,1].map(i=>alAttr('dn:4.'+i)))
++    .toEqual(['',''])
++  await title()
++  expect(pend(4)).toBe(1)
++  expect(await amend(4)).toBe(true)
++  const a=SCHED.als[0]
++  expect(a.units).toBe(1)
++  expect([0,1].map(i=>a.snap.c['dn:4.'+i]))
++    .toEqual([undefined,undefined])
++})
++
++it('replacement note',async()=>{
++  await pub(4)
++  await note(0,'FOD')
++  await amend(4)
++  await note(0,null)
++  await note(0,'FOD')
++  expect(pend(4)).toBe(0)
++  expect.soft(alAttr('dn:4.0')).toContain(solid)
++  await title()
++  expect(await amend(4)).toBe(true)
++  expect.soft(SCHED.als[1].snap.c['dn:4.0']).toBe(1)
++  expect(await unpub(4)).toBe(true)
++  expect.soft(alAttr('dn:4.0')).toContain(solid)
++})
++
++async function removePilot(){
++  setPage('admin')
++  expect(deletePerson('rocky')).toBeNull()
++  await settle()
++  await go(4)
++  expect(pend(4)).toBeGreaterThan(0)
++}
++
++it('pilot on Original',async()=>{
++  await pub(4)
++  await removePilot()
++  expect(friday().waves[0].formations[0].aircraft[0].p)
++    .toBe('')
++  await go(7)
++  await go(4)
++  expect(alAttr(front)).toContain('data-aln="1"')
++})
++
++it('pilot added in AL1',async()=>{
++  await seat(front,'')
++  await pub(4)
++  await seat(front,'rocky')
++  expect(await amend(4)).toBe(true)
++  expect(alAttr(front)).toContain(solid)
++  await removePilot()
++  const page=document.createElement('div')
++  page.innerHTML=dayHTML(4,true)
++  const box=page.querySelector('[data-slot="4.0.0.0.p"]')!
++  expect(box.classList.contains('empty-slot')).toBe(true)
++  expect.soft(box.getAttribute('data-aln')).toBe('2')
++  expect.soft(box.getAttribute('data-alc')).toBeNull()
++  await title()
++  expect(alAttr(front)).toContain('data-aln="2"')
++})
++
++it('same reason',async()=>{
++  const cx=async()=>{
++    press({pcx:'4.0'})
++    cxCommit(true,'WX')
++    await settle()
++  }
++  const mark=()=>alAttr('ap:4.0.prog')
++  await pub(4)
++  await cx()
++  await amend(4)
++  expect(mark()).toContain(solid)
++  await cx()
++  expect(pend(4)).toBe(0)
++  expect.soft(mark()).toContain(solid)
++  await go(7)
++  await go(4)
++  expect.soft(mark()).toContain(solid)
++  await undo()
++  expect.soft(mark()).toContain(solid)
++  await redo()
++  expect.soft(mark()).toContain(solid)
++  await title()
++  await amend(4)
++  expect(mark()).toContain(solid)
++})
++
++it('equal in-times',async()=>{
++  await intime(0,'06:00 VL')
++  await intime(1,'06:00 VL')
++  await pub(4)
++  arrow('mv:it.4.0.0','mv:it.4.0.1')
++  await settle()
++  expect(pend(4)).toBe(0)
++  expect(itMarks(4,0,friday().waves[0]).lines)
++    .toEqual(['',''])
++})
+diff --git a/raptor-port/src/zz-reader/host-astra2.test.ts b/raptor-port/src/zz-reader/host-astra2.test.ts
+new file mode 100644
+index 00000000..e063364b
+--- /dev/null
++++ b/raptor-port/src/zz-reader/host-astra2.test.ts
+@@ -0,0 +1,158 @@
++// @vitest-environment jsdom
++import { beforeEach, expect, it } from 'vitest'
++import { useMsqWorld } from '../test-support/msq-world'
++import {
++  as, plainDay, seat, FRONT, useFriday, note, intime
++} from '../test-support/waiting-doors'
++import {
++  pub, file, amend, pend, settle, THU, FRI, inp,
++  undo, redo, ver, go, sheet
++} from '../test-support/ground-load-kit'
++import { arrow } from '../test-support/waiting-kit'
++import { setBoardDay } from '../state/view'
++import { deletePerson } from '../state/person-delete'
++import { dayHTML, itMarks } from '../ui/html'
++import { boardHTML } from '../ui/board'
++import { wireRowDrag } from '../ui/rowdrag'
++import { applyDrop, dragFrom, setDrag } from '../ui/drag'
++import { slotVal } from '../engine/slots'
++import { idsOf } from '../engine/inputs'
++import { alAttr, daySnapOf } from '../engine/publish'
++
++useMsqWorld()
++useFriday()
++
++beforeEach(async () => {
++  plainDay()
++  as('saber', 7)
++  await settle()
++})
++
++function week() {
++  setBoardDay(null)
++  const w = document.createElement('div')
++  w.innerHTML = dayHTML(THU, true) + dayHTML(FRI, true)
++  return w
++}
++
++// FIND 1
++for (const move of [false, true])
++it('identical notes, moved ' + move, async () => {
++  await pub(FRI)
++  await note(0, 'CHECK')
++  if (move) await note(1, 'SPEAK')
++  await amend(FRI)
++
++  const k = 'dn:4.0', issued = alAttr(k)
++  expect(issued).toContain('data-alc="1"')
++
++  if (move) {
++    arrow('mv:n.4.0', 'mv:n.4.1')
++    await settle()
++  } else await note(0, null)
++
++  await note(0, 'CHECK')
++  if (move) await note(1, 'SPEAK')
++
++  expect(pend(FRI)).toBe(0)
++  expect.soft(alAttr(k)).toBe(issued)
++
++  await seat(FRONT, 'pike')
++  await amend(FRI)
++  expect.soft(alAttr(k)).toContain('data-alc="1"')
++  expect.soft(daySnapOf(FRI, ver(FRI))!.c[k]).toBe(1)
++})
++
++// FIND 2
++it('deleted person leaves a marked seat', async () => {
++  await pub(FRI)
++  as('saber', 8)
++  expect(deletePerson('rocky')).toBeNull()
++  await settle()
++
++  expect(slotVal(FRONT)).toBe('')
++  expect(pend(FRI)).toBeGreaterThan(0)
++  expect.soft(week().querySelector(
++    '[data-slot="' + FRONT + '"]'
++  )!.getAttribute('data-aln')).toBe('1')
++  expect.soft(alAttr(FRONT)).toContain('data-aln="1"')
++
++  await go(7)
++  await go(FRI)
++  expect.soft(alAttr(FRONT)).toContain('data-aln="1"')
++})
++
++// FIND 3
++for (const swap of [false, true])
++it('seat restored across days, swap ' + swap, async () => {
++  await file(swap ? ['pike'] : ['pike', 'shaft'], THU)
++  await pub(FRI)
++  await seat(FRONT, 'pike')
++  await amend(FRI)
++
++  expect(ver(FRI)).toMatch(/#1$/)
++  const issued = alAttr(FRONT)
++  expect(issued).toContain('data-alc="1"')
++
++  await seat(FRONT, 'rocky')
++  const w = week()
++  const jet = w.querySelector('[data-slot="' + FRONT + '"]')!
++  const person = w.querySelector(
++    '[data-slot^="g:3."] [data-person="pike"]'
++  )!
++  expect(person).toBeTruthy()
++
++  setDrag(dragFrom(swap ? jet : person))
++  expect(applyDrop(swap ? person : jet, 0, 0)).toBe(true)
++  await settle()
++
++  expect(idsOf(inp())).toEqual(swap ? ['rocky'] : ['shaft'])
++  expect(slotVal(FRONT)).toBe('pike')
++  expect(pend(FRI)).toBe(0)
++  expect.soft(alAttr(FRONT)).toBe(issued)
++  expect.soft(week().querySelector(
++    '[data-slot="' + FRONT + '"]'
++  )!.getAttribute('data-alc')).toBe('1')
++
++  await undo()
++  expect(slotVal(FRONT)).toBe('rocky')
++  await redo()
++  expect.soft(alAttr(FRONT)).toBe(issued)
++
++  await go(7)
++  await go(FRI)
++  expect.soft(alAttr(FRONT)).toBe(issued)
++})
++
++// FIND 4
++it('in-times moved past the same words', async () => {
++  await intime(0, '06:00 A')
++  await intime(1, '06:00 A')
++  await pub(4)
++  expect(sheet(4).waves[0].intimes).toHaveLength(2)
++
++  const h = document.createElement('div')
++  document.body.append(h)
++  h.innerHTML = boardHTML(4)
++  const rows = h.querySelectorAll('.itrow')
++  const off = wireRowDrag(h)
++  const send = (el: EventTarget, t: string) =>
++    el.dispatchEvent(new PointerEvent(t, {
++      bubbles: true, pointerId: 1
++    }))
++
++  try {
++    send(rows[1]!.querySelector('.sb-grip')!, 'pointerdown')
++    send(rows[0]!, 'pointermove')
++    send(document, 'pointerup')
++    await settle()
++  } finally {
++    off()
++    h.remove()
++  }
++
++  expect(pend(4)).toBe(0)
++  expect.soft(alAttr('it:4.0')).toBe('')
++  expect.soft(itMarks(4, 0, sheet(4).waves[0]).lines)
++    .toEqual(['', ''])
++})
+diff --git a/raptor-port/src/zz-reader/proof.test.tsx b/raptor-port/src/zz-reader/proof.test.tsx
+new file mode 100644
+index 00000000..b3dbbb05
+--- /dev/null
++++ b/raptor-port/src/zz-reader/proof.test.tsx
+@@ -0,0 +1,64 @@
++// @vitest-environment jsdom
++import { beforeEach, describe, expect, it } from 'vitest'
++import { useMsqWorld } from '../test-support/msq-world'
++import { as, friday, plainDay, seat, useFriday } from '../test-support/waiting-doors'
++import { press } from '../test-support/waiting-kit'
++import { DAYS } from '../engine/data'
++import { INPUTS } from '../engine/inputs'
++import { keyDay } from '../engine/keys'
++import { SCHED } from '../engine/publish'
++import { posKey } from '../engine/rowids'
++import { deletePerson } from '../state/person-delete'
++import { cxCommit } from '../ui/board'
++import { dayHTML } from '../ui/html'
++import { remarkDay } from '../state/holderbase'
++import * as K from '../test-support/ground-load-kit'
++const { FRI, amend, go, pend, pub, settle, txt, undo } = K
++useMsqWorld(); useFriday()
++beforeEach(async () => { plainDay(); as('saber', 7); (INPUTS as any[]).splice(0); for (const d of DAYS as any[]) d.ground = []; await settle(); await go(FRI) })
++const mine = (b: any) => Object.keys(b).filter(k => keyDay(k) === FRI)
++const at = (k: string) => posKey(k, DAYS as any) ?? 'GONE ' + k
++const waits = () => mine(SCHED.pending).map(at).sort()
++const out = () => mine(SCHED.changes).map(k => at(k) + '=' + SCHED.changes[k]).sort()
++const paint = () => { const x = document.createElement('div'); x.innerHTML = dayHTML(FRI, true); return [...x.querySelectorAll<HTMLElement>('[data-aln],[data-alc]')].map(e => (e.textContent || '').trim().slice(0, 24) + ':' + (e.dataset.aln ? 'waits' : 'AL' + e.dataset.alc)).filter(s => !/^AL[0-9]+( waiting)?:/.test(s)) }
++const cx = async (o: Record<string, string>, why: string) => { press(o); cxCommit(true, why); await settle() }
++
++describe('A. the CX window, Save reason pressed with the reason unchanged', () => {
++  for (const [name, o] of Object.entries({ 'a jet': { lcx: '4.0.0.0' }, 'a Common row': { pcx: '4.1' } } as Record<string, Record<string, string>>)) it(name, async () => {
++    await pub(FRI); await cx(o, 'WX'); await amend(FRI)
++    const was = { waits: waits(), out: out(), paint: paint(), count: pend(FRI) }
++    await cx(o, 'WX')
++    expect({ waits: waits(), out: out(), paint: paint(), count: pend(FRI) }).toEqual(was)
++  })
++  it('the same where the row went out cancelled in the Original', async () => {
++    await cx({ pcx: '4.1' }, 'WX'); await pub(FRI); await cx({ pcx: '4.1' }, 'WX')
++    expect([waits(), paint(), pend(FRI)]).toEqual([[], [], 0])
++  })
++})
++describe('B. a man deleted who sits on a published day', () => {
++  it('the emptied seat waits, and is marked', async () => {
++    await pub(FRI); expect(deletePerson('rocky')).toBe(null); await settle()
++    expect.soft(pend(FRI)).toBe(1)
++    expect.soft([waits(), paint()], 'marked at once').toEqual([['4.0.0.0.p'], [expect.stringMatching(/:waits$/)]])
++  })
++  it('the seat AL1 filled keeps no AL1 mark on the place he left', async () => {
++    await pub(FRI); await seat('4.0.0.0.p', 'ignite'); await amend(FRI)
++    expect.soft(out()).toEqual(['4.0.0.0.p=1'])
++    expect(deletePerson('ignite')).toBe(null); await settle()
++    expect.soft([pend(FRI), waits(), out(), paint()]).toEqual([1, ['4.0.0.0.p'], [], [expect.stringMatching(/:waits$/)]])
++  })
++  it('another change, and its Undo: the seat stays marked', async () => {
++    await pub(FRI); expect(deletePerson('rocky')).toBe(null); await settle()
++    await txt('wl:4.0', 'FIRST'); expect.soft(waits(), 'after a press elsewhere on the day').toEqual(['4.0.0.0.p', 'wl:4.0'])
++    await undo(); expect.soft(waits(), 'that press undone').toEqual(['4.0.0.0.p'])
++  })
++})
++describe('speed', () => {
++  it('the working-out on a full day', async () => {
++    const d = friday(); d.waves = Array.from({ length: 6 }, (_x, g) => ({ label: 'WAVE ' + g, night: false, intimes: [], traffic: [], formations: Array.from({ length: 4 }, () => ({ cs: 'VL', msn: 'BFM', to: '09:00', ld: '10:00', br: '', rl: '', aircraft: Array.from({ length: 4 }, () => ({ p: 'rocky', w: '', rmks: '', area: null, atime: null, opts: {} })) })) }))
++    d.dutywaves = [{ label: 'DUTY', rows: Array.from({ length: 20 }, () => ({ role: 'DO', str: '08:00', end: '09:00', id: 'pike', rmks: '' })) }]
++    await settle(); await pub(FRI); await txt('ff:4.0.0.to', '09:10')
++    remarkDay(FRI); const t = performance.now(); for (let i = 0; i < 50; i++) remarkDay(FRI); const ms = (performance.now() - t) / 50
++    expect(ms, 'ms a run').toBeLessThan(0)
++  }, 60000)
++})

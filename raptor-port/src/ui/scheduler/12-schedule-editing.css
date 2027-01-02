@@ -477,6 +477,9 @@ button.sanscard:hover{border-color:var(--accent)}
 .notepub.on{border-color:rgba(59,198,232,.55);background:rgba(59,198,232,.12);color:var(--accent)}
 /* the Personal Inputs housekeeping reminder (owner, Aug 26), on the board panel
    and the edit-week group */
+/* the list's times are out of order (D4883): its Auto sort is amber, as .mbtn.red is red */
+.mbtn[data-sortsec].astray{color:var(--adv);border-color:rgba(229,168,59,.5)}
+.mbtn[data-sortsec].astray:hover{color:var(--ink);border-color:var(--adv)}
 .sb-pinote,.pl-inpnote{font-size:10.5px;color:var(--ink-3);font-style:italic;
   padding:1px 8px 5px;letter-spacing:.01em}
 

@@ -18,6 +18,7 @@ import { peekDayHTML, peekWeekHTML } from './peek'
 import { HOOKS } from '../engine/hooks'
 import { VCONF } from '../engine/rules'
 import { keepRulesOn } from '../engine/faceattrs'
+import { noRecordAsked } from '../testing/record-rule'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -165,7 +166,7 @@ describe('D1010 — View-only Sched’s preview shows a published day as publish
     })
     const rows = (DAYS[0] as any).dutywaves[0].rows
     const ri = rows.length
-    await act(async () => {
+    noRecordAsked("the day is written straight into, as no control does"); await act(async () => {
       rows.push({ role: 'ZZUNISSUED', id: '', str: '0900', end: '1000' })
       markStructuralAdd(`dr:0.0.${ri}.role`)
       afterSchedMutate()

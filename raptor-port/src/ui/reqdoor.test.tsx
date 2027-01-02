@@ -67,7 +67,7 @@ import { boardMbtn, cxCommit } from './board'
 import { routeClick } from './interactions'
 import { addDayTpl, applyDayTpl, dayTplReset } from '../engine/daytpl'
 import { applyMove } from '../engine/reorder'
-import { groundOrder } from '../engine/order'
+import { drawnGround } from '../engine/order'
 
 const ISNAP = JSON.stringify(INPUTS)
 const PSNAP = JSON.stringify(PEOPLE)
@@ -640,7 +640,7 @@ describe('ALL AVAIL / ALL on an input\'s row — every hand (D750, D753, D755, D
       file(['bane', A])
       const k = ownRow('rocky')
       expect(drop(fromSeat(keyOf(A)), cellEl(`${k}.+`))).toBe(true)
-      const own = () => ground()[+k.split('.')[1]!]
+      const own = () => ground().find((g: any) => g.prog === 'SQN PT' && !g.src)
       expect([people(), own().who, own().more]).toEqual([['bane'], 'rocky', [A]])
       globalUndo()
       expect([people(), own().who, own().more || []], 'ONE Undo').toEqual([['bane', A], 'rocky', []])
@@ -928,7 +928,7 @@ describe('after the dead code went out — one row, one hand (D755, D756; D661 a
       expect(rids().every(Boolean), 'every row has its hidden id').toBe(true)
       const was = rids(), mine = rowOf().rid, recWas = JSON.stringify(rec())
       /* the order the board draws them in (by start time until a hand orders the list) — what the drag is seen against */
-      const shown = groundOrder(ground()).map((x: any) => x.row.rid)
+      const shown = drawnGround({ ground: ground() }).map((x: any) => x.row.rid)
       const f = shown.indexOf(mine), t = f === 0 ? shown.length - 1 : 0
       const want = shown.slice(); want.splice(f, 1); want.splice(t, 0, mine)
       const target = ground().findIndex((g: any) => g.rid === shown[t])
@@ -947,7 +947,7 @@ describe('after the dead code went out — one row, one hand (D755, D756; D661 a
       await boot(new MemoryBackend())
       file(['pike', 'bane', 'split'])
       const mine = rowOf().rid
-      const shown = groundOrder(ground()).map((x: any) => x.row.rid)
+      const shown = drawnGround({ ground: ground() }).map((x: any) => x.row.rid)
       const t = shown.indexOf(mine), f = t === 0 ? shown.length - 1 : 0
       const want = shown.slice(); const [moved] = want.splice(f, 1); want.splice(t, 0, moved)
       const from = ground().findIndex((g: any) => g.rid === shown[f])

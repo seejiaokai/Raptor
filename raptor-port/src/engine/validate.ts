@@ -18,6 +18,7 @@ import { rowPlaces } from './slots'
 import { canonicalDiff } from './canonical'
 import { SCHED, approvedDays, dayApproved, dayDelta, dayDeltaCore, dayCurVer, daySnapOf, peopleAttrsNow, faceRuleValsCompared } from './publish'
 import { hideKey, shownWarns } from './warnhide'
+import { rowsOf } from './rowids'
 import { rosterIds, withKeptRules, keptRulesDiffer, withDayRules, keepRulesOn, withShownRules } from './faceattrs'
 
 /* the reference guards its header counters with $() lookups; the engine takes
@@ -2062,6 +2063,10 @@ function officialDiverges(){
     const ver=dayCurVer(di), snap=ver!=null?daySnapOf(di,ver):null;
     if(!snap||!snap.d)return true;
     if(dayDeltaCore(di).length>0)return true;
+    /* THE SAME ROWS IN ANOTHER STORED PLACE: a warning is kept with its row's place in the list (`g:4.2`), so a day whose rows stand elsewhere in
+       it, drawn alike, is judged on its own rows. Sharing the working copy's, a picked plan that differed in nothing read "1 pending",
+       a clash "changed" with every word the same (the last read's find, 29 Dec 26). */
+    const now=rowsOf(DAYS[di]||{}),was=rowsOf(snap.d); if(now.length!==was.length||now.some((r:any,i:number)=>r.rid!==was[i].rid))return true;
     /* a Logic value the version kept that today's differs from (D1991): the issued day is judged by its own (withKeptRules) */
     if(keptRulesDiffer(snap.rv))return true;
     return filingDivergesAt(snap.fil,(DAYS[di]||{}).dt);

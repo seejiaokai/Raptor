@@ -27,6 +27,7 @@ import { _resetTimeline } from '../undo/timeline'
 import { applyMove } from '../engine/reorder'
 import { acceptInput, unacceptInput } from '../engine/slots'
 import { openScheduler, closeScheduler, addWave, cxCommit } from './board'
+import { noRecordAsked } from '../testing/record-rule'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -251,7 +252,7 @@ describe('the other marks, pressed there and back on the board', () => {
   })
   it('an issued duty row dragged down and up again: nothing waits and no place is drawn; only its inert move key stays', async () => {
     await start(BOARD, false); await publish()
-    const drag = async (a: number, b: number) => { await act(async () => { expect(applyMove(`mv:d.0.0.${a}`, `mv:d.0.0.${b}`)).toBe(true); afterSchedMutate(); notify() }); await wait() }
+    const drag = async (a: number, b: number) => { noRecordAsked("the row is moved by the engine's own call: a drag writes its line (ui/rowdrag.ts)"); await act(async () => { expect(applyMove(`mv:d.0.0.${a}`, `mv:d.0.0.${b}`)).toBe(true); afterSchedMutate(); notify() }); await wait() }
     await drag(0, 1); await drag(1, 0)
     expect([waiting(BOARD), dayShownPendCount(0), daySigned(0)]).toEqual([[], 0, true])
     expect(Object.keys(SCHED.pending).every(k => k.startsWith('mov:'))).toBe(true)

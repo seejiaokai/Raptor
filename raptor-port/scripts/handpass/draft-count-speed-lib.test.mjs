@@ -18,7 +18,7 @@ const day = {
 }
 test('S1 keeps exactly the canonical day fields, OIL decisions and hidden warnings', () => {
   const row = {
-    d: { ...day, dt: 'Sep 14', today: true, dow: 'Monday', wc: '', secOrder: [], gman: true,
+    d: { ...day, dt: 'Sep 14', today: true, dow: 'Monday', wc: '', secOrder: [],
       oilev: {}, title: 'Stand down', calendarNotes: ['Test'] },
     wo: ['hidden'], sg: {}, cv: 'AL1', dr: [], cd: 'A', cr: 'B', c: {}, p: {}, ad: {}, ok: 1, sb: {},
   }

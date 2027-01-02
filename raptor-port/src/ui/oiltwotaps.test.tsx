@@ -9,6 +9,7 @@
 import { expect, it } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { settleWorld } from '../test-support/world'
+import { noRecordAsked } from '../testing/record-rule'
 import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
 import { ensureRowIds } from '../engine/rowids'
@@ -99,6 +100,7 @@ for (const main of [false, true]) it(`every road of seven steps, starting ${main
 }, 240000)
 
 for (const main of [false, true]) it(`…and on a published day, every road of five steps, starting ${main ? 'on MAIN and SPARE' : 'on SPARE alone'}: two taps leave 0 pending and the four names`, () => {
+  noRecordAsked('a tap here is its writer alone: the board and the ALL AVAIL window write its line')
   const seen = new Set<string>()
   for (const road of roads(5)) {
     world(main)

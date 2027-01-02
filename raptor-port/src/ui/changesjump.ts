@@ -35,8 +35,8 @@ function partsNow(iid: string, man: string, filings: Filings, seen: Set<string> 
    under them. */
 type Filings = { moved: Map<string, Map<string, string>>; filed: Map<string, ELogRow[]> }
 const two = (a: string, b: string) => `${a}␟${b}`
-/* what the input was then: its kind and its title */
-const what = (r: ELogRow) => two(String(r.itype || ''), String(r.iname || ''))
+/* what the input was then: its kind and its title (the waiting list ties a person's part to the step that made it by the same — ui/pendlist.ts partGone) */
+export const what = (r: ELogRow) => two(String(r.itype || ''), String(r.iname || ''))
 function sortFilings(): Filings {
   const v: Filings = { moved: new Map(), filed: new Map() }
   for (const r of ELOG.rows) {

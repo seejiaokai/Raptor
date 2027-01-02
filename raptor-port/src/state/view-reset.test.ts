@@ -104,6 +104,7 @@ describe('the reset registry', () => {
       DWOPEN: 'cleared by selDrop (with the person/warning selection)',
       STSAVED: 'self-expiring "just saved" flash map, pruned on read',
       FRESHADD: 'self-expiring freshly-added flash set, per-key timers',
+      FRESHWEEK: 'self-expiring: which of those Edit Schedule rings too (D4884), taken off by the same timer as FRESHADD',
       FRESHOUT: 'self-expiring fade-out set, per-key timers',
     }
     const unaccounted: string[] = []

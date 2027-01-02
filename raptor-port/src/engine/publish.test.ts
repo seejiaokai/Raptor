@@ -162,16 +162,14 @@ describe('publishing an AL (tfin B49 / B26)', () => {
     expect(SCHED.als).toEqual([])
   })
 
-  it('a reorder that leaves the effective display order unchanged is NOT publishable (P2-IMPL-07 — dayHasChanges derives only from the canonical delta)', () => {
-    /* two timed ground rows whose MODEL order differs from the time-sorted DISPLAY
-       order: swapping the model array flips the positional digest, while the
-       effective (time-sorted) order — and every rid-joined value — is unchanged. The
-       old digest fast-path read that as a change; the delta correctly reads none. */
+  it('a reorder that nobody can see is NOT publishable (P2-IMPL-07 — dayHasChanges derives only from the canonical delta)', () => {
+    /* an ALL AVAIL input's row is drawn on the Common Programme, by its time: where it stands in the stored Ground list flips the positional
+       digest, while the order drawn and every rid-joined value are unchanged. The old digest fast-path read that as a change; the delta
+       correctly reads none. (Two rows of the Ground Programme the other way round are an order since D4882.) */
     DAYS[0].ground = [
       { rid: 'gA', prog: 'ALPHA', str: '10:00', who: '' },
-      { rid: 'gB', prog: 'BRAVO', str: '09:00', who: '' },
+      { rid: 'gB', prog: 'BRAVO', str: '09:00', who: 'allavail', src: 'inB', kept: true },
     ] as any
-    delete (DAYS[0] as any).gman
     sign(0); setDayApproved(0, true)
     DAYS[0].ground = [DAYS[0].ground[1], DAYS[0].ground[0]] as any   // swap the model order only
     const issued = daySnapOf(0, dayCurVer(0)!)!.d

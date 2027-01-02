@@ -185,8 +185,9 @@ describe('the drag door (ui/drag applyDrop)', () => {
   })
   it("a puck from ANOTHER row onto the crowd he is already in — its cell or a place in it: refused, both rows as they were", async () => {
     const d: any = DAYS[0]
-    d.ground.push({ prog: 'ROW A', str: '1300', end: '1400', who: 'bane' }); const g = d.ground.length - 1
+    d.ground.push({ prog: 'ROW A', str: '1300', end: '1400', who: 'bane' })
     await act(async () => { view.armSlot(`a:0.${FS}.+`); view.placeArmed('beams') })
+    const g = d.ground.findIndex((x: any) => x.prog === 'ROW A')   // (an input of the day comes in at its time, D4882: this row need not be the last)
     SCHED.pending = {}; elogClear(); toasts = []
     const row = JSON.stringify(crowd()); markHist()
     for (const [attr, key] of [['data-fill', `a:0.${FS}.+`], ['data-slot', `a:0.${FS}.1`]] as const) {
@@ -201,8 +202,9 @@ describe('the drag door (ui/drag applyDrop)', () => {
     /* Comet is on the crowd AND on ROW A; Ranger is on the crowd. Dragging ROW A's Comet onto Ranger's place would swap
        Ranger onto ROW A (fine) and Comet into the crowd — a SECOND Comet there. Judged at both ends before either write. */
     const d: any = DAYS[0]
-    d.ground.push({ prog: 'ROW A', str: '1300', end: '1400', who: 'beams' }); const g = d.ground.length - 1
+    d.ground.push({ prog: 'ROW A', str: '1300', end: '1400', who: 'beams' })
     await act(async () => { view.armSlot(`a:0.${FS}.+`); view.placeArmed('beams') })   // [Ranger, Comet]
+    const g = d.ground.findIndex((x: any) => x.prog === 'ROW A')   // (an input of the day comes in at its time, D4882: this row need not be the last)
     SCHED.pending = {}; elogClear(); toasts = []
     const row = JSON.stringify(crowd()); markHist()
     setDrag({ kind: 'slot', key: `g:0.${g}`, id: 'beams' })

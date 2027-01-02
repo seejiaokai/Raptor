@@ -63,6 +63,7 @@ import { answerOilWait } from './oilwait'
 import { boardMbtn, cxCommit, CXT, boardHTML } from './board'
 import * as pops from './pops'
 import { dayHTML } from './html'
+import { noRecordAsked } from '../testing/record-rule'
 
 const ISNAP = JSON.stringify(INPUTS)
 const PSNAP = JSON.stringify(PEOPLE)
@@ -406,7 +407,7 @@ describe('a cancelled input earns nobody OIL wherever it is filed (D760 reading 
 })
 
 describe('a version loaded, a saved plan switched in: the row is re-made from the LIVE input — a load never changes an input (D363, D175, D98; the plan §4.8)', () => {
-  const load = (di: number) => schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(di, dayCurVer(di)); view.afterSchedMutate() })
+  const load = (di: number) => { noRecordAsked("a version loaded by the engine's own call: the screen's button writes its line (ui/interactions.ts)"); return schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(di, dayCurVer(di)); view.afterSchedMutate() }) }
   it('the issued version (not cancelled) loaded over an input cancelled since: the input is still cancelled, so is its row — one waiting, none discarded', async () => {
     await boot()
     file(['bane', 'pike'])

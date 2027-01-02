@@ -2,7 +2,9 @@
    the reference. Runs after every week render; the markup it decorates is
    the verbatim dayHTML output, so the selectors line up exactly. */
 import { PEOPLE, isSpecial } from '../engine/people'
-import { HLSET, SEARCH, SELID, WFOCUS, shownFocus, ARM, FRESHADD, FRESHOUT, warnFocusMap, personMatchesHL, CURPAGE, SBDAY, lookWearsFlags, weekFrontInset } from '../state/view'
+import { DAYS } from '../engine/data'
+import { posKey } from '../engine/rowids'
+import { HLSET, SEARCH, SELID, WFOCUS, shownFocus, ARM, FRESHADD, FRESHWEEK, FRESHOUT, warnFocusMap, personMatchesHL, CURPAGE, SBDAY, lookWearsFlags, weekFrontInset } from '../state/view'
 import { isMe } from '../state/perms'
 import { slotBar } from '../engine/avail'
 import { inputReadPass } from '../engine/inputs'
@@ -182,13 +184,22 @@ export function paintArm(){
    re-applies the class after any repaint. A STATIC box-shadow, never an
    animation: this clears and re-adds .sb-fresh on every refreshHighlights, so
    an animated one would replay and flicker on each unrelated repaint.
-   Board only, and the boardwrap excludes the palette and a frozen preview
+   The board, and on Edit Schedule an input accepted there (paintFreshWeek, D4884); the boardwrap excludes the palette and a frozen preview
    (which is read-only and carries no add anyway). FRESHADD holds the exact
    funnel keys markStructuralAdd recorded — a row/line/note field's data-bfld,
    climbed to its row container; a wave has no data-bfld on the board, so its
    header <select data-wsel> stands in and the whole .sb-go boxes. The outer
    box (the wave) wins over any inner one (its own first line) so a wave never
    draws a second box inside itself. */
+/* …AND ON EDIT SCHEDULE, THE LINE OF AN INPUT ACCEPTED THERE (D4884): on the Ground Programme, or on the Common Programme for one that is for ALL AVAIL.
+   Never on an older version looked at, nor on View-only Sched, which is another page. */
+function paintFreshWeek(){
+  for(const k of FRESHWEEK){
+    const at=posKey(k,DAYS), el=at&&[...document.querySelectorAll<HTMLElement>('#eWeek [data-txt]')].find(x=>x.dataset.txt===at&&!x.closest('.pv-frozen,.preview'));
+    const row=el&&el.closest('.pl-row,.ah-row'); if(!row)continue;
+    row.classList.add('sb-fresh'); if(FRESHOUT.has(k))row.classList.add('sb-fresh-out');
+  }
+}
 export function paintFreshAdds(){
   /* A decoration pass with no page is a no-op. flashAdded (view.ts) arms two
      6-second timers per add, and under vitest a file can finish — and its
@@ -199,6 +210,9 @@ export function paintFreshAdds(){
   if(typeof document==='undefined')return;
   document.querySelectorAll('.sb-fresh,.sb-fresh-out').forEach((el:any)=>el.classList.remove('sb-fresh','sb-fresh-out'));
   if(!FRESHADD.size)return;
+  /* (a key that names its row by its rid is the box where that row stands now; a row gone has none) */
+  paintFreshWeek();
+  const fresh=new Map<any,any>([...FRESHADD].map((k:any)=>[posKey(k,DAYS),k]));
   const wrap=document.querySelector('#schedBoard .sb-boardwrap:not(.pv-frozen)');
   if(!wrap)return;
   /* element -> the fresh key that boxed it, so the fade phase (FRESHOUT) can be
@@ -209,7 +223,7 @@ export function paintFreshAdds(){
     const h=wrap.querySelector(`[data-wsel="${String(k).slice(3)}"]`);
     const go=h&&h.closest('.sb-go'); if(go&&!targets.has(go))targets.set(go,k); } });
   wrap.querySelectorAll('[data-bfld]').forEach((el:any)=>{
-    const k=el.dataset.bfld; if(!FRESHADD.has(k))return;
+    const k=fresh.get(el.dataset.bfld); if(!k)return;
     /* a NOTE line is ringed on its own box (owner D860, 15 Oct 26 — "the blue ring … is not at the perimeter of the
        note. Fix that visual"): its row is a grip, a number, the box and a ✕, and the thing added is the box. Every
        other row — a line, a ground or duty row, a block — IS the thing added, and keeps its ring round the row. */

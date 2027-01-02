@@ -271,22 +271,22 @@ describe('the row follows who is in the input — the same row, never another (D
   })
 
   for (const hand of [false, true]) {
-    it(`an input for three filed between two others, published, taken off and accepted again${hand ? ' — on a hand-ordered list' : ''}: nothing is waiting (D98) — its row is back where the published version had it, everyone on it`, async () => {
+    it(`an input for three filed between two others, published, taken off and accepted again${hand ? ' — on a hand-ordered list: at its time, the new order the one thing waiting (D4882)' : ': nothing is waiting (D98), its row where the published version had it'}, everyone on it`, async () => {
       await boot(new MemoryBackend())
       fileOne('ignite', 'Filed before')
       file(['rocky', 'bane', 'pike'])                      // out of A-to-Z order on purpose
       fileOne('split', 'Filed after')
-      if (hand) schedWrite(SCHED_TYPES.mutate, () => { (DAYS[WED] as any).gman = true; afterSchedMutate() })
+      if (hand) schedWrite(SCHED_TYPES.mutate, () => { const g = ground(), [it_] = g.splice(riOf(), 1); g.splice(riOf('Filed before') + 1, 0, it_); afterSchedMutate() })   // dragged between the two, out of time order
       const was = order()
-      expect(was).toEqual(['FILED BEFORE', TITLE.toUpperCase(), 'FILED AFTER'])
+      expect(was).toEqual(hand ? ['FILED BEFORE', TITLE.toUpperCase(), 'FILED AFTER'] : [TITLE.toUpperCase(), 'FILED BEFORE', 'FILED AFTER'])   // it starts first, and is filed second
       publish(WED)
       expect(dayShownPendCount(WED)).toBe(0)
       off()
       expect(dayShownPendCount(WED), 'taken off: something is waiting').toBeGreaterThan(0)
       on()
-      expect(order(), 'the published order').toEqual(was)
+      expect(order(), hand ? 'it starts first' : 'the published order').toEqual(hand ? [TITLE.toUpperCase(), 'FILED BEFORE', 'FILED AFTER'] : was)
       expect(onRow(), 'everyone on it, as published').toEqual(['rocky', 'bane', 'pike'])
-      expect(dayShownPendCount(WED), 'back to what was published').toBe(0)
+      expect(dayShownPendCount(WED), hand ? 'the new order' : 'back to what was published').toBe(hand ? 1 : 0)
     })
   }
 })

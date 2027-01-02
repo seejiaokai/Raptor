@@ -11,6 +11,7 @@ import { dayHTML, dayPreviewHTML, refreshWaveReports } from './html'
 import { reconcileMissionRoleOffer } from './mission-role-offer'
 import { daySnapOf } from '../engine/publish'
 import { paletteHTML, paletteDay } from './palette-html'
+import { countLeftOut } from './leftout'
 import { ARM, CARRYDAY, CURPAGE, DPREV, PEEKLAND, WEEKJUMP, navGen, setCarryDay, setPeekLand, setWeekJump, scrollWeekToDay, scrollWeekToLanding } from '../state/view'
 import { refreshHighlights } from './highlights'
 import { beginGlide } from './weekglide'
@@ -171,7 +172,7 @@ export function EditWeek() {
       if (!any) return
       prev.current = { ed: edit, html: shown, chunks: kept }
       refreshHighlights()
-      refreshHistDots(root)
+      refreshHistDots(root); countLeftOut(root)
       reconcileMissionRoleOffer()
       return
     }
@@ -266,7 +267,7 @@ export function EditWeek() {
     refreshHighlights()
     /* the gold dots on every detail with a history, while History is on ([HIST-PHONE-HIDE], D345) — after the swap, as the
        highlights are: a rewritten block is fresh nodes */
-    refreshHistDots(root)
+    refreshHistDots(root); countLeftOut(root)
     /* an open Blue/Red question hangs inside the flying block: a block rewritten here took it along, and nothing but a
        store change put it back — the catch-up paint after the caret leaves text is no store change (P2-F3, D535) */
     reconcileMissionRoleOffer()

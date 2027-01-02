@@ -20,12 +20,12 @@ import {
 import { moveGroundRow } from './reorder'
 import { ensureRowIds } from './rowids'
 import { digest } from './canonical'
-import { groundOrder } from './order'
+import { drawnGround } from './order'
 /* WHAT A SIGNATURE BINDS (AM-06), the ground programme AS SHOWN ([AMEND-SMALL-SEEN] 9, 28 Sep 26 — publish.ts
    currentBindNow): the digest of the day with its ground rows in the order the screen shows them. The seed Monday's rows
    are stored out of time order, so the stored-order digest this test first compared against is not what is bound. */
 const shownDigest = (di: number) => { const d: any = DAYS[di]
-  return digest(d && Array.isArray(d.ground) && d.ground.length ? { ...d, ground: groundOrder(d.ground, d.gman).map((x: any) => x.row) } : d, di) }
+  return digest(d && Array.isArray(d.ground) && d.ground.length ? { ...d, ground: drawnGround(d).map((x: any) => x.row) } : d, di) }
 import { dayIso, verId } from './verid'
 import { CURWEEK } from './waves'
 import { histInit, histPush, histApply, HIST } from '../state/history'
@@ -172,12 +172,11 @@ describe('a ground-programme reorder invalidates the sign-offs (AM10, AM11)', ()
   it('dragging one row above another on a published day blanks the four', () => {
     const d: any = DAYS[0]
     d.ground = [{ prog: 'B LATER', str: '09:00', end: '10:00', who: '' }, { prog: 'A EARLIER', str: '08:00', end: '09:00', who: '' }]
-    delete d.gman                                          // shown by time: A, then B — kept in the array as B, A
     ensureRowIds(DAYS)
     signAll(0); setDayApproved(0, true)                    // published
     signAll(0)                                             // signed for the next amendment
     expect(daySigned(0)).toBe(true)
-    expect(moveGroundRow(0, 0, 1)).toBeTruthy()            // drag B above A: the array ends as it began, the screen does not
+    expect(moveGroundRow(0, 0, 1)).toBeTruthy()            // drag A above B
     expect(dayDelta(0).some((e: any) => e.kind === 'move'), 'the day counts the reorder').toBe(true)
     expect(daySigned(0), 'so it must be signed for again').toBe(false)
   })

@@ -27,7 +27,10 @@ export function resetPendWorld() {
   Object.assign(HOOKS, { toast: HOOKED.toast, oilEarningDay: HOOKED.earns, oilSentinel: HOOKED.crowd, oilDayISO: HOOKED.iso })
 }
 /* every input's row written afresh from its input, as the app does after each command */
+/* as the board's ✕ and Reject do it, a rejected input's row goes with it: no button leaves one standing (D4781). A kept row (D363) is an item of its own. */
+const rejectedOff = () => { for (const d of DAYS as any[]) if (d?.ground) d.ground = d.ground.filter((g: any) => !g?.src || g.kept || !(INPUTS as any[]).some(r => r.iid === g.src && r.acc === 'r')) }
 export function land() {
+  rejectedOff()
   viewOfWeek(String(CURWEEK), DAYS as any[], { loaded: true, issued: (dj: number) => {
     if (!dayApproved(dj)) return null
     const ver = dayCurVer(dj)
@@ -53,7 +56,7 @@ export function plainDay(): any {
     dutywaves: [{ rid: 'b1', label: 'DUTIES', rows: [{ rid: 'd1', role: 'SOF', str: '08:00', end: '12:00', rmks: '', id: '', more: [] }, { rid: 'd2', role: 'ODO', str: '08:00', end: '12:00', rmks: '', id: '', more: [] }] }],
     sims: { amt: [{ rid: 's1', label: 'AMT 1', str: '08:00', end: '09:00', rmks: '', p: '', w: '', more: [] }], oft: [] },
     ground: [{ rid: 'g1', prog: 'Planning', str: '07:00', end: '08:00', rmks: '', who: '', more: [] }, { rid: 'g2', prog: 'Stores', str: '11:00', end: '12:00', rmks: '', who: '', more: [] }] })
-  delete d.npub; delete d.gman; delete d.oild; delete d.oilev
+  delete d.npub; delete d.oild; delete d.oilev
   return d
 }
 /* nobody else's rows or inputs: the two days the made-up inputs touch start empty */

@@ -142,6 +142,12 @@
    with it (the round-4 code read, 5 Nov 26), so the mark is centred and takes no line height of its own */
 .mbtn[data-sortsec]{display:inline-flex;align-items:center;gap:4px}
 .mbtn[data-sortsec]>.btnglyph{width:13px;height:13px;margin:-2px 0;color:currentColor}
+/* THE GROUND PROGRAMME'S OWN IS AS WIDE AS ITS LONGER WORDS, "Auto sort?", AT ALL TIMES (D4883), so it never jumps when the question mark comes or
+   goes. The longer words stand under it unseen and with no height, so the width is right in whatever letters a device draws; the mark and the words
+   keep to the middle of it (the room over is shared by the two columns). */
+.mbtn[data-sortsec^="g."]{display:inline-grid;grid-template-columns:auto auto;gap:0 4px;justify-items:start}
+.mbtn[data-sortsec^="g."]>.btnglyph{justify-self:end}
+.mbtn[data-sortsec^="g."]::after{content:"Auto sort?";grid-column:1/-1;height:0;overflow:hidden;visibility:hidden;padding-left:17px}
 /* the flying-waves menu's gear (board.ts — D1509, D1707): the one drawn gear in the button's own colour, 14px as drawn;
    its padding trimmed so the button keeps its 21 × 17 ("each gear keeps its button's size", D1707 — the code read found it
    26 × 20) */

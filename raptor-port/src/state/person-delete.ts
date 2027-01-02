@@ -49,7 +49,7 @@ import { DAYS } from '../engine/data'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { slotVal, whoArr } from '../engine/slots'
-import { logEdit } from '../engine/editlog'
+import { logEdit, unsigned } from '../engine/editlog'
 import { INPUTS, dateOrd, remarksTyped, tillSettle, nowStamp, holds as inInput, idsOf, inputUnitOf, settleStamp } from '../engine/inputs'
 import { ownInputOf, takePerson, toPeople } from '../engine/inputown'
 import { ordShift, ordLabel } from '../engine/medical'
@@ -64,13 +64,14 @@ import { PLANPUCKS, stripGoneFrom } from './plan'
 import { storedCalendar, storedPlan } from './plan-foreign'
 import { units } from './units'
 import { commit, CmdRefused, isWritingOwnChanges, isInReducer } from '../command'
+import { didTo } from './deletiondid'
 import { peopleStore, settingsStore, finishPeopleWrite } from './people-settings-commit'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist } from './sched-commit'
 import { mayDeletePerson, filerAfter } from './perms'
 import { deleteAccountProblem, dropAccountOfPid, accountsAfter, accountOfPid } from './accounts'
 import { tellMovesFirst, accessWas, tellAccess } from './acctlines'
 import { saidOf } from './roster-add'
-import { stampChanged } from './inputstamp'
+import { stampChanged, stampWho } from './inputstamp'
 import { deletePersonOnWar, refusedFrom, warIdentityIfHidden } from '../leavewar/sync'
 import { inputDates, takenWindow } from '../leavewar/absences'
 import { overlaps, type Win } from '../leavewar/engine/dayview'
@@ -233,23 +234,26 @@ export function applyDelete(id: string, cutoff: string): void {
      never parked "taken off" (Fable's code read 1, 27 Sep 26). */
   for (let di = 0; di < DAYS.length; di++) {
     if (dayIso(CURWEEK, di) < cutoff) continue
-    for (const k of personKeysOnDay(di, id)) logEdit(k, slotVal(k), '')
+    /* (a posting that runs by itself on its date: nobody's name, never whoever is signed in as the day turns — D2808) */
+    const say = () => { for (const k of personKeysOnDay(di, id)) logEdit(k, slotVal(k), '') }
+    if (stampWho()) say(); else unsigned(say, [id])
   }
   /* the week on screen is worked out by the ONE after-command pass every scheduler command registers at its apply-end
      (state/sched-commit.ts afterCommandPass → state/holderbase.ts — [DB-READINESS] phase 6 (c) v3): from the holder base,
      his seats, landed rows, sign-offs, plans and OIL switches go from his cutoff; never over a read-only week (the preflight
      above refuses a delete it would need — Fable's final read, F1). Both doors end in that apply-end (deletePerson below,
      and the posting pass — leavewar/sync.ts). */
-  /* 4b. then the inputs themselves */
-  for (const r of gone) { const ix = INPUTS.indexOf(r); if (ix >= 0) INPUTS.splice(ix, 1) }
+  /* 4b. then the inputs themselves (each told of as it is done: deletiondid.ts) */
+  for (const r of gone) { didTo(r, id); const ix = INPUTS.indexOf(r); if (ix >= 0) INPUTS.splice(ix, 1) }
   /* out of every input he shared from his cutoff on: the others keep it, and its row is re-made without him */
   /* (left naming nobody — ALL AVAIL / ALL alone — it stays on the squadron it stood on: the stamp is settled as the
      input's own window settles it, engine/inputs.ts settleStamp — his D2243 Q1; read by its filer's home it moved to
      another squadron's schedule, and its own squadron's admin was refused the delete) */
-  for (const r of left) { const unitWas = inputUnitOf(r); takePerson(r, id); settleStamp(r, unitWas); stampChanged(r) }
+  for (const r of left) { didTo(r, id); const unitWas = inputUnitOf(r); takePerson(r, id); settleStamp(r, unitWas); stampChanged(r) }
   /* …and one that spans his cutoff: his own part of it, which ends the day before like any input of his */
-  for (const r of split) { const unitWas = inputUnitOf(r); const own = ownInputOf(r, id); if (own) { settleStamp(r, unitWas); stampChanged(r); ended.push(own) } }
+  for (const r of split) { const unitWas = inputUnitOf(r); const own = ownInputOf(r, id); if (own) { didTo(r, id); settleStamp(r, unitWas); stampChanged(r); ended.push(own) } }
   for (const r of ended) {
+    didTo(r, id)
     const a = dateOrd(r.date, r.yr) as number
     const end = ordShift(cut, -1) as number
     if (end <= a) delete r.endDate

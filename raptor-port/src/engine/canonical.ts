@@ -12,8 +12,7 @@
    Ordinary TS style (new file, not a ported engine body). */
 import { dayKeys } from './restore'
 import { ridKey, posKey, rowsOf } from './rowids'
-import { groundOrder } from './order'
-import { onCommon } from './grouprows'
+import { drawnGround } from './order'
 
 /* Part of the issued document. (`notes` and the four section-note fields are
    the positional note family — dayKeys addresses them by index; a stable note
@@ -30,7 +29,7 @@ export const DAY_CANONICAL_FIELDS = [
    - wc                — the flying-tally fallback text, rewritten every load
                          (including it would invalidate every signature at a
                          year boundary — brief §5.0).
-   - secOrder / gman   — the scheduler's WORKSPACE arrangement of the day, not a
+   - secOrder — the scheduler's WORKSPACE arrangement of the day, not a
                          published property (owner: a section drag is
                          display-only; CLAUDE.md §Drag-reordering).
    - (row `rid`)       — the identity/join key, not content; handled per row,
@@ -46,7 +45,7 @@ export const DAY_CANONICAL_FIELDS = [
                          DAYS cannot express as a slot key. `oilev` is in addition
                          DERIVED, and present on issued snapshots only. */
 export const DAY_EXCLUDED_FIELDS = [
-  'dow', 'dt', 'wc', 'today', 'secOrder', 'gman', 'oild', 'oilev',
+  'dow', 'dt', 'wc', 'today', 'secOrder', 'oild', 'oilev',
 ] as const
 
 const U = '␟' // ␟ unit separator — matches the composite separator dayKeys uses
@@ -234,8 +233,8 @@ export function canonicalDiff(prevD: any, newD: any, di: any): DeltaEntry[] {
   for (let i = wasNotes; i < nowNotes; i++) out.push({ addr: `dn:${di}.${i}`, kind: 'add' })
   for (let i = nowNotes; i < wasNotes; i++) out.push({ addr: `dn:${di}.${i}`, kind: 'delete' })
 
-  /* ---- ORDER (per-section surviving-rid order; ground via effective display
-     order so a gman-only reorder counts; from ACTUAL order, so move-and-move-back
+  /* ---- ORDER (per-section surviving-rid order; ground as
+     drawn; from ACTUAL order, so move-and-move-back
      nets to nothing — P2-R2-01) ---- */
   const wasRidSet = new Set(rowsOf(prevD).map((r: any) => r.rid).filter(Boolean))
   const nowRidSet = new Set(rowsOf(newD).map((r: any) => r.rid).filter(Boolean))
@@ -248,7 +247,7 @@ export function canonicalDiff(prevD: any, newD: any, di: any): DeltaEntry[] {
   movIf('programme', newD.allhands, prevD.allhands)
   movIf('dutyblock', newD.dutywaves, prevD.dutywaves)
   /* …as DRAWN there: an input's row on the Common Programme is not in its order (owner D955 — grouprows.ts onCommon) */
-  movIf('ground', groundOrder(newD.ground, newD.gman).filter((x: any) => !onCommon(x.row)).map((x: any) => x.row), groundOrder(prevD.ground, prevD.gman).filter((x: any) => !onCommon(x.row)).map((x: any) => x.row))
+  movIf('ground', drawnGround(newD).map(x => x.row), drawnGround(prevD).map(x => x.row))
   ;[...new Set([...Object.keys(newD.sims || {}), ...Object.keys(prevD.sims || {})])].forEach((kind: any) => movIf('sim', (newD.sims || {})[kind], (prevD.sims || {})[kind]))
   const byRid = (arr: any) => { const m = new Map(); (arr || []).forEach((x: any) => { if (x && x.rid) m.set(x.rid, x) }); return m }
   const wWas = byRid(prevD.waves)

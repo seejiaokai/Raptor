@@ -203,11 +203,10 @@ describe('rowPeopleDrawn — the pucks of a row, the one answer every builder re
      as one row a man, each carrying the same entry mark (`srcg`), and until step 2 those rows were DRAWN as one: the
      lead drew everyone. Nothing reads the mark any more, so each such row is its own — it draws its own man on its own
      key, lends no puck to another row, and is a row of one. Said of the live answer every builder reads. */
-  it('OLD DATA — rows stored with the old entry mark are each their own: every row draws its own man on its own key, on a hand-ordered list too, and none is a row of several', () => {
+  it('OLD DATA — rows stored with the old entry mark are each their own: every row draws its own man on its own key, and none is a row of several', () => {
     const d = { ground: [row('bane', undefined, { src: 'i1', srcg: 'g1~x' }), row('rocky'), row('pike', undefined, { src: 'i2', srcg: 'g1~x' }), row('split', undefined, { src: 'i3', srcg: 'g1~x', kept: true }), row('vinci', undefined, { srcg: 'g1~x' })] }
     const each = [[`bane@${k(0)}`], [`rocky@${k(1)}`], [`pike@${k(2)}`], [`split@${k(3)}`], [`vinci@${k(4)}`]]
     expect(d.ground.map((_r, ri) => drawn(d, ri))).toEqual(each)
-    expect(d.ground.map((_r, ri) => drawn({ ...d, gman: true }, ri)), 'on a hand-ordered list too').toEqual(each)
     expect(d.ground.map(r => inputRowSeveral(r)), 'no row holds the others').toEqual([false, false, false, false, false])
   })
 })

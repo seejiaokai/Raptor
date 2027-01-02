@@ -235,9 +235,9 @@ Deletes renumber the live key space FIRST, then drop an inert `del:` tombstone
 (`markDeletion`) — see `docs/engine-rules.md` §Key renumbering. Reorders
 (`engine/reorder.ts`) remap the key space too, then record the move: on a
 published day a move of an ISSUED row drops an inert `mov:` tombstone
-(`markMove`, gated on `dayApproved` && not `SCHED.added`) that `reconcileIssuedMarks`
-skips by name, so a move of two same-valued rows is no longer value-reconciled
-away; a draft-day move, or a move of a still-draft added row, keeps the ordinary
+(`markMove`, gated on `dayApproved` && not `SCHED.added`), and the command's ending
+makes the day's marks again from the two orders (`drafts.ts rebaseDayPending`, 1 Jan 27):
+one `mov:` a list, none once it is dragged back; a draft-day move, or a move of a still-draft added row, keeps the ordinary
 field mark — see `docs/engine-rules.md` §Publishing.
 
 ### Flow A1 — Insights mission-role annotation (D518, D524, D525, D529–D532)
@@ -283,8 +283,9 @@ add form / row editor / week cell / board cell / board panel adds *[GONE 10 Oct 
     a NEW writer of a typed box must ask that door first; `slots.ts txtSet` refuses a raw write there (the belt)
   → ONE REQUEST, ONE ROW reads the STORED weeks too (`weekstash.ts rowElsewhere`, 28 Sep 26 — [REQ-ORPHAN-ROW];
     a reader that works out another squadron's week names that squadron, 31 Dec 26 — the bell's OIL reads it):
-    acceptInput refuses a second row, an 'r' request whose row stands on a loaded day is adopted, a load / plan
-    switch leaves out a row standing elsewhere; a delete from another week takes the row off when that week is
+    acceptInput refuses a second row, an 'r' request has no row anywhere, so its Accept puts one down afresh at its
+    time (D4781, D4882), a plan switch leaves out a row standing elsewhere and its note says so, a load leaves it out
+    and its box "Left out" names it (D4885); a delete from another week takes the row off when that week is
     read, and a delete where its row is loaded takes the row with it                                   → BOARD/WEEK/STASH
   → SINCE 8 Oct 26: who placed or changed it is stamped at EVERY door (state/inputstamp.ts stampPlaced /
     stampChanged); one input may be filed for SEVERAL people — commitGroup / removeEntry (inputedit.tsx) write
@@ -390,10 +391,15 @@ sign off a day          → setDayApproved / SCHED
 edit a signed day       → the canonical dayDelta vs the issued snapshot becomes the AL
                            (alIssue stores it as the record's `diff`). CORRECTED 17 Sep 26:
                            NOT "the pending keys become an AL" — pending marks only tint.
-edit back to issued     → reconcileIssuedMarks (afterSchedMutate) drops the now-matching pending key
-                          (skips inert del:/mov:/inp: keys by name — a reorder's mov: tombstone survives)
+any edit of a published day → the command's ending (sched-commit.ts applyEnd → reconcileIssuedMarks) makes the day's marks
+                          again from the day and the version that is out (drafts.ts rebaseDayPending — the ONE working-out,
+                          1 Jan 27): an edit taken back keeps none, a move dragged back keeps none. Unpublish, a load and a
+                          pick end there too. A filing, a person deleted or posted out: holderbase.ts rederive, the same body.
+                          The day's notes go by their words, by the count's own match (units.ts noteMatch, D4964): a change to
+                          that match moves the number, "To go out" and the marks together
 load a version onto WC   → loadVersionToWorkingCopy (16 Aug 26; NOT a rollback — leaves SCHED.cur, so
-                            viewers keep the issued AL; rebases pending vs issued, like a draft switch)
+                            viewers keep the issued AL; rebases pending vs issued, like a draft switch;
+                            the filed inputs stay as they are, D4885)
 apply a day template     → applyDayTpl          (same direct-write + refuse-on-published shape)
 duplicate / switch a draft → draftDup / draftSelect (same shape; the live day IS the selected draft;
                             on a PUBLISHED day the switch ends in rebaseDayPending — the diff vs
@@ -403,12 +409,12 @@ load a version onto the working copy
                            restoreDayVersion was REMOVED at Phase 2 — it is not in src at all,
                            not even for the probe bridge, which exposes
                            loadVersionToWorkingCopy instead. Loading does NOT move SCHED.cur.
+                           No input's filing moves, on that day or any other (D4885): the inputs' rows come
+                           from the live day (dayFromPlan, as at a plan's pick)          → THE BOX "LEFT OUT"
 ```
-**A load can put inputs back that still need an OIL answer — it says so (owner D818, built 14 Oct 26).** The load's door
-(`ui/interactions.ts`, `data-restore` — the week's preview bar and the board's own both route there) reads the day's
-open OIL questions before and after `loadVersionToWorkingCopy`; what is newly open goes into the note's tail and opens
-the day's one list (`ui/OilDayList.tsx`). A new door that puts inputs back onto a day (a saved plan switched to does
-NOT say it today — parked for him) reads the same two lists rather than counting by itself. **And a mark taken off an
+**Neither a load nor a plan switch puts an input back, so neither owes an OIL answer (D4885, D4781).** What a load leaves out is named
+in the box `ui/leftout.ts`, which reads what stands from the newest step on that day not undone (`leftOutWatch`, asked before a load or
+a pick): a new door that puts a whole day in place of another asks it too, or an old box stays up. **And a mark taken off an
 input is a change that waits on the OIL question (owner D816):** `ui/reqdoor.ts rowMark` is the one door for the
 cancel and the ⓘ mark on an input's row; any new place that offers an un-cancel goes through it, never writes `cx`.
 
@@ -677,6 +683,9 @@ Run this before building and again before calling it done. Most answers are
   past speed round did and why.
 - **History / edit log** — is this a new schedule write? Then it must reach
   `markEdit` **with both from/to values** (a key with no values logs nothing),
+  — or, for a switch on a row, `ui/rowlines.ts logMark`, and for a new way to
+  move rows, `logOrders`, both before `afterSchedMutate` (28 Dec 26: the red
+  box, information only and a dragged row had no line, so nobody was named),
   and a new text-key family wants a line in `keyOf` and, if the board can't
   draw it as a cell, in `NO_BOARD_CELL`.
 - **Undo / redo** — does the write go through a command (a `write*Batch`, a `commit*` helper, a settings `store.set`)?
@@ -845,8 +854,8 @@ check the other):
 #### A wave's Traffic: the button's mark and the lines' marks (his D3278, 4 Dec 26)
 The Traffic button is marked from the book (`tr:<day>.<wave>`, the whole list one key — `alAttr`); the lines inside the
 window from the day's kept versions (`engine/trafficmarks.ts`). Two sources for one fact, "did this amendment change the
-traffic": they agree because both compare the whole raw list (`restore.ts dayKeys` `tr:`; no trimming) and the edit
-epilogue drops a waiting `tr:` mark whose list equals the issued one (`drafts.ts reconcileIssuedMarks`). A change to
+traffic": they agree because both compare the whole raw list (`restore.ts dayKeys` `tr:`; no trimming) and the command's
+ending marks `tr:` waiting only where the list differs from the issued one (`drafts.ts rebaseDayPending`). A change to
 either — trimming lines, a writer that bypasses `airEdit`, a mark kept per line in the book — must keep the two in step
 (`ui/traffic-marks.test.tsx` M7). The window's version is its own (`AIRVER`), never the page's face (the week's paint
 has put `FACE` back by then).

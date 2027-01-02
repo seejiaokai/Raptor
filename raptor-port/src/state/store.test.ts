@@ -18,6 +18,7 @@ import * as view from './view'
 import { setSession } from './auth'
 import { histInit } from './history'
 import { ridKey } from '../engine/rowids'
+import { noRecordAsked } from '../testing/record-rule'
 
 
 const rk = (k: string) => ridKey(k, DAYS)
@@ -161,7 +162,7 @@ describe('deletes through the store (tfin B48/P2)', () => {
   it('undo restores the removed row and drops its tombstone in one step', () => {
     sign(0); setDayApproved(0, true)
     const before = DAYS[0].notes.slice()
-    writeDelete(() => { DAYS[0].notes.splice(0, 1); shiftKeys('dn:0.', 0, 0) }, 0, 'note')
+    noRecordAsked("a row taken out by the store call alone: the board writes its line (ui/board.ts)"); writeDelete(() => { DAYS[0].notes.splice(0, 1); shiftKeys('dn:0.', 0, 0) }, 0, 'note')
     expect(Object.keys(SCHED.pending)).toEqual([expect.stringMatching(/^del:0\.\d+\.note$/)])
     undo()
     expect(DAYS[0].notes).toEqual(before)

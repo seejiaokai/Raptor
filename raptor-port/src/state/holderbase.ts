@@ -27,11 +27,11 @@ import { CURWEEK } from '../engine/waves'
 import { SCHED, dayApproved, dayCurVer, daySnapOf, protectedWeek } from '../engine/publish'
 import { keyDay } from '../engine/keys'
 import { posKey, ensureRowIds, rowsOf } from '../engine/rowids'
-import { viewOfWeek, standingRow, standsOn, requestRowFields, landingRequests } from '../engine/overlay'
+import { viewOfWeek, standingRow, standsOn, landingRequests } from '../engine/overlay'
 import { rebaseDayPending } from '../engine/drafts'
 import { inputProtected } from '../engine/quarantine'
 import { isPreservedWeek } from '../engine/weekstash'
-import { PEOPLE, whoId } from '../engine/people'
+import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { armedRowKey, disarmSlot } from './view'
 import type { Change } from '../command'
@@ -46,7 +46,7 @@ let LAST: string[] = []
 // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the day's image as it is saved, the yardstick a later pass is measured against: JSON drops keys set to undefined, as saving does, which structuredClone would keep
 const clone = (o: any) => (o == null ? o : JSON.parse(JSON.stringify(o)))
 const MARKS: Array<[keyof Marks, 'pending' | 'changes' | 'added']> = [['p', 'pending'], ['c', 'changes'], ['ad', 'added']]
-function marksOf(di: number): Marks {
+export function marksOf(di: number): Marks {
   const m: Marks = { p: {}, c: {}, ad: {} }
   for (const [f, s] of MARKS) { const src = (SCHED as any)[s] || {}; for (const k of Object.keys(src)) if (keyDay(k) === di) m[f][k] = src[k] }
   return m
@@ -69,39 +69,15 @@ const sigOf = (di: number) => {
       (S.correcting || {})[di], (S.drafts || {})[di], (S.orig || {})[di]] })
 }
 
-/* A REQUEST'S NEW ROW ON A PUBLISHED DAY WEARS THE MARKS ITS ACCEPT GIVES IT — the add, on its item (engine/slots.ts
-   acceptInput → markStructuralAdd `gr:di.ri.prog`). The rebuild against the issued version (drafts.ts rebaseDayPending)
-   marks every box of a row the issued day lacks, so the same filing read one way as a member's (a pending outline on its
-   start, end and remarks, a hollow ALn tag on its puck) and another as the scheduler's Accept, and the build before (c)
-   drew the filing as Accept does. A box the scheduler has since set apart from what the request makes (his own time or
-   words, a man of his on the row) keeps its mark: it is his change. Found by the FULL check's walk (P), 1 Oct 26. */
-function requestAddMarks(di: number): void {
-  const ver = dayCurVer(di), snap: any = ver != null ? daySnapOf(di, ver) : null
-  const issued = new Set((((snap && snap.d && snap.d.ground) || []) as any[]).map((g: any) => g && g.rid).filter(Boolean))
-  const d: any = DAYS[di]
-  for (const row of ((d && d.ground) || []) as any[]) {
-    if (!row || !row.src || !row.rid || row.kept || issued.has(row.rid)) continue
-    const r = (INPUTS as any[]).find((x: any) => x && String(x.iid || '') === String(row.src))
-    /* its STANDING row only: a dead kept row is the holder's addition, and keeps every mark it has (the FULL check, Astra's
-       final read #4) */
-    if (!r || inputProtected(r) || !standingRow(row, r, d.dt)) continue
-    const f: any = requestRowFields(r)
-    const drop: string[] = []
-    for (const k of ['str', 'end', 'rmks']) if (String(row[k] || '') === String(f[k] || '')) drop.push(`gr:${di}.${row.rid}.${k}`)
-    /* …and its PEOPLE, where they are what the request writes (the one-rule build, step 2 (b)): a row the issued day
-       lacks is ONE addition, marked once on its name — the pucks of the people it arrived with wear none. (A person
-       added to a row the issued day HELD is not this loop's: that row is not new, and his puck's own mark is the
-       sign that he is what is waiting — D93, D736.) */
-    if (whoId(row.who) === String(f.who ?? '')) drop.push(`g:${di}.${row.rid}`)
-    ;((row.more || []) as any[]).forEach((v: any, n: number) => { if (String(whoId(v) || '') === String((f.more || [])[n] ?? '\u0000')) drop.push(`g:${di}.${row.rid}.x${n}`) })
-    for (const k of drop) delete SCHED.pending[k]
-  }
-}
+/** a published day's marks, made again from what it differs by from the version that went out */
+export function remarkDay(di: number): void { if (dayApproved(di)) rebaseDayPending(di) }
 
 /** the base is for THIS loaded week (a load or a boot set it) */
 export function baseActive(): boolean { return !!BASE && BASE_WEEK === String(CURWEEK) }
+/** Only read this day. An input writer needs to know whether its row is already on the saved sheet. */
+export function baseGroundDay(di: number) { return baseActive() ? BASE![di]?.d : undefined }
 /** every row name the saved week holds, a day left out by `skip` — the names the after-command pass's working-out names a
- *  landed row past (overlay.ts viewOfWeek's `taken`), for → Ground and the load's count ([LW-LOAD-RELAND-RID], the code
+ *  landed row past (overlay.ts viewOfWeek's `taken`), for → Ground ([LW-LOAD-RELAND-RID], the code
  *  read's F1). Empty while no week's base is set. */
 export function baseRowIds(skip?: number): Set<string> {
   const out = new Set<string>()
@@ -132,15 +108,27 @@ export function baseSnapshot(): { d: any[]; marks: { c: any; p: any; ad: any } }
   return { d: BASE!.map(b => b.d), marks }
 }
 
+/* THE SAVED DAY AN UNDO GIVES BACK (D4882, "an Undo puts the list back as it was"). A meeting is deleted on the Inputs page: its row goes from the
+   screen, and the saved day still holds it, where it was dragged. The day is then changed, and so saved without it. Both are undone: the first
+   Undo puts back the day as it was on the SCREEN, without the row, and taken for the saved day it would lose the row's place before the second
+   Undo brings its input back. So where a command takes up a day whose saved copy was another, that copy is kept under the command, and is the
+   saved day again once the command is undone, IF IT PROVES ITSELF: worked out with the inputs as they now are it must give the very day the Undo
+   put back. Otherwise nothing is different. In memory, as Undo itself is. */
+const KEPT = new Map<number, { week: string; days: Map<number, Base> }>()
+const KEPT_MOST = 200
+const weekNow = () => `${UNIT}|${String(CURWEEK)}`
+const inOrder = (_k: string, v: any) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)
+const reads = (d: any) => JSON.stringify(d, inOrder)
+
 /** THE PASS — work the week on screen out from its base. `absorb`: the days a command's rows name (the after-command pass);
  *  `live`: said to the person (a command) or not (a load). Returns whether anything on screen changed. */
-export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {}): boolean {
+export function rederive(opts: { absorb?: Iterable<number>; live?: boolean; step?: number; undoes?: number } = {}): boolean {
   if (!baseActive()) return false
   /* a read-only (byte-preserved) week is shown as it is saved — nothing worked out on it (as (d), store.ts applyWeekModel) */
   if (isPreservedWeek(String(CURWEEK)) || protectedWeek()) { LAST = DAYS.map((_d: any, di: number) => sigOf(di)); return false }
   const base = BASE!
   const want = new Set<number>(opts.absorb || [])
-  const absorbed = new Set<number>()
+  const absorbed = new Set<number>(), before = base.slice(), wasShown = LAST.slice()
   for (let di = 0; di < DAYS.length; di++) {
     if (!base[di] || want.has(di) || LAST[di] == null || sigOf(di) !== LAST[di]) {
       base[di] = { d: clone(DAYS[di]), m: marksOf(di) }
@@ -155,16 +143,22 @@ export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {
   /* the view, over a copy of the base; the book it strips a deleted man from (his sign-off, his seat in a parked plan) is
      the live one — a change there is a change on screen too (Fable's final read F2) */
   const bookWas = JSON.stringify([SCHED.sign, SCHED.signBind, SCHED.drafts])
-  const days = base.map(b => clone(b.d))
-  const info = viewOfWeek(String(CURWEEK), days, {
+  const seen = {
     loaded: true,
     issued: (di: number) => {
       if (!dayApproved(di)) return null
       const ver = dayCurVer(di)
       return (ver != null ? daySnapOf(di, ver) : null) || {}
     },
-    book: { sign: SCHED.sign, signBind: SCHED.signBind, drafts: SCHED.drafts },
-  })
+  }
+  const kept = opts.undoes == null ? undefined : KEPT.get(opts.undoes)
+  if (kept && kept.week === weekNow()) {
+    const trial = base.map((b, di) => clone((kept.days.get(di) || b).d))
+    viewOfWeek(String(CURWEEK), trial, seen)
+    for (const [di, b] of kept.days) if (absorbed.has(di) && reads(trial[di]) === reads(DAYS[di])) { base[di] = clone(b); absorbed.delete(di) }
+  }
+  const days = base.map(b => clone(b.d))
+  const info = viewOfWeek(String(CURWEEK), days, { ...seen, book: { sign: SCHED.sign, signBind: SCHED.signBind, drafts: SCHED.drafts } })
   /* install it — only where the view differs, and IN PLACE: the day object keeps its identity (a caller holding
      `DAYS[di]` across a command writes to the day on screen, not to a copy no one reads); its fields are the view's. The
      screen before the pass is kept, shallow, for the messages below. */
@@ -187,14 +181,13 @@ export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {
      position is not the row the scheduler armed — a row landed or went above it — so the place is put down, rather
      than let his next tap on a name plant into another row */
   if (armWas && armedRowKey() !== armWas) { disarmSlot(); changed = true }
-  /* the marks, per day (Astra 2): the request rows unchanged from the base → the base's marks, exactly; changed on a
-     PUBLISHED day → rebuilt from the view against its current issued version (a target state — A → B → A, an Undo, a
-     delete → Undo all come back to the base's marks); changed on a day NOT published → the base's marks less any whose
-     row is not in the view (a derived change there makes no mark — a never-published day's landings are its zero state) */
+  /* Compare the final view with the base, not just the request rows or the previous screen. A deleted
+     or posted-out person can leave an ordinary seat with no request involved. An unchanged view gets
+     the base marks exactly, including on Undo. A draft still only drops marks whose rows went. */
   for (let di = 0; di < DAYS.length; di++) {
     const before = JSON.stringify(marksOf(di))
-    if (!info[di].reqChanged) setMarks(di, base[di].m)
-    else if (dayApproved(di)) { rebaseDayPending(di); requestAddMarks(di) }
+    if (dayApproved(di) && JSON.stringify(days[di]) !== JSON.stringify(base[di].d)) remarkDay(di)
+    else if (!info[di].reqChanged || dayApproved(di)) setMarks(di, base[di].m)
     else {
       const m = clone(base[di].m) as Marks
       for (const [f] of MARKS) for (const k of Object.keys(m[f])) if (posKey(k, DAYS) == null) delete m[f][k]
@@ -214,6 +207,11 @@ export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {
     else if (!on && r.acc) { delete r.acc; changed = true }
   }
   /* the days this command's rows name: their base is now what the row writer will store — the view */
+  if (opts.step != null) {
+    const held = [...absorbed].filter(di => before[di] && wasShown[di] && !wasShown[di]!.startsWith('{"d":' + JSON.stringify(before[di]!.d) + ',"m":'))
+    if (held.length) KEPT.set(opts.step, { week: weekNow(), days: new Map(held.map(di => [di, before[di]!])) })
+    if (KEPT.size > KEPT_MOST) KEPT.delete(KEPT.keys().next().value!)
+  }
   for (const di of absorbed) base[di] = { d: clone(DAYS[di]), m: marksOf(di) }
   LAST = DAYS.map((_d: any, di: number) => sigOf(di))
   /* said once, when it happens (never at a load, and never again at the next pass): a row taken away because its request

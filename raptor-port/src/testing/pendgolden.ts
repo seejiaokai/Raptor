@@ -8,7 +8,11 @@ import { CASES, runCase } from './pendcases'
 import { randomDay, resetPendWorld, signAll, WED } from './pendworld'
 
 export const DAYS_MADE = 1200
-export function mark(text: string): string {
+/* (a landing is named by its input and its day since 1 Jan 27, overlay.ts landedRid; what was written down has the input alone, and all the rest must be
+   what it was, to the byte) */
+const asNamed = (text: string) => text.replace(/\br([A-Za-z0-9]+)_[A-Z][a-z]{2}\d{1,2}\b/g, 'r$1')
+export function mark(said: string): string {
+  const text = asNamed(said)
   let a = 0x811c9dc5, b = 0x9e3779b9
   for (let i = 0; i < text.length; i++) { a = Math.imul(a ^ text.charCodeAt(i), 0x01000193); b = Math.imul(b ^ text.charCodeAt(i), 0x85ebca6b) ^ (b >>> 13) }
   return (a >>> 0).toString(36) + '.' + (b >>> 0).toString(36)
@@ -25,7 +29,9 @@ export function issued(): { al: any, retired: any } {
   const al = JSON.parse(JSON.stringify((SCHED.als as any[])[0]))
   unpublishDay(WED)
   // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the record as it is saved: a structuredClone would keep a key left undefined, which a saved one does not have
-  return { al, retired: JSON.parse(JSON.stringify(Object.values(SCHED.retired as any)[0])) }
+  /* (an input's row carries the number of its arrival, a fresh id at every run: engine/schema.ts GroundRow.arr, D4882) */
+  const sansArr = (x: any) => JSON.parse(JSON.stringify(x, (k, v) => (k === 'arr' ? undefined : v)))
+  return { al: sansArr(al), retired: sansArr(Object.values(SCHED.retired as any)[0]) }
 }
 export function goldenCase(name: string) {
   runCase(name)

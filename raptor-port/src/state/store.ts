@@ -24,7 +24,7 @@ import { UNIT, BOOT_UNIT, setUnitInView, inView } from '../engine/unitview'
 import { isUnitId } from '../storage/unitid'
 import { insightsLoad } from '../engine/insights-config'
 import { registerMissionRoles } from './mission-roles'
-import { mintInpIds, INPUTS, inputsOnFirstDay, inputsOnDay, inputAtIso, DATES, baseYear, dateIx, inputCoversDate, inpId, shapeProblem, tillSettle } from '../engine/inputs'
+import { mintInpIds, INPUTS, inputsOnFirstDay, inputsOnDay, inputAtIso, DATES, baseYear, inputCoversDate, shapeProblem, tillSettle } from '../engine/inputs'
 import { DAYS } from '../engine/data'
 import { PEOPLE } from '../engine/people'
 import { ensureRowIds, backfillSnapshotIds, migrateBookKeys, migrateLegacyIds } from '../engine/rowids'
@@ -37,7 +37,7 @@ import { qualColsLoad } from '../engine/qualcols'
 import { elogFlush, elogLoad, setElogDefer, setElogDoor, elogAdoptHeld, elogStepUnitsClear } from '../engine/editlog'
 import { changesLoad } from './changes'
 import { noticeSeenLoad } from './noticeseen'
-import { registerChangeLines, elogStepNow } from './changelines'
+import { registerChangeLines, elogDidNow, elogStepNow } from './changelines'
 import { inputRef, noteBecame } from '../leavewar/state/moved'
 import { markDeletion, resetSched, SCHED, dayApproved, protectedWeek, amFormatOf, lockedWeekNote } from '../engine/publish'
 import { inputProtected, protectedDates } from '../engine/quarantine'
@@ -66,7 +66,7 @@ import type { CommitEnvelope } from '../command/types'
 import { cmdAuthorize, ownershipViolation, elogUnitAllowed, elogWriteProblem, elogLetIn, elogOwnUnit } from './perms'
 import type { EnlistableStore, RecordEntry, CommitResult } from '../command'
 import { snapshotStash, restoreStash, stashEntries, writeStashRecords } from '../engine/weekstash'
-import { registerSchedCommandLayer, commitSchedVoid, commitSchedValue, commitInputs, commitInputsProjection, commitInputsWith, SCHED_TYPES, resyncSchedBaseline } from './sched-commit'
+import { registerSchedCommandLayer, commitSchedVoid, commitSchedValue, commitInputs, commitInputsProjection, commitInputsWith, SCHED_TYPES, resyncSchedBaseline, ringCame, seedGroundPlaces } from './sched-commit'
 import { resyncPeopleBaseline, mintPeopleOrd, reloadUnitSettings, setElogWriteGuard } from './people-settings-commit'
 import { registerPeopleSettingsCommandLayer } from './people-settings-wire'
 import { mintOrd } from '../command/ord'
@@ -1341,6 +1341,7 @@ function enterWeek(v: any): void {
   weekBaseline = weekStashSnap()   // the stash-on-leave yardstick (see its comment)
   validate()
   histInit()                  // new baseline for this week — Undo starts here
+  ringCame()                  // an input that came here while another week was open (D4882)
   notify()
 }
 
@@ -1694,7 +1695,7 @@ export function wireStore() {
   HOOKS.remapViewKeys = (_move) => {}
   /* the just-added blue box (owner, 14 Aug 26): markStructuralAdd hands every
      add's key here, view.ts holds it for ~6s, highlights.ts hangs the box */
-  HOOKS.flashAdded = (key) => view.flashAdded(key)
+  HOOKS.flashAdded = (key, ms) => view.flashAdded(key, ms)
   /* the reference's isPhone() (matchMedia max-width:820px). It was never wired
      in the port, so the default `false` made every isPhone call site dead: a
      palette drag on a phone never parked the drawer — the drop could only land
@@ -1725,6 +1726,7 @@ export function wireStore() {
   HOOKS.elogOwnUnit = () => elogOwnUnit(activeEnvelope()?.actor ?? deriveActor())
   /* …and the step a line belongs to, so an Undo's line can name the lines it took back ([DRAFT-COUNT-AFTER-UNDO]) */
   HOOKS.elogStep = elogStepNow
+  HOOKS.elogDid = elogDidNow
   HOOKS.became = (from, to) => noteBecame(inputRef(from), inputRef(to))
   setElogWriteGuard((key, v) => elogWriteProblem(activeEnvelope()?.actor ?? deriveActor(), key, v, activeEnvelope()))
   /* a line written while a command runs is kept only if the command commits ([DRAFT-PENDING] — the history is
@@ -1908,6 +1910,9 @@ export function initStore(policy: { seedDemo: boolean } = { seedDemo: true }) {
      boot (a modern book is already rid-keyed, and re-running would let a
      leftover positional-fallback key re-bind to a later row). */
   if (wasLegacy) migrateBookKeys(SCHED, DAYS)
+  /* the demo's own filings get the numbers of their arrivals (D4882) before the week is worked out, so that its rows wear them; once only: a week worked
+     out again from the screen would take its landed rows for saved ones */
+  if (!isHydrated() && policy.seedDemo) seedGroundPlaces()
   /* the week as stored (or the seed) becomes the holder base, and is worked out — the seed week's requests land here, a
      deleted man goes (phase 6 (c), (d)) */
   workOutLoadedWeek()

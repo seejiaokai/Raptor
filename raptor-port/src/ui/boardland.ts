@@ -28,10 +28,9 @@
        desktop layout the list is moved in ITS units, not the screen's. */
 import { canonicalUnits } from '../engine/canonical'
 import { DAYS } from '../engine/data'
-import { onCommon } from '../engine/grouprows'
 import { DATES, inpById, inputCoversDate, listedPersonal } from '../engine/inputs'
 import { iuParts } from '../engine/keys'
-import { groundOrder } from '../engine/order'
+import { drawnGround } from '../engine/order'
 import { standsOn } from '../engine/overlay'
 import { rowsOf } from '../engine/rowids'
 import { CURWEEK } from '../engine/waves'
@@ -102,8 +101,8 @@ function movedRowKeys(from: any, to: any, di: number): string[] {
   moved(list(to.waves, gi => [`wl:${di}.${gi}`, `ff:${di}.${gi}.0.cs`, `fr:${di}.${gi}.0.0`]), from.waves)
   moved(list(to.allhands, i => [`ap:${di}.${i}.prog`]), from.allhands)
   moved(list(to.dutywaves, wi => [`dl:${di}.${wi}`, `dr:${di}.${wi}.0.role`]), from.dutywaves)
-  /* the Ground Programme as DRAWN: by time unless arranged by hand, an input's row on the Common Programme not in it */
-  const ground = (d: any): any[] => groundOrder(d.ground, d.gman).filter((x: any) => !onCommon(x.row))
+  /* the Ground Programme as DRAWN: an input's row on the Common Programme not in it */
+  const ground = drawnGround
   moved(ground(to).map((x: any): [any, string[]] => [x.row, [`gr:${di}.${x.ri}.prog`]]), ground(from).map((x: any) => x.row))
   for (const kind of new Set([...Object.keys(to.sims || {}), ...Object.keys(from.sims || {})])) {
     moved(list((to.sims || {})[kind], i => [`sr:${di}.${kind}.${i}.label`]), (from.sims || {})[kind])

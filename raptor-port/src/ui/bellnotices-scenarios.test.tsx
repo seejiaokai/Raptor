@@ -67,6 +67,7 @@ import { memoryBackend } from '../leavewar/state/storage'
 import { projectPeople } from '../leavewar/state/raptorRoster'
 import { wireLeaveWarSync, postOut, archivePerson, runPoOutcomes } from '../leavewar/sync'
 import { settleWorld } from '../test-support/world'
+import { noRecordAsked } from '../testing/record-rule'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 const ISNAP = JSON.stringify(INPUTS)
@@ -407,7 +408,7 @@ describe('what is nobody\'s act tells nobody, and never takes a notice away (OR5
     sign(); commitPublishALDay(WED)
     expect(ids(), 'the amendment going out told nobody').toEqual(afterAdd)
     tick()
-    schedWrite(SCHED_TYPES.text, () => { loadVersionToWorkingCopy(WED, orig); view.afterSchedMutate() })
+    noRecordAsked("a version loaded by the engine's own call: the screen's button writes its line (ui/interactions.ts)"); schedWrite(SCHED_TYPES.text, () => { loadVersionToWorkingCopy(WED, orig); view.afterSchedMutate() })
     expect(ppl(), 'the row keeps the added man — the input is not the day\'s (Fable 10)').toEqual([RANGER, HEX, PIKE])
     expect(ids(), 'the load told nobody and took nothing away').toEqual(afterAdd)
   })

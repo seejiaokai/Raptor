@@ -12,7 +12,7 @@ import { HOOKS } from './hooks'
 import { logEdit, type EditField } from './editlog'
 import { ridWriteKey } from './rowids'
 import { rowElsewhere } from './weekstash'
-import { requestRowFields, srcvOf, standsOn, standingRow, requestOfBox, REQ_BOX, placeRequestRow, asIssuedOrder, landedRid } from './overlay'
+import { requestRowFields, srcvOf, standsOn, standingRow, requestOfBox, REQ_BOX, placeRequestRow, lineOn, NEW, asIssuedOrder, landedRid } from './overlay'
 export function whoArr(r:any){return Array.isArray(r.who)?r.who.slice():(r.who?[r.who]:[]);}
 /* Blanks are HELD, not filtered out: a cleared slot has to keep its index or
    every person after it shifts up one and the amendment marks — and the keys
@@ -408,7 +408,7 @@ export function txtSet(path:any,v:any){
   r.o[r.k]=v;
   /* A SIM ROW'S TYPED CREW NAME ([AL-LOOK] step 7, roll-call 25): the day's record files `who` inside the row's label key
      (restore.ts dayKeys, with its CX, flag and CX reason), so its mark is raised there too — a mark under `.who` sat in
-     neither document and reconcileIssuedMarks dropped it as a phantom, leaving the change unmarked. The history line
+     neither document, and the working-out of a published day's marks (drafts.ts) dropped it, leaving the change unmarked. The history line
      keeps its own key. On a PUBLISHED day only: a day never published counts its raw edits, and the label and the crew
      name typed over are two (the fix list's item 2, 1 Dec 26). */
   if(/^sr:.*\.who$/.test(String(path))&&dayApproved(+String(path).slice(3).split('.')[0]!)){noteChange(String(path).replace(/\.who$/,'.label'));logEdit(path,was,v);}
@@ -532,16 +532,7 @@ export function acceptInput(di:any,inp:any,dest:any){
      means "this EXACT input already has a landing" — a correct idempotency check
      (re-accepting the same input never duplicates), not a twin refusal. */
   const key=inpId(inp);
-  const onDay=DAYS.findIndex((dd:any)=>!!standsOn(dd,key,inp));   // its STANDING row — never a dead kept one (overlay.ts)
-  if(onDay>=0){
-    /* A "TAKEN OFF" REQUEST WHOSE OWN ROW STANDS AGAIN ([REQ-ORPHAN-ROW] 3, 28 Sep 26 — Fable's D176 read F3). A plan
-       parked WITH the row, the request ✕'d since (dormant 'r'), then the plan switched in: the row is back beside a request
-       reading "taken off", and Accept did nothing. Accept now ADOPTS that row — the request is on the programme again,
-       no second row. (A general re-file on the switch itself was refused: switching back would then wake a deliberate
-       removal as a fresh, flagging request — Fable's plan read F1.) Any other filing: the row is already there. */
-    if(inp.acc==='r'){ inp.acc='g'; if(isOD(inp.type))inp.odGround=true; markEdit(); return true; }
-    return false;
-  }
+  if(lineOn(DAYS as any[],key,inp))return false;
   /* …AND NOT A SECOND ROW ON ANOTHER WEEK ([REQ-ORPHAN-ROW], 28 Sep 26; D175 across weeks — Fable's G3). A request covering
      Sun 19 – Mon 20 Jul landed on Sunday keeps its row in week 1; with week 2 loaded this guard used to see no row and let
      Monday take a second one. It asks the saved weeks too (weekstash.ts rowElsewhere — read-only; the filing stays
@@ -551,31 +542,27 @@ export function acceptInput(di:any,inp:any,dest:any){
      here, where the landing is certain (the code read's F5: set before the refusals above it stayed on a refused press) */
   if(isOD(inp.type))inp.odGround=true;
   d.ground=d.ground||[];
+  /* Never adopt a dormant copy. Even if handed an unreconciled sheet, Accept places one fresh
+     row on this day. A dead `kept` row of an older save is the scheduler's to remove. */
+  if(inp.acc==='r')d.ground=d.ground.filter((g:any)=>!g||g.kept||g.src!==key);
   /* PUTTING AN ISSUED LANDING BACK IS A ROUND TRIP, NOT A NEW ROW ([HUMAN-RETEST] the amendment
      system, walk W4-F2, 24 Sep 26; register AM20). On a published day whose CURRENT issued
      version already carries this input's landed row, re-landing it restores THAT row's identity
-     (its rid) at the place it held — otherwise the comparison with the issued document read
+     (its rid), at its time (D4882) — otherwise the comparison with the issued document read
      "an issued row removed + a new row added": a two-item amendment on a day identical to what
      was issued, and publishable on the old sign-offs (content-equal, so they still matched).
      The values are minted from the input exactly as any landing's are, so a real difference
      (the scheduler had retimed the issued row) still shows as the change it is. */
-  let ri=d.ground.length, rid:any=null, issuedRid:any=null;
+  let rid:any=null, issuedRid:any=null, ig:any[]=[];
   if(dayApproved(di)){
     const ver=dayCurVer(di), snap:any=ver!=null?daySnapOf(di,ver):null;
-    const ig:any[]=(snap&&snap.d&&snap.d.ground)||[];
+    ig=(snap&&snap.d&&snap.d.ground)||[];
     /* (an issued row carrying `kept` — dead when it went out — is reused too: the published face shows that very row, and a
        landing on read restores it under the same id (overlay.ts landedRid), so Accept does not read "removed + added" for
        a row that looks unchanged — the FULL check, Astra's final read #3, its Accept half declined) */
     const ix=ig.findIndex((r:any)=>r&&r.src===key&&r.rid);
     if(ix>=0&&!(d.ground||[]).some((r:any)=>r&&r.rid===ig[ix].rid)){   /* never mint a second row with one id */
-      rid=ig[ix].rid; issuedRid=ig[ix];
-      /* back BESIDE ITS ISSUED NEIGHBOURS — before the first surviving row that followed it in the issued
-         version — not at its issued index: once an earlier issued row is gone, or under a hand-set order, that
-         index is somewhere else, and the day read "1 reorder" for a row that went back where it was (the
-         amendment re-test's final read, Fable #5, 24 Sep 26) */
-      const after=ig.slice(ix+1).map((r:any)=>r&&r.rid).filter(Boolean);
-      const nx=(d.ground||[]).findIndex((r:any)=>r&&after.includes(r.rid));
-      ri=nx>=0?nx:d.ground.length; }
+      rid=ig[ix].rid; issuedRid=ig[ix]; }
   }
   /* who is the stable person ID (ARCH-STACK 1C, 14 Sep 26; was PEOPLE[id].cs).
      inp.person is already an id, and the renderers resolve who→id→cs (whoId), so
@@ -585,28 +572,25 @@ export function acceptInput(di:any,inp:any,dest:any){
   /* the six fields the request writes on its row are ONE body (overlay.ts requestRowFields — a landing on read and a re-made
      row mint them the same way), and `srcv` records what the row was made from ([DB-READINESS] phase 6 (c)): a later edit
      of the request re-makes it, a scheduler's own edit of the row does not */
-  const row:any={...requestRowFields(inp), src:key, srcv:srcvOf(inp)};
+  const row:any={...requestRowFields(inp), src:key, srcv:srcvOf(inp), arr:NEW};
   /* (put back beside an issued row of the same people: in the order that went out — overlay.ts asIssuedOrder) */
   if(rid)asIssuedOrder(row,issuedRid);
-  /* a row an issued version held goes back beside its issued neighbours (above) — a round trip, left exactly as it is; a
-     row the day never held goes where a request's new row goes: at the end, or — a record of a SHARED input whose entry
-     already stands here — straight after the last of its rows, with their CX, red box and information-only
-     (overlay.ts placeRequestRow, the one body a landing on read shares; [GROUP-INPUT-ONE-ROW], the plan §4.2) */
+  /* it goes to its time, the first time or again (D4882; overlay.ts comeTo, the one body a landing on read shares) */
   /* …and a row the day never held takes the name a landing on read gives it (overlay.ts landedRid: `r` + the request's
-     id), not a fresh one ([LW-LOAD-RELAND-RID], 26 Oct 26): a load that leaves its filing as filed lands the row again by
-     the working-out, and the confirm's count compares rows by that name — a fresh one read as one row taken off and one
-     added, "Discard 2 edits" for a load that throws nothing away. One request, one row, one name, however it got there. */
-  if(rid){row.rid=rid; d.ground.splice(ri,0,row);}
+     id), not a fresh one ([LW-LOAD-RELAND-RID], 26 Oct 26): the working-out may land the row again,
+     and the counts compare rows by that name — a fresh one read as one row taken off and one added. One request, one row, one name, however it got there. */
+  row.rid=rid||landedRid(key,DAYS,HOOKS.baseRowIds?HOOKS.baseRowIds():undefined,undefined,+di);
   /* …past every name the SAVED week holds, not only the screen's (the code read's F1): a dead row of this request on a day it
      no longer covers stays in the saved copy, and the working-out names past it — so must this, or the saved week's "first
      seen wins" renames the row at random and the count reads it as one off and one on again */
-  else{row.rid=landedRid(key,DAYS,HOOKS.baseRowIds?HOOKS.baseRowIds():undefined); ri=placeRequestRow(d,row);}
+  const ri=placeRequestRow(d,row);
   inp.acc='g';
   if(rid){
     /* the restored row is the ISSUED one, not a draft addition: mark the edit (so the funnel's
        history + reconcile run) without registering a structural add, which would make a later
-       removal of it read as "never issued" */
+       removal of it read as "never issued" (the ring alone, as on any accepted row: D4882) */
     markEdit(`gr:${di}.${ri}.prog`);
+    HOOKS.flashAdded(`gr:${di}.${row.rid}.prog`);
     return true;
   }
   /* markStructuralAdd, not trackStructuralAdd+noteChange (owner audit, 15 Aug
@@ -652,8 +636,8 @@ export function acceptedDay(inp:any){
   return -1;
 }
 /* RECONCILE A DAY'S GROUND FILING AFTER A WHOLE-DAY REPLACEMENT (P2-REV2-05).
-   A recovery (loadVersionToWorkingCopy), a draft switch (draftSelect) or a
-   template apply (applyDayTpl) replaces DAYS[di] wholesale — and the replacement
+   A template apply (applyDayTpl) or an Undo (a load and a draft switch bring the
+   inputs' own rows with them: drafts.ts dayFromPlan) replaces DAYS[di] wholesale — and the replacement
    content may not carry the ground row an input was filed 'g' onto. But those
    paths touch DAYS, not INPUTS, so the input keeps acc='g' with NO row behind it:
    a DANGLING filing. Left alone, a later AL freezes that 'g' into its snapshot

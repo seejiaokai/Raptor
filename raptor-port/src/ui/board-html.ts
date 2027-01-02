@@ -12,7 +12,7 @@ import { hhmm, fmtHM, parseHM } from '../engine/time'
 import { sevOf, chipOf } from '../engine/validate'
 import { whoArr, acceptedDay } from '../engine/slots'
 import { alAttr, bookTail } from '../engine/publish'
-import { groundOrder } from '../engine/order'
+import { drawnGround, timesAstray } from '../engine/order'
 import { esc, PIOPEN, notePub } from '../state/view'
 import { canEditSched } from '../state/auth'
 import { isMember } from '../state/perms'
@@ -88,9 +88,19 @@ export function sbNudge(_addr:any,_ro?:any){ return ''; }
    board renders no live control at all. `addr` is the section address
    engine/reorder.ts's sortsec dispatch in boardMbtn parses — NOT a mv:
    address, sorting is a whole-section operation, not a row move. */
-export function sbSortBtn(addr:any,ro?:any){
+/* `astray`: the list's times are out of order (D4883): the button that puts them right is amber, its words and its edge, and asks "Auto sort?", until
+   they are. One press sorts either way. */
+/** …put right in place while the caret holds its section, which is written again only as the caret leaves it (SchedBoard.tsx), so that it asks the moment
+ *  a time is typed (D4883) */
+export function refreshSortSign(root:HTMLElement|null,di:any){
+  const b=root&&root.querySelector<HTMLElement>(`[data-sortsec="g.${di}"]`); if(!b||!DAYS[di])return;
+  const t=document.createElement('template'); t.innerHTML=sbSortBtn(`g.${di}`,false,timesAstray(DAYS[di]));
+  const now=t.content.firstElementChild as HTMLElement; if(b.className===now.className)return;
+  b.className=now.className; b.title=now.title; b.lastChild!.textContent=now.lastChild!.textContent;
+}
+export function sbSortBtn(addr:any,ro?:any,astray?:boolean){
   /* the typed ⇅ is the app's drawn Reorder mark (owner D1703, 5 Nov 26) */
-  return ro?'':`<button class="mbtn" data-sortsec="${addr}" title="Sort this section">${glyphSvg(REORDER_INNER)} Auto sort</button>`;
+  return ro?'':`<button class="mbtn${astray?' astray':''}" data-sortsec="${addr}" title="${astray?'Times out of order. Sort this section.':'Sort this section'}">${glyphSvg(REORDER_INNER)} Auto sort${astray?'?':''}</button>`;
 }
 
 export const SB_BANDS=[
@@ -680,7 +690,7 @@ function sbGrRowHTML(d:any,di:any,x:any,ri:any,ro:any,onCmn:boolean):string{
 export function sbGroundPanel(d:any,di:any,pv?:any,ro?:any){
   const rows=d.ground||[];
   /* the rows it draws — an input filed for ALL / ALL AVAIL is drawn on the Common Programme (owner D955, html.ts onCommon) */
-  const drawnG=groundOrder(rows,d.gman).filter(({row}:any)=>!onCommon(row));
+  const drawnG=drawnGround(d);
   /* + Inputs (owner, 19 Aug 26 — moved here from the Personal Inputs panel and
      renamed): a scheduler adds an activity input (Meeting, CSE…) FROM the
      ground programme, and it lands ON the ground programme — the dialog offers
@@ -688,14 +698,13 @@ export function sbGroundPanel(d:any,di:any,pv?:any,ro?:any){
      onto this section (see interactions.ts / ui/inputedit.tsx). "+ Item" beside
      it stays the bare-row add for things that are not anybody's input. */
   let s=`<div class="sb-panel grnd"><div class="sb-ph">Ground Programme `
-    +(ro?'':`<span class="gctl"><button class="sb-addinp" data-inpadd="${di}.g" title="Add a personal input (meeting, course…) — it goes straight onto the Ground Programme">+ Inputs</button>${sbSortBtn(`g.${di}`,ro)}<button class="mbtn add" data-gradd="${di}" title="Add a ground item">+ Item</button></span>`)+`</div><div class="sb-pb">`;
+    +(ro?'':`<span class="gctl"><button class="sb-addinp" data-inpadd="${di}.g" title="Add a personal input (meeting, course…) — it goes straight onto the Ground Programme">+ Inputs</button>${sbSortBtn(`g.${di}`,ro,timesAstray(d))}<button class="mbtn add" data-gradd="${di}" title="Add a ground item">+ Item</button></span>`)+`</div><div class="sb-pb">`;
   /* the one line saying where an input on this list is taken off (D943, D947 — html.ts GP_TAKEOFF_NOTE, the week's twin) */
   /* (a row whose Reject stands under Personal Inputs: its input there and the row its own — a kept or orphaned row is not) */
   if(!ro&&drawnG.some(({row:x}:any)=>requestOfBox(d,x)))s+=`<div class="sb-pinote">${GP_TAKEOFF_NOTE}</div>`;
   if(!drawnG.length)s+=`<div class="sb-empty">No ground items yet — “+ Item” adds one.</div>`;
   else{
     s+=C6;
-    /* same render-time ordering as the week — keys keep their model index */
     /* A SHARED INPUT IS ONE ROW HERE TOO (owner D661, D743 — pictures 3 and 4; html.ts's ground loop is the week's twin,
        engine/grouprows.ts the one answer both read): the lead draws the one name box, the one pair of time boxes, the
        one remark box, the one set of row buttons and the one grip; the other members draw nothing. Every puck keeps

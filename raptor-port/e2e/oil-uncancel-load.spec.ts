@@ -3,16 +3,16 @@ import { login, go, monthStill } from './app'
 
 /* THE SMALL OIL JOB, IN THE BUILT APP ([OIL-UNCANCEL-UNASKED] — owner D816; [OIL-LOAD-VERSION-UNASKED] — owner D818).
    What only a real browser can say: that the "not answered" bar holds its longest words and both its buttons on ONE
-   line at a phone's width and at 320 wide; that the day's one list, opened by a load made from the full-screen
-   Scheduler Board, stands ABOVE the board with its buttons reachable; and that the whole road — the board's cancel
+   line at a phone's width and at 320 wide; that a load made from the full-screen Scheduler Board names what it left out
+   in a box that can be pressed closed; and that the whole road — the board's cancel
    sheet, the question, the bar, the answer — is wired through the app's own controls. The rules themselves are unit
    tests: ui/oilwait.test.tsx (its blocks ON10 and ON11), leavewar/holnotice.test.tsx (the list's heading).
 
      D816  the cancel taken off an input with no OIL answer on a non-working day: the question first, in the un-cancel's
            own words; left unanswered it stays cancelled and the bar says so; answered, it is brought back with its
            answer and says "Restored"
-     D818  a published version loaded back: the note ends with how many inputs it put back need an OIL answer, and that
-           day's one list opens — headed as the public holiday it is — above the board
+     (turned 1 Jan 27; it was D818's list) a published version loaded back puts no input back: the note says how many are left
+           out, the box names each, and no OIL list opens
 
    The demo week is 13–19 Jul 2026 (day 2 = Wed 15, 4 = Fri 17, 5 = Sat 18). */
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
@@ -143,11 +143,12 @@ test('D816 — the cancel taken off on a Saturday: the question first; left, the
   } finally { await context.close() }
 })
 
-test('D818 — a published version loaded back from the Scheduler Board: the note counts the input it put back that needs an OIL answer, and the day’s one list stands above the board', async ({ page }) => {
+test('a published version loaded back from the Scheduler Board: the input rejected since stays off, the box names it at the top of the checks, and no OIL list opens', async ({ page }) => {
   test.setTimeout(120_000)
   await page.setViewportSize({ width: 1440, height: 900 })
   await login(page)
   const id = await file(page, '2026-07-17', 'Range brief')
+  const long = await file(page, '2026-07-17', 'Squadron standards brief for the exercise')
   /* Friday published with the input on its programme */
   await board(page, 4)
   const sels = page.locator('#schedBoard .sb-sign select:visible, #schedBoard [data-sign] select:visible')
@@ -177,26 +178,28 @@ test('D818 — a published version loaded back from the Scheduler Board: the not
   for (const x of ['win-days-x', 'win-inputsset-x']) if (await tid(page, x).count()) await tid(page, x).click()
   /* taken off the programme, then the Original loaded back — from the board */
   await board(page, 4)
-  await rowBtn(page, 4, id, 'grdel')
-  await page.waitForFunction(id => (window as any).INPUTS.find((x: any) => String(x.iid) === id).acc !== 'g', id)
+  for (const one of [long, id]) {
+    await rowBtn(page, 4, one, 'grdel')
+    await page.waitForFunction(id => (window as any).INPUTS.find((x: any) => String(x.iid) === id).acc !== 'g', one)
+  }
   await page.locator('#schedBoard [data-planmenu="4"]').first().click()
   const pv = page.locator('[data-planpv]').first()
   const ver = await pv.getAttribute('data-planpv')
   await pv.click()
   const load = page.locator(`#schedBoard button[data-restore="4"][data-rver="${ver}"]`)
-  await load.first().click()                                   // arms the confirm: there is an unpublished edit to discard
-  await load.first().click()
-  await expect.poll(() => noteNow(page)).toBe('Friday is back to the Original. Viewers still see the Original. 1 input needs an OIL answer.')   // (owner D863)
-  expect((await rec(page, id))!.acc, 'the load put it back on the programme').toBe('g')
-  /* the day's one list: open, headed as the holiday, with this input — and above the full-screen board */
-  const win = tid(page, 'win-oilday')
-  await expect(win).toBeVisible()
-  await expect(win.locator('.win-bar')).toContainText('Public holiday · Walk holiday')
-  const yes = tid(page, `odl-yes-${id}`)
-  await expect(yes).toBeVisible()
-  expect(await yes.evaluate((y: HTMLElement) => { const r = y.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && (top === y || y.contains(top)) }), 'its Yes is the top thing at its own place — not behind the board').toBe(true)
-  /* answered there: written, and the list closes */
-  await yes.click()
-  await tid(page, 'odl-save').click()
-  await expect.poll(async () => (await rec(page, id))!.oil).toEqual({ '2026-07-17': 0.5 })
+  await load.first().click()                                   // (one press: a Reject is no edit it discards)
+  await expect.poll(() => noteNow(page)).toBe('Friday is back to the Original, but 2 inputs are left out. Viewers still see the Original.')
+  expect((await rec(page, id))!.acc, 'the load left it rejected').toBe('r')
+  const box = page.locator('#sbWarn > .leftout')
+  await expect(box).toBeVisible()
+  expect(await box.evaluate(b => b === b.parentElement!.firstElementChild), 'first in the checks').toBe(true)
+  await expect(box.locator('.lo-n').first()).toHaveText('RANGE BRIEF'); await expect(box.locator('.lo-s')).toHaveText(['Rejected', 'Rejected'])
+  /* a long name takes a part of the width, never the room of the people beside it: a callsign stays on one line */
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await box.locator('.lo-w').evaluateAll(ws => ws.map(w => { const r = document.createRange(); r.selectNodeContents(w); return r.getClientRects().length })), `the people at ${width}`).toEqual([1, 1])
+  }
+  await expect(tid(page, 'win-oilday')).toHaveCount(0)
+  await box.locator('.lo-x').click()
+  await expect(page.locator('.leftout')).toHaveCount(0)
 })

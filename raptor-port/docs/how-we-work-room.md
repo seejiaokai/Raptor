@@ -46,15 +46,17 @@ never needs his yes.
 | §The rules diet | 16,500 |
 | §The platform and the database | 14,650 |
 | §Readers and checks | 10,133 |
-| §Order of work | 17,200 |
+| §Order of work | 17,440 |
 | §Multi-squadron reads and one-offs | 10,654 |
 | §Mock-ups and question pages | 7,200 |
-| §Walks and his PC | 6,700 |
+| §Walks and his PC | 7,100 |
 
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 31 Dec 26 (chat 683, again), as D4870's lines came in from `main` beside D4861's, the page 306 bytes over: D4861's line on what the shorter print shows, needed only by the job that builds it, moved word for word to §Readers and checks, marked there as not built, that figure raised by its size; three phrases there shortened. On the page a pointer and half a line on the full rows, each said at the top of the page or in `doc-structure.md`, taken out. Compared before and after by a fresh Opus, which worded the mark and saw the two cuts.
+**Last tidied:** 1 Jan 27 (chat 680), as `main` came into `claude/lookback-published`: that branch's two one-off lines for pull request 1088 (D4690 in §Walks and his PC, D4782 in §Order of work) shortened, both still in force; the sections still 373 and 165 bytes over with `main`'s new lines, so their figures go from 6,700 to 7,100 and from 17,200 to 17,400. A fresh Opus compared before and after the same day: the words it asked for are put back in both, the line of D4782 shortened again round them; still 33 bytes over, so §Order of work goes from 17,400 to 17,440. Both lines leave when pull request 1088 is live.
+
+**Before that, on `main`:** 31 Dec 26 (chat 683, again), as D4870's lines came in from `main` beside D4861's, the page 306 bytes over: D4861's line on what the shorter print shows, needed only by the job that builds it, moved word for word to §Readers and checks, marked there as not built, that figure raised by its size; three phrases there shortened. On the page a pointer and half a line on the full rows, each said at the top of the page or in `doc-structure.md`, taken out. Compared before and after by a fresh Opus, which worded the mark and saw the two cuts.
 
 **Before that:** 31 Dec 26 (chats 679 and 683), for D4861's line: seven "When-needed guide" pointers and one sentence on walks, each said elsewhere on the page, taken out, and two lines that leaned on a pointer now name their section; no figure raised. Compared before and after by a fresh Opus.
 
@@ -63,6 +65,8 @@ which job's lines came in, and who compared before and after.
 **Before that:** 29 Dec 26 (chat 657), as the database limits test's rulings came in from its branch: its own rules (eighteen lines, two halves of another and the line on how the IT side's kit is run once) moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`, one pointer line left in §The platform and the database; that section's figure not raised, with room made for what every chat on the database needs (Teams messages, old data, the full test before the hand-over, the IT side's kit, the hidden bar). On the page the held room is used and its row out: 151 bytes of the 4,850 taken, the figure down to 41,754. A fresh Opus compared before and after.
 
 **Before that:** 28 Dec 26 (chat 634), for D4770's eight lines in §The platform and the database: three lines there shortened (looking at his work environment, React Doctor, February 2027), 297 bytes, then its figure raised from 12,000 to 14,650, no more room seen that drops no rule. One fresh Opus worded the shorter lines; another compared them before and after.
+
+**Before that:** 28 Dec 26 (chat 641), as `main` came in with D4701's words, §Walks and his PC standing 66 bytes over: the line of the one-off D4690 and the line on where a refusal points chats shortened; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26.
 
 **Before that:** 28 Dec 26 (chat 628), for D4692's line, the page standing full: the line on where a live walk runs moved word for word to §Walks and his PC, which the page's top list opens before a walk; the two lines on a fault he finds joined into one, shorter, its first half pointing to `.claude/rules/bug-check.md`, which every chat loads too; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26, whose words the joined line now has.
 

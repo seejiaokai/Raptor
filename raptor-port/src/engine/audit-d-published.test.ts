@@ -64,7 +64,6 @@ function scramble() {
     { prog: 'G-PM', str: '1400', end: '1500', rmks: '', who: '' },
     { prog: 'G-AM', str: '0800', end: '0900', rmks: '', who: '' },
   ]
-  d.gman = false
   d.allhands = [
     { prog: 'A-PM', sub: '', str: '1500', end: '1600', who: [] },
     { prog: 'A-AM', sub: '', str: '0700', end: '0800', who: [] },

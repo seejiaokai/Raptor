@@ -4,10 +4,10 @@ import {
   canonicalContent, canonicalDiff, entryJump, inputRowIds, isList, peopleOf, placeJump,
   type DeltaEntry,
 } from './canonical'
-import { onCommon } from './grouprows'
-import { match, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
+import { match, matchLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
-import { groundOrder } from './order'
+import { drawnGround as drawnRows, ruleOrder } from './order'
+import { ROW_LISTS } from './orderplaces'
 import { whoId } from './people'
 import { intimeFold, lineRead, parseReportingLines } from './reporting'
 import { posKey, ridKey, rowsOf } from './rowids'
@@ -74,7 +74,7 @@ export function aspectOf(addr: string): Address {
     case 'dn': return field('dn:' + path(2), 'what', a.length === 2)
     case 'sn': case 'pn': case 'dtn': case 'gn': return field(p + ':' + a[0], 'what', a.length === 1)
     case 'mov': return field(addr, 'order', a.length === 2 &&
-      ['wave', 'programme', 'ground', 'dutyblock', 'sim', 'formation', 'aircraft', 'duty'].includes(a[1]))
+      ROW_LISTS.some(k => k === a[1]))
     default: return { item: addr, aspect: 'what', unknown: true }
   }
 }
@@ -139,7 +139,15 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
     const list: unknown = JSON.parse(json)
     return (Array.isArray(list) ? list : [list]).map(textOf)
   }
-  const from = texts(e.from!), to = texts(e.to!)
+  const { a, b, reordered, lines } = waveMatch(addr.startsWith('it:'), was, is, texts(e.from!), texts(e.to!))
+  const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
+    boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
+  if (reordered) result.push({ item: keys[0], aspect: 'order', boxes: [orderBox(addr, words(a), words(b))], jump, keys })
+  return result
+}
+/** WHICH LINE OF A WAVE'S LIST IS WHICH, between any two days: the one matching. The count asks it of the day that went out and the day
+ *  as it stands, the history of one act's before and after (engine/waiting.ts). */
+export function waveMatch(intime: boolean, was: Wave, is: Wave, from: string[], to: string[]) {
   const list = (lines: string[]): Entry[] => lines.map((word, at) => ({ word, at }))
   const a = list(from), b = list(to)
   const names = callsigns(was, is)
@@ -149,22 +157,51 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
   const apart = (line: string) => line.trim() ? read.get(line)!.apart : null
   const like = remembered()
   const { places, whole } = sameLines(from, to, [worded, worded],
-    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times, [apart, apart])
-  const { reordered, lines } = pairLines(a, b, places, like, whole)
-  const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
-    boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
-  if (reordered) result.push({ item: keys[0], aspect: 'order', boxes: [orderBox(addr, words(a), words(b))], jump, keys })
-  return result
+    intime ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times, [apart, apart])
+  return withColours(a, b, matchLines(a, b, places, like, whole))
 }
 
 // D4165. Matched by their words, as a wave's lines are. Hidden ids and words
 // disagree as soon as a note is retyped, and nobody can see an id, so it never
 // moves the number: it only says which note a changed one was.
-function writtenNotes(base: Day, now: Day, di: number): Unit[] {
-  const prefix = 'dn:' + di
+export function noteMatch(base: Day, now: Day) {
   const list = (d: Day): Entry[] => (d.notes || []).map((n, at) => ({ word: noteText(n), at, id: n?.rid }))
   const a = list(base), b = list(now)
-  const { reordered, lines } = pairLines(a, b)
+  return withColours(a, b, matchLines(a, b))
+}
+// Only a painter asks for kept. The count and history take lines and stood unchanged.
+// D98, D2618: take the issued copies from the count's ordered pairs, and leave its changed
+// and added cells on the live side alone. Pair the rest of each word in order. The count
+// can trade two equal partners to name a cell, but that must never exchange their colours.
+function withColours(a: Entry[], b: Entry[], match: ReturnType<typeof matchLines>) {
+  return { a, b, ...match, get kept() {
+    const { stood, lines } = match
+    const changed = new Set(lines.map(([, j]) => j))
+    const sources = new Set(stood.filter(([i, j]) => a[i].word === b[j].word).map(([i]) => i))
+    const live = new Map(b.map((x, j) => [x.id, { word: x.word, changed: changed.has(j) }]))
+    // Notes alone can settle which copy was deleted. A missing note, or one now keeping
+    // a different issued word, yields to an identical survivor. Leave actual edits to the
+    // count's pairs. Never follow a mere exchange of identities between equal words.
+    a.forEach(({ id, word }, i) => {
+      if (!id || sources.has(i) || live.get(id)?.word !== word) return
+      const gone = [...sources].find(k => {
+        const now = live.get(a[k].id)
+        return a[k].word === word && !now?.changed && now?.word !== word
+      })
+      if (gone !== undefined) { sources.delete(gone); sources.add(i) }
+    })
+    const copies = new Map<string, number[]>()
+    a.forEach(({ word }, i) => {
+      if (!sources.has(i)) return
+      if (!copies.has(word)) copies.set(word, [])
+      copies.get(word)!.push(i)
+    })
+    return b.map(({ word }, j) => changed.has(j) ? -1 : copies.get(word)?.shift() ?? -1)
+  } }
+}
+function writtenNotes(base: Day, now: Day, di: number): Unit[] {
+  const prefix = 'dn:' + di
+  const { a, b, reordered, lines } = noteMatch(base, now)
   const result: Unit[] = lines.map(([i, j]) => {
     const old = i === undefined ? undefined : a[i], live = j === undefined ? undefined : b[j]
     // editlog's stable place (pl) and its positional key are distinct.
@@ -184,26 +221,28 @@ function writtenNotes(base: Day, now: Day, di: number): Unit[] {
 // The rows drawn on the Ground Programme on both days, each day's in its own
 // order. An input's row that becomes ALL AVAIL leaves that list (D955), and
 // nobody put the others in a new order by it.
+/** the Ground Programme's rows as it is drawn, less an input's row on the Common Programme */
+export const drawnGround = (d: Day): GroundRow[] => drawnRows(d).map(x => x.row)
 function groundOnBoth(base: Day, now: Day): [GroundRow[], GroundRow[]] {
-  const drawn = (d: Day): GroundRow[] => groundOrder(d.ground, d.gman).filter(x => !onCommon(x.row)).map(x => x.row)
+  const drawn = drawnGround
   const before = drawn(base), after = drawn(now)
   const on = (rows: GroundRow[], other: GroundRow[]) => rows.filter(r => r.rid && other.some(x => x.rid === r.rid))
   return [on(before, after), on(after, before)]
 }
 
-// D4165. The times explain two rows that changed places when they stand
-// differently to each other on the two days and neither day is drawn against
-// its own times. No start is last. The by-hand flag is not read: nobody can see
-// it, and with it a row dragged away and put back added a change (D109).
+// D4165, D4882. A new time moves no line by itself, but Auto sort, and an input that comes to the day, put rows by their starts, so a
+// time typed and the list sorted is the time alone. Their times did it where the rule the sort goes by (order.ts) has the two as
+// they went out by the starts of that day, and as they stand now by today's. Anything else is an order somebody gave them.
+/** Two ground rows that changed places, x above y as the day went out: is it an order somebody gave them, or their times? */
+export const turnedByHand = (x: GroundRow, y: GroundRow, xNow: GroundRow, yNow: GroundRow): boolean => {
+  const was = ruleOrder(x, y), is = ruleOrder(yNow, xNow)
+  return !(was <= 0 && is <= 0 && (was || is))   // (0 only where their ids do not say which came first: then one of the two days must)
+}
 function groundReordered(before: GroundRow[], after: GroundRow[]): boolean {
   const place = new Map(after.map((r, i) => [r.rid, i]))
-  const start = (r: GroundRow) => parseHM(r.str) ?? Infinity
-  const side = (x: GroundRow, y: GroundRow) => start(x) === start(y) ? 0 : start(x) < start(y) ? -1 : 1
   return before.some((x, i) => before.slice(i + 1).some(y => {
     const p = place.get(x.rid)!, q = place.get(y.rid)!
-    if (p < q) return false
-    const was = side(x, y), is = side(after[p], after[q])
-    return was === is || was > 0 || is < 0
+    return p >= q && turnedByHand(x, y, after[p]!, after[q]!)
   }))
 }
 

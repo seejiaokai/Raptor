@@ -1383,130 +1383,58 @@ describe('the un-cancel that waits names its row by where the input stands NOW (
    — the load itself is not held." Readings told to him: the list is D782's own, for the day that was loaded; nothing is
    added where none needs an answer; a cancelled input does not count (D814). The load is made through its own routed
    button, as the app's preview bar makes it; the day is published by the engine's own publish. */
-describe('a published version loaded back: how many inputs need an OIL answer, and the day\'s one list opens (D818) (ON11)', () => {
+/* TURNED 1 Jan 27 (his "Yes" to Question 8): a load put inputs back, so its note ended "1 input needs an OIL answer." and the day's list opened (D818, D862).
+   It puts none back now, so it leaves none to answer; the input it leaves off is named in its box (ui/leftout.test.tsx) and asks its question when it is accepted (ON9). */
+describe('a published version loaded back puts no input back, so it asks for no OIL answer and opens no list (ON11)', () => {
   const pressRouted = (set: (b: HTMLElement) => void) => {
     const b = document.createElement('button'); set(b); document.body.appendChild(b)
     try { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) } finally { b.remove() }
   }
-  const takeOff = () => pressRouted(b => { b.dataset.acc = 'x'; b.dataset.accd = String(SAT); b.dataset.acck = String(inpId(rec())) })
-  /* the load: its first press arms the confirm where the working copy has changes to discard, the second makes it */
-  const load = () => {
-    const ver = String(dayCurVer(SAT))
-    for (let i = 0; i < 2 && riOf() < 0; i++) pressRouted(b => { b.dataset.restore = String(SAT); b.dataset.rver = ver })
-  }
-  const publishSat = () => { sign(SAT); setDayApproved(SAT, true) }
-  it('an unanswered input the load put back: the note says "1 input needs an OIL answer" and the list opens for that day', async () => {
+  const off = (di: number, r: any) => pressRouted(b => { b.dataset.acc = 'x'; b.dataset.accd = String(di); b.dataset.acck = String(inpId(r)) })
+  const load = (di: number) => { const ver = String(dayCurVer(di)); pressRouted(b => { b.dataset.restore = String(di); b.dataset.rver = ver }) }
+  const publishDay = (di: number) => { sign(di); setDayApproved(di, true) }
+  it('an unanswered input rejected since: it stays off, no tail, no list', async () => {
     await boot()
     file(['bane'], SAT)                       // on Saturday's programme, with no answer
-    publishSat()
-    takeOff()
+    publishDay(SAT); off(SAT, rec())
     expect(riOf(), 'the premise: taken off the programme since it was published').toBe(-1)
     SAID = []
-    load()
-    expect(riOf(), 'the load put its row back').toBeGreaterThanOrEqual(0)
-    const said = SAID.join(' | ')
-    expect(said).toContain('Saturday is back to the Original.')   // the shortened note (owner D863)
-    expect(said, 'the tail, in his words').toContain(' 1 input needs an OIL answer.')
-    /* (`plain`: a Saturday is a weekend, not a public holiday — the list's heading must not call it one) */
-    expect(pops.OILLIST, 'the day\'s one list is open, for that day').toEqual({ from: SAT_ISO, to: SAT_ISO, name: '', fresh: false, plain: true, unit: 'u142', quiet: true })
-    expect(view.OILWAIT, 'the load itself was not held').toBeNull()
+    load(SAT)
+    expect([riOf(), rec().acc]).toEqual([-1, 'r'])
+    expect(SAID.join(' | ')).toBe('Saturday is back to the Original, but 1 input is left out. Viewers still see the Original.')
+    expect([pops.OILLIST, view.OILWAIT]).toEqual([null, null])
   })
-  it('the input it put back is already answered: nothing is added and no list opens', async () => {
-    await boot()
-    file(['bane'], SAT, { [SAT_ISO]: 0.5 })
-    publishSat()
-    takeOff()
-    SAID = []
-    load()
-    expect(riOf()).toBeGreaterThanOrEqual(0)
-    expect(SAID.join(' | ')).toContain(' is back to ')
-    expect(SAID.join(' | ')).not.toContain('OIL answer')
-    expect(pops.OILLIST).toBeNull()
-  })
-  it('a cancelled input put back does not count (D814): no tail, no list', async () => {
-    await boot()
-    file(['bane'], SAT)
-    expect(rowMark(rowKey(), 'cx', true, 'WX')).toBe('done')
-    publishSat()
-    takeOff()
-    SAID = []
-    load()
-    expect(riOf()).toBeGreaterThanOrEqual(0)
-    expect(rec().cx).toBe(true)
-    expect(SAID.join(' | ')).not.toContain('OIL answer')
-    expect(pops.OILLIST).toBeNull()
-  })
-  it('two inputs put back, one answered: it counts the one', async () => {
-    await boot()
-    file(['bane'], SAT)
-    file(['pike'], SAT, { [SAT_ISO]: 0.5 }, { title: SECOND })
-    publishSat()
-    pressRouted(b => { b.dataset.acc = 'x'; b.dataset.accd = String(SAT); b.dataset.acck = String(inpId(rec(SAT, TITLE))) })
-    pressRouted(b => { b.dataset.acc = 'x'; b.dataset.accd = String(SAT); b.dataset.acck = String(inpId(rec(SAT, SECOND))) })
-    expect([riOf(SAT, TITLE), riOf(SAT, SECOND)]).toEqual([-1, -1])
-    SAID = []
-    const ver = String(dayCurVer(SAT))
-    for (let i = 0; i < 2 && riOf() < 0; i++) pressRouted(b => { b.dataset.restore = String(SAT); b.dataset.rver = ver })
-    expect(riOf(SAT, TITLE)).toBeGreaterThanOrEqual(0); expect(riOf(SAT, SECOND)).toBeGreaterThanOrEqual(0)
-    expect(SAID.join(' | ')).toContain(' 1 input needs an OIL answer.')
-    expect(pops.OILLIST).toEqual({ from: SAT_ISO, to: SAT_ISO, name: '', fresh: false, plain: true, unit: 'u142', quiet: true })
-  })
-  /* (the fresh read, F1) An input of several days has ONE row, on its first day. Its unanswered day can be another day
-     than the one loaded — and the load still put it back, and it still needs its answer: it is counted, and the list
-     opens for the day that needs the answer. */
-  it('an input of two days put back by a load of its FIRST day, its unanswered day the second: counted, and the list opens for that day', async () => {
+  it('an input of two days, its unanswered day the second, by a load of its first: the same', async () => {
     await boot()
     const FRI = 4
     /* Fri 17 – Sat 18, filed with no answer for its Saturday (the state a late holiday, or an older filing, leaves) */
     expect(commitInput(null, draftOf({ person: 'bane', type: 'Meeting', title: TITLE, date: 'Jul 17', endDate: 'Jul 18', yr: 2026, allday: true, remarks: '' }), ['bane'])).toBe(true)
-    const two = () => { const l = INPUTS.filter((x: any) => x.title === TITLE) as any[]; expect(l).toHaveLength(1); return l[0] }
-    const stands = () => two().acc === 'g' || two().acc === 'u'
-    expect(stands(), 'the premise: it stands on the schedule (' + two().acc + ')').toBe(true)
-    expect(two().oil, 'the premise: no answer').toBeUndefined()
-    sign(FRI); setDayApproved(FRI, true)
-    pressRouted(b => { b.dataset.acc = 'x'; b.dataset.accd = String(FRI); b.dataset.acck = String(inpId(two())) })
-    expect(stands(), 'the premise: taken off since Friday was published').toBe(false)
-    SAID = []
-    const ver = String(dayCurVer(FRI))
-    for (let i = 0; i < 2 && !stands(); i++) pressRouted(b => { b.dataset.restore = String(FRI); b.dataset.rver = ver })
-    expect(stands(), 'the load put it back: ' + SAID.join(' | ')).toBe(true)
-    expect(SAID.join(' | '), 'counted, though Friday itself has nothing to answer').toContain(' 1 input needs an OIL answer.')
-    expect(pops.OILLIST, 'the list opens for the day that needs the answer').toEqual({ from: SAT_ISO, to: SAT_ISO, name: '', fresh: false, plain: true, unit: 'u142', quiet: true })
-    /* the note, shortened (owner D863, 15 Oct 26 — "Shorten it"): short sentences, every fact kept but the edits the
-       confirming button already counted */
-    expect(SAID.join(' | ')).toBe('Friday is back to the Original. Viewers still see the Original. ' + TITLE + ' is on Saturday again too. 1 input needs an OIL answer.')
+    const two = () => (INPUTS as any[]).find(x => x.title === TITLE)
+    publishDay(FRI); off(FRI, two()); SAID = []
+    load(FRI)
+    expect(two().acc).toBe('r')
+    expect(SAID.join(' | ')).toBe('Friday is back to the Original, but 1 input is left out. Viewers still see the Original.')
+    expect(pops.OILLIST).toBeNull()
   })
-  it('an unanswered input that was on the programme all along is not "put back" by the load: no tail (the bell and its "OIL?" sign already carry it)', async () => {
+  it('an unanswered input that was on the programme all along: no tail (the bell and its "OIL?" sign already carry it)', async () => {
     await boot()
     file(['bane'], SAT)
     file(['pike'], SAT, { [SAT_ISO]: 0.5 }, { title: SECOND })
-    publishSat()
-    pressRouted(b => { b.dataset.acc = 'x'; b.dataset.accd = String(SAT); b.dataset.acck = String(inpId(rec(SAT, SECOND))) })
-    SAID = []
-    const ver = String(dayCurVer(SAT))
-    for (let i = 0; i < 2 && riOf(SAT, SECOND) < 0; i++) pressRouted(b => { b.dataset.restore = String(SAT); b.dataset.rver = ver })
-    expect(riOf(SAT, SECOND)).toBeGreaterThanOrEqual(0)
-    expect(SAID.join(' | ')).toContain(' is back to ')
-    expect(SAID.join(' | ')).not.toContain('OIL answer')
+    publishDay(SAT); off(SAT, rec(SAT, SECOND)); SAID = []
+    load(SAT)
+    expect([riOf() >= 0, riOf(SAT, SECOND)]).toEqual([true, -1])
+    expect(SAID.join(' | ')).toContain(' is back to '); expect(SAID.join(' | ')).not.toContain('OIL answer')
     expect(pops.OILLIST).toBeNull()
   })
 })
 
-/* "SWITCH TO THIS PLAN" SAYS WHAT IT LEFT TO ANSWER, AS A LOAD DOES (owner D865, 15 Oct 26 — "Questions 1-6 as
-   recommend", his question 3): a saved plan switched to can put an input back on a day where it has no OIL answer for a
-   non-working day. Its note ends "N input(s) need(s) an OIL answer." and the one list opens for the days that need the
-   answer, as the load's (D818, D862); and its note is short plain sentences the same way (D863). One shared reading, so
-   the two doors cannot count it two ways (ui/oilputback.ts). Driven through the switch itself (board.ts switchDraft — the
-   one body the plans menu, the preview's "Switch to this plan" and the plan editor's "Select" all call).
-   HOW A SWITCH PUTS AN INPUT BACK — ON A PUBLISHED DAY ONLY: there a plan without the input's row, switched to, unfiles
-   it ('g' → none — slots.ts reconcileDayFiling) and nothing lands it again (slots.ts autoAcceptInput leaves a published
-   day alone); the plan WITH the row, switched back to, files it again. On a day not yet published a filed input lands
-   by itself on whichever plan is live, so a switch never brings one back there (pinned below). A request taken off by
-   hand ('r') is NOT put back by a switch either: its row may stand again, but the request reads "taken off" until
-   Accept adopts the row — and Accept asks the OIL question itself (D793). That is the settled design of 28 Sep 26 (the
-   small-fixes plan, Fable F1: "the round trip stays as today: 'r' survives it"); the last case pins that this asks
-   nothing there. */
-describe('"Switch to this plan" that brings back an unanswered input says so, and the day\'s one list opens (D865) (ON12)', () => {
+/* "SWITCH TO THIS PLAN" ASKS NO OIL ANSWER (owner D4781, 29 Dec 26, narrowing D865 and D4004): whether an input is on is the input's own,
+   one answer for every plan of the day, so a switch puts none back and leaves none to answer. Until then a published day's plan parked
+   before an input was filed unfiled it, and the plan with the row brought it back, unanswered: the note ended "1 input needs an OIL
+   answer." and the day's one list opened, as a load's did (D818, D862; above). An input that still needs its answer keeps its "OIL?"
+   sign and its bell. The switch's note stays short plain sentences (D863). Driven through the switch itself (board.ts switchDraft —
+   the one body the plans menu, the preview's "Switch to this plan" and the plan editor's "Select" all call). */
+describe('"Switch to this plan" brings no input back, so it asks for no OIL answer and opens no list (D4781) (ON12)', () => {
   const pressRouted = (set: (b: HTMLElement) => void) => {
     const b = document.createElement('button'); set(b); document.body.appendChild(b)
     try { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) } finally { b.remove() }
@@ -1514,39 +1442,40 @@ describe('"Switch to this plan" that brings back an unanswered input says so, an
   /* two plans of the day: Plan A parked as the day stands now, Plan B the live copy — returns their ids */
   const twoPlans = (di = SAT) => { draftDup(di); const b = curDraftId(di)!; const a = dayDrafts(di).find((t: any) => t.id !== b)!.id; return { a, b } }
   /* Plan A parked WITHOUT the input's row, the input filed onto the live Plan B, the day published with it, then Plan A
-     switched to — so the input is unfiled, and Plan B switched back to brings it back */
+     switched to: the input stands there too */
   const setUp = (oil?: Record<string, number>) => {
     const p = twoPlans()
     file(['bane'], SAT, oil)
     sign(SAT); setDayApproved(SAT, true)
     expect(switchDraft(SAT, p.a)).toBe(true)
-    expect(riOf(), 'the premise: Plan A has no row for it').toBe(-1)
-    expect(rec().acc, 'the premise: the switch unfiled it').toBeFalsy()
-    pops.setOilList(null); SAID = []
+    expect(riOf(), 'Plan A has its row').toBeGreaterThanOrEqual(0)
+    expect(rec().acc, 'and it is on the programme still').toBe('g')
+    expect(pops.OILLIST, 'and the switch to it opened nothing').toBeNull()
+    SAID = []
     return p
   }
-  it('an unanswered input the plan brings back: the note ends "1 input needs an OIL answer." and the list opens for that day', async () => {
+  it('an unanswered input, filed on one plan: on the programme through a switch away and back, no word of OIL and no list', async () => {
     await boot()
     const { b } = setUp()
     expect(switchDraft(SAT, b)).toBe(true)
-    expect(riOf(), 'Plan B put its row back').toBeGreaterThanOrEqual(0)
-    expect(rec().acc, 'and it is on the programme again').toBe('g')
+    expect(riOf()).toBeGreaterThanOrEqual(0)
+    expect(rec().acc).toBe('g')
     /* Plan B is the day as it went out: nothing is pending against the Original */
-    expect(SAID.join(' | ')).toBe('Saturday is now "Plan B". Nothing is pending: it matches the Original. 1 input needs an OIL answer.')
-    expect(pops.OILLIST, 'the day\'s one list is open, for that day').toEqual({ from: SAT_ISO, to: SAT_ISO, name: '', fresh: false, plain: true, unit: 'u142', quiet: true })
+    expect(SAID.join(' | ')).toBe('Saturday is now "Plan B". Nothing is pending: it matches the Original.')
+    expect(pops.OILLIST).toBeNull()
     expect(view.OILWAIT, 'the switch itself was not held').toBeNull()
   })
-  it('the switch AWAY says what is pending, and asks nothing: the input it unfiled needs no answer now', async () => {
+  it('the switch AWAY, to the plan parked before it was filed: nothing is pending, and nothing is asked', async () => {
     await boot()
     const { a } = twoPlans()
     file(['bane'], SAT)
     sign(SAT); setDayApproved(SAT, true)
     SAID = []
     expect(switchDraft(SAT, a)).toBe(true)
-    expect(SAID.join(' | ')).toBe('Saturday is now "Plan A". 1 difference from the Original is pending.')
+    expect(SAID.join(' | ')).toBe('Saturday is now "Plan A". Nothing is pending: it matches the Original.')
     expect(pops.OILLIST).toBeNull()
   })
-  it('the input it brings back is already answered: nothing is added and no list opens', async () => {
+  it('an input already answered: the same', async () => {
     await boot()
     const { b } = setUp({ [SAT_ISO]: 0.5 })
     expect(switchDraft(SAT, b)).toBe(true)
@@ -1554,7 +1483,7 @@ describe('"Switch to this plan" that brings back an unanswered input says so, an
     expect(SAID.join(' | ')).toBe('Saturday is now "Plan B". Nothing is pending: it matches the Original.')
     expect(pops.OILLIST).toBeNull()
   })
-  it('a cancelled input brought back does not count (D814): no tail, no list', async () => {
+  it('a cancelled input (D814): the same, and it stays cancelled', async () => {
     await boot()
     const { a, b } = twoPlans()
     file(['bane'], SAT)
@@ -1590,7 +1519,7 @@ describe('"Switch to this plan" that brings back an unanswered input says so, an
     expect(SAID.join(' | ')).toBe('Saturday is now "Plan A". | Saturday is now "Plan B".')
     expect(pops.OILLIST).toBeNull()
   })
-  it('an input of two days brought back by a plan of its FIRST day, its unanswered day the second: counted, and the list opens for that day (D862)', async () => {
+  it('an input of two days, the plans of its FIRST day switched, its unanswered day the second: on the programme all along, no word of OIL, no list', async () => {
     await boot()
     const FRI = 4
     const { a, b } = twoPlans(FRI)
@@ -1600,23 +1529,24 @@ describe('"Switch to this plan" that brings back an unanswered input says so, an
     expect(two().oil, 'the premise: no answer').toBeUndefined()
     sign(FRI); setDayApproved(FRI, true)
     switchDraft(FRI, a)
-    expect(two().acc, 'the premise: unfiled by Plan A').toBeFalsy()
-    pops.setOilList(null); SAID = []
+    expect(two().acc).toBe('g')
+    SAID = []
     expect(switchDraft(FRI, b)).toBe(true)
     expect(two().acc).toBe('g')
-    expect(SAID.join(' | ')).toBe('Friday is now "Plan B". Nothing is pending: it matches the Original. 1 input needs an OIL answer.')
-    expect(pops.OILLIST, 'the list opens for the day that needs the answer').toEqual({ from: SAT_ISO, to: SAT_ISO, name: '', fresh: false, plain: true, unit: 'u142', quiet: true })
+    expect(SAID.join(' | ')).toBe('Friday is now "Plan B". Nothing is pending: it matches the Original.')
+    expect(pops.OILLIST).toBeNull()
   })
-  it('an Undo of the switch takes the row away again and opens nothing more', async () => {
+  it('an Undo of the switch leaves the row, and opens nothing', async () => {
     await boot()
     const { b } = setUp()
     expect(switchDraft(SAT, b)).toBe(true)
-    pops.setOilList(null); SAID = []
+    SAID = []
     globalUndo()
-    expect(riOf(), 'Plan A is live again, without the row').toBe(-1)
+    expect(curDraftId(SAT), 'Plan A is live again').not.toBe(b)
+    expect(riOf(), 'with the row').toBeGreaterThanOrEqual(0)
     expect(pops.OILLIST).toBeNull()
   })
-  it('a request TAKEN OFF by hand, then a plan with its row switched in: it still reads taken off, and the switch asks nothing — Accept will (the settled design of 28 Sep 26; D793)', async () => {
+  it('a request TAKEN OFF by hand, then the plan parked with its row switched in: it still reads taken off, its row stays off, and the switch asks nothing — Accept will (D793)', async () => {
     await boot()
     file(['bane'], SAT)
     const { a } = twoPlans()                              // Plan A parked WITH the row
@@ -1625,10 +1555,11 @@ describe('"Switch to this plan" that brings back an unanswered input says so, an
     SAID = []
     expect(switchDraft(SAT, a)).toBe(true)
     expect(rec().acc, 'still taken off').toBe('r')
+    expect(riOf(), 'no row').toBe(-1)
     expect(SAID.join(' | ')).toBe('Saturday is now "Plan A".')
     expect(pops.OILLIST).toBeNull()
   })
-  it('the plan editor\'s "Select" (✎ in the plans menu): where the switch opens the list, the editor closes, so the list is in front — and where it opens none, the editor stays (the walk, 15 Oct 26)', async () => {
+  it('the plan editor\'s "Select" (✎ in the plans menu): the editor stays, and a list already up is left as it was', async () => {
     await boot()
     const { a, b } = setUp()
     ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -1643,31 +1574,20 @@ describe('"Switch to this plan" that brings back an unanswered input says so, an
     }
     try {
       await act(async () => { root.render(<App />) })
-      /* the editor opened on Plan B (the live day is Plan A): Select brings the input back */
+      /* the editor opened on Plan B, the live day being Plan A */
       await act(async () => { pops.setDraftsEdit({ di: SAT, id: b }); store.notify() })
       expect(editorOpen(), 'the editor is up').toBe(true)
       await select()
-      expect(SAID.join(' | ')).toMatch(/ 1 input needs an OIL answer\.$/)
-      expect(pops.OILLIST, 'the list is open').toBeTruthy()
-      expect(editorOpen(), 'and the editor is gone from in front of it').toBe(false)
-      /* back to Plan A by the editor: no list is opened, and the editor stays for its other work */
-      pops.setOilList(null); SAID = []
-      await act(async () => { pops.setDraftsEdit({ di: SAT, id: a }); store.notify() })
-      await select()
-      expect(SAID.join(' | ')).toBe('Saturday is now "Plan A". 1 difference from the Original is pending.')
+      expect(SAID.join(' | ')).toBe('Saturday is now "Plan B". Nothing is pending: it matches the Original.')
       expect(pops.OILLIST).toBeNull()
-      expect(editorOpen(), 'the editor stays').toBe(true)
-      /* (the fresh read, F1) a list ALREADY open — another day's, left up, as it may be: it does not block the page — and
-         a Select that opens none: the editor stays, and the list it did not open is left as it was */
+      expect(editorOpen(), 'the editor stays for its other work').toBe(true)
+      /* (the fresh read, F1) a list ALREADY open — another day's, left up, as it may be: it does not block the page */
       const other = { from: '2026-07-15', to: '2026-07-15', name: '', fresh: false, plain: true }
-      await act(async () => { pops.setOilList(other); pops.setDraftsEdit({ di: SAT, id: b }); store.notify() })
+      await act(async () => { pops.setOilList(other); pops.setDraftsEdit({ di: SAT, id: a }); store.notify() })
       SAID = []
       await select()
-      await act(async () => { pops.setDraftsEdit({ di: SAT, id: a }); store.notify() })
-      pops.setOilList(other); SAID = []
-      await select()
-      expect(SAID.join(' | ')).toBe('Saturday is now "Plan A". 1 difference from the Original is pending.')
-      expect(editorOpen(), 'the editor stays: this Select opened nothing').toBe(true)
+      expect(SAID.join(' | ')).toBe('Saturday is now "Plan A". Nothing is pending: it matches the Original.')
+      expect(editorOpen(), 'the editor stays').toBe(true)
       expect(pops.OILLIST, 'the list that was up is left as it was').toEqual(other)
     } finally { await act(async () => { root.unmount() }); host.remove() }
   })
