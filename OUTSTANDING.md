@@ -5198,6 +5198,11 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 - On grid: compare `own ?? hint` on both sides, not only for an emptied box (a holiday "!!!" made on Inputs has no letters; one typed and rubbed out asks nothing: a test).
 - "Edit presets" opened by itself: the plan's point 6 wins (the long name while another page is shown).
 - To tell him, a reading: with the Calendar over the event window on the Leave War, Keep editing leaves the keys on the holiday form's button and brings nothing forward.
+**For the builder of part 3, from the reader who cleared it (2 Jan 27, chat 734), beside the plan for the same reason:**
+- A save refused at the last step says the store's own `NOT_SAVED`, "This change could not be saved.", wherever `gestureAnswer`'s message is empty or a programmer's ("type … not permitted for …"); part 2's holiday writers the same.
+- One test more: PH saved by "Save and move" on a published working day with a duty to answer, an answer picked and "Save" pressed in the OIL list, then the day tapped, then Undo three times: the move, the answers, the changes.
+- Camp on 14 Jul beside a bar Camp on 15–17, 15 alone picked: the move takes the whole bar and the 14th stays.
+- To tell him with the card's picture, a reading: one tapped day of an event repeated on several days, "Save and move" shows and moves that day alone.
 
 ### [EVENT-PICKED-PRESET] The event window saves another preset than the one picked, when the list of presets changes under it (31 Dec 26, chat 678) — OPEN, he is offered a simpler way first; only on his no, a fresh Astra designs it (D4856, step 3), then build
 **What:** live, pressed on both builds: Leave War, an empty Event cell, Off day, Edit presets, ✕ on PH, Done, Save: No Leave is saved. The window holds the pick as a place in the list. The kind decides whether work on the day earns OIL, so it is not a small one. The same root: PH pressed, "SC" typed, SC renamed: "SC" saved as a public holiday; two boxes changed close with no "Discard what you typed?" (D3613), as the count goes by places too.
