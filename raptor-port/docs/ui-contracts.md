@@ -5899,7 +5899,8 @@ Three things stay decided:
   leaves; a look saves nothing, and Undo of a pick puts the old plans back whole. Where a row stands (D4882): each plan keeps its own order and its
   own lines never move. An input's row takes the live row's words there, its new time too, at the place it has on that plan; one that left and came
   back since, or that the plan never held, stands where the time it came on with put it among that plan's lines, by the times they had then (D5000), so a
-  time given since turns nothing round; on a published day a pick can still show "1 pending" for an order dragged or sorted on one plan alone. No other plan takes an
+  time given since turns nothing round; on a published day a pick can still show "1 pending" for an order dragged or sorted on one plan alone, or where the two
+  plans' lists differ and one is out of time order, so that a new input stands above another meeting on one and under it on the other: right, not a fault (D5002). No other plan takes an
   order dragged by hand. A published day drawn alike with its rows at other stored places is judged on its own rows (`engine/validate.ts officialDiverges`),
   for a kept warning carries its row's stored place. A plan signed before such a change is not signed for the day it now makes. "To go out" names the input's own
   hand and never the picker's (`ui/pendlist.ts editRowOf`). **A load goes the same way** (D4885, the next bullet).

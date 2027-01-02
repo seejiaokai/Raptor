@@ -402,7 +402,7 @@ earlier of them on both plans it was so before that mend too. A version loaded t
 
 **Tests.** `ui/ground-load.test.tsx`: the two readers' three cases, each failing before. `ui/plan-place-random.test.tsx` asks the same rule of random days. Breaks: `scripts/handpass/breaks/2027-01-02-row-moved.json`.
 
-**After it.** Two fresh Astras and an Opus read the mend alone (D4341), then the walk. If a pick still turns round two inputs nobody moved, on plans whose own lines are the same and in the same order, rare or not: stop and tell him (D5000, D4856).
+**After it.** Two fresh Astras and an Opus read the mend alone (D4341), then the walk. If a pick still turns round two inputs nobody moved, on plans whose own lines are the same and in the same order, rare or not: stop and tell him (D5000, D4856); narrowed by §16 (D5002).
 Not this fault: a load that puts an input the version never had at the time it has then (D5000, D4885), or that brings back the version's own order; an input that stands elsewhere among a plan's own different lines; a drag or a sort made on one plan alone.
 
 ## 15. A day template keeps the order of the day's inputs (D5001, 2 Jan 27)
@@ -420,3 +420,11 @@ The third walk met it: a template put on one plan sent the day's meetings to the
 **Tests.** `ui/ground-template.test.tsx` (17, 14 failing before); `engine/order.test.ts` (2,000 random pairs); a template among the random presses of `ui/ground-cure-2` and `ui/plan-place-random`. Breaks: `scripts/handpass/breaks/2027-01-02-template-order.json`. **Three tests restated by D5001 (D4503):** `ground-cure-2` F2, LUNCH DRILL REVIEW to LUNCH REVIEW DRILL; `plan-came-sheets`, a template put on the live plan, LUNCH REVIEW to REVIEW LUNCH; `ground-cure-4` 1, a template, the meeting over BRIEF and no longer under it.
 
 **After it.** Two fresh Astras and an Opus read it alone (D4341), then a short walk. The stop of §14 stands.
+
+## 16. A new input at its time on each plan: right as it is (D5002, chat 731, 2 Jan 27)
+
+**Met by** both blind Astras, the Opus and the host: an input filed after a template was put on one plan can stand above another meeting there and under it on the other plan, so a pick turns the two round. `order.ts ruledPlace` weighs each plan's own list by itself; where that list is out of time order, more than one place fits equally badly and the lowest is taken. Older than §15, and met with no template where the plans' typed lines differ.
+
+**His ruling:** that is right. Each plan follows the rules: the new one is at its time, and the one out of place waits for a drag or Auto sort. Nothing is built for it, now or later. Words: `../briefs/2027-01-02-template-order-his-words.md`.
+
+**What stays a fault, and a stop (D5000, D4856):** a pick that turns round any two meetings nobody moved, save a new input and another meeting as ruled here; so too where a time given after both came on does it.
