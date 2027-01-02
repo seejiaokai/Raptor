@@ -159,6 +159,17 @@ note no note
 DONE
 GRANTED 2 places, port 4601
 
+===== b2h-30-D (20 s, 2 pictures)
+what lies over that day ["event-1-2026-07-30: under bidsheet-hd"]
+up ["event-sheet"] name Camp A keys event-text grid ["0-07-14=CAM"]
+DONE
+
+===== b2h-05-P (20 s, 2 pictures)
+what lies over that day ["event-1-2026-07-05: FREE"]
+up ["event-sheet"] name Camp A keys event-text grid ["0-07-14=CAM"]
+DONE
+GRANTED 2 places, port 4601
+
 ===== b3b-P (38 s, 14 pictures)
 made wrong | up ["event-sheet"] | red null | amber null | keys event-short | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
 CARD {"asks":"Move “Camp” with or without your changes? The new On grid letters aren’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
@@ -493,6 +504,22 @@ its-own-day | up ["event-move-banner"] | bar Nothing to move. Cancel | grid ["ba
 a-day-with-an-event | up ["event-move-banner"] | bar Those days already carry an event on this line. Cancel | grid ["band-0-07-08=Long","0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
 landed | up [] | bar null | grid ["band-0-07-08=Long","0-07-16=RES","0-07-22=CAM"] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note no note
 DONE
+
+===== b4g-D (46 s, 12 pictures)
+the bar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo GREY: Nothing to redo. | note no note
+all the words of the bar and above it: []
+landed | up [] | bar null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note no note
+undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the war’s dates or name | note Undid: the war’s dates or name
+undo 14 holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 14 Jul
+undo 14 holds {"name":"Camp","grid":"CAM","on":["tag-free"]}
+redo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | redo Redo — the war’s dates or name | note Redid: the event “Camp” on 14 Jul
+redo 14 holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+redo | up [] | bar null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | redo GREY: Nothing to redo. | note Redid: the war’s dates or name
+redo 22 holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+RELOADED | up [] | bar null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo. | redo GREY: Nothing to redo. | note no note
+reloaded holds {"name":"Camp","grid":"CAM","on":["tag-work"]}
+DONE
 GRANTED 1 places, port 4600
 
 ===== b4c2-toolbar-P (27 s, 2 pictures)
@@ -501,6 +528,369 @@ pressed at toolbar | up ["event-move-banner"] | bar Tap a day to move this event
 THE MOVE STILL WAITS
 Camp is ["Work"]
 after one Undo ["Off day"]
+DONE
+
+===== b4c2-gutter-P (22 s, 2 pictures)
+what lies at the spot ["DIV","stage",null,"▸ Manning\nBidding closed\nLegend\nJAN\nFEB\n"]
+pressed at gutter | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+the move is over
+Camp is ["Work"]
+after one Undo ["Off day"]
+DONE
+
+===== b4c2-names-P (22 s, 2 pictures)
+what lies at the spot ["TD","who",null,"EVENT 2"]
+pressed at names | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+THE MOVE STILL WAITS
+Camp is ["Work"]
+after one Undo ["Off day"]
+DONE
+
+===== del-unsaved-P (20 s, 3 pictures)
+Delete with two things not saved | up [] | bar null | grid [] | undo Undo — removing the event “Camp” on 14 Jul | note no note
+CARD {"asks":null,"keys":"on nothing"}
+Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note Undid: removing the event “Camp” on 14 Jul
+it comes back as Camp ["Off day"]
+DONE
+
+===== b4c2-toolbar-D (25 s, 3 pictures)
+what lies at the spot ["DIV","filters lw-gridbar",null,"▾ Manning\nBidding closed\nLegend"]
+pressed at toolbar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+a right click there | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+the move is over
+Camp is ["Work"]
+after one Undo ["Off day"]
+DONE
+
+===== b4c2-gutter-D (25 s, 2 pictures)
+what lies at the spot ["DIV","stage",null,"▾ Manning\nBidding closed\nLegend\nJAN\nFEB\n"]
+pressed at gutter | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+the move is over
+Camp is ["Work"]
+after one Undo ["Off day"]
+DONE
+
+===== b4c2-names-D (25 s, 3 pictures)
+what lies at the spot ["TD","who",null,"EVENT 2"]
+pressed at names | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+a right click there | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+the move is over
+Camp is ["Work"]
+after one Undo ["Off day"]
+DONE
+
+===== del-unsaved-D (20 s, 3 pictures)
+Delete with two things not saved | up [] | bar null | grid [] | undo Undo — removing the event “Camp” on 14 Jul | note no note
+CARD {"asks":null,"keys":"on nothing"}
+Undo | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note Undid: removing the event “Camp” on 14 Jul
+it comes back as Camp ["Off day"]
+DONE
+GRANTED 2 places, port 4601
+
+===== b5c-D (35 s, 6 pictures)
+picked 14 Jul 26 – 18 Jul 26
+the bar made | up [] | bar null | red null | amber null | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+CARD card :: ["Move “Camp” with or without your changes?","The new name isn’t saved yet.","Save and move","Discard and move","Keep editing"]
+saved | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["band-0-07-14=Camp B"] | undo Undo — the event “Camp B” on 14–18 Jul
+tapped 20 | up [] | bar null | red null | amber null | grid ["band-0-07-20=Camp B"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["band-0-07-20=Camp B"] | undo GREY: Nothing to undo.
+the Events list ["Mon 20 – Fri 24 Jul Camp B Off day ✕"]
+DONE
+
+===== b5a-D (39 s, 7 pictures)
+the days picked 14 Jul 26 – 18 Jul 26
+amber | up ["event-sheet"] | bar null | red null | amber “Rest” is already on 16 Jul, so Save moves this event to the Event 2 row. | grid ["0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Rest” on 16 Jul
+CARD card :: ["Move “Camp” with or without your changes?","The new days aren’t saved yet.","Save and move","Discard and move","Keep editing"]
+saved | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-16=RES","band-1-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+tapped 20 | up [] | bar null | red null | amber null | grid ["0-07-16=RES","band-1-07-20=Camp"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-16=RES","band-1-07-20=Camp"] | undo GREY: Nothing to undo.
+the Events list ["Thu 16 Jul Rest Off day ✕","Mon 20 – Fri 24 Jul Camp Off day ✕"]
+DONE
+
+===== b5f-D (35 s, 10 pictures)
+picked 14 Jul 26 – 18 Jul 26
+the bar made | up [] | bar null | red null | amber null | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+CARD card :: ["Move “Camp” without your changes?","“Repeat each day” and the new name and kind aren’t saved yet. Once saved, the event repeats each day and can’t be moved in one go.","Discard and move","Keep editing"]
+Save and move there: false
+CARD card2 :: ["Move “Camp” without your changes?","“Repeat each day” and the new name and kind aren’t saved yet. Once saved, the event repeats each day and can’t be moved in one go.","Discard and move","Keep editing"]
+discarded | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+tapped 21 | up [] | bar null | red null | amber null | grid ["band-0-07-21=Camp"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["band-0-07-21=Camp"] | undo GREY: Nothing to undo.
+the Events list ["Tue 21 – Sat 25 Jul Camp Off day ✕"]
+DONE
+
+===== b5a-P (35 s, 8 pictures)
+   (brought into sight: event-0-2026-07-16; before, "off screen" was there)
+the days picked 14 Jul 26 – 18 Jul 26
+amber | up ["event-sheet"] | bar null | red null | amber “Rest” is already on 16 Jul, so Save moves this event to the Event 2 row. | grid ["0-07-14=CAM","0-07-16=RES"] | undo Undo — the event “Rest” on 16 Jul
+CARD card :: ["Move “Camp” with or without your changes?","The new days aren’t saved yet.","Save and move","Discard and move","Keep editing"]
+saved | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-16=RES","band-1-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+staged 20 Move this event here? Confirm Cancel
+tapped 20 | up [] | bar null | red null | amber null | grid ["0-07-16=RES","band-1-07-20=Camp"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-16=RES","band-1-07-20=Camp"] | undo GREY: Nothing to undo.
+the Events list ["Thu 16 Jul Rest Off day ✕","Mon 20 – Fri 24 Jul Camp Off day ✕"]
+DONE
+
+===== b5c-P (32 s, 7 pictures)
+picked 14 Jul 26 – 18 Jul 26
+the bar made | up [] | bar null | red null | amber null | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+   (brought into sight: event-band-0-2026-07-14; before, "off screen" was there)
+CARD card :: ["Move “Camp” with or without your changes?","The new name isn’t saved yet.","Save and move","Discard and move","Keep editing"]
+saved | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["band-0-07-14=Camp B"] | undo Undo — the event “Camp B” on 14–18 Jul
+staged 20 Move this event here? Confirm Cancel
+tapped 20 | up [] | bar null | red null | amber null | grid ["band-0-07-20=Camp B"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["band-0-07-20=Camp B"] | undo GREY: Nothing to undo.
+the Events list ["Mon 20 – Fri 24 Jul Camp B Off day ✕"]
+DONE
+
+===== b5f-P (36 s, 11 pictures)
+picked 14 Jul 26 – 18 Jul 26
+the bar made | up [] | bar null | red null | amber null | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+   (brought into sight: event-band-0-2026-07-14; before, "off screen" was there)
+CARD card :: ["Move “Camp” without your changes?","“Repeat each day” and the new name and kind aren’t saved yet. Once saved, the event repeats each day and can’t be moved in one go.","Discard and move","Keep editing"]
+Save and move there: false
+CARD card2 :: ["Move “Camp” without your changes?","“Repeat each day” and the new name and kind aren’t saved yet. Once saved, the event repeats each day and can’t be moved in one go.","Discard and move","Keep editing"]
+discarded | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+staged 21 Move this event here? Confirm Cancel
+tapped 21 | up [] | bar null | red null | amber null | grid ["band-0-07-21=Camp"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["band-0-07-21=Camp"] | undo GREY: Nothing to undo.
+the Events list ["Tue 21 – Sat 25 Jul Camp Off day ✕"]
+DONE
+
+===== b5d-D (29 s, 7 pictures)
+picked 14 Jul 26 – 18 Jul 26
+the bar made | up [] | bar null | red null | amber null | grid ["band-0-07-14=Camp"] | undo Undo — the event “Camp” on 14–18 Jul
+CARD card :: ["Move “Camp” with or without your changes?","The new day isn’t saved yet.","Save and move","Discard and move","Keep editing"]
+saved | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+tapped 22 | up [] | bar null | red null | amber null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo.
+the Events list ["Wed 22 Jul Camp Off day ✕"]
+DONE
+
+===== b5b-D (38 s, 7 pictures)
+amber | up ["event-sheet"] | bar null | red null | amber “Rest” is already on 16 Jul, so Save moves this event to the Event 2 row. | grid ["0-07-14=CAM","0-07-16=RES","1-07-21=VIS"] | undo Undo — the event “Visit” on 21 Jul
+CARD card :: ["Move “Camp” with or without your changes?","The new days aren’t saved yet.","Save and move","Discard and move","Keep editing"]
+tapped 20 | up ["event-move-banner"] | bar Those days already carry an event on this line. Cancel | red null | amber null | grid ["0-07-16=RES","band-1-07-14=Camp","1-07-21=VIS"] | undo Undo — the event “Camp” on 14–18 Jul
+tapped 24 | up [] | bar null | red null | amber null | grid ["0-07-16=RES","1-07-21=VIS","band-1-07-24=Camp"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-16=RES","1-07-21=VIS","band-1-07-24=Camp"] | undo GREY: Nothing to undo.
+the Events list ["Thu 16 Jul Rest Off day ✕","Tue 21 Jul Visit Off day ✕","Fri 24 – Tue 28 Jul Camp Off day ✕"]
+DONE
+
+===== b5e-D (29 s, 7 pictures)
+the days picked 18 Jul 26
+CARD card :: ["Move “Camp” with or without your changes?","The new day isn’t saved yet.","Save and move","Discard and move","Keep editing"]
+saved | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-14=CAM","band-0-07-18=CAM"] | undo Undo — the event “Camp” on 18 Jul
+tapped 21 | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","band-0-07-21=CAM"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","band-0-07-21=CAM"] | undo GREY: Nothing to undo.
+the Events list ["Tue 14 Jul Camp Off day ✕","Tue 21 Jul Camp Off day ✕"]
+DONE
+
+===== b5g-D (33 s, 10 pictures)
+CARD card :: ["Move “Camp” without your changes?","The new name, kind and days aren’t saved yet. Once saved, the event repeats each day and can’t be moved in one go.","Discard and move","Keep editing"]
+picked 14 Jul 26 – 16 Jul 26
+picked 14 Jul 26
+CARD card-one-day :: ["Move “Camp” with or without your changes?","“Repeat each day” and the new name and kind aren’t saved yet.","Save and move","Discard and move","Keep editing"]
+saved | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul
+tapped 22 | up [] | bar null | red null | amber null | grid ["0-07-22=CA"] | undo Undo — the war’s dates or name
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-22=CA"] | undo GREY: Nothing to undo.
+the Events list ["Wed 22 Jul Camp A Working event ✕"]
+DONE
+GRANTED 2 places, port 4601
+
+===== b6a-P (45 s, 9 pictures)
+   (brought into sight: event-0-2026-07-16; before, "off screen" was there)
+before | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=VIS","0-07-16=CAM"] | undo Undo — the event “Visit” on 15 Jul
+opened {"head":"EVENT 1 15 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID KIND P","name":"Visit","grid":"VIS","lit":["event-tag-free"]}
+typed {"head":"EVENT 1 15 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID KIND P","name":"Camp","grid":"CAM","lit":["event-tag-free"]}
+CARD card :: ["Move “Visit” with or without your changes?","The new name isn’t saved yet.","Save and move","Discard and move","Keep editing"]
+Save and move shows: true
+after the answer | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=CAM"] | undo Undo — the event “Camp” on 15 Jul
+landed 22 | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-16=CAM","0-07-22=CAM"] | undo Undo — the war’s dates or name
+one Undo | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=CAM"] | undo Undo — the event “Camp” on 15 Jul
+two Undos | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=VIS","0-07-16=CAM"] | undo Undo — the event “Visit” on 15 Jul
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-16=CAM","0-07-22=CAM"] | undo GREY: Nothing to undo.
+the Events list ["Tue 14 Jul Camp Off day ✕","Thu 16 Jul Camp Off day ✕","Wed 22 Jul Camp Off day ✕"]
+DONE
+
+===== b6b-P (45 s, 11 pictures)
+   (brought into sight: event-0-2026-07-15; before, "stage" was there)
+before | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=CAM"] | undo Undo — the event “Camp” on 16 Jul
+small box Camp Off day Wed 15 Jul 26 Edit
+opened {"head":"EVENT 1 15 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID KIND P","name":"Camp","grid":"CAM","lit":["event-tag-free"]}
+CARD card :: ["Move “Camp” with or without your changes?","The new On grid letters aren’t saved yet.","Save and move","Discard and move","Keep editing"]
+Save and move shows: true
+after the answer | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-14=CAM","0-07-15=XY","0-07-16=CAM"] | undo Undo — the event “Camp” on 15 Jul
+landed 22 | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-16=CAM","0-07-22=XY"] | undo Undo — the war’s dates or name
+one Undo | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=XY","0-07-16=CAM"] | undo Undo — the event “Camp” on 15 Jul
+two Undos | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=CAM"] | undo Undo — the event “Camp” on 16 Jul
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-16=CAM","0-07-22=XY"] | undo GREY: Nothing to undo.
+the Events list ["Tue 14 Jul Camp Off day ✕","Thu 16 Jul Camp Off day ✕","Wed 22 Jul Camp Off day ✕"]
+DONE
+
+===== b6c-D (40 s, 9 pictures)
+before | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul
+opened {"head":"EVENT 1 14 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID KIND P","name":"Camp","grid":"CAM","lit":["event-tag-free"]}
+picked 14 Jul 26 – 15 Jul 26
+picked 15 Jul 26
+now {"head":"EVENT 1 15 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID KIND P","name":"Camp","grid":"CAM","days":"15 Jul 26","lit":["event-tag-free"]}
+repeat lit | up ["event-sheet"] | bar null | red null | amber null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul
+CARD card :: ["Move “Camp” with or without your changes?","The new day isn’t saved yet.","Save and move","Discard and move","Keep editing"]
+Save and move shows: true
+after the answer | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul
+landed 21 | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","band-0-07-21=Camp"] | undo Undo — the war’s dates or name
+one Undo | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul
+two Undos | up [] | bar null | red null | amber null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","band-0-07-21=Camp"] | undo GREY: Nothing to undo.
+the Events list ["Tue 14 Jul Camp Off day ✕","Tue 21 – Thu 23 Jul Camp Off day ✕"]
+DONE
+
+===== b6d-P (42 s, 12 pictures)
+repeated | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=CAM"] | undo Undo — the event “Camp” on 14–16 Jul
+by the pencil {"head":"EVENT 1 14 Jul 26 – 16 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON","name":"Camp","grid":"CAM","days":"14 Jul 26 – 16 Jul 26","lit":["event-tag-free"]} Move… there: false
+   (brought into sight: event-0-2026-07-15; before, "stage" was there)
+by a tap on the 15th {"head":"EVENT 1 15 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID KIND P","name":"Camp","grid":"CAM","lit":["event-tag-free"]} Move… there: true
+CARD card-tap :: ["Move “Camp” with or without your changes?","The new name isn’t saved yet.","Save and move","Discard and move","Keep editing"]
+Save and move shows: true
+after the answer | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | grid ["0-07-14=CAM","0-07-15=CA","0-07-16=CAM"] | undo Undo — the event “Camp A” on 15 Jul
+landed 22 | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-16=CAM","0-07-22=CA"] | undo Undo — the war’s dates or name
+one Undo | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=CA","0-07-16=CAM"] | undo Undo — the event “Camp A” on 15 Jul
+two Undos | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-15=CAM","0-07-16=CAM"] | undo Undo — the event “Camp” on 14–16 Jul
+RELOADED | up [] | bar null | red null | amber null | grid ["0-07-14=CAM","0-07-16=CAM","0-07-22=CA"] | undo GREY: Nothing to undo.
+the Events list ["Tue 14 Jul Camp Off day ✕","Thu 16 Jul Camp Off day ✕","Wed 22 Jul Camp A Off day ✕"]
+DONE
+GRANTED 1 places, port 4600
+
+===== b7a-move-120-F (24 s, 1 pictures)
+before | page page-leavewar | up ["event-sheet"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-text
+at {"x":181.4140625,"y":831.5,"ok":true,"over":"event-move"}
+   twice on event-move | under the second press: event-move
+after two presses | page page-leavewar | up ["event-sheet","event-move-ask"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-move-keep
+the grid as it was: true
+a second later | page page-leavewar | up ["event-sheet","event-move-ask"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-move-keep
+RELOADED ["0-07-14=CAM"]
+DONE
+
+===== b7a-move-250-F (22 s, 1 pictures)
+before | page page-leavewar | up ["event-sheet"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-text
+at {"x":181.4140625,"y":831.5,"ok":true,"over":"event-move"}
+   twice on event-move | under the second press: event-move
+after two presses | page page-leavewar | up ["event-sheet","event-move-ask"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-move-keep
+the grid as it was: true
+a second later | page page-leavewar | up ["event-sheet","event-move-ask"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-move-keep
+RELOADED ["0-07-14=CAM"]
+DONE
+
+===== b7a-save-120-F (21 s, 1 pictures)
+before | page page-leavewar | up ["event-sheet","event-move-ask"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-move-keep
+at {"x":147.5,"y":718,"ok":true,"over":"event-move-save"}
+   twice on event-move-save | under the second press: group-OPSP
+after two presses | page page-leavewar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | name  | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul | note no note | keys on nothing
+the grid as it was: false
+a second later | page page-leavewar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | name  | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul | note no note | keys on nothing
+RELOADED ["0-07-14=CA"]
+DONE
+
+===== b7a-save-250-F (21 s, 1 pictures)
+before | page page-leavewar | up ["event-sheet","event-move-ask"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-move-keep
+at {"x":147.5,"y":718,"ok":true,"over":"event-move-save"}
+   twice on event-move-save | under the second press: group-OPSP
+after two presses | page page-leavewar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | name  | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul | note no note | keys on nothing
+the grid as it was: false
+a second later | page page-leavewar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | name  | grid ["0-07-14=CA"] | undo Undo — the event “Camp A” on 14 Jul | note no note | keys on nothing
+RELOADED ["0-07-14=CA"]
+DONE
+
+===== b7a-discard-120-F (22 s, 1 pictures)
+before | page page-leavewar | up ["event-sheet","event-move-ask"] | bar null | name Camp A | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys event-move-keep
+at {"x":296.5,"y":718,"ok":true,"over":"event-move-discard"}
+   twice on event-move-discard | under the second press: group-OPSP
+after two presses | page page-leavewar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | name  | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys on nothing
+the grid as it was: true
+a second later | page page-leavewar | up ["event-move-banner"] | bar Tap a day to move this event Cancel | name  | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note | keys on nothing
+RELOADED ["0-07-14=CAM"]
+DONE
+GRANTED 2 places, port 4601
+
+===== b8disc-balances-P (24 s, 7 pictures)
+opened by the pencil | tab ["balances"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Discard and move | tab ["grid"] | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Cancel | tab ["grid"] | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+its kind ["Off day"]
+DONE
+
+===== b8save-balances-P (30 s, 8 pictures)
+opened by the pencil | tab ["balances"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | tab ["grid"] | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+14 Jul on the grid in sight ["event-0-2026-07-14: FREE","event-0-2026-07-22: off screen"]
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | tab ["grid"] | up [] | bar null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+RELOADED | tab ["grid"] | up [] | bar null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo.
+DONE
+
+===== b8disc-approvals-P (21 s, 7 pictures)
+opened by the pencil | tab ["approvals"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Discard and move | tab ["grid"] | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Cancel | tab ["grid"] | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+its kind ["Off day"]
+DONE
+
+===== b8save-approvals-P (29 s, 8 pictures)
+opened by the pencil | tab ["approvals"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | tab ["grid"] | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+14 Jul on the grid in sight ["event-0-2026-07-14: FREE","event-0-2026-07-22: off screen"]
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed | tab ["grid"] | up [] | bar null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+RELOADED | tab ["grid"] | up [] | bar null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo.
+DONE
+
+===== b8disc-balances-D (24 s, 7 pictures)
+opened by the pencil | tab ["balances"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Discard and move | tab ["grid"] | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Cancel | tab ["grid"] | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+its kind ["Off day"]
+DONE
+
+===== b8save-balances-D (31 s, 8 pictures)
+opened by the pencil | tab ["balances"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | tab ["grid"] | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+14 Jul on the grid in sight ["event-0-2026-07-14: FREE","event-0-2026-07-22: FREE"]
+landed | tab ["grid"] | up [] | bar null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+RELOADED | tab ["grid"] | up [] | bar null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo.
+DONE
+
+===== b8disc-approvals-D (22 s, 7 pictures)
+opened by the pencil | tab ["approvals"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Discard and move | tab ["grid"] | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+after Cancel | tab ["grid"] | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+its kind ["Off day"]
+DONE
+
+===== b8save-approvals-D (28 s, 8 pictures)
+opened by the pencil | tab ["approvals"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | tab ["grid"] | up ["event-move-banner"] | bar Tap a day to move this event Cancel | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+14 Jul on the grid in sight ["event-0-2026-07-14: FREE","event-0-2026-07-22: FREE"]
+landed | tab ["grid"] | up [] | bar null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name
+RELOADED | tab ["grid"] | up [] | bar null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo.
+DONE
+
+===== b8keep-P (22 s, 11 pictures)
+opened by the pencil | tab ["approvals"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+Keep editing | tab ["approvals"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+card {"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+discarded | tab ["approvals"] | up ["events-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+the list closed | tab ["approvals"] | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+DONE
+
+===== b8keep-D (22 s, 11 pictures)
+opened by the pencil | tab ["approvals"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+Keep editing | tab ["approvals"] | up ["event-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+card {"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+discarded | tab ["approvals"] | up ["events-sheet"] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
+the list closed | tab ["approvals"] | up [] | bar null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul
 DONE
 GRANTED 1 places, port 4600
 
@@ -883,6 +1273,110 @@ up ["event-peek"]  7 ¦ Ace ¦ A ¦ 30 ¦ 1 ¦ Saint ¦ B ¦ 21 ¦ Gambit ¦ C �
 ranger-taps-empty: pressed 130,300 → b9-P-178-ranger-taps-empty.png ; note: no note
 up []
 ranger sees Menu @30,24 | ↶ @264,24 | ↷ @300,24 | Toggle 1-second sync (for publishing / meetings) @335,24 | Notifications @371,24 | Grid @73,75 | Balances @204,75 | OIL @332,75 | [box "y2026"]  JAN - DEC 26 JAN - DEC 27 @112,121 | MY LEAVE LVE 12.5 · OIL 0 · 5 pending › @286,121 | ▸ Manning @61,172 | Bidding closed @148,172 | Legend @351,172 | JAN @35,213 | FEB @66,213 | MAR @97,213 | APR @128,213 | MAY @159,213 | JUN @190,213 | JUL @222,213 | AUG @253,213 | SEP @284,213 | OCT @315,213 | NOV @346,213 | DEC @377,213 | WED 15 @109,252 | Reaper IR @43,342 | Anvil IP @43,359 | Cinch IP @43,377 | Piston IP @43,395 | Ranger IP @43,413 | Saber IP @43,430 | Sidewinder IP @43,448 | Warden IP @43,466 | Drifter A
+DONE
+GRANTED 1 places, port 4600
+
+===== own1-later-P (26 s, 6 pictures)
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner","win-oilday"] | bar Tap a day to move this event Cancel | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+what can be reached ["event-move-cancel: FREE","event-0-2026-07-22: off screen","event-0-2026-07-14: FREE"]
+Later pressed | up ["event-move-banner"] | bar Tap a day to move this event Cancel | OIL list null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed 22 | up ["win-oilday"] | bar null | OIL list ⠿ OIL — Wed 22 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 15:00–17:00 ALLEVENT Sports afternoon · PT kit By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | note no note
+BELL CampWed 22 Jul 1 input needs an OIL answer · Saber now Show 142 149 Mark all read
+DONE
+
+===== own1-answer-P (32 s, 8 pictures)
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner","win-oilday"] | bar Tap a day to move this event Cancel | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+what can be reached ["event-move-cancel: FREE","event-0-2026-07-22: off screen","event-0-2026-07-14: FREE"]
+Yes, Save | up ["event-move-banner"] | bar Tap a day to move this event Cancel | OIL list null | grid ["0-07-14=CAM"] | undo Undo — an OIL answer | note OIL answered for 1 input
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+landed 22 | up ["win-oilday"] | bar null | OIL list ⠿ OIL — Wed 22 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 15:00–17:00 ALLEVENT Sports afternoon · PT kit By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | note no note
+BELL CampWed 22 Jul 1 input needs an OIL answer · Saber now Show 142 149 Mark all read
+RELOADED | up [] | bar null | OIL list null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo. | note no note
+DONE
+
+===== own1-straight-P (23 s, 4 pictures)
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner","win-oilday"] | bar Tap a day to move this event Cancel | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+what can be reached ["event-move-cancel: FREE","event-0-2026-07-22: off screen","event-0-2026-07-14: FREE"]
+   (brought into sight: event-0-2026-07-22; before, "off screen" was there)
+22 taken with the list still up | up ["win-oilday"] | bar null | OIL list ⠿ OIL — Wed 22 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 15:00–17:00 ALLEVENT Sports afternoon · PT kit By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | note no note
+Escape | up [] | bar null | OIL list null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | note no note
+DONE
+
+===== own1-escape-P (20 s, 4 pictures)
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner","win-oilday"] | bar Tap a day to move this event Cancel | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+what can be reached ["event-move-cancel: FREE","event-0-2026-07-22: off screen","event-0-2026-07-14: FREE"]
+Escape once | up ["win-oilday"] | bar null | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+Escape twice | up [] | bar null | OIL list null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+BELL CampTue 14 Jul 1 input needs an OIL answer · Saber now Show 142 149 Mark all read
+DONE
+
+===== own1-later-D (21 s, 6 pictures)
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner","win-oilday"] | bar Tap a day to move this event Cancel | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+what can be reached ["event-move-cancel: FREE","event-0-2026-07-22: FREE","event-0-2026-07-14: FREE"]
+Later pressed | up ["event-move-banner"] | bar Tap a day to move this event Cancel | OIL list null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+landed 22 | up ["win-oilday"] | bar null | OIL list ⠿ OIL — Wed 22 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 15:00–17:00 ALLEVENT Sports afternoon · PT kit By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | note no note
+BELL CampWed 22 Jul 1 input needs an OIL answer · Saber now Show 142 149 Mark all read
+DONE
+
+===== own1-answer-D (31 s, 8 pictures)
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner","win-oilday"] | bar Tap a day to move this event Cancel | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+what can be reached ["event-move-cancel: FREE","event-0-2026-07-22: FREE","event-0-2026-07-14: FREE"]
+Yes, Save | up ["event-move-banner"] | bar Tap a day to move this event Cancel | OIL list null | grid ["0-07-14=CAM"] | undo Undo — an OIL answer | note OIL answered for 1 input
+landed 22 | up ["win-oilday"] | bar null | OIL list ⠿ OIL — Wed 22 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 15:00–17:00 ALLEVENT Sports afternoon · PT kit By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | note no note
+BELL CampWed 22 Jul 1 input needs an OIL answer · Saber now Show 142 149 Mark all read
+RELOADED | up [] | bar null | OIL list null | grid ["0-07-22=CAM"] | undo GREY: Nothing to undo. | note no note
+DONE
+
+===== own1-straight-D (18 s, 4 pictures)
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner","win-oilday"] | bar Tap a day to move this event Cancel | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+what can be reached ["event-move-cancel: FREE","event-0-2026-07-22: FREE","event-0-2026-07-14: FREE"]
+22 taken with the list still up | up ["win-oilday"] | bar null | OIL list ⠿ OIL — Wed 22 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 15:00–17:00 ALLEVENT Sports afternoon · PT kit By Saber Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | note no note
+Escape | up [] | bar null | OIL list null | grid ["0-07-22=CAM"] | undo Undo — the war’s dates or name | note no note
+DONE
+
+===== own1-escape-D (19 s, 4 pictures)
+CARD {"asks":"Move “Camp” with or without your changes? The new kind isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner","win-oilday"] | bar Tap a day to move this event Cancel | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+what can be reached ["event-move-cancel: FREE","event-0-2026-07-22: FREE","event-0-2026-07-14: FREE"]
+Escape once | up ["win-oilday"] | bar null | OIL list ⠿ OIL — Tue 14 Jul Public holiday · Camp ✕ Camp is now a public holiday. 1 TO ANSWER Yes to all No to all 14:00–16:00 SaintAPPOINTMENT Dental appt Yes · HO No What is left goes to the schedulers’ bells Later Save | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+Escape twice | up [] | bar null | OIL list null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note no note
+BELL CampTue 14 Jul 1 input needs an OIL answer · Saber now Show 142 149 Mark all read
+DONE
+GRANTED 1 places, port 4602
+
+===== own3-again-D (46 s, 10 pictures)
+before | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul | note no note
+picked 15 Jul 26
+ready | up ["event-sheet"] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul | note no note
+CARD {"asks":"Move “Camp” with or without your changes? The new day isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul | note no note
+landed | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-21=Camp"] | undo Undo — the war’s dates or name | note no note
+one Undo | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul | note Undid: the war’s dates or name
+two Undos | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 15–17 Jul
+RELOADED | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-21=Camp"] | undo GREY: Nothing to undo. | note no note
+the list ["Tue 14 Jul Camp Off day ✕","Tue 21 – Thu 23 Jul Camp Off day ✕"]
+DONE
+
+===== own3-phone-P (41 s, 10 pictures)
+   (brought into sight: event-0-2026-07-15; before, "stage" was there)
+before | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul | note no note
+picked 15 Jul 26
+ready | up ["event-sheet"] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul | note no note
+CARD {"asks":"Move “Camp” with or without your changes? The new day isn’t saved yet. Save and move Discard and move Keep editing","keys":"event-move-keep"}
+after Save and move | up ["event-move-banner"] | bar Tap a day to move this event Cancel | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul | note no note
+landed | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-21=Camp"] | undo Undo — the war’s dates or name | note no note
+one Undo | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-15=Camp"] | undo Undo — the event “Camp” on 15–17 Jul | note Undid: the war’s dates or name
+two Undos | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM"] | undo Undo — the event “Camp” on 14 Jul | note Undid: the event “Camp” on 15–17 Jul
+RELOADED | up [] | bar null | red null | amber null | green null | grid ["0-07-14=CAM","band-0-07-21=Camp"] | undo GREY: Nothing to undo. | note no note
+the list ["Tue 14 Jul Camp Off day ✕","Tue 21 – Thu 23 Jul Camp Off day ✕"]
 DONE
 --- plain round P, step 01
 browser 26.5 app width 402x874 Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15
