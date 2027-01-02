@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Leave War events: where Move goes</title>
+<meta name="claude:search" content="One question about the Leave War's events, with pictures of the app on a phone: whether Move should stand in the small box that opens when an event is tapped, beside Edit, in place of the event window. Two choices and a recommendation.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#111418,#f1f3f5);--soft:light-dark(#4d5660,#aab3bd);--line:light-dark(#d5dae0,#333a42);--band:light-dark(#f1f3f5,#171a1f);--go:light-dark(#0b6b3c,#6fdc9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+section{padding:36px max(16px,5vw)}section>*{max-width:980px;margin-inline:auto}
+section:nth-of-type(even){background:var(--band)}
+h1{font-size:34px;line-height:1.1;margin:0 auto 12px}h2{font-size:27px;line-height:1.15;margin:0 auto 12px}h3{font-size:19px;line-height:1.3;margin:28px auto 8px}
+p{margin:0 auto 12px}.soft{color:var(--soft)}
+ol{list-style:none;padding:0;margin:16px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;align-items:start}
+li p{margin:0 0 8px}
+button.pic{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:none;cursor:zoom-in}
+img{display:block;width:100%;height:auto}
+.box{border:2px solid var(--line);border-radius:14px;padding:18px;margin-top:20px;background:var(--bg)}
+.box.yes{border-color:var(--go)}.box h3{margin-top:0}.pic.one,.box .pic{max-width:440px}
+.tag{display:inline-block;font-size:14px;font-weight:600;border:1px solid;border-radius:6px;padding:1px 8px;margin-bottom:8px;color:var(--soft)}.yes .tag{color:var(--go)}
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1013;overflow:auto}
+dialog img{width:min(100%,804px);margin:64px auto 24px}
+#shut{position:fixed;top:10px;right:12px;min-height:44px;padding:0 18px;font:600 16px system-ui,sans-serif;border:0;border-radius:10px;background:#fff;color:#111}
+a[href]{color:light-dark(#0b57c4,#7db4ff);font-weight:600}
+:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
+.box .pic.wide{max-width:608px}.box ul{margin:0;padding-left:22px}.box li{margin:0 0 10px}
+
+ul.top{margin:0 auto 16px;padding-left:22px}ul.top li{margin:0 0 8px}details{margin-bottom:22px}
+ol.steps{list-style:none;margin-top:14px;margin-bottom:0;padding:0;display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}
+ol.steps p{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:#ffd60a;color:#14181d;font-weight:700;display:grid;place-items:center;font-size:15px}
+.bad{color:#ff8f8f}.good{color:#7fe3a0}.pic{max-width:440px}
+details summary{cursor:pointer;padding:12px 0;font-weight:700}
+@media(prefers-color-scheme:light){.bad{color:#b3261e}.good{color:#176b38}}
+</style></head><body>
+<section>
+<h1>Leave War events: where "Move" goes</h1>
+<ul class="top"><li><a href="#q">One question</a>: should "Move" go beside "Edit", and out of the event window? I recommend A: yes.</li></ul>
+<p>The yellow boxes show where to press, or where to look.</p>
+</section>
+<section id="q">
+<h2>Should "Move" go beside "Edit", and out of the event window?</h2>
+<p><b>When it happens:</b> each time you move an event on the Leave War.</p>
+<p>Today "Move…" is in the same window where you change the event. So you can press it with changes not saved, and the app has to ask what to do with them. That question is what went wrong, and what took so long.</p>
+<div class="box yes"><span class="tag">A: recommended</span>
+<h3>Yes. "Move" only moves, "Edit" only changes</h3>
+<ol class="steps"><li><p><span class="n">1</span><span>Tap the event. Press "Move".</span></p><button class="pic"><img src="m1.png" width="804" height="420" alt="The small box of Camp, 16 July, with two buttons, Move and Edit. The event and Move are marked"></button></li>
+<li><p><span class="n">2</span><span>Tap the new day, then "Confirm".</span></p><button class="pic"><img src="m2.png" width="804" height="394" alt="The grid with the 20th marked, and the bar at the foot: Move this event here? Confirm is marked"></button></li>
+<li><p><span class="n">3</span><span>Moved.</span></p><button class="pic"><img src="m3.png" width="670" height="190" alt="CAM on 20 July, marked"></button></li></ol>
+<p style="margin-top:16px">"Edit" opens the window as today, without "Move…":</p>
+<button class="pic"><img src="m4.png" width="804" height="588" alt="The event window with Save and Delete at its foot, and no Move…. Save is marked"></button>
+<p style="margin-top:16px"><b>What you gain:</b> four taps to move an event, where it is five today. There is never anything unsaved when you move, so the app asks nothing.</p>
+<p><b>What it costs you:</b> to change an event and move it, you press "Save", tap it again and press "Move".</p>
+<p><b>It changes your rule:</b> you chose "Save and move" for that question. The question goes, and its three buttons with it.</p>
+<p><b>An event of several days</b> moves whole, as today. You also ruled that one day of it can be moved alone. That is not built yet. Where its "Move" goes, I will draw for you with that job.</p></div>
+<div class="box"><span class="tag">B</span>
+<h3>No. It stays in the window, and asks</h3>
+<p>That is the earlier page, its questions 1 and 2. It takes longer to build and check.</p></div>
+<p style="margin-top:20px"><b>Answer in the chat: "A" or "B".</b></p>
+<p class="soft">The pictures are the real app on a phone, cut to the part that matters. Two are partly drawn: "Move" was added to the small box, and "Move…" taken out of the window. On a desktop the same small box opens.</p>
+</section>
+<dialog id="big" aria-label="Picture, enlarged"><button id="shut">Close</button><img id="bigpic" alt=""></dialog>
+<script>{
+const d=document.getElementById('big'),p=document.getElementById('bigpic');
+document.querySelectorAll('button.pic').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');p.src=i.src;p.alt=i.alt;d.showModal();d.scrollTop=0}));
+document.getElementById('shut').addEventListener('click',()=>d.close());p.addEventListener('click',()=>d.close());
+}</script>
+</body></html>
+<!--
+D853, D1512: follows
+D4993, D4994: differs: you chose "Save and move" for that question
+D4920: differs: Where its "Move" goes, I will draw for you with that job
+D4747: differs: "Edit" opens the window as today, without "Move…"
+D4992, D4822, D4332, D4991, D4821, D4360, D1514, D4416, D4812, D4980, D4276, D1500, D4942, D4990, D2627, D4824: does not touch this
+Gone through for 6d6c5bb6: first version
+-->
