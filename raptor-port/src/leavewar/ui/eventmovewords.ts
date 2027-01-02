@@ -1,6 +1,9 @@
 /* WHAT THE CARD AT "MOVE…" SAYS (his D4993, D4994): the move and the event by its saved name, then every part of it that is not saved, however many, by what Save would write; and,
    where "Save and move" cannot be offered, why. The words are docs/mock/2027-01-02-event-window-move-card-2/words.md, shown to him and read by a fresh Opus: none changes here alone. */
 
+/** a day tapped, or one "Save and move" would start from, that another event holds: one sentence for both */
+export const DAYS_TAKEN = 'Those days already carry an event on this line.'
+
 /** the parts of the event that are not saved */
 export interface EventUnsaved {
   /** another name, its capitals alone included; or emptied, with no preset to name it */

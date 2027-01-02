@@ -64,7 +64,7 @@ import {
   getState,
   removeEventType,
   resetEventTypes,
-  saveEvent,
+  eventNameAt, saveEvent,
   stepChangesEvents,
   updateEventType,
   type EventLanding,
@@ -85,7 +85,7 @@ import { outOfDateSaid } from '../../ui/oilday'
 import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
 import { useEventFoot } from './eventfoot'
-import { moveAskWords } from './eventmovewords'
+import { DAYS_TAKEN, moveAskWords } from './eventmovewords'
 import { useFootNoteGuard } from './gridguard'
 import { pressNow } from '../../ui/presses'
 import { useVersion } from './useStore'
@@ -512,11 +512,18 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     if (fresh && !range) return setProblem('Pick its day — or its first and last day — on the calendar.')
     if (scope !== 'day' && !range) return setProblem('Pick the dates first.')
     if (!draft) return setProblem('Pick the dates first.')
+    /* THE DAYS PICKED ALREADY HOLD THIS SAME EVENT, away from the day that was opened: Save leaves it as it stands (D4950), or writes it over itself, so nothing of his would be saved
+       and "Save and move" took the one standing there, a bar nobody had opened (the walk, 2 Jan 27). Refused before anything is saved (his D4993: a refused save moves nothing and the
+       window says why), in the move's own words */
+    if (move && landing && firstDay && lastDay) {
+      const onlyDays = !differs.name && !differs.lit && !differs.kind && !differs.grid, away = date < firstDay || date > lastDay
+      if (!landing.days.length || (onlyDays && away && eventNameAt(landing.line, firstDay, lastDay) !== null)) return setProblem(DAYS_TAKEN)
+    }
     const r = saveEvent(draft)
     if (!r.ok) return setProblem(r.message)
     if (fresh && landing) onSaved?.(landing.line, range!.from)
     if (!move || !landing || !firstDay) return onClose()
-    /* (its row as worked out before the save: asked now, the event would stand in its own way. Its days as they stand after it: one day saved on a bar of the same event is that bar) */
+    /* (its row as worked out before the save: asked now, the event would stand in its own way. Its days as they stand after it: saved as a bar, that bar) */
     const bar = bandAt(getState().period.bands, landing.line, firstDay)
     goMove({ line: landing.line, from: bar?.from ?? firstDay, to: bar?.to ?? firstDay })
   }

@@ -5,7 +5,7 @@ import { act, fireEvent } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PID, withThird } from '../test-support/msq-world'
 import { $, doing, press, settle, tid, topPick } from '../test-support/msq-guard-testkit'
-import { MOVING, WAYS, day, ended, events, goesOn, land, over, put, undo, up, waiting } from '../test-support/eventwindow-move-kit'
+import { MOVING, WAYS, day, ended, goesOn, over, put, undo, up, waiting } from '../test-support/eventwindow-move-kit'
 import { addEventRow, createWar, getState, setCell } from '../leavewar/state/store'
 import { setPage } from '../state/view'
 
@@ -29,10 +29,10 @@ describe.each(WAYS)('%s', (_way, saved) => {
   it('another page, and the Leave War again: ended', async () => {
     await waiting(saved); await doing(() => { setPage('inputs') }); expect(up()[2]).toBe(false); await doing(() => { setPage('leavewar') }); await over()
   })
-  it('the member view: a day tapped moves nothing; back in the admin view, it takes the event picked', async () => {
-    const name = await waiting(saved), was = events(); await press($('#roleBadge')); expect(getState().role).toBe('member')
-    await act(async () => { await new Promise(done => setTimeout(done, 700)) }); await land(20); expect(events()).toBe(was)
-    await press($('#roleBadge')); expect(getState().role).toBe('admin'); await goesOn(name)
+  /* (its bar stood on there, said "Nothing to move." of the day tapped, and said so still back in the admin view, where the next day tapped moved it: the walk, 2 Jan 27) */
+  it('the member view, and the admin view again: ended', async () => {
+    await waiting(saved); await press($('#roleBadge')); expect([getState().role, up()[2]]).toEqual(['member', false])
+    await press($('#roleBadge')); expect(getState().role).toBe('admin'); await over()
   })
   it('the last Event row, empty, taken away, and a leave filed: it waits on, and the day tapped takes the event picked', async () => {
     const name = await waiting(saved); await doing(() => { addEventRow() }); const rows = getState().eventRows

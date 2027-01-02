@@ -1,5 +1,6 @@
 import { lwEscCloses } from './lwescape'
-import { escHeld } from '../../ui/sheetfocus'
+import { escHeld, nextTurn } from '../../ui/sheetfocus'
+import { DAYS_TAKEN } from './eventmovewords'
 import { useCame } from '../../ui/opened'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefCallback, type TouchEvent } from 'react'
 import { dayLabel, shortDate, shortSpan } from './dates'
@@ -307,13 +308,14 @@ export function Matrix() {
   // to move it"): the event span being moved (its own line + from/to), waiting
   // for a drop onto a day. Same phone stage/desktop-commit split, same
   // clear-on-stage-change guard below.
-  const [eventMoveSel, setEventMoveSel] = useState<{ line: number; from: string; to: string; name: string } | null>(null)
+  const [eventMoveSel, setEventMoveSel] = useState<{ line: number; from: string; to: string; name: string; at: number } | null>(null)
   const [eventMoveErr, setEventMoveErr] = useState('')
   const [eventMovePreview, setEventMovePreview] = useState<string | null>(null)
   /* THE MOVE KEEPS TO THE EVENT PICKED (his D4993; 2 Jan 27). It knew its row and days alone: a holiday deleted in the Calendar window while it waited, and another put there, and the
      day tapped moved that one. Where the event no longer stands there under its name, whatever took it away, the move ends as it does at Undo: asked as the bar is drawn, and again at
      the landing. Its kind or letters changed, it is that event still and moves as it now is */
-  const eventPickedStands = () => !!eventMoveSel && eventNameAt(eventMoveSel.line, eventMoveSel.from, eventMoveSel.to) === eventMoveSel.name
+  /* (and it ends as the member view is taken: its bar stood on there and said "Nothing to move." of a day tapped, still so back in the admin view, where the next day tapped moved it) */
+  const eventPickedStands = () => !!eventMoveSel && role === 'admin' && eventNameAt(eventMoveSel.line, eventMoveSel.from, eventMoveSel.to) === eventMoveSel.name
   const endEventMove = () => { setEventMoveSel(null); setEventMovePreview(null); setEventMoveErr('') }
   const eventLeft = !!eventMoveSel && !eventPickedStands()
   useEffect(() => { if (eventLeft) endEventMove() }, [eventLeft])
@@ -871,7 +873,7 @@ export function Matrix() {
   // on desktop, staged before a Confirm on a phone — exactly like the roster.
   const eventMoveReason = (r: Exclude<EventMoveResult, 'moved'>): string =>
     r.reason === 'outside' ? 'That would run off this leave war.'
-      : r.reason === 'overlap' ? 'Those days already carry an event on this line.'
+      : r.reason === 'overlap' ? DAYS_TAKEN
         : 'Nothing to move.'
   const eventSpanDates = (from: string, to: string): string[] => {
     const out: string[] = []
@@ -906,6 +908,7 @@ export function Matrix() {
     setEventMoveErr(''); setEventMovePreview(null)
     const cleanup = wireMove(w, {
       count: 1,
+      at: eventMoveSel.at,
       dateAt: eventMoveDateAt,
       onHover: date => previewEventAt(date),
       onPick: date => { if (phoneRef.current) setEventMovePreview(previewEventAt(date) ? date : null); else commitEventMove(date) },
@@ -5076,7 +5079,7 @@ export function Matrix() {
           // the Events list shuts too: Move… hands the grid over, and the list drawn again over it would take the landing
           // tap (the code read's R1, 29 Oct 26)
           // …and the grid comes up: a move lands on it, whatever page the list was opened over
-          onMove={m => { setEventEdit(null); setEventsOpen(false); if (apprMode() === 'page') setApprMode('off'); setBalancesUp(false); closeSel(); setMoveSel(null); setMovePreview(null); const name = eventNameAt(m.line, m.from, m.to); setEventMoveSel(name ? { ...m, name } : null) }}
+          onMove={m => { setEventEdit(null); setEventsOpen(false); if (apprMode() === 'page') setApprMode('off'); setBalancesUp(false); closeSel(); setMoveSel(null); setMovePreview(null); const name = eventNameAt(m.line, m.from, m.to); setEventMoveSel(name ? { ...m, name, at: nextTurn() } : null) }}
         />,
       )}
       {/* THE EVENTS LIST (D1500) — an admin's, as ⚙ Settings is; hidden while an event's window opened from it (or from
