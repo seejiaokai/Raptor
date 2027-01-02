@@ -17,6 +17,7 @@
 // otherwise the removed holiday would come straight back in the list as a bare "PH".
 
 import { classifyEvent, defKey, type EventDef, type EventKind } from './eventdefs'
+import { dayStored, sameEvent } from './eventlist'
 import { normShort } from './eventshort'
 import { writeDayEvent, type Period } from './period'
 
@@ -62,13 +63,15 @@ export function freeEventLine(p: Period, rows: number, from: string, to: string)
   return -1
 }
 
-/** the period with the holiday written on `line` — which the caller found free across the range */
-export function withHoliday(p: Period, line: number, h: HolidayDraft): Period {
-  const kind = holidayEventKind(h.kind)
+/** the period with the holiday written on `line` — which the caller found free across the range. `own`: the kind written on it where that is not simply the
+ *  holiday's: a changed holiday whose kind he left alone goes on storing what it stored (null, none: it follows its preset). `at`: the place in the list of the bar it replaces; none, it goes last */
+export function withHoliday(p: Period, line: number, h: HolidayDraft, own?: EventKind | null, at = -1): Period {
+  const kind = own === undefined ? holidayEventKind(h.kind) : own
   /* text, kind and short form are written together (the build plan §3.12) */
   const short = normShort(h.short)
   if (h.from === h.to) return { ...p, days: p.days.map(d => (d.date === h.from ? writeDayEvent(d, line, h.name, kind, short) : d)) }
-  return { ...p, bands: [...p.bands, { line, from: h.from, to: h.to, text: h.name, kind, ...(short ? { short } : {}) }] }
+  const bar = { line, from: h.from, to: h.to, text: h.name, kind, ...(short ? { short } : {}) }
+  return { ...p, bands: at < 0 ? [...p.bands, bar] : [...p.bands.slice(0, at), bar, ...p.bands.slice(at)] }
 }
 
 /** the period with that record taken away — null where it is no longer what the line said.
@@ -98,6 +101,9 @@ export function withoutHoliday(p: Period, ref: HolidayRef, defs?: EventDef[]): P
     let hit = false
     /* every day of the run must still be that holiday — one that has changed means the line is no longer what it said */
     if (defs && p.days.some(d => inRun(d.date) && !(d.events[line] && defKey(d.events[line]!) === defKey(ref.name) && kindIs(d.events[line]!, d.eventKinds?.[line])))) return null
+    /* …and the one event the line stood for: a day of it that stands on its own by now is another event (his D4971), and would have gone with it */
+    const first = defs && p.days.find(d => inRun(d.date))
+    if (defs && first && p.days.some(d => inRun(d.date) && !sameEvent(defs, dayStored(first, line), dayStored(d, line)))) return null
     const days = p.days.map(d => {
       const t = d.events[line]
       if (!inRun(d.date) || !t || defKey(t) !== defKey(ref.name)) return d

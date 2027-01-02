@@ -233,7 +233,11 @@ export type WarSheet = { showOnly: boolean; close: () => void | boolean; key?: o
    that asks (leavewar/ui/sheetask.ts askSheet). `name` — the words a form gives itself
    on the card's grey line, printed as given (the credit bar's "OIL credits · Cinch" — his D3442 reading 13); none, the
    window's head names it. `sel` — where a part stands inside its window, for Keep editing at the window's own card */
-export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string }; name?: string; sel?: string; parts?: readonly FormCount[] }
+/* `closesAt` — a form that an Undo or Redo closes only where the step changes what it stands on: it says so itself, of that step's own changes (the
+   Leave War's event window, leavewar/ui/EventSheet.tsx: the events). None: no step but the ones above closes it.
+   `holds` — a box of this form, left by the press now being made, refused its words, and the reason is to be read: so that press does nothing else. Asked once a
+   press, answered once (the same window's presets; ui/topstate.ts offCaret asks it, as Done does) */
+export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string }; name?: string; sel?: string; parts?: readonly FormCount[]; closesAt?: (changes: readonly StepChange[]) => boolean; holds?: () => boolean }
 let warSheets: () => readonly WarSheet[] = () => []
 /* (hands back the probe it replaced — a test that plants a sheet puts the war's own probe back after it) */
 export function setWarSheetsProbe(fn: (() => readonly WarSheet[]) | null): () => readonly WarSheet[] {
@@ -242,6 +246,8 @@ export function setWarSheetsProbe(fn: (() => readonly WarSheet[]) | null): () =>
   return was
 }
 const sheetsNow = (): readonly WarSheet[] => { try { return warSheets() } catch { return [] } }
+/** a sheet's box refused what this press took from it: the press stops at the reason (`FormCount.holds`). Every sheet is asked; one that throws holds nothing, so no press is lost for good */
+export const warPressHeld = (): boolean => sheetsNow().map(s => { try { return !!s.count?.()?.holds?.() } catch { return false } }).includes(true)
 /** a Leave War sheet is open that is not marked show-only — the `lwsheet` row */
 export const warSheetOpen = (): boolean => sheetsNow().some(s => !s.showOnly)
 /** a show-only Leave War sheet is open — the `lwshow` row */

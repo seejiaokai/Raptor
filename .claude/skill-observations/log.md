@@ -3744,3 +3744,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A one-line cure named by three readers was built without testing its nearby cases, and failed its read. Two redesigns by stronger models, with hundreds of passing tests of their own, failed too, each on a press their author had not listed. All the failures sat on one distinction the data cannot answer (was this line moved, or typed over?). Only the fourth step asked the owner whether that distinction was worth keeping, and it was not.
 **Suggested improvement:** When a fix fails, write down in one sentence the distinction the code is trying to make, and ask first whether the stored data can answer it at all. If it cannot, put dropping the distinction to the owner then, before a redesign. Have the nearby cases written by someone who has not seen the cure.
 **Principle:** Repeated failures on one distinction usually mean the distinction should go, not that the next design must be cleverer.
+
+### Observation 1693: A test named for a state never proved it was in that state
+
+**Status:** OPEN
+**Date:** 2027-01-02
+**Session context:** chat 728, the plan's checker on [EVENT-WINDOW-LEADS]; numbered past every branch's log
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** RED, writing the failing test
+
+**Issue:** Four tests said "the old item there again by Undo". Their shared setup ran into the very rule the change had just added, so the new item had gone elsewhere and Undo brought nothing back. They passed, and had failed before the build for another reason, so "watched it fail" did not catch it. A reader found it by printing the state.
+**Suggested improvement:** In RED, where a test's name claims a starting state, assert that state (each part of it) before the action, and check that the test fails for the reason its name gives.
+**Principle:** A failing test proves only what it reached: prove the setup, then the action.

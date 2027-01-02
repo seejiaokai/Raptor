@@ -1,0 +1,3 @@
+D4950, D4747, D4741, D671, D1625, D853, D541, D1222, D2439, D2164, D2185, D1237, D1363: follows
+D4360, D783, D4920, D4921, D3446, D4241, D706, D673, D4744, D4740, D4240, D4413, D4831, D1515, D1500, D1667, D1668, D1669, D645, D797, D3613, D652, D4423: does not touch this
+Gone through for ec397829: the event window's words now truly red and bold in every New picture, checked on screen; today's amber beside the red in part 2; "on the Leave War" added to the sentence and told to him; "can't be pressed" for the button; the bold letters and Edit presets said

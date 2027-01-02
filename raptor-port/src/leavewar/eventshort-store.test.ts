@@ -23,7 +23,7 @@ import { projectPeople } from './state/raptorRoster'
 import { dayEventShort, shortOf, SHORT_RULE } from './engine'
 import {
   addEventBand, addEventRow, addEventType, deleteEvent, getState, holidayAdd, holidayChange, initStore as lwInitStore,
-  rawState, lwHistInit, moveEvent, resetEventTypes, saveEvent, setDayEvent, setDayEventRange, setPeople, setRole, updateEventType,
+  rawState, lwHistInit, moveEvent, readStoredPeriods, resetEventTypes, saveEvent, setDayEvent, setDayEventRange, setPeople, setRole, updateEventType,
 } from './state/store'
 import { memoryBackend, type StorageBackend } from './state/storage'
 import { dayFacts, holidaysIn, wireLeaveWarSync } from './sync'
@@ -65,6 +65,10 @@ describe('the plain writers carry it', () => {
     expect(setDayEvent(D, 0, 'National Day', 'off', 'NATL')).toBe(false)
     expect(setDayEvent(D, 0, 'National Day', 'off', 'N D')).toBe(false)
     expect(ev(D)).toEqual(['', null, null])
+  })
+  it('a typed dot is refused too, on an event and on a preset', () => {
+    expect(saveEvent({ line: 0, date: D, scope: 'day', text: 'National Day', kind: 'off', short: '•' })).toMatchObject({ ok: false, reason: 'short' })
+    expect(updateEventType(0, { short: '•' })).toBe(SHORT_RULE); expect(ev(D)).toEqual(['', null, null])
   })
   it('written with none, it prints the preset’s or the derived one', () => {
     setDayEvent(D, 0, 'National Day', 'off')
@@ -168,10 +172,10 @@ describe('the Event sheet’s Save is one command', () => {
   })
   it('a replacement REFUSED leaves the band it would have replaced exactly as it was — short form and all', () => {
     save({ scope: 'merge', from: '2026-05-12', to: '2026-05-14' })
-    addEventBand(0, '2026-05-18', '2026-05-20', 'Exercise', 'work', 'EX2')
+    for (const l of [0, 1]) addEventBand(l, '2026-05-18', '2026-05-20', 'Exercise', 'work', 'EX2')
     const was = bands(), step = undoState().undoLabel
     const r = save({ scope: 'merge', from: '2026-05-12', to: '2026-05-19', text: 'Longer' })
-    expect(r).toMatchObject({ ok: false, reason: 'overlap' })
+    expect(r).toMatchObject({ ok: false, reason: 'full' })
     expect(bands()).toEqual(was)
     /* and it left no Undo step of its own behind */
     expect(undoState().undoLabel).toBe(step)
@@ -186,10 +190,16 @@ describe('the Event sheet’s Save is one command', () => {
     expect(ev('2026-05-13')).toEqual(['National Day', 'off', 'NAT'])
     expect(ev('2026-05-12')).toEqual(['', null, null])
   })
-  it('a merged bar clears the single words under it, short forms with them', () => {
+  it('a merged bar over another event of one day keeps it, short form and all, and goes on the next row (his D4950)', () => {
     setDayEvent('2026-05-13', 0, 'Visit', 'work', 'VIS')
     save({ scope: 'merge', from: '2026-05-12', to: '2026-05-14' })
-    expect(ev('2026-05-13')).toEqual(['', null, null])
+    expect(ev('2026-05-13')).toEqual(['Visit', 'work', 'VIS'])
+    expect(bands()).toMatchObject([{ line: 1, from: '2026-05-12', to: '2026-05-14', text: 'National Day' }])
+  })
+  it('a merged bar takes in the single words of its own event, short forms with them', () => {
+    for (const d of ['2026-05-12', '2026-05-13']) setDayEvent(d, 0, 'National Day', 'off', 'NAT')
+    save({ scope: 'merge', from: '2026-05-12', to: '2026-05-14' })
+    expect([ev('2026-05-12'), ev('2026-05-13'), bands()[0]!.line]).toEqual([['', null, null], ['', null, null], 0])
   })
   it('refuses a short form that breaks the rule, with the sentence', () => {
     expect(save({ short: 'NATL' })).toEqual({ ok: false, reason: 'short', message: SHORT_RULE })
@@ -267,6 +277,18 @@ describe('a reload keeps it', () => {
     globalRedo()
     lwInitStore(backend)
     expect(ev(D)).toEqual(['National Day', 'off', 'NAT'])
+  })
+})
+
+describe('three Saves in a row, a bar that meets another event among them', () => {
+  it('each Undo and each Redo gives back exactly what stood there, on screen and in what is stored', () => {
+    const now = () => { const p = readStoredPeriods(backend).periods.find(x => x.id === 'y2026')!; return [bands(), period().days, p.bands, p.days].map(x => JSON.stringify(x)) }
+    const week = { line: 0, date: '2026-05-11', from: '2026-05-11', to: '2026-05-15', text: 'PH', kind: null }, seen = [now()]
+    const step = (e: Parameters<typeof saveEvent>[0]) => { expect(saveEvent(e).ok).toBe(true); seen.push(now()) }
+    step({ line: 0, date: D, scope: 'day', text: 'Meet', kind: 'work', short: 'MT', was: null }); step({ ...week, scope: 'merge', was: null }); expect(bands().find(b => b.from === week.from)?.line).toBe(1)
+    step({ ...week, line: 1, scope: 'repeat', was: 'PH' }); expect([ev(D), ev(D, 1)]).toEqual([['Meet', 'work', 'MT'], ['PH', null, null]])
+    for (const i of [2, 1, 0]) { expect(globalUndo().ok).toBe(true); expect(now()).toEqual(seen[i]) }
+    for (const i of [1, 2, 3]) { expect(globalRedo().ok).toBe(true); expect(now()).toEqual(seen[i]) }
   })
 })
 

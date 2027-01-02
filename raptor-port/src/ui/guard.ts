@@ -736,7 +736,9 @@ const isStep = (w: DiscardWhich): w is DiscardStep => typeof w === 'object' && !
    applied Undo or Redo drops it by the step's own signal — but a step of the mission roles alone (`restores` false) — so a
    sheet that says so (state/guard.ts WarSheet `goesAt: 'restore'`) is at risk at every such step; no war sheet's record is
    read (the war's settings record is coarse: it would ask where the sheet stays open). Never in `after`: it goes by the
-   step's own signal, and its own close would write the words he discarded (F2). */
+   step's own signal, and its own close would write the words he discarded (F2).
+   THE LEAVE WAR'S EVENT WINDOW closes at a step that changes the events behind it, and at no other: it judges the step
+   itself (state/guard.ts FormCount `closesAt`), and goes by the events' own signal (leavewar/state/store.ts eventsEpoch). */
 const CLOSES_ON_REMOVAL: ReadonlySet<string> = new Set(['inputedit', 'inputdlg', 'sqnmove', 'placeedit', 'giveaccess'])
 function removedBy(changes: readonly StepChange[], rec: FormCount['record']): boolean {
   if (!rec) return false
@@ -751,12 +753,16 @@ function stepAtRisk(skip: readonly string[], w: DiscardStep): { risk: FormAtRisk
   const risk: FormAtRisk[] = [], after = new Set<string>()
   for (const f of formsAtRisk(skip, undefined, (row, c) => row.id === 'lwsheet' ? warSheetLostAtRestore(c) : c)) {
     if (w.page && f.row.form?.page) { risk.push(f); continue }
-    if (f.row.id === 'lwsheet') { if (w.warSwitch || (w.step.restores && warSheetGoesAt(f.count) === 'restore')) risk.push(f); continue }
+    if (f.row.id === 'lwsheet') { if (w.warSwitch || (w.step.restores && warSheetGoesAt(f.count) === 'restore') || countClosesAt(f.count, w.step.changes)) risk.push(f); continue }
     if ((CLOSES_ON_REMOVAL.has(f.row.id) && removedBy(w.step.changes, f.count.record)) || judgedClosedBy(f.row.id, w.step.changes)) {
       risk.push(f); after.add(f.row.id)
     }
   }
   return { risk, after: [...after] }
+}
+/* (a judge that throws says "closes", as the ones below) */
+const countClosesAt = (c: FormCount, changes: readonly StepChange[]): boolean => {
+  try { return !!c.closesAt?.(changes) } catch { return true }
 }
 /* THE JUDGES HANDED IN (part (e)): while a form is open, its page's own verdict on a step — does the step close it, judged
    over the rows as the step would leave them; the latest handed is used, so it never judges over a render that has passed.
