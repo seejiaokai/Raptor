@@ -1,0 +1,560 @@
+
+===== a1b-ph-P (50 s, 8 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+kept: FORM name "Fair" grid "FAI" ::  21 Jul 26 Cancel Save and add another Save
+kept: list ["Tue 14 Jul Camp OFF"]
+Save 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: hol-add | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair PH"]
+Discard: Undo — a public holiday on 21 Jul || GREY: Nothing to redo.
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+grid ["0-07-14=CAM","0-07-21=FAI"]
+undo Undid: a public holiday on 21 Jul ["0-07-14=CAM"]
+grid after reload ["0-07-14=CAM"]
+DONE
+
+===== a1b-off-P (50 s, 8 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+kept: FORM name "Fair" grid "FAI" ::  21 Jul 26 Cancel Save and add another Save
+kept: list ["Tue 14 Jul Camp OFF"]
+Save 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: hol-add | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF"]
+Discard: Undo — an Off day on 21 Jul || GREY: Nothing to redo.
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+grid ["0-07-14=CAM","0-07-21=FAI"]
+undo Undid: an Off day on 21 Jul ["0-07-14=CAM"]
+grid after reload ["0-07-14=CAM"]
+DONE
+
+===== a1a-P (60 s, 13 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+before: list ["Tue 14 Jul Camp OFF"]
+before Save: FORM name "Camp" grid "CAM" ::  15 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+kept: FORM name "Camp" grid "CAM" ::  15 Jul 26 Delete Cancel Save
+kept: list ["Tue 14 Jul Camp OFF"]
+kept: Undo — the event “Camp” on 14 Jul || Redo — Blade’s Brief
+Save 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Escape => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+Escape: FORM name "Camp" grid "CAM" ::  15 Jul 26 Delete Cancel Save
+Escape: list ["Tue 14 Jul Camp OFF"]
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+Discard: list ["Wed 15 Jul Camp OFF"]
+Discard: Undo — a change to the Off day on 15 Jul || GREY: Nothing to redo.
+calendar shut => NO QUESTION | up  | page-inputs | keys: in-gear | note: no note
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+grid ["0-07-15=CAM"]
+   (brought into sight: event-0-2026-07-15; before, "stage" was there)
+event opened: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+closed => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+undo Undid: a change to the Off day on 15 Jul
+grid ["0-07-14=CAM"]
+after undo: Undo — the event “Camp” on 14 Jul || Redo — a change to the Off day on 15 Jul
+grid after reload ["0-07-14=CAM"]
+DONE
+
+===== a1c-name-P (48 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+changed: FORM name "Fair B" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: Tue 21 JulFair BOFF | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair B OFF"]
+Discard: Undo — a change to the Off day on 21 Jul || GREY: Nothing to redo.
+grid ["0-07-14=CAM","0-07-21=FB"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+undone ["0-07-14=CAM","0-07-21=FAI"]
+DONE
+
+===== a1c-letters-P (47 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+changed: FORM name "Fair" grid "FX" ::  21 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: Tue 21 JulFairOFF | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF"]
+Discard: Undo — a change to the Off day on 21 Jul || GREY: Nothing to redo.
+grid ["0-07-14=CAM","0-07-21=FX"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+undone ["0-07-14=CAM","0-07-21=FAI"]
+DONE
+
+===== a1c-kind-P (47 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+changed: FORM name "Fair" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: Tue 21 JulFairPH | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair PH"]
+Discard: Undo — a change to the public holiday on 21 Jul || GREY: Nothing to redo.
+grid ["0-07-14=CAM","0-07-21=FAI"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+undone ["0-07-14=CAM","0-07-21=FAI"]
+DONE
+
+===== a1e-P (36 s, 7 pictures)
+undo of the meeting => NO QUESTION | up event-sheet | page-inputs | keys: undoBtn | note: Undid: Blade’s Brief
+Save => Discard what you typed? New Leave War event, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: hol-add | note: no note
+Discard: list ["Tue 21 Jul Fair OFF"]
+Discard: Undo — an Off day on 21 Jul || GREY: Nothing to redo.
+undo Undid: an Off day on 21 Jul
+undone: list []
+undone: GREY: Nothing to undo. || Redo — an Off day on 21 Jul
+redo Redid: an Off day on 21 Jul
+redone: list ["Tue 21 Jul Fair OFF"]
+redone: Undo — an Off day on 21 Jul || GREY: Nothing to redo.
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+grid ["0-07-21=FAI"]
+grid after reload ["0-07-21=FAI"]
+DONE
+
+===== a1c-dates-P (47 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+changed: FORM name "Fair" grid "FAI" ::  22 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Wed 22 Jul Fair OFF"]
+Discard: Undo — a change to the Off day on 22 Jul || GREY: Nothing to redo.
+grid ["0-07-14=CAM","0-07-22=FAI"]
+war => NO QUESTION | up  | page-leavewar | keys: burger | note: no note
+undone ["0-07-14=CAM","0-07-21=FAI"]
+DONE
+
+===== a1d-P (61 s, 8 pictures)
+2027: list ["Tue 20 Jul Fair OFF"]
+2026: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF","Tue 21 Jul Fair PH"]
+AWAY ["page-inputs",["event-sheet"]]
+the Off day: FORM name "Fair" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+Delete => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-delete | note: no note
+kept: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF","Tue 21 Jul Fair PH"]
+Delete 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair PH"]
+Discard: Undo — removing the Off day on 21 Jul || GREY: Nothing to redo.
+2027 after: list ["Tue 20 Jul Fair OFF"]
+undo Undid: removing the Off day on 21 Jul
+undone: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF","Tue 21 Jul Fair PH"]
+grid ["0-07-14=CAM","0-07-21=FAI","1-07-21=FAI"]
+DONE
+
+===== a1b-off-L (48 s, 8 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+kept: FORM name "Fair" grid "FAI" ::  21 Jul 26 Cancel Save and add another Save
+kept: list ["Tue 14 Jul Camp OFF"]
+Save 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: hol-add | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF"]
+Discard: Undo — an Off day on 21 Jul || GREY: Nothing to redo.
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+grid ["0-07-14=CAM","0-07-21=FAI"]
+undo Undid: an Off day on 21 Jul ["0-07-14=CAM"]
+grid after reload ["0-07-14=CAM"]
+DONE
+
+===== a1a-L (57 s, 13 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+before: list ["Tue 14 Jul Camp OFF"]
+before Save: FORM name "Camp" grid "CAM" ::  15 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+kept: FORM name "Camp" grid "CAM" ::  15 Jul 26 Delete Cancel Save
+kept: list ["Tue 14 Jul Camp OFF"]
+kept: Undo — the event “Camp” on 14 Jul || Redo — Blade’s Brief
+Save 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Escape => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+Escape: FORM name "Camp" grid "CAM" ::  15 Jul 26 Delete Cancel Save
+Escape: list ["Tue 14 Jul Camp OFF"]
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+Discard: list ["Wed 15 Jul Camp OFF"]
+Discard: Undo — a change to the Off day on 15 Jul || GREY: Nothing to redo.
+calendar shut => NO QUESTION | up  | page-inputs | keys: in-gear | note: no note
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+grid ["0-07-15=CAM"]
+event opened: Name "Camp" On grid "CAM" lit ["Other…","Off day"] dates "null" problem "null"
+closed => NO QUESTION | up  | page-leavewar | keys: on nothing | note: no note
+undo Undid: a change to the Off day on 15 Jul
+grid ["0-07-14=CAM"]
+after undo: Undo — the event “Camp” on 14 Jul || Redo — a change to the Off day on 15 Jul
+grid after reload ["0-07-14=CAM"]
+DONE
+
+===== a1b-ph-L (48 s, 8 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-save | note: no note
+kept: FORM name "Fair" grid "FAI" ::  21 Jul 26 Cancel Save and add another Save
+kept: list ["Tue 14 Jul Camp OFF"]
+Save 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: hol-add | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair PH"]
+Discard: Undo — a public holiday on 21 Jul || GREY: Nothing to redo.
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+grid ["0-07-14=CAM","0-07-21=FAI"]
+undo Undid: a public holiday on 21 Jul ["0-07-14=CAM"]
+grid after reload ["0-07-14=CAM"]
+DONE
+
+===== a1c-name-L (45 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+changed: FORM name "Fair B" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: Tue 21 JulFair BOFF | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair B OFF"]
+Discard: Undo — a change to the Off day on 21 Jul || GREY: Nothing to redo.
+grid ["0-07-14=CAM","0-07-21=FB"]
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+undone ["0-07-14=CAM","0-07-21=FAI"]
+DONE
+
+===== a1c-letters-L (45 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+changed: FORM name "Fair" grid "FX" ::  21 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: Tue 21 JulFairOFF | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF"]
+Discard: Undo — a change to the Off day on 21 Jul || GREY: Nothing to redo.
+grid ["0-07-14=CAM","0-07-21=FX"]
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+undone ["0-07-14=CAM","0-07-21=FAI"]
+DONE
+
+===== a1c-kind-L (45 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+changed: FORM name "Fair" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: Tue 21 JulFairPH | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair PH"]
+Discard: Undo — a change to the public holiday on 21 Jul || GREY: Nothing to redo.
+grid ["0-07-14=CAM","0-07-21=FAI"]
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+undone ["0-07-14=CAM","0-07-21=FAI"]
+DONE
+
+===== a1c-dates-L (47 s, 6 pictures)
+AWAY ["page-inputs",["event-sheet"]]
+changed: FORM name "Fair" grid "FAI" ::  22 Jul 26 Delete Cancel Save
+Save => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Wed 22 Jul Fair OFF"]
+Discard: Undo — a change to the Off day on 22 Jul || GREY: Nothing to redo.
+grid ["0-07-14=CAM","0-07-22=FAI"]
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+undone ["0-07-14=CAM","0-07-21=FAI"]
+DONE
+
+===== a1e-L (38 s, 7 pictures)
+undo of the meeting => NO QUESTION | up event-sheet | page-inputs | keys: undoBtn | note: Undid: Blade’s Brief
+Save => Discard what you typed? New Leave War event, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: hol-add | note: no note
+Discard: list ["Tue 21 Jul Fair OFF"]
+Discard: Undo — an Off day on 21 Jul || GREY: Nothing to redo.
+undo Undid: an Off day on 21 Jul
+undone: list []
+undone: GREY: Nothing to undo. || Redo — an Off day on 21 Jul
+redo Redid: an Off day on 21 Jul
+redone: list ["Tue 21 Jul Fair OFF"]
+redone: Undo — an Off day on 21 Jul || GREY: Nothing to redo.
+war => NO QUESTION | up  | page-leavewar | keys: Leave War | note: no note
+grid ["0-07-21=FAI"]
+grid after reload ["0-07-21=FAI"]
+DONE
+
+===== a1d-L (60 s, 8 pictures)
+2027: list ["Tue 20 Jul Fair OFF"]
+2026: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF","Tue 21 Jul Fair PH"]
+AWAY ["page-inputs",["event-sheet"]]
+the Off day: FORM name "Fair" grid "FAI" ::  21 Jul 26 Delete Cancel Save
+Delete => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+kept => NO QUESTION | up event-sheet,win-days,win-holiday | page-inputs | keys: hol-delete | note: no note
+kept: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF","Tue 21 Jul Fair PH"]
+Delete 2 => Discard what you typed? Leave War event: Camp, 14 Jul Discard Keep editing | up event-sheet,discard-card,win-days,win-holiday | page-inputs | keys: discard-stay | note: no note
+Discard => NO QUESTION | up win-days | page-inputs | keys: on nothing | note: no note
+Discard: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair PH"]
+Discard: Undo — removing the Off day on 21 Jul || GREY: Nothing to redo.
+2027 after: list ["Tue 20 Jul Fair OFF"]
+undo Undid: removing the Off day on 21 Jul
+undone: list ["Tue 14 Jul Camp OFF","Tue 21 Jul Fair OFF","Tue 21 Jul Fair PH"]
+grid ["0-07-14=CAM","0-07-21=FAI","1-07-21=FAI"]
+DONE
+
+===== a10-D (217 s, 52 pictures)
+--- step 1
+159.0.8154.112 Wed Jul 15 2026 10:00:09 GMT+0800 (GMT+08:00) 142
+TALON
+Edit Schedule
+View-only Sched
+Inputs
+Quals
+Logic
+Leave War
+Tracker
+Help
+Admin
+Sync · slow
+Insights
+Logout
+SABER · ADMIN
+Jul 06
+Jul 13
+Jul 20
+Jul 27
+CAT
+TYPE
+QUALS
+LEGEND — COLOURS & FLAGS
+Monday
+Jul 13 · Today
+DRAFT
+4 X 4
+i
+⚠ 17 issues
+· 6 warnings
+▼
+COMMON PROGRAMME
+EP: ENGINE FIRE ON TAKE OFF
+ORDERS: FLYING ORDERS SECTION 2
+NAME
+START
+END
+PEOPLE
+RMKS
+SODB
+07:45
+08:15
+MET + NOTAM BRIEF
+08:15
+08:30
+Warden
+IP
+FLIGHT SAFETY STAND-DOWN
+08:30
+09:00
+C
+Ranger
+IP
+WPNS & TACTICS SYNC
+11:30
+12:00
+Trident
+IP
+STANDARDISATION MEETING
+13:30
+14:30
+C
+Piston
+IP
+OCU PROGRESS REVIEW
+14:45
+15:30
+CP
+Wil
+up [] | page page-viewsched | note no note
+--- step 2
+up [] | page page-inputs | note no note
+--- step 3
+up [] | page page-inputs | note no note
+--- step 4
+!! step stopped :: Error: locator.waitFor: SyntaxError: Failed to execute 'querySelectorAll' on 'Document': '[data-testid="button:has-text("Calendar…")"]' is not a valid selector.
+up [] | page page-inputs | note no note
+--- step 5
+win-days :: ⠿ Calendar admins only ✕ ‹ July 2026 › Today Click D, N or NF on a date. Click a weekday’s heading to set every such day from a date onward. MON ▾ TUE ▾ WED ▾ THU ▾ FRI ▾ SAT ▾ SUN ▾ 1 D N NF 2 D N NF 3 D N NF 4 D N NF 5 D N NF 6 D N NF 7 D N NF 8 D N NF 9 D N NF 10 D N NF 11 D N NF 12 D N NF 13 D N NF 14 D N NF 15 D N NF 16 D N NF 17 D N NF 18 D N NF 19 D N NF 20 D N NF 21 D N NF 22 D N NF 23 D N NF 24 D N NF 25 D N NF 26 D N NF 27 D N NF 28 D N NF 29 D N NF 30 D N NF 31 D N NF Holidays ‹ 2026 › + Add Public holidays and Off days, the whole year. Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH Export sheet Import sheet
+up ["win-days"] | page page-inputs | note no note
+--- step 6
+win-holiday :: ⠿ Add a holiday ✕ KIND Off days stay each squadron's own Public holiday Off day NAME ON GRID DATES July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Pick a start date Cancel Save and add another Save
+keys win-holiday
+up ["win-days","win-holiday"] | page page-inputs | note no note
+--- step 7
+win-holiday :: ⠿ Add a holiday ✕ KIND Off days stay each squadron's own Public holiday Off day NAME ON GRID DATES July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 24 Jul 26 Cancel Save and add another Save
+win-days :: ⠿ Calendar admins only ✕ ‹ July 2026 › Today Click D, N or NF on a date. Click a weekday’s heading to set every such day from a date onward. MON ▾ TUE ▾ WED ▾ THU ▾ FRI ▾ SAT ▾ SUN ▾ 1 D N NF 2 D N NF 3 D N NF 4 D N NF 5 D N NF 6 D N NF 7 D N NF 8 D N NF 9 D N NF 10 D N NF 11 D N NF 12 D N NF 13 D N NF 14 D N NF 15 D N NF 16 D N NF 17 D N NF 18 D N NF 19 D N NF 20 D N NF 21 D N NF 22 D N NF 23 D N NF 24 FES 25 D N NF 26 D N NF 27 D N NF 28 D N NF 29 D N NF 30 D N NF 31 D N NF Holidays ‹ 2026 › + Add Public holidays and Off days, the whole year. Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Fri 24 Jul Fest PH Sun 9 Aug PH PH Fri 25 Dec PH PH Export sheet Import sheet
+win-oilday :: (not there)
+win-holiday :: (not there)
+arrow Undo — a public holiday on 24 Jul
+up ["win-days"] | page page-inputs | note no note
+--- step 8
+win-holiday :: ⠿ Add a holiday ✕ KIND Off days stay each squadron's own Public holiday Off day NAME ON GRID DATES July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Pick a start date Pick its day — or its first and last day — on the calendar. Cancel Save and add another Save
+Escape, 2 boxes: {"asks":"Discard what you typed? Add a holiday Discard Keep editing","keys":"discard-stay"}
+Esc on card ["win-days","win-holiday"]
+x, 2 boxes: {"asks":"Discard what you typed? Add a holiday Discard Keep editing","keys":"discard-stay"}
+["Fri 24 Jul Fest PH","Mon 27 Jul Fair OFF"]
+arrow Undo — an Off day on 27 Jul
+Escape, 1 box: ["win-days"]
+Cancel, 2 boxes: ["win-days"]
+up ["win-days"] | page page-inputs | note no note
+--- step 9
+win-holiday :: ⠿ Change a holiday ✕ KIND Off days stay each squadron's own Public holiday Off day NAME ON GRID DATES July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 24 Jul 26 Delete Cancel Save
+["Fri 24 Jul Fest A PH","Mon 27 Jul Fair OFF"] Undo — a change to the public holiday on 24 Jul
+["win-days"] {"asks":null,"keys":"on nothing"}
+["Fri 24 Jul Fest A PH"] Undo — removing the Off day on 27 Jul
+holidays-2026.csv "﻿\"From\",\"To\",\"Name\",\"Kind\",\"On grid\"\r\n\"2026-01-01\",\"2026-01-01\",\"PH\",\"PH\",\"PH\"\r\n\"2026-02-17\",\"2026-02-18\",\"PH\",\"PH\",\"PH\"\r\n\"2026-07-24\",\"2026-07-24\",\"Fest A\",\"PH\",\"FA\"\r\n\"2026-08-09\",\"2026-08-09\",\"PH\",\"PH\",\"PH\"\r\n\"2026-12-25\",\"2026-12-25\",\"PH\",\"PH\",\"PH\""
+note no note
+hol-preview :: D-holidays.csv 2 to add · 5 already here · 0 not read Thu 1 Jan PH Tue 17 – Wed 18 Feb PH Fri 24 Jul Fest A Sun 9 Aug PH Fri 25 Dec PH Tue 28 Jul Camp new Thu 30 – Fri 31 Jul Visit new Cancel Add 2 holidays
+hol-pv-counts :: 2 to add · 5 already here · 0 not read
+["Fri 24 Jul Fest A PH"]
+hol-preview :: D-holidays.csv 2 to add · 5 already here · 0 not read Thu 1 Jan PH Tue 17 – Wed 18 Feb PH Fri 24 Jul Fest A Sun 9 Aug PH Fri 25 Dec PH Tue 28 Jul Camp new Thu 30 – Fri 31 Jul Visit new Cancel Add 2 holidays
+hol-pv-counts :: 2 to add · 5 already here · 0 not read
+["Fri 24 Jul Fest A PH","Tue 28 Jul Camp OFF","Thu 30 – Fri 31 Jul Visit PH"] Undo — adding 2 holidays ["win-days"]
+win-oilday :: (not there)
+hol-added-note :: (not there)
+up ["win-days"] | page page-inputs | note no note
+--- step 10
+closed by x []
+["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+up [] | page page-leavewar | note no note
+--- step 11
+event-sheet :: EVENT 1 28 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID KIND Public holiday Off day No leave Work Note No OIL for work on it This day A range Move… Save Delete
+!! step stopped :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+up ["event-sheet"] | page page-leavewar | note no note
+--- step 12
+x untouched []
+Esc untouched []
+outside untouched []
+{"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+box Camp B keys event-text
+Esc {"asks":null,"keys":"event-text"}
+{"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+[] ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+name box again Camp
+outside {"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"] Undo — the event “Camp B” on 28 Jul [] no note
+up [] | page page-leavewar | note no note
+--- step 13
+["Fri 24 Jul Fest A Public holiday ✕","Tue 28 Jul Camp B Off day ✕","Thu 30 – Fri 31 Jul Visit Public holiday ✕"]
+[]
+undo1 Undid: the event “Camp B” on 28 Jul ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+undo2 Undid: adding 2 holidays ["0-07-24=FA"] page-leavewar
+redo Redid: adding 2 holidays ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"] page-leavewar Undo — adding 2 holidays Redo — the event “Camp B” on 28 Jul
+after reload ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+events ["Fri 24 Jul Fest A Public holiday ✕","Tue 28 Jul Camp Off day ✕","Thu 30 – Fri 31 Jul Visit Public holiday ✕"]
+holidays ["Fri 24 Jul Fest A PH","Tue 28 Jul Camp OFF","Thu 30 – Fri 31 Jul Visit PH"]
+up ["win-days"] | page page-inputs | note no note
+DONE
+
+===== a10-P (217 s, 55 pictures)
+--- step 1
+26.5 Wed Jul 15 2026 10:00:07 GMT+0800 (GMT+08:00) 142
+TALON
+Sync · slow
+⋯
+LEGEND — COLOURS & FLAGS
+Monday
+Jul 13 · Today
+DRAFT
+4 X 4
+i
+⚠ 17 issues
+· 6 warnings
+▼
+COMMON PROGRAMME
+EP: ENGINE FIRE ON TAKE OFF
+ORDERS: FLYING ORDERS SECTION 2
+NAME
+START
+PEOPLE
+RMKS
+SODB
+07:45
+08:15
+MET + NOTAM BRIEF
+08:15
+08:30
+Warden
+IP
+FLIGHT SAFETY STAND-DOWN
+08:30
+
+up [] | page page-viewsched | note no note
+--- step 2
+["Leave, medical, duties and other commitm","SANS availability — who has committed, a","Who is medically down, owing an upchit, ","Previous month","July 2026 — choose the month and year","Next month","Today","Calendar — a whole month at a glance","List","Filters","Inputs calendar settings — the late cut-","How this works","Show every input"]
+up [] | page page-inputs | note no note
+--- step 3
+.sheet :: (not there)
+up [] | page page-inputs | note no note
+--- step 4
+!! step stopped :: Error: locator.waitFor: SyntaxError: '[data-testid="button:has-text("Calendar…")"]' is not a valid selector.
+up [] | page page-inputs | note no note
+--- step 5
+!! step stopped :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+up [] | page page-inputs | note no note
+--- step 6
+win-days :: ⠿ Calendar admins only ✕ Month Holidays ‹ July 2026 › Today Tap a date’s button to step: day, night, no fly. Tap a weekday’s heading for every such day. MON ▾ TUE ▾ WED ▾ THU ▾ FRI ▾ SAT ▾ SUN ▾ 1 2 3 4 – 5 – 6 7 8 9 10 11 – 12 – 13 14 15 16 17 18 – 19 – 20 21 22 23 24 25 – 26 – 27 28 29 30 31
+win-days :: ⠿ Calendar admins only ✕ Month Holidays Holidays ‹ 2026 › + Add Public holidays and Off days, the whole year. Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH Export sheet Import sheet
+up ["win-days"] | page page-inputs | note no note
+--- step 7
+win-holiday :: ⠿ Add a holiday ✕ KINDOff days stay each squadron's own Public holiday Off day NAME ON GRID DATES July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Pick a start date Cancel Save and add another Save
+keys win-holiday
+up ["win-days","win-holiday"] | page page-inputs | note no note
+--- step 8
+win-holiday :: ⠿ Add a holiday ✕ KINDOff days stay each squadron's own Public holiday Off day NAME ON GRID DATES July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 24 Jul 26 Cancel Save and add another Save
+win-days :: ⠿ Calendar admins only ✕ Month Holidays Holidays ‹ 2026 › + Add Public holidays and Off days, the whole year. Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Fri 24 Jul Fest PH Sun 9 Aug PH PH Fri 25 Dec PH PH Export sheet Import sheet
+win-oilday :: (not there)
+win-holiday :: (not there)
+arrow Undo — a public holiday on 24 Jul
+up ["win-days"] | page page-inputs | note no note
+--- step 9
+win-holiday :: ⠿ Add a holiday ✕ KINDOff days stay each squadron's own Public holiday Off day NAME ON GRID DATES July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Pick a start date Pick its day — or its first and last day — on the calendar. Cancel Save and add another Save
+Escape, 2 boxes: {"asks":"Discard what you typed? Add a holiday Discard Keep editing","keys":"discard-stay"}
+Esc on card ["win-days","win-holiday"]
+x, 2 boxes: {"asks":"Discard what you typed? Add a holiday Discard Keep editing","keys":"discard-stay"}
+["Fri 24 Jul Fest PH","Mon 27 Jul Fair OFF"]
+arrow Undo — an Off day on 27 Jul
+Escape, 1 box: ["win-days"]
+Cancel, 2 boxes: ["win-days"]
+up ["win-days"] | page page-inputs | note no note
+--- step 10
+win-holiday :: ⠿ Change a holiday ✕ KINDOff days stay each squadron's own Public holiday Off day NAME ON GRID DATES July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 24 Jul 26 Delete Cancel Save
+["Fri 24 Jul Fest A PH","Mon 27 Jul Fair OFF"] Undo — a change to the public holiday on 24 Jul
+["win-days"] {"asks":null,"keys":"on nothing"}
+["Fri 24 Jul Fest A PH"] Undo — removing the Off day on 27 Jul
+holidays-2026.csv "﻿\"From\",\"To\",\"Name\",\"Kind\",\"On grid\"\r\n\"2026-01-01\",\"2026-01-01\",\"PH\",\"PH\",\"PH\"\r\n\"2026-02-17\",\"2026-02-18\",\"PH\",\"PH\",\"PH\"\r\n\"2026-07-24\",\"2026-07-24\",\"Fest A\",\"PH\",\"FA\"\r\n\"2026-08-09\",\"2026-08-09\",\"PH\",\"PH\",\"PH\"\r\n\"2026-12-25\",\"2026-12-25\",\"PH\",\"PH\",\"PH\""
+note no note
+hol-preview :: P-holidays.csv 2 to add · 5 already here · 0 not read Thu 1 Jan PH Tue 17 – Wed 18 Feb PH Fri 24 Jul Fest A Sun 9 Aug PH Fri 25 Dec PH Tue 28 Jul Camp new Thu 30 – Fri 31 Jul Visit new Cancel Add 2 holidays
+hol-pv-counts :: 2 to add · 5 already here · 0 not read
+["Fri 24 Jul Fest A PH"]
+hol-preview :: P-holidays.csv 2 to add · 5 already here · 0 not read Thu 1 Jan PH Tue 17 – Wed 18 Feb PH Fri 24 Jul Fest A Sun 9 Aug PH Fri 25 Dec PH Tue 28 Jul Camp new Thu 30 – Fri 31 Jul Visit new Cancel Add 2 holidays
+hol-pv-counts :: 2 to add · 5 already here · 0 not read
+["Fri 24 Jul Fest A PH","Tue 28 Jul Camp OFF","Thu 30 – Fri 31 Jul Visit PH"] Undo — adding 2 holidays ["win-days"]
+win-oilday :: (not there)
+hol-added-note :: (not there)
+up ["win-days"] | page page-inputs | note no note
+--- step 11
+closed by x []
+["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+up [] | page page-leavewar | note no note
+--- step 12
+   (brought into sight: event-0-2026-07-28; before, "off screen" was there)
+event-sheet :: EVENT 1 28 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID KIND Public holiday Off day No leave Work Note No OIL for work on it This day A range Move… Save Delete
+!! step stopped :: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+up ["event-sheet"] | page page-leavewar | note no note
+--- step 13
+x untouched []
+Esc untouched []
+outside untouched []
+{"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+box Camp B keys event-text
+Esc {"asks":null,"keys":"event-text"}
+{"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+[] ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+name box again Camp
+outside {"asks":"Discard what you typed? Event 1 Discard Keep editing","keys":"discard-stay"}
+["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"] Undo — the event “Camp B” on 28 Jul [] no note
+up [] | page page-leavewar | note no note
+--- step 14
+["Fri 24 Jul Fest A Public holiday ✕","Tue 28 Jul Camp B Off day ✕","Thu 30 – Fri 31 Jul Visit Public holiday ✕"]
+[]
+undo1 Undid: the event “Camp B” on 28 Jul ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+undo2 Undid: adding 2 holidays ["0-07-24=FA"] page-leavewar
+redo Redid: adding 2 holidays ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"] page-leavewar Undo — adding 2 holidays Redo — the event “Camp B” on 28 Jul
+after reload ["0-07-24=FA","0-07-28=CMP","band-0-07-30=Visit"]
+events ["Fri 24 Jul Fest A Public holiday ✕","Tue 28 Jul Camp Off day ✕","Thu 30 – Fri 31 Jul Visit Public holiday ✕"]
+holidays ["Fri 24 Jul Fest A PH","Tue 28 Jul Camp OFF","Thu 30 – Fri 31 Jul Visit PH"]
+up ["win-days"] | page page-inputs | note no note
+DONE

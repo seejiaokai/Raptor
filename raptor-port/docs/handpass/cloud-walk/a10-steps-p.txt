@@ -1,0 +1,90 @@
+say(k.ver, await k.p.evaluate(()=>String(new Date())), await k.p.evaluate(()=>document.body.innerText.slice(0,300))); await k.press('#burger',600); await k.pic('menu')
+await k.press('#drawer [data-page="inputs"]',900); await k.pic('inputs'); say(await k.p.evaluate(()=>[...document.querySelectorAll('#page-inputs button, #page-inputs select')].filter(e=>e.getBoundingClientRect().width>1).map(e=>(e.title||e.getAttribute('aria-label')||e.innerText||e.id).slice(0,40)).slice(0,60)))
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+await k.press('#inGear',700,'gear'); await win('.sheet'); await k.pic('gear2')
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+await k.press('button:has-text("Calendar…")',800,'calendar'); await win('win-days');
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+await k.press('[role="tab"]:has-text("Holidays")',600,'holidays'); await win('win-days');
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+await k.press(B('Calendar…'),800,'calendar'); await win('win-days');
+if(k.phone){ await k.press(B('Holidays','tab'),600,'holidays'); await win('win-days'); }
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+await k.press(B('+ Add'),700,'add'); await win('win-holiday'); say('keys', await k.keys());
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+const f = k.p.getByTestId('win-holiday');
+await k.press(f.getByText('Public holiday')); 
+await k.type(f.locator('input').first(), 'Fest');
+await k.press(f.getByRole('button',{name:/^(.*\b)?24\b/}).first(),400,'picked24'); await win('win-holiday');
+await k.press(f.getByRole('button',{name:'Save',exact:true}),900,'ph-saved'); await win('win-days','win-oilday','win-holiday'); say('arrow', await k.arrow());
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+const f = k.p.getByTestId('win-holiday'), dc=k.p.getByTestId('discard-card');
+const day = n => f.getByRole('button',{name:new RegExp('^(.*\\b)?'+n+'\\b')}).first();
+await k.press(B('+ Add'),700);
+await k.press(f.getByText('Off day',{exact:true})); await k.type(f.locator('input').first(),'Fair');
+await k.press(f.getByRole('button',{name:'Save',exact:true}),900,'save-no-day'); await win('win-holiday');
+// two things typed: each way out
+await k.key('Escape'); say('Escape, 2 boxes:', await k.card()); await k.pic('form-esc-asks'); await k.key('Escape'); say('Esc on card', await k.up());
+await k.press(f.getByRole('button',{name:/close|✕/i}).first(),500); say('x, 2 boxes:', await k.card()); await k.press(dc.getByText('Keep editing'),400); 
+await k.press(day(27),400); await k.press(f.getByRole('button',{name:'Save',exact:true}),900,'off-saved'); say(await k.lines()); say('arrow',await k.arrow());
+// one box alone
+await k.press(B('+ Add'),700); await k.type(f.locator('input').first(),'Solo'); await k.key('Escape'); say('Escape, 1 box:', await k.up());
+await k.press(B('+ Add'),700); await k.type(f.locator('input').first(),'Solo'); await k.press(day(28)); await k.press(f.getByRole('button',{name:'Cancel'}),500); say('Cancel, 2 boxes:', await k.up());
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+const f = k.p.getByTestId('win-holiday');
+await k.press(k.p.getByTestId('hol-list').getByText('Fest'),800,'fest-opened'); await win('win-holiday');
+await k.type(f.locator('input').first(),'Fest A'); await k.press(f.getByRole('button',{name:'Save',exact:true}),900,'fest-changed'); say(await k.lines(), await k.arrow());
+await k.press(k.p.getByTestId('hol-list').getByText('Fair'),800); await k.press(f.getByRole('button',{name:/Delete/}),900,'fair-deleted'); say(await k.up(), await k.card()); say(await k.lines(), await k.arrow());
+// export
+const [dl] = await Promise.all([k.p.waitForEvent('download'), k.press(B('Export sheet'),900,'exported')]); const fs = (await import('node:fs')).default; const s='/tmp/walk/live/'+k.size+'-holidays.csv'; await dl.saveAs(s); say(dl.suggestedFilename(), JSON.stringify(fs.readFileSync(s,'utf8'))); say('note', await k.note());
+fs.writeFileSync(s, fs.readFileSync(s,'utf8').trimEnd()+'\n2026-07-28,2026-07-28,Camp,Off day,CMP\n2026-07-30,2026-07-31,Visit,PH,VIS\n');
+const imp = async lab => { const [c] = await Promise.all([k.p.waitForEvent('filechooser'), k.press(B('Import sheet'),300)]); await c.setFiles(s); await k.wait(900); await k.pic(lab); await win('hol-preview','hol-pv-counts') };
+await imp('sheet-read'); await k.press('hol-pv-cancel',600,'sheet-cancelled'); say(await k.lines());
+await imp('sheet-read2'); await k.press('hol-pv-add',900,'sheet-added'); say(await k.lines(), await k.arrow(), await k.up()); await win('win-oilday','hol-added-note');
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+await k.press(k.p.getByTestId('win-days').getByRole('button',{name:/close|✕/i}).first(),500); say('closed by x', await k.up()); await k.pic('inputs-after');
+await k.press('#page-inputs [role="tab"]:has-text("SANS")',900); await k.pic('sans');
+await k.page('leavewar'); await k.wait(700); await k.pic('war');
+say(await k.grid());
+await k.press(B('JUL'),900,'war-jul'); say(await k.grid());
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+const dc=k.p.getByTestId('discard-card'); const opn = async () => { await k.press('event-0-2026-07-28',800); await k.press(B('Edit'),900) };
+await opn(); await k.pic('ev-open'); await win('event-sheet');
+await k.press(k.p.getByTestId('event-sheet').getByRole('button',{name:/close|✕/i}).first(),600); say('x untouched', await k.up());
+await opn(); await k.key('Escape'); say('Esc untouched', await k.up());
+await opn(); await k.raw(k.size==='D'?900:200, k.size==='D'?820:860); await k.wait(700); say('outside untouched', await k.up()); await k.pic('outside');
+for (const u of await k.up()) { if (u==='event-peek') await k.key('Escape') }
+await opn(); await k.type('event-text','Camp B'); await k.press(k.p.getByTestId('event-sheet').getByRole('button',{name:/close|✕/i}).first(),600,'ev-x-asks'); say(await k.card()); await k.press(dc.getByText('Keep editing'),400); await win('event-text'); say('box', await k.L('event-text').inputValue(), 'keys', await k.keys());
+await k.key('Escape'); say('Esc', await k.card()); await k.press(dc.getByRole('button',{name:'Discard'}),600); say(await k.up(), await k.grid());
+await opn(); say('name box again', await k.L('event-text').inputValue()); await k.type('event-text','Camp B'); await k.raw(k.size==='D'?900:200, k.size==='D'?820:860); await k.wait(700); say('outside', await k.card()); if (await k.has('discard-card')) await k.press(dc.getByText('Keep editing'),400);
+await k.press(k.p.getByTestId('event-sheet').getByRole('button',{name:'Save',exact:true}),900,'ev-saved'); say(await k.grid(), await k.arrow(), await k.up());
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+const dc=k.p.getByTestId('discard-card'); const opn = async () => { await k.press('event-0-2026-07-28',800); await k.press(B('Edit'),900) };
+const out = async () => { await k.raw(k.size==='D'?700:200, k.size==='D'?250:300); await k.wait(800) };
+await k.press('event-cancel',600); say('x untouched', await k.up());
+await opn(); await k.key('Escape'); say('Esc untouched', await k.up());
+await opn(); await out(); say('outside untouched', await k.up()); await k.pic('outside');
+if ((await k.up()).length) await k.key('Escape');
+await opn(); await k.type('event-text','Camp B'); await k.press('event-cancel',600,'ev-x-asks'); say(await k.card()); await k.press('discard-stay',400); say('box', await k.L('event-text').inputValue(), 'keys', await k.keys());
+await k.key('Escape'); await k.key('Escape'); say('Esc', await k.card()); if(!await k.has('discard-card')) await k.key('Escape'); say(await k.card()); await k.press('discard-go',600); say(await k.up(), await k.grid());
+await opn(); say('name box again', await k.L('event-text').inputValue()); await k.type('event-text','Camp B'); await out(); say('outside', await k.card()); if (await k.has('discard-card')) await k.press('discard-stay',400);
+await k.press('event-apply',900,'ev-saved'); say(await k.grid(), await k.arrow(), await k.up(), await k.note());
+const win = async (...ids) => { for (const i of ids) say(i + ' :: ' + ((await k.text(i)) || '(not there)').slice(0, 900)) }
+const B = (t, r = 'button') => k.p.getByRole(r, { name: t }).filter({ visible: true }).last()
+await k.list(); say(await k.lines()); await k.pic('events-list'); await k.press('events-close',600); say(await k.up()); for (let i=0;i<2&&(await k.up()).length;i++) await k.key('Escape');
+say('undo1', await k.undo(), await k.grid()); await k.pic('undo1'); say('undo2', await k.undo(), await k.grid(), await k.where()); await k.pic('undo2'); say('redo', await k.redo(), await k.grid(), await k.where(), await k.arrow(), await k.arrow('redo')); await k.pic('redo');
+await k.wait(2500);
+if (k.phone) { await k.press('#burger',600); await k.press('#drawerLogout',900) } else await k.press('#logout',900);
+await k.pic('signed-out'); await k.reload(); 
+await k.war(); await k.pic('war-after'); say('after reload', await k.grid()); await k.list(); say('events', await k.lines()); await k.pic('events-after'); await k.press('events-close',500); while ((await k.up()).length) await k.key('Escape');
+await k.page('inputs'); await k.pic('inputs-after-reload'); await k.press('#page-inputs [role="tab"]:has-text("SANS")',900); await k.pic('sans-after-reload'); await k.press('#page-inputs [role="tab"]:has-text("Inputs")',900);
+await k.holidays(); say('holidays', await k.lines()); await k.pic('holidays-after');
+END
