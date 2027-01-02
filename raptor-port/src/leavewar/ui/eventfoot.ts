@@ -1,4 +1,4 @@
-/* THE EVENT WINDOW'S FOOT: WHAT ITS STYLE CANNOT ASK (his D4747). Save, Move… and Delete are held at the window's foot by the style alone, and what is
+/* THE EVENT WINDOW'S FOOT: WHAT ITS STYLE CANNOT ASK (his D4747). Save and Delete are held at the window's foot by the style alone, and what is
    said hangs above them, taking no room in the window (eventsheet.css `.evfoot`), so nothing moves as words come or go. The window is scrolled by
    script for one thing only, the box being typed in (`bring`, below).
    Four things only the window itself knows are measured here and written as style values, never worked out from the screen, whose size says nothing of

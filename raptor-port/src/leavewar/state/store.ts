@@ -2018,7 +2018,8 @@ export function bumpLwHistEpoch(): void { historyEpoch++ }
 /* HIS UNDO OR REDO CHANGED THE EVENTS (his word of 2 Jan 27, "A": the open event window then closes by itself). The events are what an event window stands on:
    of the period on screen, each day's words with their kinds and letters, the merged bars and the number of Event rows; and the presets. What a step CHANGES is
    compared, never whether the war's record was written: a leave bid's step writes that record too. Asked of a step before it lands (`stepChangesEvents`: the question
-   "Discard what you typed?", ui/guard.ts) and told once it has (`eventsEpoch`, moved by `lwStore.write`), by the one reading, so the two cannot part. */
+   "Discard what you typed?", ui/guard.ts) and told once it has (`eventsEpoch`, moved by `lwStore.write`), by the one reading, so the two cannot part.
+   AND A HOLIDAY HE CHANGED IN THE CALENDAR WINDOW (his D4991): told by `writeHolidays` alone, never by every write of the events, or "Edit presets" would close its own window. */
 const eventsSig = (p: Period | undefined, rows: number, defs: EventDef[]): string => JSON.stringify([
   rows, defs, (p?.bands ?? []).map(b => [b.line, b.from, b.to, b.text, b.kind ?? null, b.short ?? null]),
   (p?.days ?? []).map(d => d.events.flatMap((text, l) => (text ? [[d.date, l, text, d.eventKinds?.[l] ?? null, d.eventShorts?.[l] ?? null]] : []))),
@@ -3581,6 +3582,9 @@ function deletedAwardWhy(cells: readonly { personId: string; date: string }[]): 
 export function notThisWarsDay(personId: string, date: string): boolean { return awayTo(personId, date) !== '' }
 /* the app's generic refusal, for a change such a day refuses that no ruling gives words for */
 const NOT_SAVED = 'This change could not be saved.'
+/** why the last step took a save back, for a person to read: the refusal's own words where they are a sentence, else the above (none, or the command layer's own:
+ *  "type … not permitted for …", a bare "conflict") */
+const notSavedWhy = (said?: string): string => (said && /^[A-Z“].*\.$/s.test(said) ? said : NOT_SAVED)
 const sameRec = (a: WarRec, b: WarRec): boolean => a === b || JSON.stringify(a) === JSON.stringify(b)
 function removesOnly(before: readonly WarRec[], after: readonly WarRec[]): boolean {
   let i = 0
@@ -5100,7 +5104,7 @@ export interface EventSave {
   /** no row was tapped (a new event from the Events list): the first one free across its dates, `line` not read */
   anyRow?: boolean
 }
-export type EventSaveFail = 'forbidden' | 'short' | 'noshort' | 'label' | 'dates' | 'backwards' | 'outside' | 'full'
+export type EventSaveFail = 'forbidden' | 'short' | 'noshort' | 'label' | 'dates' | 'backwards' | 'outside' | 'full' | 'refused'
 export type EventSaveResult = { ok: true } | { ok: false; reason: EventSaveFail; message: string }
 
 /** ONE EVENT IN THE WAY of another, on the days asked for */
@@ -5125,7 +5129,7 @@ const rowsFull = () => state.eventRows >= MAX_EVENT_ROWS
  *  The days of one event may store different things: one its kind (the Holidays form's), one its letters, one neither, looking both up. (One that carries both stands on its
  *  own, as one left behind by its preset does, engine/presetkeep.ts, and is never one event with those: his D4971.) The window hands in what he changed and nothing else, so each day keeps what it stores; where several become one bar, the bar keeps what any of them
  *  carried. Judged by the presets of the moment instead, a new preset of the old name reached the old event three ways. */
-function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { ok: true }> | (EventLanding & { run: () => void }) {
+function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { ok: true }> | (EventLanding & { run: () => string }) {
   const fail = (reason: EventSaveFail, message: string) => ({ ok: false as const, reason, message })
   if (state.role !== 'admin') return fail('forbidden', 'Only an admin can edit events.')
   if (!state.wars.some(w => w.period.id === state.currentId)) return fail('outside', NOT_SAVED)
@@ -5214,7 +5218,8 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   const note = JSON.stringify({ text: text || oldText, from, to })
   const gone = (b: EventBand) => b === ownBand || (line === e.line && takenIn.has(b))
   const bar: EventBand | null = e.scope === 'merge' ? { line, from, to, text, kind: barKind, ...(barShort ? { short: barShort } : {}) } : null
-  const run = () => { gesture(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => ({
+  /* ('' where it was saved; else why the command's last step took it back: told as done, the window closed on a change that was never kept) */
+  const run = () => { const answer = gestureAnswer(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => ({
     ...w,
     period: {
       ...w.period,
@@ -5229,14 +5234,14 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
         return writeDayEvent(left, line, nameKept && mine(d) ? d.events[e.line]! : text, dayKind(d), shortKept && mine(d) ? dayEventShort(d, e.line) : short)
       }),
     },
-  })), { note }) }
+  })), { note }); return answer.saved ? '' : notSavedWhy(answer.message) }
   return { line, days, holidays, moves, inWay, run }
 }
 export function saveEvent(e: EventSave): EventSaveResult {
   const plan = eventPlan(e)
   if ('ok' in plan) return plan
-  plan.run()
-  return { ok: true }
+  const why = plan.run()
+  return why ? { ok: false, reason: 'refused', message: why } : { ok: true }
 }
 /** WHERE SAVE WOULD PUT IT — null where the writer itself would refuse, whatever the reason but the short form: the event window's amber line, its green words and
  *  the row the Events list rings are read from this alone, so they and Save can never part (an Event row taken away by Undo was still named, 28 Dec 26). */
@@ -5295,7 +5300,8 @@ function bandCoversDate(bands: EventBand[], line: number, date: string): boolean
    - a refusal is a sentence, with a reason the list's form can act on (`noperiod` offers to make the period);
    - a change is checked WHOLE before anything is taken away, so a refused change leaves the holiday as it was.
    Admin only, as every write to a period is. */
-export type HolidayFail = 'forbidden' | 'bad' | 'noperiod' | 'crosses' | 'full' | 'gone'
+/* ('refused': planned, and taken back at the last step. Every other is the planner's own, which `holidayCheck` gives again for as long as it is true) */
+export type HolidayFail = 'forbidden' | 'bad' | 'noperiod' | 'crosses' | 'full' | 'gone' | 'refused'
 export type HolidayResult = { ok: true } | { ok: false; reason: HolidayFail; message: string }
 const HOL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /* the day-first date voice of the war's own sentences ("9 Aug 26") */
@@ -5395,12 +5401,27 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   writes.push([target.period.id, withHoliday(base, line, draft, own, stood)])
   return { writes, draft, made: { warId: target.period.id, src: draft.from === draft.to ? 'day' : 'band', line, from: draft.from, to: draft.to, kind: draft.kind, name: draft.name, ...(draft.short ? { short: draft.short } : {}) } }
 }
+/** what a holiday's write changes, in the shape an Undo's step is asked about (`stepChangesEvents`; ui/guard.ts) */
+export type HolidayChange = { collection: 'lw.war'; id: string; op: 'put'; after: Period }
+const changesOf = (writes: Iterable<[string, Period]>): HolidayChange[] => Array.from(writes, ([id, after]) => ({ collection: 'lw.war', id, op: 'put', after }))
+/* THE ONE WRITE OF HOLIDAYS, one command however many they are, and the signal that closes the Leave War's open event window (his D4991). What it changes is worked out
+   before it lands, and told once the command has gone through, the readers with it: they are repainted inside the command, before the number has moved. Refused at the last
+   step nothing is told, and why comes back; '' where it was saved */
+function writeHolidays(type: string, writes: Iterable<[string, Period]>, opts: { warId: string; note: string }): string {
+  const changes = changesOf(writes), moved = stepChangesEvents(changes)
+  const tell = () => { eventEpoch++; notify() }
+  const answer = gestureAnswer(type, () => {
+    for (const { id, after } of changes) updateWar(id, w => ({ ...w, period: after }))
+    if (moved && !cmdDeferEffect(tell)) tell()
+  }, opts)
+  return answer.saved ? '' : notSavedWhy(answer.message)
+}
 function holidayRun(type: string, op: 'add' | 'change' | 'remove', writes: Array<[string, Period]>, what: { kind: string; from: string; to: string }): HolidayResult {
   /* the note Undo's words are made from (undo/describe.ts lwLabel) and its landing reads (state/undo-wire.ts) */
   if (!writes.length) return { ok: true }
   const note = JSON.stringify({ op, kind: what.kind, from: what.from, to: what.to })
-  gesture(type, () => { for (const [id, period] of writes) updateWar(id, w => ({ ...w, period })) }, { warId: writes[writes.length - 1]![0], note })
-  return { ok: true }
+  const why = writeHolidays(type, writes, { warId: writes[writes.length - 1]![0], note })
+  return why ? holFail('refused', why) : { ok: true }
 }
 export function holidayAdd(h: HolidayDraft): HolidayResult {
   const plan = holidayPlan(h, null)
@@ -5444,7 +5465,8 @@ export function holidayCheck(h: HolidayDraft, replacing: HolidayRef | null = nul
    after-effects run as for one holiday (the gesture's `tellHolidays` — the OIL question for published work, D783).
    Admin only, as every holiday writer. */
 export type HolidayImportResult = { ok: true; added: number } | { ok: false; index: number; reason: HolidayFail; message: string }
-export function holidaysImport(drafts: HolidayDraft[]): HolidayImportResult {
+/* (the whole import worked out, or the line that stops it) */
+function importPlan(drafts: HolidayDraft[]): Extract<HolidayImportResult, { ok: false }> | { writes: Map<string, Period>; firstWar: string } {
   if (state.role !== 'admin') return { ok: false, index: -1, reason: 'forbidden', message: 'Only an admin can change the holidays.' }
   if (!Array.isArray(drafts) || !drafts.length) return { ok: false, index: -1, reason: 'bad', message: 'There are no holidays to add.' }
   let wars = state.wars
@@ -5459,19 +5481,47 @@ export function holidaysImport(drafts: HolidayDraft[]): HolidayImportResult {
       wars = wars.map(w => (w.period.id === id ? { ...w, period } : w))
     }
   }
+  return { writes: changed, firstWar }
+}
+export function holidaysImport(drafts: HolidayDraft[]): HolidayImportResult {
+  const plan = importPlan(drafts)
+  if ('ok' in plan) return plan
   const froms = drafts.map(d => d.from).sort(), tos = drafts.map(d => d.to).sort()
   /* the note Undo's words are made from (undo/describe.ts holidayLabel) and its landing reads (state/undo-wire.ts) */
   const note = JSON.stringify({ op: 'import', n: drafts.length, from: froms[0], to: tos[tos.length - 1] })
-  gesture('lw.holiday.import', () => { for (const [id, period] of changed) updateWar(id, w => ({ ...w, period })) }, { warId: firstWar, note })
-  return { ok: true, added: drafts.length }
+  const why = writeHolidays('lw.holiday.import', plan.writes, { warId: plan.firstWar, note })
+  return why ? { ok: false, index: -1, reason: 'refused', message: why } : { ok: true, added: drafts.length }
 }
 
-export function holidayRemove(line: HolidayRef): HolidayResult {
+/* (a Delete worked out, or why not) */
+function removePlan(line: HolidayRef | null): HolidayResult | { writes: Array<[string, Period]> } {
   if (state.role !== 'admin') return holFail('forbidden', 'Only an admin can change the holidays.')
   const war = line && typeof line === 'object' ? state.wars.find(w => w.period.id === line.warId) : undefined
-  const cleared = war ? withoutHoliday(war.period, line, state.eventDefs) : null
+  const cleared = war && line ? withoutHoliday(war.period, line, state.eventDefs) : null
   if (!war || !cleared) return holFail('gone', 'That holiday is no longer there — it was changed on the Leave War.')
-  return holidayRun('lw.holiday.remove', 'remove', [[war.period.id, cleared]], line)
+  return { writes: [[war.period.id, cleared]] }
+}
+export function holidayRemove(line: HolidayRef): HolidayResult {
+  const plan = removePlan(line)
+  return 'ok' in plan ? plan : holidayRun('lw.holiday.remove', 'remove', plan.writes, line)
+}
+/** WHAT A SAVE WOULD CHANGE, by the very plan the write uses, nothing written: a holiday added (no `line`), changed (both) or deleted (no `h`). Empty where it would be
+ *  refused or has nothing to write. The Calendar window asks "Discard what you typed?" of it before it writes (ui/HolidaysPanel.tsx; his D4991) */
+export function holidayWould(h: HolidayDraft | null, line: HolidayRef | null): HolidayChange[] {
+  const plan = h ? holidayPlan(h, line) : removePlan(line)
+  return 'ok' in plan ? [] : changesOf(plan.writes)
+}
+/** …and what an import's Add would */
+export function holidaysImportWould(drafts: HolidayDraft[]): HolidayChange[] {
+  const plan = importPlan(drafts)
+  return 'ok' in plan ? [] : changesOf(plan.writes)
+}
+
+/** THE NAME OF THE EVENT that stands on this row with exactly these two ends, one day or one bar; null where none does. A waiting move knows its event by it (ui/Matrix.tsx). */
+export function eventNameAt(line: number, from: string, to: string): string | null {
+  const band = bandAt(state.period.bands, line, from)
+  if (band) return band.from === from && band.to === to ? band.text : null
+  return (from === to && state.period.days.find(d => d.date === from)?.events[line]) || null
 }
 
 /** Why an event move was refused. Mirrors `MoveResult` for the roster. */

@@ -450,6 +450,18 @@ export const ROUTES = [
     trap: 'The date is his first day away, not his last day here.',
   },
   {
+    id: 'move-event', area: 'leave', task: 'Move an event, a public holiday among them, to another day', who: 'admin', start: 'leavewar',
+    steps: [
+      { tap: T('month-FEB'), rest: '2026-02-18', say: 'Press the month' },
+      { tap: T('event-0-2026-02-18'), say: 'Press the event on its **EVENT** row (here the PH on 18 Feb): a small box opens' },
+      { tap: T('event-peek-move'), say: 'Press **⇄ Move**' },
+      { tap: T('event-0-2026-02-19'), say: 'Press the day it goes to (here 19 Feb)' },
+      { tap: T('event-move-confirm'), only: 'phone', say: 'Press **Confirm**' },
+    ],
+    shows: { see: T('event-0-2026-02-19'), text: 'PH', say: '**PH** on the new day' },
+    trap: 'It moves as last saved: to change it as well, press **Edit** in the same box, save, then press the event again. An event over several days drawn as one bar moves whole. A member\'s box has neither button, and the **Events** list in the Leave War\'s settings has no Move.',
+  },
+  {
     id: 'approve-leave', area: 'leave', task: 'Approve leave that is waiting', who: 'admin', start: 'leavewar',
     steps: [
       { tap: T('lw-tab-approvals'), stood: true, say: 'Press **Approvals**' },

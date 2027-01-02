@@ -49,24 +49,23 @@ describe('writing one day', () => {
 })
 
 // MOVING an existing event (owner, 31 Aug 26 — "drag an existing event to move
-// it, like LL"). The sheet's Move… button hands the span to the matrix, which
-// runs the same drag-to-a-day move mode the roster uses.
+// it, like LL"). "⇄ Move" in the small box its tap opens (his D5012) starts
+// the same drag-to-a-day move mode the roster uses.
 describe('moving an event', () => {
-  it('the Move… button moves the event onto the day tapped', () => {
+  it('D5012: the box’s Move moves the event onto the day tapped', () => {
     render(<Matrix />)
     // place a single-day event on line 0 at 05 Jan
     tapEvent('event-0-2026-01-05')
     fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'MOVEME' } })
     fireEvent.click(screen.getByTestId('event-apply'))
-    // reopen it — now the Move… button is offered
-    tapEvent('event-0-2026-01-05')
-    expect(screen.getByTestId('event-move')).toBeTruthy()
-    fireEvent.click(screen.getByTestId('event-move'))
-    // the sheet closed and the move banner is up
-    expect(screen.queryByTestId('event-sheet')).toBeNull()
+    // tap it again — its small box has Move
+    fireEvent.click(screen.getByTestId('event-0-2026-01-05'))
+    fireEvent.click(screen.getByTestId('event-peek-move'))
+    // the box closed, no sheet opened and the move banner is up
+    expect([screen.queryByTestId('event-peek'), screen.queryByTestId('event-sheet')]).toEqual([null, null])
     expect(screen.getByTestId('event-move-banner')).toBeTruthy()
     // tap the target day: desktop commits on the click, a phone stages then Confirm. The day sits elsewhere on the
-    // screen than the Move… button — a click on the very spot Move was pressed, straight away, is a double-click's
+    // screen than the Move button — a click on the very spot Move was pressed, straight away, is a double-click's
     // second click and lands nothing (D262, select.ts MOVE_SETTLE) — so the click says where it is.
     fireEvent.click(screen.getByTestId('event-0-2026-01-10'), { clientX: 320, clientY: 180 })
     const confirm = screen.queryByTestId('event-move-confirm')
@@ -76,9 +75,9 @@ describe('moving an event', () => {
     expect(screen.queryByTestId('event-move-banner')).toBeNull()
   })
 
-  it('offers no Move… on an empty event cell — there is nothing to move', () => {
-    openEvent(0, '2026-01-05') // an empty cell, nothing placed
-    expect(screen.queryByTestId('event-move')).toBeNull()
+  it('D5012: offers no Move on an empty event cell — there is nothing to move', () => {
+    openEvent(0, '2026-01-05') // an empty cell, nothing placed: its window at once, no small box
+    expect([screen.queryByTestId('event-peek'), screen.queryByTestId('event-peek-move')]).toEqual([null, null])
   })
 })
 

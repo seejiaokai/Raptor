@@ -32,6 +32,7 @@ import { lastCaret, caretBack } from './lastcaret'
 import { scrollersOf, sightOf } from './sight'
 import { closeBellList, useBellVersion } from './topstate'
 import { bringForward } from './winorder'
+import { pageShown } from './sheetfocus'
 import { DRAWER, setDrawer } from './pops'
 
 /* the menus a card hangs INSIDE, above their own layer (F1) — 27-ask-card.css lifts a card drawn in each: the top bar's
@@ -104,11 +105,12 @@ function bringIntoView(form: HTMLElement, box: HTMLElement, ignore: HTMLElement 
     }
   }
 }
-/** where the keys go back: the box typed in last, inside a form the card named; else the first box of the first form. A form with nothing to type
+/** where the keys go back: the box typed in last, inside a form the card named; else the first box of the first form. A form on a page not shown is left out (the Leave
+ *  War's event window, which waits behind another page: the keys went to a box nobody could see, and this page was scrolled by a box that has no place). A form with nothing to type
  *  in ("Every Monday", buttons and dates alone): its first row of choices, at the one that is lit */
 function caretBox(els: readonly (HTMLElement | null)[]): { box: HTMLElement; form: HTMLElement } | null {
   const last = lastCaret()
-  const forms = els.filter((e): e is HTMLElement => !!e && e.isConnected)
+  const forms = els.filter((e): e is HTMLElement => !!e && e.isConnected && pageShown(e))
   if (last) { const form = forms.find(f => f.contains(last.box)); if (form) return { box: last.box, form } }
   for (const form of forms) { const box = form.querySelector<HTMLElement>(TYPED) ?? form.querySelector<HTMLElement>('[aria-pressed="true"]'); if (box) return { box, form } }
   return null
@@ -144,7 +146,7 @@ export function backToHisBox(forms: readonly (HTMLElement | null)[], at: HTMLEle
     if (win) flushSync(() => { bringForward(win) })
     bringIntoView(to.form, to.box, at?.closest<HTMLElement>(MENU_HOSTS) ?? null)
     caretBack(to.box)
-  }
+  } else at?.focus({ preventScroll: true })   // (no form he can see to go to: back on the control pressed. A tap on his iPhone gives a button no keys, so what had them before is not it)
   /* (Keep editing closes the bell's list the question came from, the line left unread — ruled D3442, card 154's reading 2;
      the G1-2b brief's Fable check F5. The bar's menu and the ☰ menu are closed by their own press once it is answered) */
   if (at?.closest('.bell-list')) closeBellList()

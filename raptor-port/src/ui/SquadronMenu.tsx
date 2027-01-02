@@ -91,8 +91,10 @@ export function SquadronMenu({ num }: { num: string }) {
     if (!s || !s.at || !wrap.current?.contains(s.at)) { setOpen(null); btn.current?.focus(); return }
     void s.done.then(go => {
       if (discardStanding()) return
+      /* (on the row still: no form he can see had them back, the one named waiting on another page. The row goes with the list) */
+      const had = !!wrap.current?.contains(document.activeElement)
       setOpen(null)
-      if (go) btn.current?.focus()
+      if (go || had) btn.current?.focus()
     })
   }
   const move = (e: React.KeyboardEvent) => {

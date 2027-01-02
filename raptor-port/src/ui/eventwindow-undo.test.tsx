@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* HIS OWN UNDO OR REDO CHANGES THE EVENTS BEHIND THE OPEN EVENT WINDOW: THE WINDOW CLOSES (this one window, until every window follows, D4360).
-   "Discard what you typed?" comes first, before the step, where he had changed two things in it (D3413); with fewer it closes quietly; a step that changes no event leaves it
-   alone. Pressed on the app's own Undo and Redo, in the whole app: on a phone or a tablet the top bar is in reach over the window. */
+   "Discard what you typed?" comes first, before the step, where he had changed anything in it (D3413, at one change since D4992); untouched it closes quietly; a step that
+   changes no event leaves it alone. Pressed on the app's own Undo and Redo, in the whole app: on a phone or a tablet the top bar is in reach over the window. */
 import { act, fireEvent } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { withThird } from '../test-support/msq-world'
@@ -71,6 +71,8 @@ describe('the events behind it changed by Undo or Redo: the window closes', () =
   it('an older event back on the very day it was opened on', async () => {
     await start(); await put(a, 'PH', { kind: 'off', short: 'PH' }); await doing(() => { deleteEvent(0, a) }); await put(a, 'PH', { kind: null })
     await list(); await openLine(0, a); await press(tid('event-other')); await undo()
+    /* ("Other…" alone is a change since his D4992: asked, where it closed quietly) */
+    expect([!!card(), up(), ev(a)[0]]).toEqual([true, ['event-sheet'], 'PH']); await press(tid('discard-go'))
     expect([up(), ev(a)]).toEqual([['events-sheet'], NONE])
     await openLineGone(a); await undo(); expect(ev(a)).toEqual(['PH', 'off', 'PH'])
   })
@@ -137,7 +139,10 @@ describe('a step that changes no event leaves it alone', () => {
   it('a step that is refused, or finds nothing to do: the window and its boxes stay', async () => {
     await start(); await put(a, 'Camp', { kind: 'work' }); await list(); await openLine(0, a); await typeIn('[data-testid="event-text"]', 'Visit')
     const no = vi.spyOn(lwStore, 'write').mockImplementation(() => { throw new Error('refused') })
-    await undo(); expect([up(), val('event-text'), ev(a)[0]]).toEqual([['event-sheet'], 'Visit', 'Camp']); no.mockRestore()
+    /* (the question first, at one change since his D4992: Discard, so that the step itself is tried, and refused. The save gate's own asking writes once before it, undone) */
+    await undo(); expect(!!card()).toBe(true); const asking = no.mock.calls.length; await press(tid('discard-go')); expect(card()).toBeNull()
+    expect(no.mock.calls.length, 'the step was tried').toBeGreaterThan(asking)
+    expect([up(), val('event-text'), ev(a)[0]]).toEqual([['event-sheet'], 'Visit', 'Camp']); no.mockRestore()
     expect(undoState().canRedo).toBe(false); await press($('#redoBtn')); expect([up(), val('event-text')]).toEqual([['event-sheet'], 'Visit'])
   })
 })
@@ -147,8 +152,13 @@ describe('"Discard what you typed?" first, before the step', () => {
     await start(); await put(a, 'Camp', { kind: 'work' }); await list(); await openLine(0, a)
     await typeIn('[data-testid="event-text"]', 'Visit'); await typeIn('[data-testid="event-short"]', 'V')
   }
-  it('one box changed: closed quietly', async () => {
+  it('one box changed: asked (D4992; it closed quietly before)', async () => {
     await start(); await put(a, 'Camp', { kind: 'work' }); await list(); await openLine(0, a); await typeIn('[data-testid="event-text"]', 'Visit')
+    await undo(); expect([!!card(), up(), ev(a)[0]]).toEqual([true, ['event-sheet'], 'Camp'])
+    await press(tid('discard-go')); expect([card(), up(), ev(a)]).toEqual([null, ['events-sheet'], NONE])
+  })
+  it('nothing changed: closed quietly', async () => {
+    await start(); await put(a, 'Camp', { kind: 'work' }); await list(); await openLine(0, a)
     await undo(); expect([card(), up(), ev(a)]).toEqual([null, ['events-sheet'], NONE])
   })
   it('two boxes, Keep editing: nothing undone, nothing closed, every box as it was; asked again at the next press', async () => {

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Event window: the question on Move, as it will look</title>
+<meta name="claude:search" content="A short picture page about the Leave War's event window: how the question card on its Move button will look, with Save and move, Move and Keep editing, on a phone and on a computer. Nothing to choose. Tap a picture to enlarge it. Also known as a mock-up page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#111418,#f1f3f5);--soft:light-dark(#4d5660,#aab3bd);--line:light-dark(#d5dae0,#333a42);--band:light-dark(#f1f3f5,#171a1f);--go:light-dark(#0b6b3c,#6fdc9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+section{padding:36px max(16px,5vw)}section>*{max-width:980px;margin-inline:auto}
+section:nth-of-type(even){background:var(--band)}
+h1{font-size:34px;line-height:1.1;margin:0 auto 12px}h2{font-size:27px;line-height:1.15;margin:0 auto 12px}h3{font-size:19px;line-height:1.3;margin:28px auto 8px}
+p{margin:0 auto 12px}.soft{color:var(--soft)}
+ol{list-style:none;padding:0;margin:16px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;align-items:start}
+li p{margin:0 0 8px}
+button.pic{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:none;cursor:zoom-in}
+img{display:block;width:100%;height:auto}
+.box{border:2px solid var(--line);border-radius:14px;padding:18px;margin-top:20px;background:var(--bg)}
+.box.yes{border-color:var(--go)}.box h3{margin-top:0}.pic.one,.box .pic{max-width:440px}
+.tag{display:inline-block;font-size:14px;font-weight:600;border:1px solid;border-radius:6px;padding:1px 8px;margin-bottom:8px;color:var(--soft)}.yes .tag{color:var(--go)}
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1013;overflow:auto}
+dialog img{width:min(100%,804px);margin:64px auto 24px}
+#shut{position:fixed;top:10px;right:12px;min-height:44px;padding:0 18px;font:600 16px system-ui,sans-serif;border:0;border-radius:10px;background:#fff;color:#111}
+a[href]{color:light-dark(#0b57c4,#7db4ff);font-weight:600}
+:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
+.box .pic.wide{max-width:608px}.box ul{margin:0;padding-left:22px}.box li{margin:0 0 10px}
+</style></head><body>
+
+<section>
+<h1>Event window: the question on "Move…", as it will look</h1>
+<p><b>When it happens:</b> now and then. You open an event on the Leave War, change it, then press "Move…" to put it on another day, without pressing Save.</p>
+<p>You asked for "Save and move". This is the card with it. There is nothing to choose. Today no card comes up: your changes are dropped without a word.</p>
+<p>The example: Camp is an Off day on 14 Jul. You rename it "Camp A" and make it Work. Then you press "Move…".</p>
+<ul>
+<li>Press <b>"Save and move"</b>: your changes are saved, then you pick the day.</li>
+<li>Press <b>"Move"</b>: your changes are dropped, then you pick the day.</li>
+<li>Press <b>"Keep editing"</b>, or beside the card: you go back to the window.</li>
+<li>If your changes cannot be saved, nothing moves. The window stays open and says why.</li>
+</ul>
+<p class="soft">The pink line only marks the new card. It is not part of the app. Tap a picture to enlarge it.</p>
+</section>
+
+<section>
+<h2>The card</h2>
+<div class="box yes"><span class="tag">Will build</span>
+<h3>On a phone</h3>
+<p>The card hangs from "Move…" and says what you would lose by pressing "Move": the new name and kind. Here it covers "Work", the new kind. The picture with two buttons shows it.</p>
+<button class="pic"><img src="p1.png" width="804" height="856" alt="Camp's event window on a phone, renamed Camp A and made Work. Above the Move button a card asks: Move “Camp” with or without your changes? “Move” won’t save the new name and kind. Buttons Save and move, Move, Keep editing"></button>
+<p class="soft" style="margin-top:8px">The real app with the new card drawn on it.</p></div>
+<div class="box yes"><span class="tag">Will build</span>
+<h3>On a computer</h3>
+<p>The same card, words and buttons.</p>
+<button class="pic wide"><img src="p2.png" width="1216" height="810" alt="The same event window and card on a computer"></button>
+<p class="soft" style="margin-top:8px">The real app with the new card drawn on it.</p></div>
+<div class="box yes"><span class="tag">Will build</span>
+<h3>When "Save and move" cannot be offered</h3>
+<p>Here you also picked 14 to 16 Jul and pressed "Repeat each day". The app cannot move an event repeated on several days in one go, so the card has two buttons. The grey line speaks of all your changes.</p>
+<button class="pic"><img src="p3.png" width="804" height="1472" alt="The event window on a phone with A range and Repeat each day lit. The card asks: Move “Camp” without your changes? Your changes won’t be saved. Buttons Move and Keep editing"></button>
+<p class="soft" style="margin-top:8px">The real app with the new card drawn on it.</p></div>
+</section>
+
+<section>
+<h2>Worth knowing</h2>
+<ul>
+<li>The quotes round “Camp” are new since the last page.</li>
+<li>With three or more changes, the card does not name them one by one. The window behind still shows them, except any the card covers. Press "Keep editing" to see it all again.</li>
+<li>Where "Save and move" is missing, the card does not say why. It is missing only when your change would repeat the event on several days.</li>
+<li>If an event is already repeated on several days and you open just one of them, the card has "Save and move". Only that day moves, as with "Move…" today.</li>
+</ul>
+<div class="box"><h3>The card can cover the amber and green words</h3>
+<p>Another example: you rename Camp "Camp A" and make it a Public holiday from 13 to 15 Jan. Before you press "Move…", you can read the words in full:</p>
+<button class="pic"><img src="p4.png" width="804" height="1170" alt="The event window, Camp renamed Camp A, Public holiday lit, 13 to 15 Jan picked. Amber words: “Visit” is already on 15 Jan, so Save moves this event to the Event 2 row. Green words: Tue 13 Jan, Wed 14 Jan and Thu 15 Jan are already published. Publish them again so the crews earn OIL"></button>
+<p class="soft" style="margin-top:8px">The real app, nothing drawn on it.</p>
+<p>While the card is up, it covers most of them:</p>
+<button class="pic"><img src="p5.png" width="804" height="410" alt="The same foot with the three-button card over most of the amber and green words"></button>
+<p class="soft" style="margin-top:8px">The real app with the new card drawn on it.</p></div>
+<p style="margin-top:20px">It will be built as drawn unless you say something should look or read differently.</p>
+</section>
+
+<dialog id="big" aria-label="Picture, enlarged"><button id="shut">Close</button><img id="bigpic" alt=""></dialog>
+<script>{
+const d=document.getElementById('big'),p=document.getElementById('bigpic');
+document.querySelectorAll('button.pic').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');p.src=i.src;p.alt=i.alt;d.showModal();d.scrollTop=0}));
+document.getElementById('shut').addEventListener('click',()=>d.close());p.addEventListener('click',()=>d.close());
+}</script>
+</body></html>
+<!--
+RULINGS held against this page
+D4993, D1625, D4992, D4346, D853, D541, D3165, D3225, D2185: follows
+D4332: differs: the card does not name them one by one
+D4747: differs: While the card is up, it covers most of them
+D4942, D4920, D4950, D4744, D4980, D3613, D644, D645, D4991, D4832, D2403, D1500, D4970, D4831, D2627, D4360, D3413, D4812: does not touch this
+Gone through for bdc2b289: the three button lines and three sentences reworded, a refused save and what happens today added
+-->

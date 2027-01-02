@@ -521,7 +521,7 @@ export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, c
    - ONE CONTROL IS ONE BOX, however many ticks or dates it holds; a box counts while its value differs from how the form
      opened — typed words, a pick, a tick; typed and put back as it was, it does not (D3613, Q-B);
    - A SHEET READ IN OR A FILE PICKED always asks, whatever else is typed — the most work a form can hold (D3613, Q-B2):
-     `always`;
+     `always`, as the Leave War's event window hands it at one change (D4992);
    - a box that saves itself as it is left, or a window that keeps its words as it closes, is never counted — it is saved,
      not lost (D3613, Q-G; the plan §3's "Lost" column decides which boxes a door loses);
    - each form counted on its own, never added up (D3413, 144 A); the Input window asks at ONE change (D3413, 141 A) —
@@ -819,7 +819,10 @@ setDiscardAsk((skip, answered, which, at) => {
   const step = isStep(which) ? stepAtRisk(skip, which) : null
   const risk = frontFirst((step ? step.risk : formsAtRisk(skip, losesOf(which as Exclude<DiscardWhich, DiscardStep>))).filter(f => !done.has(f.row.id)))
   if (!risk.length) return null
-  const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
+  const aside = isStep(which) && !!which.aside
+  const forms: DiscardForm[] = risk.map(f => ({
+    name: aside && f.count.fullName ? sheetFormName(null, f.count.fullName) : discardName(f), open: () => f.row.open(), el: () => (aside ? null : formEl(f)),
+  }))
   const where = at instanceof HTMLElement && at.isConnected ? at : lastPressedOrOpener()
   const ids = new Set<string>(risk.map(f => f.row.id))
   const named = [...ids]

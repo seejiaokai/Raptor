@@ -6,7 +6,7 @@ import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { addDays, warHolding, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
-import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, worldUnit, warKey, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingEndsPlan, postingRan, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
+import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, eventNameAt, worldUnit, warKey, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingEndsPlan, postingRan, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
 import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type HeldLine } from './BidPicker'
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
@@ -307,9 +307,17 @@ export function Matrix() {
   // to move it"): the event span being moved (its own line + from/to), waiting
   // for a drop onto a day. Same phone stage/desktop-commit split, same
   // clear-on-stage-change guard below.
-  const [eventMoveSel, setEventMoveSel] = useState<{ line: number; from: string; to: string } | null>(null)
+  const [eventMoveSel, setEventMoveSel] = useState<{ line: number; from: string; to: string; name: string } | null>(null)
   const [eventMoveErr, setEventMoveErr] = useState('')
   const [eventMovePreview, setEventMovePreview] = useState<string | null>(null)
+  /* THE MOVE KEEPS TO THE EVENT PICKED (his D5012; 2 Jan 27). It knew its row and days alone: a holiday deleted in the Calendar window while it waited, and another put there, and the
+     day tapped moved that one. Where the event no longer stands there under its name, whatever took it away, the move ends as it does at Undo: asked as the bar is drawn, and again at
+     the landing. Its kind or letters changed, it is that event still and moves as it now is */
+  /* (and it ends as the member view is taken: its bar stood on there and said "Nothing to move." of a day tapped, still so back in the admin view, where the next day tapped moved it) */
+  const eventPickedStands = () => !!eventMoveSel && role === 'admin' && eventNameAt(eventMoveSel.line, eventMoveSel.from, eventMoveSel.to) === eventMoveSel.name
+  const endEventMove = () => { setEventMoveSel(null); setEventMovePreview(null); setEventMoveErr('') }
+  const eventLeft = !!eventMoveSel && !eventPickedStands()
+  useEffect(() => { if (eventLeft) endEventMove() }, [eventLeft])
   // Whether the open cell is a POSTED-OUT day (admin tapped a greyed cell to
   // undo it, owner 18 Aug 26). A day before the person joined is blank, not a
   // post-out, so it is excluded — there is nothing to undo there.
@@ -412,10 +420,10 @@ export function Matrix() {
   useEffect(() => { if (!evFresh) return; const t = setTimeout(() => setEvFresh(null), 6000); return () => clearTimeout(t) }, [evFresh])
   /* THE BOX A TAP ON A FILLED EVENT CELL OPENS (the Inputs / SANS redesign, plan §3.12; owner D643, D644): the grid
      prints an event's short form, and this is where its full name, its kind and its dates are read — by everyone; an
-     admin's carries "Edit". A small menu, not a window (D641's reading 2): screen-fixed like the quals popover, closed
+     admin's carries "⇄ Move" and "Edit" (his D5012). A small menu, not a window (D641's reading 2): screen-fixed like the quals popover, closed
      by a press outside it, Escape, a scroll or a resize. `tid` is the cell it hangs from, so a second tap on that cell
      closes it rather than closing and re-opening it. */
-  const [evPeek, setEvPeek] = useState<{ line: number; date: string; tid: string; x: number; y: number } | null>(null)
+  const [evPeek, setEvPeek] = useState<{ line: number; date: string; tid: string; x: number; y: number; over: boolean } | null>(null)
   /* THE BOX DISMISSED WITHOUT A CLOSING PRESS — Escape, a scroll, a resize, a pinch's start (the event box's own effect and
      the pinch, below). An earlier tap INSIDE the box (on the event's name) is not the press that closed it, and the
      double-tap guard, armed whenever the box goes, would have swallowed the next tap on a day near that old place (the fix
@@ -698,7 +706,7 @@ export function Matrix() {
   // message lingers.
   const histEpoch = lwHistEpoch()
   /* …and ANOTHER SQUADRON PICKED does (the full check of 27 Dec 26): the period and its open dates can read the same on
-     both, so "Move…" pressed on 142's event stayed armed, and the next tap moved 149's own holiday */
+     both, so a move begun on 142's event stayed armed, and the next tap moved 149's own holiday */
   const ofUnit = worldUnit()
   /* keyed on the OPEN DATES since the stages went (D1177): opening or closing days under an open panel ends it, as a stage
      move did — a panel built on days since closed must not act on them (the scenario designer's S29) */
@@ -886,6 +894,7 @@ export function Matrix() {
   const commitEventMove = (targetDate: string) => {
     const w = wrapRef.current
     if (!eventMoveSel) return
+    if (!eventPickedStands()) return endEventMove()
     const { line, from, to } = eventMoveSel
     const r = moveEvent(line, from, to, daysBetween(from, targetDate))
     if (w) clearLanding(w)
@@ -900,7 +909,8 @@ export function Matrix() {
       count: 1,
       dateAt: eventMoveDateAt,
       onHover: date => previewEventAt(date),
-      onPick: date => { if (phoneRef.current) setEventMovePreview(previewEventAt(date) ? date : null); else commitEventMove(date) },
+      /* its own day is refused at the tap, on a phone too: staged, it offered a Confirm that could only say "Nothing to move." */
+      onPick: date => { if (phoneRef.current && date !== eventMoveSel.from) setEventMovePreview(previewEventAt(date) ? date : null); else commitEventMove(date) },
       onCancel: () => { clearLanding(w); setEventMoveSel(null); setEventMovePreview(null); setEventMoveErr('') },
       onOff: () => { clearLanding(w); setEventMoveErr('') },
       leftEdge: moveLeftEdge,
@@ -2113,7 +2123,17 @@ export function Matrix() {
       if (t.closest(`[data-testid="${evPeek.tid}"]`)) return   // its own cell: the click that follows toggles it
       setEvPeek(null)
     }
+    /* THE FIRST TAB GOES TO THE BOX: it is drawn last on the page, so Tab went through the whole grid first, whose scroll closed the box before its buttons were reached (the walk of 2 Jan 27).
+       Once, and only where the button takes the keys: a box left behind on a page off the screen takes none */
+    let gone = false
+    const onTab = (e: KeyboardEvent) => {
+      if (gone || e.key !== 'Tab' || e.shiftKey || document.activeElement?.closest('[role="dialog"]')) return
+      const first = document.querySelector<HTMLElement>('.evpeek button')
+      first?.focus({ preventScroll: true })
+      if (first && document.activeElement === first) { gone = true; e.preventDefault() }
+    }
     const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.evpeek'), dropEvPeek)
+    document.addEventListener('keydown', onTab)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     document.addEventListener('pointerdown', onDown, true)
@@ -2121,6 +2141,7 @@ export function Matrix() {
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
       document.removeEventListener('pointerdown', onDown, true)
+      document.removeEventListener('keydown', onTab)
       offEsc()
     }
   }, [evPeek, dropEvPeek])
@@ -4395,7 +4416,9 @@ export function Matrix() {
               onPeek={(line, date, el) => {
                 if (moveSel || eventMoveSel) return
                 const tid = el.getAttribute('data-testid') ?? ''
-                setEvPeek(cur => (cur && cur.tid === tid ? null : { line, date, tid, ...popAt(el.getBoundingClientRect(), 240, 104) }))
+                /* 145: a phone's tall buttons under a name of two lines. It only picks the side: above, the box hangs by its FOOT from the event's top, so its true height never matters */
+                const r = el.getBoundingClientRect(), p = popAt(r, 240, 145), over = p.y < r.top
+                setEvPeek(cur => (cur && cur.tid === tid ? null : { line, date, tid, x: p.x, y: over ? r.top - 6 : p.y, over }))
               }}
               padL={padL}
               padR={padR}
@@ -4889,7 +4912,7 @@ export function Matrix() {
         </div>
       )}
       {/* The EVENT move banner (owner, 31 Aug 26) — the same slim bar as the
-          roster move, for the event picked up from its sheet's "Move…" button. */}
+          roster move, for the event picked up by "⇄ Move" in its small box. */}
       {eventMoveSel && (
         <div className="mv-banner" data-testid="event-move-banner">
           <span className="mv-msg">
@@ -5027,20 +5050,31 @@ export function Matrix() {
         const kind = (band ? band.kind : day ? dayEventKind(day, evPeek.line) : null) ?? classifyEvent(eventDefs, text)
         return (
           // eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the Leave War's own stacking order, with its own backdrop and focus rules; this small box floats over the grid at the event tapped, layered on purpose
-          <div className="evpeek" role="dialog" aria-label={text} data-testid="event-peek" style={{ left: evPeek.x, top: evPeek.y }}>
+          <div className="evpeek" role="dialog" aria-label={text} data-testid="event-peek" style={{ left: evPeek.x, top: evPeek.y, transform: evPeek.over ? 'translateY(-100%)' : undefined }}>
             <div className="evpeek-name">{text}</div>
             <div className="evpeek-meta">
               {kind && <span className={`evpeek-kind ${kind}`} data-testid="event-peek-kind">{EVENT_KIND_WORDS[kind]}</span>}
               <span className="evpeek-when">{band ? shortSpan(band.from, band.to) : `${dayLabel(evPeek.date)} ${evPeek.date.slice(2, 4)}`}</span>
             </div>
+            {/* MOVE ONLY MOVES, EDIT ONLY CHANGES (his D5012): nothing of an event is ever unsaved beside Move (no event window is open), so it has nothing to ask.
+                It picks up the bar whole, else the one day tapped */}
             {role === 'admin' && (
-              <button
-                className="evpeek-edit"
-                data-testid="event-peek-edit"
-                onClick={() => { const { line, date } = evPeek; setEvPeek(null); setEventEdit({ line, date }) }}
-              >
-                Edit
-              </button>
+              <div className="evpeek-acts">
+                <button
+                  className="evpeek-edit"
+                  data-testid="event-peek-move"
+                  onClick={() => { const { line, date } = evPeek; setEvPeek(null); setEventMoveSel({ line, from: band?.from ?? date, to: band?.to ?? date, name: text }) }}
+                >
+                  <span className="mvarr" aria-hidden="true">⇄</span>Move
+                </button>
+                <button
+                  className="evpeek-edit"
+                  data-testid="event-peek-edit"
+                  onClick={() => { const { line, date } = evPeek; setEvPeek(null); setEventEdit({ line, date }) }}
+                >
+                  Edit
+                </button>
+              </div>
             )}
           </div>
         )
@@ -5065,10 +5099,6 @@ export function Matrix() {
           run={eventEdit.run}
           onSaved={(line, from) => setEvFresh(`${line}-${from}`)}
           onClose={() => setEventEdit(null)}
-          // the Events list shuts too: Move… hands the grid over, and the list drawn again over it would take the landing
-          // tap (the code read's R1, 29 Oct 26)
-          // …and the grid comes up: a move lands on it, whatever page the list was opened over
-          onMove={m => { setEventEdit(null); setEventsOpen(false); if (apprMode() === 'page') setApprMode('off'); setBalancesUp(false); closeSel(); setMoveSel(null); setMovePreview(null); setEventMoveSel(m) }}
         />,
       )}
       {/* THE EVENTS LIST (D1500) — an admin's, as ⚙ Settings is; hidden while an event's window opened from it (or from

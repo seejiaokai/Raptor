@@ -505,7 +505,7 @@ function useKeyboardInset(panelRef: { current: HTMLDivElement | null }) {
    more boxes lost; the G1-6 brief's Revision 3 and its two Fable checks). Asked at the way out — the head ✕, a tap outside
    (the scrim's click on a desktop, the shield's on a touch screen) and Escape — never inside the window's close, which is
    also its Save's, its Cancel's and the doors' own closer (MARK, above; the first check's F3). The window's own count
-   decides (`count`, two boxes or a file picked — sheetask.ts sheetCountAsks); fewer, it closes at once as before.
+   decides (`count`, two boxes, a file picked, or any change of the event window — sheetask.ts sheetCountAsks); fewer, it closes at once as before.
    - THE ✕ is every window's own guarded close, handed down to its head (SheetX, below — every head ✕ of the Leave War uses
      it, counted or not, for the box left first: the check's question 5 and F6; a roll-call test holds the list).
    - WHERE THE CARD HANGS: from the ✕ pressed; at Escape from the window's own ✕ (READING D1628, of a key, told to him on
@@ -584,6 +584,7 @@ export function Sheet({
   goesAt,
   closeOnSignOut,
   closeMayStay = false,
+  after,
   children,
 }: {
   testid: string
@@ -634,6 +635,8 @@ export function Sheet({
   goesAt?: 'restore'
   /** A bid may still have words and files to save before the session ends. */
   closeOnSignOut?: boolean
+  /** THE WINDOW IT IS DRAWN AGAIN AFTER, as that one closes: it takes that one's place, behind whatever he had in front of it (ui/sheetfocus.ts useTurn) */
+  after?: string
   children: ReactNode
 }) {
   // A drag that scrolled the grid ends in a trailing click on the scrim
@@ -672,7 +675,7 @@ export function Sheet({
     const c = tappedControl(t)
     leaveRef.current('tap', c && !c.closest('.floatwin') ? c : null)
   })
-  const mine = useTurn(true), turn = mine.at, { back } = mine
+  const mine = useTurn(true, after), turn = mine.at, { back } = mine
   useGivesBack(() => panelRef.current, true, mine, modal)
   const scrimRef = useGridPan(movedRef, tapRef, panelRef, turn)
   /* the head ✕'s press, handed down to SheetX — one function for the window's life, the latest `leave` read through its ref */

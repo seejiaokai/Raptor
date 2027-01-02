@@ -188,11 +188,13 @@ test('a bare §Name at the end of a general line counts for the pointer check, b
 /* the fresh Opus read of the fix commit 50a77f6f3 (11 Dec 26) */
 test('a general line reworded with a new ruling is not a new line; a brand-new one opening the same words still fails (fix read 1)', () => {
   const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED)
-  const old = page.split('\n').find(l => l.startsWith('- At the database step Admin → Data'))
-  assert.ok(old, 'the database-step line is no longer on the page in these words: update this test')
-  const reworded = old.replace('so nobody erases', 'so that nobody ever erases').replace(/\[D1752(?=[,\]])/, '[D1752, D9998')
+  const old = page.split('\n').find(l => l.startsWith('- After any compaction the agent re-reads the saved state'))
+  assert.ok(old, 'the compaction line is no longer on the page in these words: update this test')
+  const reworded = old.replace('the files in hand', 'every file in hand').replace(/\[D868(?=[,\]])/, '[D868, D9998')
   assert.notEqual(reworded, old)
   assert.ok(reworded.includes('D9998'))
+  /* (a fair line for it: brand-new on the page, the same words would fail) */
+  assert.ok(RL.sortProblems({ pageNow: page.replace(old, reworded), pageBase: page.replace(old + '\n', ''), guideNow: guide, rows: new Map(), allowed: new Set() }).some(p => p.strong))
   const got = RL.sortProblems({ pageNow: page.replace(old, reworded), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
   assert.deepEqual(got.filter(p => p.strong), [])
   const fresh = page.replace('## Records\n', '## Records\n- At the database step the bell sends a Teams message for every new line [D9997].\n')

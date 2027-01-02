@@ -99,6 +99,8 @@ When to open each section is listed in one place, the top of that page, and not 
 
 - React Doctor — the free code check the SWiFT kit runs — runs the kit's way: its usage tracking off, its findings sent to the tool's maker for its score. It changes nothing in the app [D1531, D1533].
 - React Doctor's findings are fixed with each area's batch, new and changed code following its rules [D1534]. It runs on every pull request, where a new finding fails GitHub's check. At a turn's end it runs in the background so it never delays a reply, reports only the count and blocks nothing [D1539, D4055]. Mock-up pages, the original app and the walk scripts are not counted, and the tests' and other scripts' notes of copying data the old way are left as they are [D1716, D2752].
+- At the database step Admin → Data's "Clear edit history…" is removed, so nobody erases the app's change history by hand; until then it stays as built, except that it must name the squadron in view on both taps and ask in amber; how long that history is kept is still set by the IT side's audit rule [D1752, D4218, D4416].
+- To the OIL page — a weekend day with a placeholder on a duty desk, sim seat or extras line shows "1 pending" if it was issued before the app began counting the people behind that placeholder for OIL. Leave it. He republishes the day once so they get the OIL they earned. The demo data will be cleared before the database step [D54].
 
 ### Strict checking of the code
 

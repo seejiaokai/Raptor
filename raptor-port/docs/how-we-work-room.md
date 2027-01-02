@@ -44,7 +44,7 @@ never needs his yes.
 | The page | 41,754 |
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
-| §The platform and the database | 14,650 |
+| §The platform and the database | 15,315 |
 | §Readers and checks | 10,133 |
 | §Order of work | 17,440 |
 | §Multi-squadron reads and one-offs | 10,654 |
@@ -54,7 +54,9 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 1 Jan 27 (chat 680), as `main` came into `claude/lookback-published`: that branch's two one-off lines for pull request 1088 (D4690 in §Walks and his PC, D4782 in §Order of work) shortened, both still in force; the sections still 373 and 165 bytes over with `main`'s new lines, so their figures go from 6,700 to 7,100 and from 17,200 to 17,400. A fresh Opus compared before and after the same day: the words it asked for are put back in both, the line of D4782 shortened again round them; still 33 bytes over, so §Order of work goes from 17,400 to 17,440. Both lines leave when pull request 1088 is live.
+**Last tidied:** 2 Jan 27 (chat 735), for the lines of D5010 and D5011: two lines of the page's "App-wide product rules", both of the database step (D1752 on "Clear edit history…", D54 on a placeholder's "1 pending"), moved word for word to §The platform and the database, its figure raised by their size, from 14,650 to 15,315. A fresh Opus compared before and after.
+
+**Before that:** 1 Jan 27 (chat 680), as `main` came into `claude/lookback-published`: that branch's two one-off lines for pull request 1088 (D4690 in §Walks and his PC, D4782 in §Order of work) shortened, both still in force; the sections still 373 and 165 bytes over with `main`'s new lines, so their figures go from 6,700 to 7,100 and from 17,200 to 17,400. A fresh Opus compared before and after the same day: the words it asked for are put back in both, the line of D4782 shortened again round them; still 33 bytes over, so §Order of work goes from 17,400 to 17,440. Both lines leave when pull request 1088 is live.
 
 **Before that, on `main`:** 31 Dec 26 (chat 683, again), as D4870's lines came in from `main` beside D4861's, the page 306 bytes over: D4861's line on what the shorter print shows, needed only by the job that builds it, moved word for word to §Readers and checks, marked there as not built, that figure raised by its size; three phrases there shortened. On the page a pointer and half a line on the full rows, each said at the top of the page or in `doc-structure.md`, taken out. Compared before and after by a fresh Opus, which worded the mark and saw the two cuts.
 

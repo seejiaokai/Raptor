@@ -9158,15 +9158,19 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   enough (about three characters a day spanned), else its short form. The full name is the cell's `title` and
   `aria-label`. Gate: `e2e/leavewar.spec.ts` "no event widens its day…", phone and desktop.
 - **A tap on a FILLED cell opens a small box** (`Matrix.tsx evPeek`, `.evpeek`) — the name, a square of the kind's
-  colour with the kind and the date (a band: its dates) — for EVERYONE; an admin's carries **Edit**, which opens the
+  colour with the kind and the date (a band: its dates) — for EVERYONE; an admin's carries **⇄ Move** and **Edit** (next entry); Edit opens the
   sheet. An EMPTY cell opens the sheet at once for an admin; a drag along the line still opens it for the span. The box
   is a small menu, not a window: a press outside, Escape, a scroll, a resize or a second tap on its cell closes it; it
   goes with its event, when a sheet opens, and when either move mode starts.
+- **"⇄ Move" stands beside "Edit" in that box, and the event window has no Move (his D5012; 2 Jan 27).** Move only moves, Edit only changes: nothing is unsaved at a move, so it asks nothing. It takes up one
+  merged bar from its first day to its last, else the one day tapped, of a word repeated on several days too; the box closes and the grid waits for the day (a phone then asks Confirm). To change and move an
+  event: Save, tap it again, Move. None from the Events list. Both buttons are 44 tall on a phone, 32 on a desktop, 8 apart; the arrow is every Move's teal one (`.mvarr`). Pins:
+  `src/ui/event-move-box.test.tsx`, `e2e/eventfoot-leavewar.spec.ts`.
 - **The sheet's first view:** a **Presets** row (the squadron's ready-made events in their colours, the picked one LIT)
   ending in **Other…**; under it a read-out of a few words ("Public holiday · work on it earns OIL"); **Name**, optional
   under a preset, beside **On grid** — the short form, suggested from the preset or the name and his to type over (once
   typed it is no longer re-suggested); a **Kind** row — Public holiday, Off day, No leave, Work, Note — only under
-  "Other…". This day / A range, the merge choice, the calendar, Save, Move and Delete are as they were. The header's
+  "Other…". This day / A range, the merge choice, the calendar, Save and Delete are as they were. The header's
   button reads **Edit presets**; its view gives each preset a short-form box.
 - **A public holiday on days already published is said before Save (his D4740, D4747).** In a
   row of its own, whole width, directly above the buttons, always. In the Holidays form's green, size and weight (`.evoutofdate`, as `.hol-saved`): "Thu 16 Jul is already published. Publish it again so the crew earn OIL."
@@ -9191,7 +9195,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   **No row free:** nothing is saved, and the reason is given, in the Holidays form too: with six rows used, D4951's words. Every reason above Save is the Holidays form's red,
   the amber line alone amber; "Edit presets" keeps its amber. **A drag** opens the event it swept exactly, a repeated one whole as the Events list does
   ("Repeat each day" lit, Delete takes every day, no Move); a drag that only meets one opens a new event (no Move, no Delete), and
-  the one it met stays. **An empty word** (the delete of a run) clears its own event's days alone and never changes rows. **"Move…"** of a bar onto an event of one day is refused.
+  the one it met stays. **An empty word** (the delete of a run) clears its own event's days alone and never changes rows. **A move** of a bar onto an event of one day is refused.
   Pins: `eventover-store.test.ts`, `ui/eventover.test.tsx`, `ui/eventsheet-outofdate.test.tsx`.
 - **A preset renamed, deleted or removed by "Reset to standard" leaves its events what they were (his D4970; 1 Jan 27),** in every period of that squadron, with no
   word and nothing asked. One rule (`engine/presetkeep.ts keepsEvents`), run by the one writer of the presets (`state/store.ts commitEventDefs`) in the same command, so
@@ -9210,13 +9214,28 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
 - **His own Undo or Redo of events closes the open event window (his D4990; 2 Jan 27),** until [UNDO-BOXES-FOLLOW] has it follow (D4360): a phone or a tablet, where the top bar is in reach over it. What
   counts is what the step CHANGES of the period on screen: the day words with their kinds and letters, the bars, the number of Event rows, and the presets (`state/store.ts eventsSig`), never that the war's
   record was written (a leave bid writes it too and leaves the window alone). The window hands that test over on its own count (`closesAt`, `src/state/guard.ts FormCount`), so "Discard what you typed?" comes
-  before the step at two boxes or more (`src/ui/guard.ts stepAtRisk`); it closes once the step has gone through (`eventsEpoch`), before the screen is drawn. "Edit presets" opened from an event closes too;
+  before the step where anything in it is changed (next entry; `src/ui/guard.ts stepAtRisk`); it closes once the step has gone through (`eventsEpoch`), before the screen is drawn. "Edit presets" opened from an event closes too;
   opened by itself it stays. Its boxes save themselves as they are left, on an iPhone too (`data-saves-itself`, `src/ui/topstate.ts offCaret`). A refusal of its boxes is said once the press is over, never under
   a held mouse, and holds that press alone; Undo or Redo over a refused box only says why (the window's own hold, `FormCount.holds`, asked by `offCaret`); Escape puts the box's old words back first (`data-stands`). Pins: `src/ui/eventwindow-presses.test.tsx`, `src/ui/eventwindow-undo.test.tsx`, `ui/eventover.test.tsx`, `e2e/eventfoot-leavewar.spec.ts`.
+- **A holiday saved in the Calendar window closes the open event window too (his D4991),** where it changes the events of the period on screen: added, changed, deleted, or brought in by a sheet, and
+  the save that waited for its leave period. The signal is `writeHolidays`' alone (`store.ts`), once a command, told when it has gone through: refused, nothing closes. **Asked first, before anything is
+  written** (`HolidaysPanel.tsx askedFirst`, of the store's own plan: `holidayWould`, `holidaysImportWould`): each form named in full (`FormCount.fullName`), the card hanging from the button pressed.
+  Keep editing writes nothing, brings no window forward and leaves the keys on that button; Discard works the save out afresh, if the form or the sheet's preview still stands. The wait asks once, from
+  Save, and never tries again by itself. **A save taken back at the last step** says why until the form next changes (`notSavedWhy`: a sentence, or "This change could not be saved.").
+- **"Keep editing" never goes to a form on a page not shown** (`DiscardCard.tsx caretBox`, by `sheetfocus.ts pageShown`): none left, the keys go back to the control pressed and nothing scrolls.
+- **The Events list comes back in the event window's place** (`Sheet`'s `after`, `useTurn`), at Undo as at a holiday saved: a Calendar in front of that window stays in front of the list.
+- **The event window asks "Discard what you typed?" at one change (his D4992),** at every way out, and it is a yes or no, never a count of boxes (`EventSheet.tsx changed`; handed on as
+  `FormCount.always`): what Save would write for the name, letter for letter (ph over PH), the preset lit, the kind, the letters On grid shows, the days, each against the window untouched, worked out from the
+  event and the presets as they stand now. So what is put back is no change, nor is what the app fills in or the presets bring; letters put back to what the box showed are not handed in to Save either. Its
+  "Edit presets" is a second form of the same window (`parts`), asked about from two boxes. The question names each: as the window reads on the Leave War, in full from another page ("Leave War event: Camp,
+  14 Jul"), read as it is asked. Pins: `ui/eventwindow-asks.test.tsx`, `src/ui/eventwindow-ways-out.test.tsx`.
+- **A save of an event the store's last step takes back is told as refused,** as a holiday's is: the window stays and says why (`notSavedWhy`). Pin: `ui/eventwindow-asks.test.tsx`.
+- **A waiting move keeps to the event picked** (`Matrix.tsx eventPickedStands`, `store.ts eventNameAt`): its name as stored, its row, and its one day or its bar's two ends. Where that no longer stands there, whatever took it away, the move ends as at Undo, asked as the bar is drawn and again at the
+  landing; its kind or letters changed, it goes on. It had known its row and days alone, and moved another event put there meanwhile. Pins: `src/ui/event-move-waits.test.tsx`, `src/ui/event-move-holidays.test.tsx`.
 - **A Save with nothing changed writes nothing and gives no Undo step,** in the event window and, for one day or one bar, in the Holidays form (`holidayPlan`); a bar saved again keeps its place in the list
   (the calendars name the first of two holidays). The green words name the days by the kind written on each (`EventLanding.holidays`). The dot is what the grid prints for want of letters: refused where typed
   (`engine/eventshort.ts typedShort`), taken by the Holidays form and its sheet for a name with no letter or digit alone. Pins: `eventpreset-runs.test.ts`, `eventpreset-alone.test.ts`.
-- **Save, with Move… and Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;
+- **Save, with Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;
   30 Dec 26).** The green words, then a refusal, then the buttons (`.evfoot`; `eventsheet.css`). The style alone holds it (`position:sticky`): no
   script scrolls the window for them, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the
   window's contents and takes no room in them, so no date moves as it comes, goes or wraps anew.

@@ -22,6 +22,7 @@ import { DaysWindow } from '../../ui/DaysWindow'
 import { setDaysWin } from '../../ui/pops'
 import { setPage } from '../../state/view'
 import { notify } from '../../state/store'
+import { discardStanding } from '../../ui/discard'
 
 useMsqWorld()
 /* no day published, and no week remembered, by the case before */
@@ -136,14 +137,16 @@ describe('it stands while what Save would write is a public holiday', () => {
 })
 
 describe('its days are the ones Save would write', () => {
-  it('a day not published, and a weekend, are not named', () => {
+  /* (the ✕ asks at one change since his D4992) */
+  const discarded = () => { press('event-cancel'); expect(discardStanding()).not.toBeNull(); return act(async () => { discardStanding()!.answer(true); await Promise.resolve() }) }
+  it('a day not published, and a weekend, are not named', async () => {
     at142(WED, SAT)
     open(THU)
     press(PH); expect(said(), 'Thursday is not published').toBeNull()
-    press('event-cancel')
+    await discarded()
     open(SAT)
     press(PH); expect(said(), 'a Saturday was never a working day').toBeNull()
-    press('event-cancel')
+    await discarded()
     open(WED)
     press(PH); expect(said(), '…the published Wednesday is').toBe(ONE)
   })
