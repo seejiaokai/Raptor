@@ -392,7 +392,7 @@ earlier of them on both plans it was so before that mend too. A version loaded t
 1. The place is worked out at the one moment when all it hangs on is known: as the input comes on. For each plan of that day that is parked, the app reads the plan as a pick would show it at that moment (`engine/drafts.ts parkedAsNow`), lets the input come to it at its time, and keeps on the input the
    lines it came between there (`engine/schema.ts Came.plans`, by the plan; `engine/overlay.ts arrives`, called by `state/sched-commit.ts keepCame`). Read only: no day and no plan is written, for a member's command may write none (D1751). A week not on screen gives its plans from its saved copy
    (`engine/weekstash.ts stashPlans`).
-2. As the live plan is left, or another plan looked at or picked, an input it has not goes between those lines; where none of them is left, or an older save kept none, at its time (`levelGround`, `overlay.ts placeRows`). The plan's own lines and its dragged order stay.
+2. As the live plan is left, or another plan looked at or picked, an input it has not, or has from before it left and came back, goes between those lines; where none of them is left, or an older save kept none, at its time (`levelGround`, `overlay.ts placeRows`). The plan's own lines and its dragged order stay.
 3. A version loaded is a record of the day, no plan of it: an input it never had comes onto that list by the times of today (D4885's reading, D4882).
 4. `Came.at` goes: nothing asks it any more.
 
@@ -402,4 +402,5 @@ earlier of them on both plans it was so before that mend too. A version loaded t
 
 **Tests.** `ui/ground-load.test.tsx`: the two readers' three cases, each failing before. `ui/plan-place-random.test.tsx` asks the same rule of random days. Breaks: `scripts/handpass/breaks/2027-01-02-row-moved.json`.
 
-**After it.** Two fresh Astras and an Opus read the mend alone (D4341), then the walk. If a line still changes places at a pick or a load with nobody having moved it, rare or not: stop and tell him (D5000, D4856).
+**After it.** Two fresh Astras and an Opus read the mend alone (D4341), then the walk. If a pick still turns round two inputs nobody moved, on plans whose own lines are the same and in the same order, rare or not: stop and tell him (D5000, D4856).
+Not this fault: a load that puts an input the version never had at the time it has then (D5000, D4885), or that brings back the version's own order; an input that stands elsewhere among a plan's own different lines; a drag or a sort made on one plan alone.
