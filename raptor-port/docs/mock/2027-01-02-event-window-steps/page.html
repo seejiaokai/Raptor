@@ -26,6 +26,7 @@ a[href]{color:light-dark(#0b57c4,#7db4ff);font-weight:600}
 :focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
 .box .pic.wide{max-width:608px}.box ul{margin:0;padding-left:22px}.box li{margin:0 0 10px}
 
+ul.top{margin:0 auto 16px;padding-left:22px}ul.top li{margin:0 0 8px}details{margin-bottom:22px}
 ol.steps{list-style:none;margin-top:14px;margin-bottom:0;padding:0;display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}
 ol.steps p{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}
 .n{flex:none;width:28px;height:28px;border-radius:50%;background:#ffd60a;color:#14181d;font-weight:700;display:grid;place-items:center;font-size:15px}
@@ -37,7 +38,12 @@ details summary{cursor:pointer;padding:12px 0;font-weight:700}
 <section>
 <h1>Leave War event window: three questions</h1>
 <p>One picture is one step. The yellow box shows where to press, or where to look. PH is a public holiday.</p>
-<p>I recommend A in all three. None of these changes is live.</p>
+<ul class="top">
+<li><a href="#q1">Question 1</a>: should "Save and move" show when you changed the days too? I recommend A: no.</li>
+<li><a href="#q2">Question 2</a>: should it show when you gave one day the name of the days beside it? I recommend A: yes.</li>
+<li><a href="#q3">Question 3</a>: should the app ask first when you press "Delete" with something not saved? I recommend A: no.</li>
+</ul>
+<p>None of these changes is live.</p>
 </section>
 
 <section id="q1">
@@ -45,7 +51,7 @@ details summary{cursor:pointer;padding:12px 0;font-weight:700}
 <p><b>When it happens:</b> now and then. You pick new days for an event, then press "Move…" before you press "Save".</p>
 <h3>What can go wrong</h3>
 <ol class="steps"><li><p><span class="n">1</span><span>PH is on the 14th, 15th and 16th. The 17th is an Off day. Tap the 14th, then "Edit".</span></p><button class="pic"><img src="p1.png" width="670" height="190" alt="The Event 1 row: PH on 14, 15 and 16 July, OFF on 17 July. The 14th is marked"></button></li>
-<li><p><span class="n">2</span><span>Pick the 16th and 17th instead. Press "Move…".</span></p><button class="pic"><img src="p2.png" width="804" height="908" alt="The event window with 16 and 17 July picked. Both days and Move… are marked"></button></li>
+<li><p><span class="n">2</span><span>Choose "A range" and "One merged bar". Pick the 16th and 17th. Press "Move…".</span></p><button class="pic"><img src="p2.png" width="804" height="908" alt="The event window with 16 and 17 July picked. Both days and Move… are marked"></button></li>
 <li><p><span class="n">3</span><span>The app asks. Press "Save and move".</span></p><button class="pic"><img src="p3.png" width="804" height="518" alt="The card with three buttons. Save and move is marked"></button></li>
 <li><p><span class="n">4</span><span>Tap the 22nd, then "Confirm".</span></p><button class="pic"><img src="p4.png" width="804" height="394" alt="The grid with the 22nd and 23rd outlined, and the bar at the foot: Move this event here? Confirm is marked"></button></li>
 <li><p><span class="n">5</span><span><b class="bad">Wrong.</b> The 16th has lost its PH. You opened only the 14th.</span></p><button class="pic"><img src="p5.png" width="670" height="190" alt="The Event 1 row: PH on 14 and 15 July, nothing on 16 July. PH on the Event 2 row on 22 and 23 July. Both spots are marked"></button></li></ol>
@@ -63,7 +69,7 @@ details summary{cursor:pointer;padding:12px 0;font-weight:700}
 <p style="margin-top:16px"><b>What it costs you:</b> five taps in place of one, and only when you changed the days. With only the name, kind or letters changed, "Save and move" shows as before.</p>
 <p><b>Why I recommend it:</b> you see what you are moving before you move it. I have fixed this button once and had it redesigned once, and fresh checks still found ways for it to go wrong, each time with changed days.</p>
 <p><b>It changes your rule:</b> you said "Save and move" shows when a change is not saved. It would not show when the days were changed.</p>
-<p><b>Also:</b> pressing "Save" takes the PH off the 16th too, today, in the live app. You said saving an event never deletes another. I will put that right whichever you choose. Steps 3 to 7 show it put right.</p></div>
+<p><b>Also:</b> today, in the live app too, pressing "Save" takes the PH off the 16th as well. You said saving an event never deletes another. I will put that right whichever you choose, and then this example ends right with A and with B. I still recommend A, because other cases may turn up. Steps 3 to 7 show it put right.</p></div>
 
 <div class="box"><span class="tag">B</span>
 <h3>Yes. It still shows</h3>
@@ -75,7 +81,7 @@ details summary{cursor:pointer;padding:12px 0;font-weight:700}
 
 <section id="q2">
 <h2>Question 2: you give one day the name of the days beside it. Should "Save and move" show?</h2>
-<p><b>When it happens:</b> rarely.</p>
+<p><b>When it happens:</b> rarely. You rename a day to match the days beside it, then want to move it before you save.</p>
 <ol class="steps"><li><p><span class="n">1</span><span>Camp is on the 14th and 15th. Visit is on the 16th. Tap Visit, then "Edit".</span></p><button class="pic"><img src="d1.png" width="670" height="190" alt="The Event 1 row: CAM on 14 and 15 July, VIS on 16 July. The 16th is marked"></button></li>
 <li><p><span class="n">2</span><span>Type "Camp". Press "Move…".</span></p><button class="pic"><img src="d2.png" width="804" height="588" alt="The event window of 16 July with the name Camp. The name and Move… are marked"></button></li></ol>
 
@@ -99,7 +105,7 @@ details summary{cursor:pointer;padding:12px 0;font-weight:700}
 
 <section id="q3">
 <h2>Question 3: should the app ask first when you press "Delete" with something not saved?</h2>
-<p><b>When it happens:</b> now and then.</p>
+<p><b>When it happens:</b> now and then. You change something in an event, then decide to delete the event.</p>
 <ol class="steps"><li><p><span class="n">1</span><span>Camp is on the 14th. Tap it, then "Edit".</span></p><button class="pic"><img src="x0.png" width="804" height="220" alt="The Event 1 row: CAM on 14 July, marked"></button></li>
 <li><p><span class="n">2</span><span>You type "Camp A", then change your mind. Press "Delete".</span></p><button class="pic"><img src="x1.png" width="804" height="588" alt="The event window of 14 July with the name Camp A. The name and Delete are marked"></button></li></ol>
 
@@ -149,5 +155,5 @@ D4992: differs: closes it too
 D3413, D3442: differs: Here it leaves you in the holiday form
 D671, D1102, D4723, D4240, D4413, D3286, D4812, D644, D677, D4990, D3287, D4358, D4416, D4951, D4512, D4970, D4241, D4744, D332, D4832, D3292, D2825, D4421, D3021, D4339: does not touch this
 D4491, D4332, D4980, D4360, D1500, D2403, D4920, D4942, D4821, D4276, D4480, D4545, D4971, D4005: does not touch this
-Gone through for b1c028b3: the same three questions as strips, one step a picture, plainer words, on his ask
+Gone through for 6fce6acb: the same three questions as strips, one step a picture; the top list back, when each happens, and that Save put right ends the example with A and B
 -->
